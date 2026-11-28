@@ -1,0 +1,34 @@
+/* Design tokens from docs/TASARIM.md (locked). Do not add new colors. */
+:root {
+  --color-bg: #111315;
+  --color-surface: #1b2020;
+  --color-surface-2: #171b1c;
+  --color-line: #2a2f2c;
+  --color-line-soft: #23282a;
+  --color-text: #e9ecea;
+  --color-text-secondary: #9aa19d;
+  --color-text-body: #b9c0bc;
+  --color-text-body-2: #c9cfcb;
+  /* Accent: only for the debating knight, user decision, primary button, active tab. */
+  --color-accent: #8fd3b4;
+  --color-on-accent: #0e1211;
+  /* Mordred only. */
+  --color-mordred-line: #e5796b;
+  --color-mordred-text: #f0a69b;
+
+  --font-ui: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+}

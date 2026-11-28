@@ -1,0 +1,77 @@
+# Yuvarlak Masa Şövalyeleri
+
+Tek kullanıcılı, kişisel yapay zekâ ajansı. Şu an **V0.1 – teknik temel**: boş iskelet, yerel veritabanı, testler.
+
+## Gerekenler
+
+- Windows 10/11 (macOS/Linux da çalışır)
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) LTS (24 veya üstü)
+- pnpm: `npm install -g pnpm`
+
+Yönetici yetkisi, Docker veya WSL **gerekmez**. PostgreSQL, `embedded-postgres` npm paketiyle proje içinde çalışır.
+
+## Sıfırdan kurulum (yaklaşık 15 dakika)
+
+Her komutu proje klasöründe, sırayla çalıştırın.
+
+1. Paketleri kurun:
+   ```
+   pnpm install
+   ```
+2. Ortam dosyasını oluşturun (`.env.example` → `.env.local`):
+   ```
+   copy .env.example .env.local
+   ```
+3. Veritabanını başlatın (ilk seferde kurulum yapar; veriler `.data/` klasöründe durur):
+   ```
+   pnpm db:start
+   ```
+4. Tabloları oluşturun ve Y/Z/A departmanlarını ekleyin:
+   ```
+   pnpm db:migrate
+   pnpm db:seed
+   ```
+5. Uygulamayı açın, sonra tarayıcıda http://localhost:3000 adresine gidin:
+   ```
+   pnpm dev
+   ```
+   "Yuvarlak Masa çalışıyor · Veritabanı: bağlı" yazısını görmelisiniz.
+
+İşiniz bitince veritabanını durdurun: `pnpm db:stop`
+
+## Komutlar
+
+| Komut                       | Ne yapar                                                         |
+| --------------------------- | ---------------------------------------------------------------- |
+| `pnpm dev`                  | Uygulamayı geliştirme modunda açar                               |
+| `pnpm worker`               | Arka plan işçisini (worker) başlatır; 5 dakikada bir sağlık logu |
+| `pnpm db:start` / `db:stop` | Yerel PostgreSQL'i başlatır / durdurur                           |
+| `pnpm db:migrate`           | Veritabanı sürüm geçişlerini (migration) uygular                 |
+| `pnpm db:seed`              | Varsayılan departmanları ekler (tekrar çalıştırmak güvenli)      |
+| `pnpm db:generate`          | Şema değişince yeni migration dosyası üretir                     |
+| `pnpm db:backup`            | Veritabanı yedeği alır → `backups/<tarih>/`                      |
+| `pnpm db:restore <ad>`      | Yedeği geri yükler; mevcut veri silinmez, yanında saklanır       |
+| `pnpm check`                | Tip kontrolü + lint + testler (her değişiklikten sonra)          |
+| `pnpm test:e2e`             | Uçtan uca testler (masaüstü + telefon görünümü)                  |
+
+İlk kez `pnpm test:e2e` çalıştırmadan önce test tarayıcısını kurun: `pnpm exec playwright install chromium`
+
+## Sorun giderme
+
+- **"DATABASE_URL tanımlı değil"**: 2. adımı yapın (`.env.local` dosyası eksik).
+- **Veritabanı bağlantı yok**: `pnpm db:start` çalıştırın. Hata sürerse ayrıntı için `.data/pg.log` dosyasına bakın.
+- **Klasör yolunda Türkçe karakter var**: PostgreSQL bu tür yolları okuyamaz. Betikler Windows'un kısa yolunu (ör. `C:\AL9F15~1\...`) otomatik kullanır. Bu da çalışmazsa projeyi `C:\projeler\yuvarlak-masa` gibi bir klasöre taşıyın.
+
+## Yapı
+
+```
+src/app          ekranlar (Next.js App Router)
+src/modules      iş kuralları: core, audit, approvals
+src/lib          ortak altyapı: db, env, errors, logger, security, queue
+src/worker       arka plan işçisi
+tests            unit, integration, e2e
+scripts          veritabanı, migration, seed, yedekleme betikleri
+drizzle          migration dosyaları
+docs             plan, tasarım, sprint ve sürüm raporları
+```

@@ -1,0 +1,51 @@
+{
+  "name": "yuvarlak-masa",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "worker": "tsx src/worker/index.ts",
+    "db:start": "tsx scripts/db.ts start",
+    "db:stop": "tsx scripts/db.ts stop",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:backup": "tsx scripts/backup.ts backup",
+    "db:restore": "tsx scripts/backup.ts restore",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests scripts next.config.ts drizzle.config.ts vitest.config.ts playwright.config.ts eslint.config.mjs && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "next": "15.5.29",
+    "pg": "^8.23.1",
+    "pg-boss": "^12.40.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "embedded-postgres": "17.9.0-beta.17",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "15.5.29",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

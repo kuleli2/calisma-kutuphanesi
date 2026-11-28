@@ -1,0 +1,40 @@
+import { describe, expect, it } from "vitest";
+import { EnvValidationError, parseEnv } from "@/lib/env";
+import { ApprovalRequiredError, toUserError } from "@/lib/errors";
+import { MASK, redact } from "@/lib/logger";
+
+describe("env", () => {
+  it("throws a Turkish error when DATABASE_URL is missing", () => {
+    expect(() => parseEnv({})).toThrow(EnvValidationError);
+    expect(() => parseEnv({})).toThrow(/DATABASE_URL tanımlı değil/);
+  });
+  it("accepts a valid environment", () => {
+    const env = parseEnv({ DATABASE_URL: "postgres://u:p@localhost:5432/db" });
+    expect(env.LOG_LEVEL).toBe("info");
+  });
+});
+
+describe("errors", () => {
+  it("exposes only the Turkish user message", () => {
+    const err = new ApprovalRequiredError("action 42 not approved", { id: 42 });
+    expect(toUserError(err)).toEqual({
+      code: "APPROVAL_REQUIRED",
+      message: "Bu işlem için onayınız gerekiyor.",
+      status: 403,
+    });
+    expect(toUserError(new Error("db exploded")).message).toBe("Beklenmeyen bir hata oluştu.");
+  });
+});
+
+describe("logger redact", () => {
+  it("masks secret keys and URL credentials", () => {
+    const out = redact({
+      password: "hunter2",
+      nested: { apiKey: "sk-123", ok: "visible" },
+      url: "postgres://postgres:secretpw@localhost:5432/db",
+    }) as Record<string, unknown>;
+    expect(out.password).toBe(MASK);
+    expect(out.nested).toEqual({ apiKey: MASK, ok: "visible" });
+    expect(out.url).toBe(`postgres://postgres:${MASK}@localhost:5432/db`);
+  });
+});

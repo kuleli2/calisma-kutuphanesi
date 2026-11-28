@@ -1,0 +1,13 @@
+node_modules
+.next
+.data
+backups
+pnpm-lock.yaml
+drizzle
+docs/tasarim
+test-results
+playwright-report
+# user-owned documents: never auto-format
+CLAUDE.md
+BASLANGIC.md
+docs/*.md
