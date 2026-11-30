@@ -1,0 +1,25 @@
+# Claude Çalışma Kütüphanesi (çatı depo)
+
+Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kökte kendi klasöründedir
+(ör. `yuvarlak-masa/`). Kullanıcıyla Türkçe konuş; teknik ayrıntıyla kafasını karıştırma.
+
+## Projeler
+- `yuvarlak-masa/` — kendi `CLAUDE.md` dosyası var, o projede çalışırken onu oku.
+- Gelişim Dünyası bu depoda değil: ayrı depo `kuleli2/gelisimdunyas-` (main'e gönderim canlı siteyi günceller).
+
+## Yeni iş istenirse
+- Kullanıcı hangi projeden söz ediyorsa o klasörde çalış.
+- Yeni bir proje istenirse kökte kısa, anlaşılır adlı yeni bir klasör aç (Türkçe karakter ve boşluk kullanma,
+  ör. `kelime-oyunu`); içinde ayrı `git init` yapma, bu depo zaten hepsini kapsar.
+- Projeye kısa bir `README.md` koy: ne olduğu, nasıl çalıştırılacağı.
+
+## Bulutta (telefondan) çalışırken
+- İşin bittiğinde değişiklikleri kaydet ve gönder. Mümkünse doğrudan `main`'e gönder
+  (`git push origin HEAD:main`); olmazsa kendi `claude/...` dalına gönder — bilgisayar açılınca
+  bu dallar otomatik olarak `main`'e birleştirilir. Kullanıcıdan PR birleştirmesini isteme.
+- Gizli bilgileri (şifre, `.env`, anahtar) asla depoya koyma.
+
+## Bilgisayarda
+Her yanıttan sonra değişiklikler otomatik kaydedilip GitHub'a gönderilir; oturum başında son hal
+ve buluttan gelen işler otomatik alınır (kanca: `~/.claude/scripts/otomatik-yedek.ps1`,
+günlük: `.git/otomatik-yedek.log`). Elle commit/push gerekmez.
