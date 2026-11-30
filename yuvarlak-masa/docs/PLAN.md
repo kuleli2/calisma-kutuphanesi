@@ -78,9 +78,9 @@ Yetki: şövalyeler okur/yazar/önerir; metin değiştiremez, dışarı göndere
 
 ## 9. Açık kararlar
 
-- Barındırma: Railway (öneri) / kendi bilgisayar — Sprint 2'den önce
-- Model: ücretli / sıfır bütçe / karma — Sprint 3'ten önce
-- Aylık AI tavanı (öneri 20 USD) — Sprint 3'ten önce
+- ~~Barındırma~~ **Karar (2026-11-30): ücretsiz başlangıç.** Vercel (Hobby, ücretsiz) + Neon PostgreSQL (ücretsiz). Arka plan işleri günlük Vercel Cron ile; sürekli çalışan işçi yalnızca yerelde. Yetmezse Railway'e (~5 USD/ay) geçilir. Kurulum: `docs/YAYIN.md`.
+- ~~Model~~ **Karar (2026-11-30): sıfır bütçe.** Google Gemini API ücretsiz katmanı ile başlanır (kullanıcının Gemini aboneliği API'yi kapsamaz). Ücretsiz katmanda Google verileri model geliştirmek için kullanabilir: şövalyelere gizli bilgi verilmez. Model yöneticisi sağlayıcıdan bağımsız kurulur; ileride Claude ya da yerel modele tek ayarla geçilir.
+- Aylık AI tavanı: ücretsiz katmanda 0 USD (sağlayıcının günlük sınırı geçerli); ücretli modele geçerken yeniden karar verilir.
 
 ## 10. Veri modeli (ilk taslak, modül modül eklenir)
 

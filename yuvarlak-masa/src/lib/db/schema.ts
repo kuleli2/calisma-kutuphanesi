@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   bigserial,
   boolean,
   index,
@@ -97,6 +98,18 @@ export const twoFactors = pgTable(
   },
   (t) => [index("two_factors_user_idx").on(t.userId), index("two_factors_secret_idx").on(t.secret)],
 );
+
+/**
+ * Better Auth rate-limit counters. Kept in PostgreSQL (not memory) so limits hold on
+ * serverless hosting, where each request may run in a different short-lived instance.
+ */
+export const rateLimits = pgTable("rate_limits", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  /** Milliseconds since epoch. */
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
 
 export const userSettings = pgTable("user_settings", {
   userId: uuid("user_id")

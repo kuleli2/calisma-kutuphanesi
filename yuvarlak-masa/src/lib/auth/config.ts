@@ -32,6 +32,7 @@ export function createAuth({ db, secret, baseURL }: AuthOptions) {
         account: schema.accounts,
         verification: schema.verifications,
         twoFactor: schema.twoFactors,
+        rateLimit: schema.rateLimits,
       },
     }),
     user: { modelName: "user", fields: { name: "displayName" } },
@@ -39,7 +40,8 @@ export function createAuth({ db, secret, baseURL }: AuthOptions) {
     session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
     rateLimit: {
       enabled: true,
-      storage: "memory",
+      // Database, not memory: on serverless hosting memory is not shared between requests.
+      storage: "database",
       window: 60,
       max: 30,
       customRules: {

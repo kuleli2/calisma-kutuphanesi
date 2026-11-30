@@ -5,8 +5,9 @@ export interface RateLimitResult {
 }
 
 /**
- * Simple fixed-window, in-memory rate limiter (one instance is enough for a single-user app).
- * Replace with a shared store (PostgreSQL/Redis) if the app ever runs on several instances.
+ * Simple fixed-window, in-memory rate limiter. Used only as a coarse, best-effort flood guard
+ * in middleware: on serverless hosting each instance counts separately. Sign-in and 2FA limits
+ * that must hold are enforced by Better Auth with counters in PostgreSQL (rate_limits table).
  */
 export function createRateLimiter(options: { limit: number; windowMs: number; maxKeys?: number }) {
   const hits = new Map<string, { count: number; resetAt: number }>();

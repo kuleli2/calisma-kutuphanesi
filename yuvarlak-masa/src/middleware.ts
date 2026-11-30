@@ -6,7 +6,16 @@ import { createRateLimiter } from "@/lib/security/rate-limit";
 const limiter = createRateLimiter({ limit: 120, windowMs: 60_000 });
 
 /** Paths reachable without a session. Everything else needs one (verified again on the server). */
-const PUBLIC = ["/giris", "/api/auth", "/manifest.webmanifest", "/sw.js", "/icons", "/cevrimdisi"];
+const PUBLIC = [
+  "/giris",
+  "/api/auth",
+  "/api/cron",
+  "/ilk-kurulum",
+  "/manifest.webmanifest",
+  "/sw.js",
+  "/icons",
+  "/cevrimdisi",
+];
 
 export function middleware(request: NextRequest): NextResponse {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";

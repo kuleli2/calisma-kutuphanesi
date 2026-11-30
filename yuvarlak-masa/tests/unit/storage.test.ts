@@ -2,7 +2,7 @@ import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { assertSafeKey, createLocalStorage, type FileStorage } from "@/lib/storage";
+import { assertSafeKey, createLocalStorage, getFileStorage, type FileStorage } from "@/lib/storage";
 
 let dir: string;
 let storage: FileStorage;
@@ -37,5 +37,14 @@ describe("local file storage", () => {
     for (const key of ["../x", "a/../../x", "/etc/passwd", "C:/x", ".env", "a//b", "A.txt", ""]) {
       expect(() => assertSafeKey(key), key).toThrow();
     }
+  });
+});
+
+describe("getFileStorage", () => {
+  it("refuses the local disk on Vercel (files would be lost)", () => {
+    expect(() => getFileStorage({ VERCEL: "1" })).toThrow(/bulut/);
+  });
+  it("uses the local folder elsewhere", () => {
+    expect(getFileStorage({}, dir)).toBeTruthy();
   });
 });

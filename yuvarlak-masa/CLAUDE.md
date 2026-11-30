@@ -9,7 +9,7 @@ Kalbinde **Yuvarlak Masa** var: ajanlar şövalyelerdir, bir konuyu farklı aç�
 
 - Vizyon, modüller, şövalyeler, yol haritası: `docs/PLAN.md`
 - Kilitlenmiş görsel tasarım: `docs/TASARIM.md` ve `docs/tasarim/*.html`
-- Şu anki iş: `docs/SPRINT-1.md`
+- Şu anki iş: `docs/SPRINT-2.md` kapanışı (yayın), sonra Sprint 3
 
 ## Kullanıcı
 
@@ -41,11 +41,11 @@ Kalbinde **Yuvarlak Masa** var: ajanlar şövalyelerdir, bir konuyu farklı aç�
 - PostgreSQL + Drizzle ORM · yerelde `embedded-postgres` npm paketi (şirket bilgisayarında yönetici yetkisi yok; Docker/WSL kurulamıyor). Bağlantı yalnızca `DATABASE_URL` ile; ileride Docker'a geçiş yalnızca bu adresi değiştirir.
 - Arka plan işleri: pg-boss (PostgreSQL içinde kuyruk); ince bir arayüzle sarılı, gerekirse BullMQ'ya geçilir
 - Kimlik: Better Auth + TOTP iki aşamalı doğrulama (Sprint 2)
-- Dosya: yerelde klasör, üretimde Cloudflare R2 (Sprint 2)
-- AI: Anthropic API, yalnızca sunucu tarafında; "model yöneticisi" her ajanın modelini ayarlar (ileride yerel model seçeneği)
+- Dosya: yerelde klasör; bulut deposu ilk dosya özelliğiyle eklenecek (Vercel'de yerel disk kapalı)
+- AI: başlangıçta Google Gemini API ücretsiz katmanı (sıfır bütçe kararı), yalnızca sunucu tarafında; "model yöneticisi" sağlayıcıdan bağımsız, her ajanın modelini ayarlar (ileride Claude ya da yerel model)
 - Test: Vitest (birim/entegrasyon), Playwright (uçtan uca + telefon görünümü)
 - Mimari: modüler monolit. `src/app` ekran, `src/modules/<alan>` iş kuralı, `src/lib` ortak altyapı, `src/worker` arka plan işçisi
-- Barındırma kararı henüz verilmedi (öneri: Railway). Sprint 1 tamamen yerel; bulut hesabı açma.
+- Barındırma: Vercel (ücretsiz) + Neon PostgreSQL (ücretsiz), bölge Frankfurt. Yalnızca `main` yayınlanır; yayında migration + seed otomatik. Arka plan: günlük Vercel Cron (`/api/cron/daily`), yerelde pg-boss işçisi. Hız sınırları PostgreSQL'de (`rate_limits`). Kurulum rehberi: `docs/YAYIN.md`.
 
 ## Güvenlik (ilk günden)
 

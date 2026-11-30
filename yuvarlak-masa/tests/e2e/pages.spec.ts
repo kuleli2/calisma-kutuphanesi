@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { totpFromUri } from "../helpers/totp";
-import { E2E_OWNER } from "./fixtures";
+import { E2E_OWNER, resetRateLimits } from "./fixtures";
+
+test.beforeEach(async () => {
+  await resetRateLimits();
+});
 
 // Runs after flow.spec.ts (alphabetical, single worker): TOTP is already enrolled.
 async function signIn(page: Page) {
@@ -72,4 +76,10 @@ test("approvals: the user's decision is recorded", async ({ page, isMobile }) =>
   await expect(
     page.getByText("Bekleyen karar yok").filter({ visible: true }).first(),
   ).toBeVisible();
+});
+
+test("first-account page is closed without SETUP_CODE and needs no session", async ({ page }) => {
+  await page.goto("/ilk-kurulum");
+  await expect(page.getByRole("heading", { name: "İlk kurulum kapalı" })).toBeVisible();
+  await expect(page.getByLabel("Kurulum kodu")).toHaveCount(0);
 });

@@ -86,6 +86,10 @@ drizzle          migration dosyaları
 docs             plan, tasarım, sprint ve sürüm raporları
 ```
 
+## İnternette yayın (ücretsiz)
+
+Vercel + Neon ile, bilgisayar kapalıyken de telefondan kullanmak için adım adım rehber: [`docs/YAYIN.md`](docs/YAYIN.md).
+
 ## Bulut oturumu (Claude Code on the web)
 
 Bilgisayar kapalıyken telefondan (Claude uygulaması → Code) ya da claude.ai/code'dan çalışmak için oturum GitHub'daki `kuleli2/calisma-kutuphanesi` deposunda açılır. Proje bu deponun `yuvarlak-masa/` klasöründedir. Yeni bir makinede tek komutla kurulum:

@@ -71,3 +71,20 @@ async function exists(full: string): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * App-wide storage. Hosted on Vercel the local disk is temporary, so the local driver is
+ * refused there instead of silently losing files; a cloud driver comes with the first
+ * feature that stores files.
+ */
+export function getFileStorage(
+  source: Record<string, string | undefined> = process.env,
+  rootDir: string = source.FILE_STORAGE_DIR || ".data/files",
+): FileStorage {
+  if (source.VERCEL) {
+    throw new ValidationError(
+      "Dosya depolama bulut sunucusunda henüz açık değil (bulut deposu eklenmedi).",
+    );
+  }
+  return createLocalStorage(rootDir);
+}

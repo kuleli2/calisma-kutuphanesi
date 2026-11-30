@@ -29,7 +29,7 @@ Hedef: Girişi korunan, tasarıma uygun Yuvarlak Masa iskeleti. Masaüstü ve te
 
 - [x] Playwright: giriş + 2FA akışı, ekranlar masaüstü ve telefonda
 - [x] `pnpm check` hatasız; `docs/releases/v0.2.md`
-- [ ] Bulut dağıtımı: **barındırma kararı ve kullanıcı onayından sonra** (açık karar)
+- [x] Bulut dağıtımı hazırlığı: Vercel + Neon (ücretsiz), bkz. `docs/YAYIN.md` ve `docs/releases/v0.2.1.md`. Hesapları kullanıcı açar.
 
 ## Kabul ölçütü
 

@@ -7,7 +7,14 @@ export { schema };
 export type Database = NodePgDatabase<typeof schema>;
 
 export function createDb(connectionString: string): { db: Database; pool: pg.Pool } {
-  const pool = new pg.Pool({ connectionString, max: 10 });
+  // Serverless (Vercel): each instance is short-lived, so keep few connections and
+  // release idle ones quickly; the hosted database's pooler does the real pooling.
+  const serverless = Boolean(process.env.VERCEL);
+  const pool = new pg.Pool({
+    connectionString,
+    max: serverless ? 3 : 10,
+    idleTimeoutMillis: serverless ? 5_000 : 10_000,
+  });
   return { db: drizzle(pool, { schema }), pool };
 }
 

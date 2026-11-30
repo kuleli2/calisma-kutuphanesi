@@ -1,7 +1,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { totpFromUri } from "../helpers/totp";
-import { E2E_OWNER } from "./fixtures";
+import { E2E_OWNER, resetRateLimits } from "./fixtures";
+
+test.beforeEach(async () => {
+  await resetRateLimits();
+});
 
 const TOTP_FILE = "test-results/e2e-totp-uri.txt";
 

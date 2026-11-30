@@ -15,6 +15,27 @@ describe("env", () => {
     });
     expect(env.LOG_LEVEL).toBe("info");
   });
+  it("uses the Vercel production domain when APP_URL is unset or blank", () => {
+    const base = {
+      DATABASE_URL: "postgres://u:p@localhost:5432/db",
+      BETTER_AUTH_SECRET: "x".repeat(32),
+    };
+    const env = parseEnv({
+      ...base,
+      APP_URL: "",
+      VERCEL_PROJECT_PRODUCTION_URL: "demo.vercel.app",
+    });
+    expect(env.APP_URL).toBe("https://demo.vercel.app");
+    expect(parseEnv(base).APP_URL).toBe("http://localhost:3000");
+  });
+  it("rejects a short CRON_SECRET or SETUP_CODE", () => {
+    const base = {
+      DATABASE_URL: "postgres://u:p@localhost:5432/db",
+      BETTER_AUTH_SECRET: "x".repeat(32),
+    };
+    expect(() => parseEnv({ ...base, CRON_SECRET: "short" })).toThrow(/CRON_SECRET/);
+    expect(() => parseEnv({ ...base, SETUP_CODE: "short" })).toThrow(/SETUP_CODE/);
+  });
 });
 
 describe("errors", () => {

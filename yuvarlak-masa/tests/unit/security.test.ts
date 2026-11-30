@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCsp, createRateLimiter, securityHeaders } from "@/lib/security";
+import { buildCsp, createRateLimiter, isAuthorizedCron, securityHeaders } from "@/lib/security";
 
 describe("rate limiter", () => {
   it("blocks after the limit and resets after the window", () => {
@@ -26,5 +26,18 @@ describe("security headers", () => {
     const scriptSrc = csp.split("; ").find((d) => d.startsWith("script-src")) ?? "";
     expect(scriptSrc).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");
     expect(csp).toContain("frame-ancestors 'none'");
+  });
+});
+
+describe("cron authorization", () => {
+  const secret = "c".repeat(40);
+  it("accepts only the exact bearer secret", () => {
+    expect(isAuthorizedCron(`Bearer ${secret}`, secret)).toBe(true);
+    expect(isAuthorizedCron(`Bearer ${secret}x`, secret)).toBe(false);
+    expect(isAuthorizedCron(secret, secret)).toBe(false);
+    expect(isAuthorizedCron(null, secret)).toBe(false);
+  });
+  it("is closed when no secret is configured", () => {
+    expect(isAuthorizedCron("Bearer ", undefined)).toBe(false);
   });
 });

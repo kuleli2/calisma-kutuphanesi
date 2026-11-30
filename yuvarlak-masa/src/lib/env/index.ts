@@ -19,6 +19,10 @@ const envSchema = z.object({
     .url({ error: "APP_URL geçerli bir adres değil." })
     .default("http://localhost:3000"),
   FILE_STORAGE_DIR: z.string().default(".data/files"),
+  /** Shared secret Vercel Cron sends as "Authorization: Bearer <CRON_SECRET>". */
+  CRON_SECRET: z.string().min(32, { error: "CRON_SECRET en az 32 karakter olmalı." }).optional(),
+  /** One-time code that unlocks the first-account page (/ilk-kurulum) on hosted setups. */
+  SETUP_CODE: z.string().min(16, { error: "SETUP_CODE en az 16 karakter olmalı." }).optional(),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 
@@ -31,8 +35,23 @@ export class EnvValidationError extends Error {
   }
 }
 
+/**
+ * On Vercel, APP_URL may be left unset: the production domain Vercel provides is used.
+ * Empty strings are treated as unset (hosting dashboards often save blank values).
+ */
+function withHostingDefaults(
+  source: Record<string, string | undefined>,
+): Record<string, string | undefined> {
+  const out: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(source)) out[k] = v === "" ? undefined : v;
+  if (!out.APP_URL && out.VERCEL_PROJECT_PRODUCTION_URL) {
+    out.APP_URL = `https://${out.VERCEL_PROJECT_PRODUCTION_URL}`;
+  }
+  return out;
+}
+
 export function parseEnv(source: Record<string, string | undefined>): Env {
-  const result = envSchema.safeParse(source);
+  const result = envSchema.safeParse(withHostingDefaults(source));
   if (!result.success) {
     throw new EnvValidationError(
       result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`),
