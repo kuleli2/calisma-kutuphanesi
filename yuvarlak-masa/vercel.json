@@ -2,8 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "regions": ["fra1"],
-  "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm db:migrate && pnpm db:seed && pnpm build",
+  "installCommand": "npx -y pnpm@12.23.0 install --frozen-lockfile",
+  "buildCommand": "npx -y pnpm@12.23.0 db:migrate && npx -y pnpm@12.23.0 db:seed && npx -y pnpm@12.23.0 build",
   "ignoreCommand": "[ \"$VERCEL_GIT_COMMIT_REF\" != \"main\" ]",
   "crons": [
     {

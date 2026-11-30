@@ -29,11 +29,10 @@ Bunları bir yere not et (ör. telefonun şifre yöneticisi). Hiçbirini kimseyl
 2. Listede `calisma-kutuphanesi` deposunu bul ve **Import** düğmesine bas.
    - Depo listede yoksa **Adjust GitHub App Permissions** bağlantısına bas, bu depoya erişim izni ver.
 3. **Root Directory** (kök klasör) alanında **Edit** düğmesine bas ve `yuvarlak-masa` klasörünü seç. Bu önemli.
-4. **Environment Variables** (ortam değişkenleri) bölümünü aç ve şu 4 satırı ekle:
+4. **Environment Variables** (ortam değişkenleri) bölümünü aç ve şu 3 satırı ekle:
    - `BETTER_AUTH_SECRET` = hazırladığın 1. değer
    - `CRON_SECRET` = hazırladığın 2. değer
    - `SETUP_CODE` = hazırladığın kurulum kodu
-   - `ENABLE_EXPERIMENTAL_COREPACK` = `1`
 5. **Deploy** düğmesine bas. **İlk deneme hata verecek; bu normal**, çünkü henüz veritabanı yok.
 
 ## 3. Ücretsiz veritabanı (Neon)
