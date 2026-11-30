@@ -36,7 +36,7 @@ export class EnvValidationError extends Error {
 }
 
 /**
- * On Vercel, APP_URL may be left unset: the production domain Vercel provides is used.
+ * On Vercel, DATABASE_URL may come as POSTGRES_URL, and APP_URL may be left unset: the production domain Vercel provides is used.
  * Empty strings are treated as unset (hosting dashboards often save blank values).
  */
 function withHostingDefaults(
@@ -44,6 +44,8 @@ function withHostingDefaults(
 ): Record<string, string | undefined> {
   const out: Record<string, string | undefined> = {};
   for (const [k, v] of Object.entries(source)) out[k] = v === "" ? undefined : v;
+  // Vercel's Neon integration may name the address POSTGRES_URL instead of DATABASE_URL.
+  out.DATABASE_URL ??= out.POSTGRES_URL;
   if (!out.APP_URL && out.VERCEL_PROJECT_PRODUCTION_URL) {
     out.APP_URL = `https://${out.VERCEL_PROJECT_PRODUCTION_URL}`;
   }

@@ -28,6 +28,13 @@ describe("env", () => {
     expect(env.APP_URL).toBe("https://demo.vercel.app");
     expect(parseEnv(base).APP_URL).toBe("http://localhost:3000");
   });
+  it("accepts POSTGRES_URL from the Vercel Neon integration", () => {
+    const env = parseEnv({
+      POSTGRES_URL: "postgres://u:p@host:5432/db",
+      BETTER_AUTH_SECRET: "x".repeat(32),
+    });
+    expect(env.DATABASE_URL).toBe("postgres://u:p@host:5432/db");
+  });
   it("rejects a short CRON_SECRET or SETUP_CODE", () => {
     const base = {
       DATABASE_URL: "postgres://u:p@localhost:5432/db",

@@ -7,7 +7,9 @@ loadLocalEnv();
 // Hosted Postgres (Neon) gives a pooled DATABASE_URL for the app and a direct
 // DATABASE_URL_UNPOOLED; schema changes should use the direct connection.
 const { db, pool } = createDb(
-  process.env.DATABASE_URL_UNPOOLED || parseEnv(process.env).DATABASE_URL,
+  process.env.DATABASE_URL_UNPOOLED ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    parseEnv(process.env).DATABASE_URL,
 );
 runMigrations(db)
   .then(() => console.log("Migration tamamlandı."))
