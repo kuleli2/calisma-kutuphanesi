@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "gelisim-dunyasi", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "Gelişim Dünyası/proje/nextjs_space"], "port": 3000 }
+  ]
+}

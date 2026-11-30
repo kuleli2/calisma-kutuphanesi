@@ -1,0 +1,54 @@
+# Claude Çalışma Kütüphanesi — çatı depo (kuleli2/calisma-kutuphanesi)
+# Bu klasöre açılan her yeni proje otomatik olarak bu depoya girer.
+
+# Kendi deposu olan projeler (Gelişim Dünyası: kuleli2/gelisimdunyas-, push = canlı site)
+/Gelişim Dünyası/
+
+# Eski git geçmişlerinin yerel yedeği
+/.yedek-git/
+
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+.pnp
+.pnp.*
+.next/
+.next-*/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/
+.turbo/
+__pycache__/
+.venv/
+venv/
+
+# Gizli bilgiler — asla GitHub'a gitmez
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+GIRIS-BILGILERI*
+*sifre*
+*şifre*
+credentials*.json
+.claude/settings.local.json
+
+# Yerel veritabanları, yedekler, test çıktıları
+.data/
+backups/
+test-results/
+playwright-report/
+*.sqlite
+*.db
+
+# Sistem/günlük dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

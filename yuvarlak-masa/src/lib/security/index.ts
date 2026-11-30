@@ -1,2 +1,2 @@
-export { securityHeaders } from "./headers";
+export { buildCsp, securityHeaders } from "./headers";
 export { createRateLimiter, type RateLimitResult } from "./rate-limit";

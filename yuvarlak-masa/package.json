@@ -19,13 +19,17 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "check": "pnpm typecheck && pnpm lint && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "user:create": "tsx scripts/create-user.ts",
+    "secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\""
   },
   "dependencies": {
+    "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "next": "15.5.29",
     "pg": "^8.23.1",
     "pg-boss": "^12.40.0",
+    "qrcode": "^1.5.4",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "zod": "^4.6.7"
@@ -35,6 +39,7 @@
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.7",
     "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "drizzle-kit": "^0.31.11",

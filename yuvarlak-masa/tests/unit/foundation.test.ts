@@ -9,7 +9,10 @@ describe("env", () => {
     expect(() => parseEnv({})).toThrow(/DATABASE_URL tanımlı değil/);
   });
   it("accepts a valid environment", () => {
-    const env = parseEnv({ DATABASE_URL: "postgres://u:p@localhost:5432/db" });
+    const env = parseEnv({
+      DATABASE_URL: "postgres://u:p@localhost:5432/db",
+      BETTER_AUTH_SECRET: "x".repeat(32),
+    });
     expect(env.LOG_LEVEL).toBe("info");
   });
 });

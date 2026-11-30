@@ -11,6 +11,14 @@ const envSchema = z.object({
     .string()
     .url({ error: "DATABASE_URL_TEST geçerli bir bağlantı adresi değil." })
     .optional(),
+  BETTER_AUTH_SECRET: z
+    .string({ error: "BETTER_AUTH_SECRET tanımlı değil. .env.example dosyasına bakın." })
+    .min(32, { error: "BETTER_AUTH_SECRET en az 32 karakter olmalı." }),
+  APP_URL: z
+    .string()
+    .url({ error: "APP_URL geçerli bir adres değil." })
+    .default("http://localhost:3000"),
+  FILE_STORAGE_DIR: z.string().default(".data/files"),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 

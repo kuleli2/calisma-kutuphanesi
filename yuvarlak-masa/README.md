@@ -1,6 +1,6 @@
 # Yuvarlak Masa Şövalyeleri
 
-Tek kullanıcılı, kişisel yapay zekâ ajansı. Şu an **V0.1 – teknik temel**: boş iskelet, yerel veritabanı, testler.
+Tek kullanıcılı, kişisel yapay zekâ ajansı. Şu an **V0.2 – dış çerçeve**: giriş + iki aşamalı doğrulama, Yuvarlak Masa ekranları (ÖRNEK VERİ), onaylar, projeler, arşiv, PWA. Yapay zekâ henüz çalışmıyor.
 
 ## Gerekenler
 
@@ -23,6 +23,10 @@ Her komutu proje klasöründe, sırayla çalıştırın.
    ```
    copy .env.example .env.local
    ```
+   Sonra gizli anahtar üretin ve çıkan satırı `.env.local` içindeki `BETTER_AUTH_SECRET=` değerinin yerine yapıştırın:
+   ```
+   pnpm secret
+   ```
 3. Veritabanını başlatın (ilk seferde kurulum yapar; veriler `.data/` klasöründe durur):
    ```
    pnpm db:start
@@ -32,11 +36,15 @@ Her komutu proje klasöründe, sırayla çalıştırın.
    pnpm db:migrate
    pnpm db:seed
    ```
-5. Uygulamayı açın, sonra tarayıcıda http://localhost:3000 adresine gidin:
+5. Kendi hesabınızı oluşturun (yalnızca bir kez; uygulama tek kullanıcılıdır, şifre en az 12 karakter):
+   ```
+   pnpm user:create
+   ```
+6. Uygulamayı açın, sonra tarayıcıda http://localhost:3000 adresine gidin:
    ```
    pnpm dev
    ```
-   "Yuvarlak Masa çalışıyor · Veritabanı: bağlı" yazısını görmelisiniz.
+7. E-posta ve şifrenizle giriş yapın. İlk girişte **iki aşamalı doğrulama** kurulur: telefonunuzdaki doğrulama uygulamasıyla (Google Authenticator, Microsoft Authenticator vb.) QR kodu okutun ve 6 haneli kodu girin. Ekranda çıkan **yedek kodları** güvenli bir yere yazın.
 
 İşiniz bitince veritabanını durdurun: `pnpm db:stop`
 
@@ -48,6 +56,7 @@ Her komutu proje klasöründe, sırayla çalıştırın.
 | `pnpm worker`               | Arka plan işçisini (worker) başlatır; 5 dakikada bir sağlık logu |
 | `pnpm db:start` / `db:stop` | Yerel PostgreSQL'i başlatır / durdurur                           |
 | `pnpm db:migrate`           | Veritabanı sürüm geçişlerini (migration) uygular                 |
+| `pnpm user:create`          | Tek kullanıcı hesabını oluşturur (bir kez)                       |
 | `pnpm db:seed`              | Varsayılan departmanları ekler (tekrar çalıştırmak güvenli)      |
 | `pnpm db:generate`          | Şema değişince yeni migration dosyası üretir                     |
 | `pnpm db:backup`            | Veritabanı yedeği alır → `backups/<tarih>/`                      |

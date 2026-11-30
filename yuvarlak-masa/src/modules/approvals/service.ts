@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import type { Database } from "@/lib/db";
 import { schema } from "@/lib/db";
 import { ApprovalRequiredError, NotFoundError, ValidationError } from "@/lib/errors";
@@ -104,4 +104,16 @@ export async function executeApproved<T>(
     });
     return result;
   });
+}
+
+export async function countPendingApprovals(db: Database): Promise<number> {
+  const rows = await db
+    .select({ id: schema.approvals.id })
+    .from(schema.approvals)
+    .where(eq(schema.approvals.status, "pending"));
+  return rows.length;
+}
+
+export async function listApprovals(db: Database): Promise<Approval[]> {
+  return db.select().from(schema.approvals).orderBy(desc(schema.approvals.createdAt)).limit(100);
 }

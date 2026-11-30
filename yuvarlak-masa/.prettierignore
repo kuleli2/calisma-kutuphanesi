@@ -11,3 +11,7 @@ playwright-report
 CLAUDE.md
 BASLANGIC.md
 docs/*.md
+.next-e2e
+# rewritten by Next.js when the e2e build folder is used
+tsconfig.json
+.next-build

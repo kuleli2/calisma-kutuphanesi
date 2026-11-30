@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRateLimiter, securityHeaders } from "@/lib/security";
+import { buildCsp, createRateLimiter, securityHeaders } from "@/lib/security";
 
 describe("rate limiter", () => {
   it("blocks after the limit and resets after the window", () => {
@@ -15,11 +15,16 @@ describe("rate limiter", () => {
 });
 
 describe("security headers", () => {
-  it("includes CSP, HSTS and frame protection; no unsafe-eval in production", () => {
-    const headers = Object.fromEntries(securityHeaders(false).map((h) => [h.key, h.value]));
-    expect(headers["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
-    expect(headers["Content-Security-Policy"]).not.toContain("unsafe-eval");
+  it("includes HSTS and frame protection", () => {
+    const headers = Object.fromEntries(securityHeaders().map((h) => [h.key, h.value]));
     expect(headers["Strict-Transport-Security"]).toContain("max-age=");
     expect(headers["X-Frame-Options"]).toBe("DENY");
+  });
+
+  it("builds a nonce CSP without unsafe-inline scripts or eval in production", () => {
+    const csp = buildCsp("abc", false);
+    const scriptSrc = csp.split("; ").find((d) => d.startsWith("script-src")) ?? "";
+    expect(scriptSrc).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");
+    expect(csp).toContain("frame-ancestors 'none'");
   });
 });
