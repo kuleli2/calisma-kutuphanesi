@@ -1,0 +1,114 @@
+/* İZ SÜRÜCÜLER – Görsel dil: docs/05_VISUAL_DESIGN_GUIDE.md */
+@import url("https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Nunito+Sans:wght@400;700&display=swap");
+
+:root {
+  --gece: #14213D; --murekkep: #0B1426; --fener: #FCA311; --kagit: #F4EDE1;
+  --ip: #D64545; --yesil: #3BB273; --sis: #8D99AE; --metin: #EAF0F7; --kagit-metin: #1E2433;
+  --fs: 17px;
+  color-scheme: dark;
+}
+:root[data-font="buyuk"] { --fs: 19px; }
+:root[data-font="cokbuyuk"] { --fs: 22px; }
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; }
+body {
+  background: radial-gradient(ellipse at top, #1d2f55 0%, var(--gece) 55%, var(--murekkep) 100%) fixed;
+  color: var(--metin); font: var(--fs)/1.5 "Nunito Sans", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3 { font-family: Bitter, Georgia, serif; line-height: 1.2; margin: .2em 0 .5em; }
+h1 { font-size: 1.6em; } h2 { font-size: 1.25em; } h3 { font-size: 1.05em; }
+code { background: #0003; padding: 0 .3em; border-radius: 4px; }
+
+.shell { min-height: 100dvh; display: flex; flex-direction: column; }
+.content { flex: 1; padding-bottom: 84px; }
+.page { max-width: 560px; margin: 0 auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+.center { min-height: 100dvh; display: grid; place-content: center; text-align: center; gap: 12px; padding: 24px; }
+.center-text { text-align: center; }
+.row { display: flex; align-items: center; gap: 10px; }
+.wrap { flex-wrap: wrap; }
+.push { margin-left: auto; }
+.list { display: flex; flex-direction: column; gap: 10px; }
+.muted { color: var(--sis); } .small { font-size: .85em; }
+.paper .muted { color: #5d6678; }
+
+.card { background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: 16px; padding: 16px; }
+.paper { background: var(--kagit); color: var(--kagit-metin); border: none; box-shadow: 0 6px 18px #0006; }
+.story { white-space: pre-line; font-size: 1.05em; }
+
+label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+input {
+  font: inherit; padding: 12px 14px; border-radius: 10px; border: 2px solid #c9c0b0;
+  background: #fff; color: var(--kagit-metin); min-height: 48px;
+}
+input:focus { outline: none; border-color: var(--fener); }
+fieldset { border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+legend { font-weight: 700; margin-bottom: 6px; }
+form.card { display: flex; flex-direction: column; gap: 14px; }
+
+button { font: inherit; cursor: pointer; border: none; border-radius: 12px; min-height: 48px; padding: 10px 16px; }
+button:disabled { opacity: .45; cursor: default; }
+.primary { background: var(--fener); color: var(--murekkep); font-weight: 700; }
+.primary.big { font-size: 1.15em; min-height: 60px; }
+.secondary { background: transparent; color: inherit; border: 2px solid currentColor; }
+.paper .secondary { color: var(--kagit-metin); }
+.link { background: none; color: var(--fener); text-decoration: underline; min-height: 40px; }
+.paper .link { color: #a35f00; }
+
+.seg { display: flex; background: #0002; border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { flex: 1; background: transparent; color: inherit; min-height: 42px; }
+.seg button.on { background: var(--gece); color: var(--metin); }
+:not(.paper) > .seg button.on { background: var(--fener); color: var(--murekkep); }
+
+.option {
+  display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+  background: var(--kagit); color: var(--kagit-metin); padding: 14px; border: 3px solid transparent;
+}
+.option.on { border-color: var(--fener); box-shadow: 0 0 0 3px #fca31144; }
+.opt-icon { font-size: 1.5em; width: 1.6em; text-align: center; flex-shrink: 0; }
+.chip { background: #ffffff14; color: inherit; min-width: 52px; }
+.chip.big { font-size: 1.5em; }
+.chip.on { outline: 3px solid var(--fener); }
+.swatch { width: 48px; height: 48px; border-radius: 50%; padding: 0; }
+.swatch.on { outline: 3px solid var(--fener); outline-offset: 3px; }
+
+.avatar { display: inline-grid; place-items: center; border-radius: 50%; flex-shrink: 0; border: 2px solid #fff6; }
+.avatar-preview { display: flex; justify-content: center; }
+
+.auth { max-width: 440px; margin: 0 auto; padding: 32px 16px; display: flex; flex-direction: column; gap: 18px; }
+.brand { text-align: center; }
+.brand h1 { letter-spacing: .08em; margin-top: 10px; }
+.slogan { color: var(--fener); margin: 0; }
+.ok { color: #1f7a4a; font-weight: 700; } .err { color: var(--ip); font-weight: 700; }
+:not(.paper) > .err { color: #ff8a8a; }
+
+.hq-head { display: flex; align-items: center; gap: 12px; }
+.hq-head .row .avatar + .avatar { margin-left: -14px; }
+.badge { text-align: center; font-weight: 700; padding: 14px; border-radius: 999px; font-size: 1.1em; letter-spacing: .04em; }
+.badge.mine { background: var(--fener); color: var(--murekkep); animation: nabiz 2s infinite; }
+.badge.wait { background: #ffffff14; color: var(--sis); }
+.badge.done { background: var(--yesil); color: #fff; }
+progress { width: 100%; height: 10px; accent-color: var(--fener); }
+.code { font: 700 2em/1.2 ui-monospace, monospace; letter-spacing: .15em; margin: .3em 0; }
+
+.confirm { position: sticky; bottom: 92px; background: var(--murekkep); border-color: var(--fener); }
+.confirm .row button { flex: 1; }
+
+.evidence .tag { font-size: .8em; font-weight: 700; background: #0001; padding: 2px 8px; border-radius: 6px; }
+.timeline { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+details summary { cursor: pointer; }
+
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around;
+  background: var(--murekkep); border-top: 1px solid #ffffff1a; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+}
+.tab { position: relative; background: none; color: var(--sis); display: flex; flex-direction: column; align-items: center;
+  gap: 2px; font-size: .72em; min-height: 56px; padding: 4px 6px; flex: 1; }
+.tab span { font-size: 1.5em; }
+.tab.on { color: var(--fener); }
+.dot { position: absolute; top: 6px; right: calc(50% - 18px); width: 10px; height: 10px; border-radius: 50%; background: var(--fener); }
+
+.pulse { animation: nabiz 2s infinite; }
+@keyframes nabiz { 50% { opacity: .65; } }
+@media (prefers-reduced-motion: reduce) { .pulse, .badge.mine { animation: none; } }

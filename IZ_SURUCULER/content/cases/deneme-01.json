@@ -1,0 +1,77 @@
+{
+  "id": "deneme-01",
+  "title": "Kayıp Anahtar (Deneme Vakası)",
+  "city": "İstanbul",
+  "briefing": "Karargâhın arşiv dolabının anahtarı kayboldu. Bu kısa vaka, sıra sistemini denemek için hazırlandı.",
+  "total_turns": 3,
+  "truth": {
+    "culprit": "kedi_pamuk",
+    "motive": "Anahtarlıktaki parlak püskül ilgisini çekti.",
+    "method": "Masadan düşürüp koltuğun altına itti.",
+    "solution_summary": "Anahtarı karargâhın kedisi Pamuk koltuğun altına itti."
+  },
+  "start": "n1",
+  "evidence": {
+    "ev_tuy": { "type": "fiziksel", "title": "Beyaz tüyler",
+      "visible_description": "Masanın kenarında birkaç beyaz tüy var.",
+      "true_meaning": "Pamuk masaya çıkmış.", "key": true },
+    "ev_cizik": { "type": "fiziksel", "title": "Halıdaki çizikler",
+      "visible_description": "Koltuğa doğru giden ince çizikler.",
+      "true_meaning": "Anahtar sürüklenmiş.", "key": true },
+    "ev_kayit": { "type": "dijital", "title": "Kapı kamerası kaydı",
+      "visible_description": "Gece boyunca kapıdan kimse girip çıkmamış.",
+      "true_meaning": "Hırsız dışarıdan gelmedi.", "key": false }
+  },
+  "nodes": {
+    "n1": {
+      "text": "Sabah karargâha geldiğinizde arşiv dolabı kilitli. Anahtar her zamanki yerinde, masanın üstünde değil.",
+      "options": [
+        { "id": "n1_a", "type": "incele", "label": "Masayı yakından incele",
+          "effects": { "add_evidence": ["ev_tuy"], "clock": 10 },
+          "result": "Masanın kenarında beyaz tüyler buldun.", "next": "n2" },
+        { "id": "n1_b", "type": "arastir", "label": "Kapı kamerasının kaydına bak",
+          "effects": { "add_evidence": ["ev_kayit"], "flags_add": ["kamera_izlendi"], "clock": 20 },
+          "result": "Gece kimse girip çıkmamış. Demek ki anahtar içeride.", "next": "n2" },
+        { "id": "n1_c", "type": "sorgula", "label": "Komşu ofisteki bekçiye sor",
+          "effects": { "clock": 15 },
+          "result": "Bekçi bir şey görmemiş ama 'Kediniz bütün gece miyavladı' dedi.", "next": "n2" }
+      ]
+    },
+    "n2": {
+      "text": "Karargâhın kedisi Pamuk koltuğun üstünde uyuyor. Oda sessiz.",
+      "options": [
+        { "id": "n2_a", "type": "incele", "label": "Halıyı incele",
+          "effects": { "add_evidence": ["ev_cizik"], "clock": 10 },
+          "result": "Halıda koltuğa doğru ince çizikler var.", "next": "n3" },
+        { "id": "n2_b", "type": "gozle", "label": "Pamuk'u bir süre izle",
+          "effects": { "flags_add": ["pamuk_izlendi"], "clock": 30 },
+          "result": "Pamuk uyanıp koltuğun altına pati uzattı.", "next": "n3" },
+        { "id": "n2_c", "type": "arastir", "label": "Kamerayı şimdi izle",
+          "requires": { "not_flag": "kamera_izlendi" },
+          "effects": { "add_evidence": ["ev_kayit"], "flags_add": ["kamera_izlendi"], "clock": 20 },
+          "result": "Gece kimse girip çıkmamış.", "next": "n3" },
+        { "id": "n2_d", "type": "git", "label": "Mutfağa bak",
+          "effects": { "clock": 10 },
+          "result": "Mutfakta Pamuk'un boş mama kabı var, başka bir şey yok.", "next": "n3" }
+      ]
+    },
+    "n3": {
+      "text": "Artık nereye bakmanız gerektiğini hissediyorsunuz.",
+      "options": [
+        { "id": "n3_a", "type": "incele", "label": "Koltuğun altına bak",
+          "effects": { "add_evidence": ["ev_cizik"] },
+          "result": "Anahtar koltuğun altında, püskülü biraz ıslak!", "next": "son" },
+        { "id": "n3_b", "type": "incele", "label": "Dolabın kilidini incele",
+          "effects": {},
+          "result": "Kilit sağlam. Kimse zorlamamış.", "next": "son" },
+        { "id": "n3_c", "type": "sorgula", "label": "Ortağına 'Sence kim?' diye not bırak",
+          "effects": {},
+          "result": "Notunu bıraktın. Teori zamanı!", "next": "son" }
+      ]
+    },
+    "son": {
+      "end": true,
+      "text": "Deneme vakası bitti. Teori aşaması AŞAMA 2–3'te eklenecek."
+    }
+  }
+}

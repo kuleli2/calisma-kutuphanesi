@@ -1,0 +1,15 @@
+{
+  "name": "iz-suruculer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:db": "node supabase/tests/kabul-testleri.mjs",
+    "vaka": "node tools/case-to-sql.mjs",
+    "dev": "npm --prefix app run dev",
+    "build": "npm --prefix app run build",
+    "yedek": "node tools/backup.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0"
+  }
+}
