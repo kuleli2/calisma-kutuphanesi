@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "gelisim-dunyasi", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "Gelişim Dünyası/proje/nextjs_space"], "port": 3000 }
+    { "name": "gelisim-dunyasi", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "Gelişim Dünyası/proje/nextjs_space"], "port": 3000 },
+    { "name": "iz-suruculer", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev", "--prefix", "IZ_SURUCULER/app"], "port": 5173, "autoPort": false }
   ]
 }
