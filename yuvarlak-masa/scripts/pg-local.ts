@@ -5,11 +5,35 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import pg from "pg";
 
-const run = promisify(execFile);
+const execFileAsync = promisify(execFile);
+
+/**
+ * PostgreSQL refuses to run as root (e.g. in Claude Code cloud containers).
+ * When root on Linux, run its binaries as an unprivileged user (PG_RUN_AS, default "nobody").
+ */
+const runAsUser =
+  process.platform === "linux" && process.getuid?.() === 0
+    ? process.env.PG_RUN_AS || "nobody"
+    : null;
+
+function wrap(cmd: string, args: string[]): [string, string[]] {
+  return runAsUser ? ["runuser", ["-u", runAsUser, "--", cmd, ...args]] : [cmd, args];
+}
+
+function run(cmd: string, args: string[], opts?: Parameters<typeof execFileAsync>[2]) {
+  const [c, a] = wrap(cmd, args);
+  return execFileAsync(c, a, opts);
+}
+
+/** Gives the unprivileged user ownership of the local data folder. */
+async function chownForRunAs(p: string): Promise<void> {
+  if (runAsUser) await execFileAsync("chown", ["-R", runAsUser, p]);
+}
 
 function runDetached(cmd: string, args: string[]): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { stdio: "ignore", windowsHide: true });
+    const [c, a] = wrap(cmd, args);
+    const child = spawn(c, a, { stdio: "ignore", windowsHide: true });
     child.on("error", reject);
     child.on("exit", (code) =>
       code === 0 ? resolve() : reject(new Error(`${path.basename(cmd)} çıkış kodu ${code}`)),
@@ -28,7 +52,7 @@ interface PgBinaries {
  */
 async function toSafePath(p: string): Promise<string> {
   if (process.platform !== "win32" || /^[\x20-\x7e]*$/.test(p)) return p;
-  const { stdout } = await run("cmd.exe", [`/d /c for %I in ("${p}") do @echo %~sI`], {
+  const { stdout } = await execFileAsync("cmd.exe", [`/d /c for %I in ("${p}") do @echo %~sI`], {
     windowsVerbatimArguments: true,
   });
   const short = stdout.trim();
@@ -97,6 +121,7 @@ export async function startServer(cfg: LocalPgConfig): Promise<void> {
   if (!existsSync(path.join(cfg.dataDir, "PG_VERSION"))) {
     const pwFile = `${dataDir}.pw`;
     writeFileSync(pwFile, cfg.password);
+    await chownForRunAs(path.dirname(dataDir));
     try {
       await run(initdb, [
         "-D",
