@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { KnightIcon } from "@/components/knight-icon";
-import { DEMO_TABLE, KNIGHTS, MORDRED, type SeatStatus } from "@/modules/core";
+import { KNIGHTS, MORDRED, TABLE_STATE } from "@/modules/core";
 
 /** Desktop seat positions (px, 640×640) and disk→seat line, from tasarim/masaustu-masa.html. */
 const DESKTOP: Record<
@@ -29,7 +29,7 @@ const ARC: Record<string, { left: number; top: number }> = {
   tristan: { left: 293, top: 153 },
 };
 
-const seats: Record<string, SeatStatus> = DEMO_TABLE.seats;
+const seats = TABLE_STATE.seats;
 
 function DecisionButton({ pending }: { pending: number }) {
   return (

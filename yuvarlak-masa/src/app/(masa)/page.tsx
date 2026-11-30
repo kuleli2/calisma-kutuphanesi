@@ -2,7 +2,6 @@ import Link from "next/link";
 import { DesktopTable, PhoneTable } from "@/components/round-table";
 import { getDb } from "@/lib/db";
 import { countPendingApprovals } from "@/modules/approvals";
-import { DEMO_TABLE } from "@/modules/core";
 
 export const dynamic = "force-dynamic";
 
@@ -12,39 +11,20 @@ const weekday = () =>
   );
 
 export default async function HomePage() {
-  // Real count from the approvals table; the table/motion content is DEMO.
+  // Real count from the approvals table. No motion yet: knights start working in Sprint 3.
   const pending = await countPendingApprovals(getDb());
-  const { motion, recent } = DEMO_TABLE;
 
   return (
     <>
       <div className="home-desktop">
         <DesktopTable pending={pending} />
         <section aria-label="Masadaki önerge" className="motion">
-          <span className="eyebrow">MASADA ŞU AN · ÖNERGE · ÖRNEK VERİ</span>
-          <h1 className="page-title">{motion.title}</h1>
+          <span className="eyebrow">MASADA ŞU AN</span>
+          <h1 className="page-title">Masada şu an önerge yok.</h1>
           <p style={{ margin: 0, fontSize: 16, lineHeight: 1.55, color: "var(--color-text-body)" }}>
-            {motion.summary}
+            Şövalyeler çalışmaya başlayınca getirdikleri önergeler burada görünecek; son söz yine
+            sende.
           </p>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button className="btn" type="button" disabled title="Tartışma ekranı Sprint 3'te">
-              Tartışmayı aç (yakında)
-            </button>
-            <button className="btn" type="button" disabled title="Sprint 3'te">
-              Masadan kaldır
-            </button>
-          </div>
-          <div className="recent">
-            <span className="eyebrow">MASADA SON KONUŞULANLAR</span>
-            <div className="recent-grid">
-              {recent.map((r) => (
-                <div key={r.knight + r.text} style={{ display: "contents" }}>
-                  <span style={{ color: "var(--color-text-secondary)" }}>{r.knight}</span>
-                  <span>{r.text}</span>
-                </div>
-              ))}
-            </div>
-          </div>
           <label className="composer">
             <input
               type="text"
@@ -65,9 +45,9 @@ export default async function HomePage() {
             {weekday()} · ÖRNEK VERİ
           </span>
           <h1 className="serif" style={{ margin: 0, fontSize: 36, lineHeight: 1.05 }}>
-            Masa toplandı.
+            Masa boş.
           </h1>
-          <p className="muted">Dört şövalye bir önergeyi tartıştı; son söz sende.</p>
+          <p className="muted">Şövalyeler yerinde; henüz önerge yok.</p>
         </div>
         <PhoneTable />
         <p
@@ -93,10 +73,10 @@ export default async function HomePage() {
           }}
         >
           <span className="eyebrow" style={{ fontSize: 11 }}>
-            MASADA ŞU AN · LANCELOT GETİRDİ
+            MASADA ŞU AN
           </span>
           <span className="serif" style={{ fontSize: 24, lineHeight: 1.15 }}>
-            3. bölümün açılışı kısalsın mı?
+            Önerge yok
           </span>
           <span
             style={{
@@ -113,7 +93,7 @@ export default async function HomePage() {
               className="btn btn-primary"
               style={{ minHeight: 40, fontSize: 14, fontWeight: 600 }}
             >
-              Karar ver
+              Onaylar
             </span>
           </span>
         </Link>

@@ -86,32 +86,14 @@ export interface SeatStatus {
 }
 
 /** DEMO table state (matches the approved reference screen). */
-export const DEMO_TABLE = {
-  isDemo: true as const,
-  seats: {
-    merlin: { text: "tartışmayı yönetiyor", debating: true },
-    kay: { text: "takvimi tutuyor", debating: false },
-    percival: { text: "masada · görüş verdi", debating: true },
-    lancelot: { text: "önergeyi getirdi", debating: true },
-    tristan: { text: "boşta", debating: false },
-    gawain: { text: "masada · görüş verdi", debating: true },
-    galahad: { text: "masada · şartı var", debating: true },
-    bedivere: { text: "sırada: Cuma", debating: false },
-  } satisfies Record<string, SeatStatus>,
-  motion: {
-    title: "3. bölümün açılışı iki paragraf kısalsın mı?",
-    summary:
-      "Lancelot getirdi. Dört şövalye görüş verdi, bir tur karşılıklı tartıştılar. Merlin uzlaşıyı ve açık kalan noktayı özetledi; son söz senin.",
-  },
-  recent: [
-    {
-      knight: "Merlin",
-      text: "Kurulun tam kitap değerlendirmesi ~1,40 USD tutar; Cuma'ya bırakmayı öneriyor.",
-    },
-    { knight: "Percival", text: "Haftalık rapora 5 video ekledi; 2'sinin transkriptini okudu." },
-    { knight: "Galahad", text: "Yeni bir fırsatı B'ye koydu: “Rakipler incelenmeden A vermem.”" },
-  ],
-};
+/**
+ * What the table shows right now. Empty until the knights start working (Sprint 3):
+ * every seat is idle ("boşta") and no motion is on the table. The earlier sample motion
+ * was removed at the user's request.
+ */
+export const TABLE_STATE: {
+  seats: Partial<Record<string, SeatStatus>>;
+} = { seats: {} };
 
 export interface KnightProfile {
   /** Symbol name shown under the title (from docs/PLAN.md). */

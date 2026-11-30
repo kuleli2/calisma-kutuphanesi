@@ -71,12 +71,14 @@ test("sign-in with TOTP opens the round table", async ({ page, isMobile }) => {
   await expect(
     page.getByRole("region", { name: "Yuvarlak masa" }).filter({ visible: true }),
   ).toBeVisible();
-  await expect(page.getByText("ÖRNEK VERİ").first()).toBeVisible();
+  // The sample motion was removed: the table is empty until the knights start working.
+  await expect(page.getByText(/kısalsın/)).toHaveCount(0);
   if (isMobile) {
-    await expect(page.getByRole("heading", { name: "Masa toplandı." })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Masa boş." })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Ana menü" })).toBeVisible();
   } else {
     await expect(page.getByRole("link", { name: "1 karar bekliyor" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Masada şu an önerge yok." })).toBeVisible();
     await expect(page.getByRole("link", { name: /Lancelot/ }).first()).toBeVisible();
   }
   await expectNoHorizontalScroll(page);

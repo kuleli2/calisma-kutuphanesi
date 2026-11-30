@@ -8,12 +8,12 @@ export {
 } from "./setup";
 export {
   DEMO_RECORDS,
-  DEMO_TABLE,
   findKnight,
   KNIGHT_PERMISSIONS,
   KNIGHT_PROFILES,
   KNIGHTS,
   MORDRED,
+  TABLE_STATE,
   type Knight,
   type KnightIcon,
   type KnightProfile,
