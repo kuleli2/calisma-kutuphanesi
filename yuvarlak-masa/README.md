@@ -56,6 +56,7 @@ Her komutu proje klasöründe, sırayla çalıştırın.
 | `pnpm worker`               | Arka plan işçisini (worker) başlatır; 5 dakikada bir sağlık logu |
 | `pnpm db:start` / `db:stop` | Yerel PostgreSQL'i başlatır / durdurur                           |
 | `pnpm db:migrate`           | Veritabanı sürüm geçişlerini (migration) uygular                 |
+| `pnpm setup:local`          | Yeni makinede tek komutla kurulum (env + veritabanı)             |
 | `pnpm user:create`          | Tek kullanıcı hesabını oluşturur (bir kez)                       |
 | `pnpm db:seed`              | Varsayılan departmanları ekler (tekrar çalıştırmak güvenli)      |
 | `pnpm db:generate`          | Şema değişince yeni migration dosyası üretir                     |
@@ -84,3 +85,15 @@ scripts          veritabanı, migration, seed, yedekleme betikleri
 drizzle          migration dosyaları
 docs             plan, tasarım, sprint ve sürüm raporları
 ```
+
+## Bulut oturumu (Claude Code on the web)
+
+Bilgisayar kapalıyken telefondan (Claude uygulaması → Code) ya da claude.ai/code'dan çalışmak için oturum GitHub'daki `kuleli2/calisma-kutuphanesi` deposunda açılır. Proje bu deponun `yuvarlak-masa/` klasöründedir. Yeni bir makinede tek komutla kurulum:
+
+```
+cd yuvarlak-masa
+pnpm install
+pnpm setup:local
+```
+
+`.env.local` yoksa rastgele gizli anahtarla oluşturulur; veritabanı başlatılır, tablolar ve departmanlar eklenir. Bulut makinesinin veritabanı boştur; bilgisayardaki `.data/` oraya taşınmaz.

@@ -21,7 +21,8 @@
     "test:e2e": "playwright test",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "user:create": "tsx scripts/create-user.ts",
-    "secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\""
+    "secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('base64url'))\"",
+    "setup:local": "tsx scripts/setup.ts"
   },
   "dependencies": {
     "better-auth": "^1.7.29",
