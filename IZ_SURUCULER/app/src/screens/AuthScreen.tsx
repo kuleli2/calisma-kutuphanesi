@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
-import { trError } from "../lib/util";
+import { setPendingCode, trError } from "../lib/util";
 
 type Mode = "giris" | "kayit" | "unuttum";
 
@@ -82,7 +82,47 @@ export default function AuthScreen() {
         {mode === "giris" && <button type="button" className="link" onClick={() => { setMode("unuttum"); setMsg(null); }}>Şifremi unuttum</button>}
         {mode === "unuttum" && <button type="button" className="link" onClick={() => { setMode("giris"); setMsg(null); }}>← Girişe dön</button>}
       </form>
-      <p className="muted small">Yalnızca e-posta adresin saklanır. Ad, yaş veya telefon istenmez.</p>
+      <InviteCodeLogin />
+      <p className="muted small">Yalnızca e-posta adresin saklanır. Ad, yaş veya telefon istenmez.
+        Davet koduyla girende e-posta da istenmez.</p>
     </div>
+  );
+}
+
+// E-posta ve şifre olmadan, yalnızca ortağın verdiği davet koduyla giriş.
+// Bu cihaza özel bir hesap açılır (Supabase anonim giriş).
+function InviteCodeLogin() {
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setErr(null); setBusy(true);
+    try {
+      const { data: kind, error } = await supabase.rpc("invite_code_kind", { p_code: code });
+      if (error) throw error;
+      if (kind !== "yeni" && kind !== "geri") throw new Error("KOD_GECERSIZ");
+      setPendingCode({ code: code.trim().toUpperCase(), kind });
+      const { error: e2 } = await supabase.auth.signInAnonymously();
+      if (e2) { setPendingCode(null); throw e2; }
+      // Giriş tamamlanınca uygulama kodu kendisi kullanır (App.tsx).
+    } catch (e) {
+      setErr(trError(e));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="card paper" onSubmit={submit}>
+      <h2>🔑 Davet kodum var</h2>
+      <p className="muted small">Ortağın sana bir kod verdiyse buraya yaz. E-posta ve şifre gerekmez.</p>
+      <label>Davet kodu
+        <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={10}
+          autoCapitalize="characters" autoComplete="off" placeholder="10 karakter" />
+      </label>
+      {err && <p className="err" role="alert">{err}</p>}
+      <button className="primary" disabled={busy || code.trim().length !== 10}>{busy ? "Bekle…" : "Kodla gir"}</button>
+    </form>
   );
 }

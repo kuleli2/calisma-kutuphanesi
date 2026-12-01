@@ -43,3 +43,23 @@ Veritabanı boyutu: birkaç yüz KB (sınır 500 MB). Yayın: henüz yok.
 
 ## Senin yapman gerekenler
 `KURULUM.md` → Adım 1–7. Sonra bana: (1) `npm run test:db` sonucu, (2) iki pencerede deneme oyununun tamamlanıp tamamlanmadığı, (3) şifre sıfırlama e-postasının gelip gelmediği.
+
+---
+
+## Ek: Davet koduyla giriş (1 Aralık 2026)
+
+**Yapılanlar:** İkinci oyuncu e-posta/şifre olmadan, yalnızca davet koduyla girer. Giriş ekranına "Davet kodum var" kutusu eklendi. Cihaz değişirse baba Ayarlar'dan yeniden bağlanma kodu üretir. Yeni veritabanı dosyası: `supabase/migrations/20261201000001_davet_koduyla_giris.sql`.
+
+**Otomatik testler: 43/43 geçti** (14 yeni):
+
+| Ölçüt | Sonuç |
+|---|---|
+| Giriş yapmamış kullanıcı yalnızca kodun geçerli olup olmadığını öğrenebiliyor, ekip bilgisi göremiyor | ✅ |
+| E-postasız hesap ekip kuramıyor, davet koduyla katılabiliyor ve oynayabiliyor | ✅ |
+| Yeniden bağlanma kodunu yalnızca e-postalı üye, yalnızca e-postasız ortak için üretebiliyor | ✅ |
+| Yeni cihazda karakter, sıra, seçenekler ve geçmiş geri geliyor; eski cihaz erişimi kapanıyor | ✅ |
+| Yeniden bağlanma kodu tek kullanımlık | ✅ |
+
+**Arayüz:** Tür denetimi ve derleme hatasız; giriş ekranı 390 px genişlikte kontrol edildi.
+
+**Senin yapman gereken:** Supabase'de ikinci SQL dosyasını çalıştırmak ve "Allow anonymous sign-ins" ayarını açmak (KURULUM.md, Adım 4 ve 6e).

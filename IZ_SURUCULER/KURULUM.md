@@ -35,7 +35,7 @@ Bu rehber, oyunu kendi bilgisayarında çalıştırıp iki hesapla denemen için
    ```powershell
    npm run test:db
    ```
-   Sonunda `Sonuç: 29 geçti, 0 kaldı` görmelisin. Bu testler internet veya Supabase gerektirmez.
+   Sonunda `Sonuç: 43 geçti, 0 kaldı` görmelisin. Bu testler internet veya Supabase gerektirmez.
 
 ## Adım 3 – Supabase projesi aç
 
@@ -52,8 +52,9 @@ Bu rehber, oyunu kendi bilgisayarında çalıştırıp iki hesapla denemen için
 1. Sol menüde **SQL Editor** → **New query**.
 2. Bilgisayarında `supabase\migrations\20261129000001_temel_altyapi.sql` dosyasını **Not Defteri** ile aç → tümünü seç (Ctrl+A) → kopyala → SQL Editor'e yapıştır → **Run**.
    "Success. No rows returned" görmelisin.
-3. Yeni bir sorgu aç. Bu kez `supabase\seed\deneme-01.sql` dosyasının içeriğini yapıştır → **Run**. (Bu, 3 turluk deneme vakasını yükler.)
-4. Kontrol: Sol menü **Table Editor** → `cases_public` tablosunda "Kayıp Anahtar (Deneme Vakası)" satırı görünmeli.
+3. Yeni bir sorgu aç. Aynı şekilde `supabase\migrations\20261201000001_davet_koduyla_giris.sql` dosyasını yapıştır → **Run**. (Bu, davet koduyla e-postasız girişi ekler.)
+4. Yeni bir sorgu aç. Bu kez `supabase\seed\deneme-01.sql` dosyasının içeriğini yapıştır → **Run**. (Bu, 3 turluk deneme vakasını yükler.)
+5. Kontrol: Sol menü **Table Editor** → `cases_public` tablosunda "Kayıp Anahtar (Deneme Vakası)" satırı görünmeli.
 
 ## Adım 5 – Uygulamayı Supabase'e bağla
 
@@ -70,7 +71,7 @@ Bu rehber, oyunu kendi bilgisayarında çalıştırıp iki hesapla denemen için
 
 ## Adım 6 – Şifre sıfırlama e-postası (Gmail ile, ücretsiz)
 
-Supabase'in hazır e-posta servisi yalnızca deneme amaçlı: saatte çok az e-posta gönderir ve sadece Supabase projesinin ekip üyelerine ulaşır. Oğlunun e-postasına da şifre sıfırlama gitmesi için kendi Gmail hesabını bağlayacağız.
+Supabase'in hazır e-posta servisi yalnızca deneme amaçlı: saatte çok az e-posta gönderir ve sadece Supabase projesinin ekip üyelerine ulaşır. Hesap onayı ve şifre sıfırlama e-postalarının sorunsuz gelmesi için kendi Gmail hesabını bağlayacağız. (Oğlun davet koduyla gireceği için ona e-posta gitmesi gerekmez.)
 
 **6a – Gmail uygulama şifresi al**
 1. Google hesabında **2 Adımlı Doğrulama** açık olmalı: https://myaccount.google.com/security
@@ -97,7 +98,11 @@ Supabase'in hazır e-posta servisi yalnızca deneme amaçlı: saatte çok az e-p
 3. **Redirect URLs** → Add URL: `http://localhost:5173`
    (AŞAMA 2'de oyunu internete koyunca buraya `https://iz-suruculer.pages.dev` da eklenecek.)
 
-> İpucu: Oğlunun hesabı için ayrı e-posta gerekmiyorsa Gmail'in "artı" özelliğini kullanabilirsin: `adresin+omer@gmail.com` adresine giden e-postalar senin kutuna gelir, ama Supabase bunu ayrı bir hesap sayar.
+**6e – Davet koduyla girişi aç (oğlun için, e-postasız)**
+1. **Authentication** → **Sign In / Providers** (bazı ekranlarda **Providers**).
+2. **Allow anonymous sign-ins** anahtarını **aç** → **Save**.
+
+Böylece oğlun e-posta ve şifre girmeden, yalnızca senin verdiğin davet koduyla girer. Hesabı kendi cihazında saklanır. Cihazı değişirse ya da tarayıcı verileri silinirse: sen **Ayarlar → Yeniden bağlanma kodu üret**'e dokunursun, o da yeni cihazda kodu "Davet kodum var" kutusuna yazar. Dedektifi ve oyunu aynen geri gelir.
 
 ## Adım 7 – Oyunu çalıştır ve dene
 
@@ -109,10 +114,10 @@ Ekranda `Local: http://localhost:5173` yazacak. Tarayıcıda bu adresi aç.
 
 **İki oyunculu deneme (tek bilgisayarda):**
 1. Normal Chrome penceresi = Baba. **Gizli pencere** (Ctrl+Shift+N) = Oğul.
-2. Her pencerede ayrı e-posta ile hesap aç → e-postadaki onay bağlantısına tıkla → giriş yap.
-3. İkisi de dedektif karakterini oluştursun.
-4. Baba: **Yeni ekip kur** → davet kodunu kopyala.
-5. Oğul: **Davet koduyla katıl** → kodu yapıştır.
+2. Baba: e-posta ile hesap aç → e-postadaki onay bağlantısına tıkla → giriş yap → dedektifini oluştur.
+3. Baba: **Yeni ekip kur** → davet kodunu kopyala.
+4. Oğul (gizli pencere): giriş ekranının altındaki **Davet kodum var** kutusuna kodu yapıştır → **Kodla gir**.
+5. Oğul dedektifini oluşturur ve otomatik olarak ekibe katılır.
 6. Baba'nın ekranı birkaç saniye içinde Karargâh'a geçer → **Göreve hazırız** → **Karar ver**.
 7. Oğul'un ekranında **SIRA SENDE** belirmeli.
 
@@ -144,4 +149,6 @@ Durdurmak için PowerShell'de **Ctrl+C**.
 | Onay/sıfırlama e-postası gelmiyor | Spam klasörü; Adım 6b'deki bilgiler; Supabase → Authentication → Logs. |
 | "Çok fazla e-posta istendi" | Saatlik sınıra takıldın. Authentication → Rate Limits'ten "emails per hour" değerini artırabilirsin (özel SMTP bağlıysa). |
 | Ortağın katıldı ama ekran değişmiyor | "Şimdi kontrol et"e dokun ya da sayfayı yenile. |
+| "Davet koduyla giriş henüz açılmamış" | Adım 6e'deki **Allow anonymous sign-ins** ayarını aç. |
+| Oğlun telefon değiştirdi / giriş kayboldu | Baba: **Ayarlar → Yeniden bağlanma kodu üret**. Oğul yeni cihazda kodu **Davet kodum var** kutusuna yazar. |
 | Proje "Paused" | Supabase paneline gir → **Restore project**. Veriler kaybolmaz. |

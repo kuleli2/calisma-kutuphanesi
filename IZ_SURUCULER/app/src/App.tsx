@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { configMissing, supabase } from "./lib/supabase";
 import { useTeamData } from "./lib/useTeamData";
+import { getPendingCode, setPendingCode, trError } from "./lib/util";
 import AuthScreen from "./screens/AuthScreen";
 import ResetPasswordScreen from "./screens/ResetPasswordScreen";
 import CharacterScreen from "./screens/CharacterScreen";
@@ -31,18 +32,35 @@ export default function App() {
   if (session === undefined) return <Splash />;
   if (recovery) return <ResetPasswordScreen onDone={() => setRecovery(false)} />;
   if (!session) return <AuthScreen />;
-  return <Game userId={session.user.id} />;
+  return <Game userId={session.user.id} isGuest={!!session.user.is_anonymous} />;
 }
 
-function Game({ userId }: { userId: string }) {
+function Game({ userId, isGuest }: { userId: string; isGuest: boolean }) {
   const data = useTeamData(userId);
   const [tab, setTab] = useState<Tab>("karargah");
   const [editProfile, setEditProfile] = useState(false);
+  const [pending, setPending] = useState(getPendingCode);
+  const [joinErr, setJoinErr] = useState<string | null>(null);
+
+  // Davet koduyla girildiyse: yeni cihaz kodu hemen, yeni üye kodu karakter oluşunca kullanılır.
+  const readyToJoin = !!pending && !data.loading && (pending.kind === "geri" || !!data.profile);
+  const joining = useRef(false);
+  useEffect(() => {
+    if (!readyToJoin || !pending || joining.current) return;
+    joining.current = true;  // aynı kod iki kez gönderilmesin
+    (async () => {
+      const { error } = data.team ? { error: null } : await supabase.rpc("join_team", { p_code: pending.code });
+      await data.reload();
+      setPendingCode(null); setPending(null);
+      if (error) setJoinErr(trError(error));
+    })();
+  }, [readyToJoin]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (data.loading) return <Splash />;
+  if (pending?.kind === "geri" || readyToJoin) return <Splash text="Ekibine bağlanıyorsun…" />;
   if (!data.profile || editProfile)
     return <CharacterScreen current={data.profile} onSaved={async () => { setEditProfile(false); await data.reload(); }} />;
-  if (!data.team || !data.partner) return <TeamScreen data={data} />;
+  if (!data.team || !data.partner) return <TeamScreen data={data} isGuest={isGuest} initialError={joinErr} />;
 
   const myTurn = data.game?.status === "active" && data.game.active_player === userId;
 
@@ -55,7 +73,7 @@ function Game({ userId }: { userId: string }) {
           : <Headquarters data={data} userId={userId} go={setTab} />)}
         {tab === "dosya" && <CaseFileScreen data={data} userId={userId} />}
         {tab === "gecmis" && <HistoryScreen data={data} userId={userId} />}
-        {tab === "ayarlar" && <SettingsScreen data={data} onEditProfile={() => setEditProfile(true)} />}
+        {tab === "ayarlar" && <SettingsScreen data={data} isGuest={isGuest} onEditProfile={() => setEditProfile(true)} />}
       </main>
       <nav className="tabbar" aria-label="Ana menü">
         <TabBtn t="karargah" cur={tab} set={setTab} icon="🏠" label="Karargâh" />
@@ -77,8 +95,8 @@ function TabBtn(p: { t: Tab; cur: Tab; set: (t: Tab) => void; icon: string; labe
   );
 }
 
-function Splash() {
-  return <div className="center"><img src="/icon.svg" alt="" width={96} className="pulse" /><p className="muted">Dosyalar açılıyor…</p></div>;
+function Splash({ text = "Dosyalar açılıyor…" }: { text?: string }) {
+  return <div className="center"><img src="/icon.svg" alt="" width={96} className="pulse" /><p className="muted">{text}</p></div>;
 }
 
 function SetupMissing() {

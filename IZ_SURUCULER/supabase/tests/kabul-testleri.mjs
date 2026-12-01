@@ -16,7 +16,7 @@ const db = new PGlite();
 await db.exec(`
   create role anon nologin; create role authenticated nologin;
   create schema auth;
-  create table auth.users (id uuid primary key, email text);
+  create table auth.users (id uuid primary key, email text, is_anonymous boolean not null default false);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
   grant usage on schema auth to authenticated, anon;
@@ -36,6 +36,11 @@ await db.query(`insert into auth.users values ($1,'baba@x'),($2,'ogul@x'),($3,'y
 
 async function as(uid, sql, params = []) {
   await db.exec(`reset role; select set_config('test.uid', '${uid}', false); set role authenticated;`);
+  try { return await db.query(sql, params); }
+  finally { await db.exec(`reset role;`); }
+}
+async function asAnon(sql, params = []) {
+  await db.exec(`reset role; select set_config('test.uid', '', false); set role anon;`);
   try { return await db.query(sql, params); }
   finally { await db.exec(`reset role;`); }
 }
@@ -132,6 +137,56 @@ const g3 = (await as(BABA, `select * from games where id = $1`, [gameId])).rows[
 check("3 turdan sonra vaka teori aşamasına geçti", g3.status === "theory" && g3.active_player === null);
 check("Teori aşamasında karar verilemiyor",
   await fails(OGUL, `select submit_decision($1, 4, 'n3_a', $2)`, [gameId, randomUUID()], "OYUN_AKTIF_DEGIL"));
+
+// --- Davet koduyla giriş (e-postasız ikinci oyuncu) ---
+console.log("\nDavet koduyla giriş\n");
+const ANNE = randomUUID(), COCUK = randomUUID(), YENI_CIHAZ = randomUUID(), MISAFIR = randomUUID();
+await db.query(`insert into auth.users (id, email) values ($1,'anne@x')`, [ANNE]);
+await db.query(`insert into auth.users (id, is_anonymous) values ($1,true),($2,true),($3,true)`, [COCUK, YENI_CIHAZ, MISAFIR]);
+
+check("E-postalı ortak için yeniden bağlanma kodu üretilemiyor",
+  await fails(BABA, `select new_reconnect_code()`, [], "ORTAK_EPOSTALI"));
+
+await as(ANNE, `select save_profile('Baykuş','arsiv','{}')`);
+const kod2 = (await as(ANNE, `select create_team('Gece Ekibi') as c`)).rows[0].c;
+check("Giriş yapmamış kullanıcı kodun geçerli olduğunu görebiliyor",
+  (await asAnon(`select invite_code_kind($1) as k`, [kod2])).rows[0].k === "yeni");
+check("Yanlış kod giriş ekranında geçersiz görünüyor",
+  (await asAnon(`select invite_code_kind('YANLIS0000') as k`)).rows[0].k === null);
+check("Giriş yapmamış kullanıcı ekip tablosunu okuyamıyor",
+  await asAnon(`select * from teams`).then(() => false, () => true));
+
+await as(COCUK, `select save_profile('Tilki','gozlem','{}')`);
+check("E-postasız hesap ekip kuramıyor",
+  await fails(COCUK, `select create_team('Benim')`, [], "MISAFIR_EKIP_KURAMAZ"));
+await as(COCUK, `select join_team($1)`, [kod2]);
+check("E-postasız hesap davet koduyla ekibe katıldı",
+  (await as(COCUK, `select * from team_members`)).rows.length === 2);
+
+const oyun2 = (await as(ANNE, `select start_case('deneme-01') as g`)).rows[0].g;
+await as(ANNE, `select submit_decision($1, 1, 'n1_b', $2)`, [oyun2, randomUUID()]);
+check("Sıra e-postasız oyuncuya geçti",
+  (await as(COCUK, `select active_player from games`)).rows[0].active_player === COCUK);
+
+check("E-postasız oyuncu yeniden bağlanma kodu üretemiyor",
+  await fails(COCUK, `select new_reconnect_code()`, [], "MISAFIR_KOD_URETEMEZ"));
+const geriKod = (await as(ANNE, `select new_reconnect_code() as c`)).rows[0].c;
+check("Yeniden bağlanma kodu 'geri' türünde görünüyor",
+  (await asAnon(`select invite_code_kind($1) as k`, [geriKod])).rows[0].k === "geri");
+
+await as(YENI_CIHAZ, `select join_team($1)`, [geriKod]);
+const yeniProfil = (await as(YENI_CIHAZ, `select * from profiles where id = $1`, [YENI_CIHAZ])).rows[0];
+check("Yeni cihazda karakter geri geldi", yeniProfil?.detective_name === "Tilki");
+check("Yeni cihazda sıra ve seçenekler korunuyor",
+  (await as(YENI_CIHAZ, `select active_player from games`)).rows[0].active_player === YENI_CIHAZ &&
+  (await as(YENI_CIHAZ, `select * from pending_options`)).rows.length === 1);
+check("Eski cihazdaki hesap artık ekibi göremiyor",
+  (await as(COCUK, `select * from games`)).rows.length === 0);
+check("Yeniden bağlanma kodu tek kullanımlık",
+  await fails(MISAFIR, `select join_team($1)`, [geriKod], "KOD_GECERSIZ"));
+await as(YENI_CIHAZ, `select submit_decision($1, 2, (select options->0->>'id' from pending_options), $2)`, [oyun2, randomUUID()]);
+check("Yeni cihazdan oyuna devam edilebiliyor",
+  (await as(ANNE, `select turn_no from games`)).rows[0].turn_no === 3);
 
 console.log(`\nSonuç: ${ok} geçti, ${bad} kaldı\n`);
 process.exit(bad ? 1 : 0);

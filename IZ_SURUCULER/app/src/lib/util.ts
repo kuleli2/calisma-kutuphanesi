@@ -13,6 +13,11 @@ const MESSAGES: Record<string, string> = {
   TUR_ZATEN_OYNANDI: "Bu tur zaten oynanmış. Ekran yenileniyor.",
   SECENEK_GECERSIZ: "Bu seçenek artık geçerli değil. Ekran yenileniyor.",
   OYUN_AKTIF_DEGIL: "Bu vakada şu an karar verilemiyor.",
+  MISAFIR_EKIP_KURAMAZ: "Davet koduyla giren dedektif ekip kuramaz; ekibe davet koduyla katılabilir.",
+  MISAFIR_KOD_URETEMEZ: "Bu kodu yalnızca ekibi e-postayla kuran oyuncu üretebilir.",
+  ORTAK_YOK: "Ekibinde henüz ortağın yok.",
+  ORTAK_EPOSTALI: "Ortağın e-postayla giriş yapıyor; yeni cihazda e-posta ve şifresiyle girebilir.",
+  "Anonymous sign-ins are disabled": "Davet koduyla giriş henüz açılmamış. Ekibi kuran oyuncu Supabase ayarını açmalı (KURULUM.md, Adım 6e).",
   "Invalid login credentials": "E-posta veya şifre hatalı.",
   "Email not confirmed": "E-posta adresin henüz onaylanmamış. Gelen kutunu kontrol et.",
   "User already registered": "Bu e-posta ile zaten bir hesap var.",
@@ -47,4 +52,14 @@ export function requestKey(gameId: string, turnNo: number, optionId: string): st
   let v = localStorage.getItem(k);
   if (!v) { v = crypto.randomUUID(); localStorage.setItem(k, v); }
   return v;
+}
+
+// Davet koduyla girişte kod, hesap açılmadan önce saklanır; giriş bitince kullanılır.
+export type PendingCode = { code: string; kind: "yeni" | "geri" };
+const PENDING = "iz:bekleyen-kod";
+export function getPendingCode(): PendingCode | null {
+  try { return JSON.parse(localStorage.getItem(PENDING) ?? "null"); } catch { return null; }
+}
+export function setPendingCode(v: PendingCode | null) {
+  if (v) localStorage.setItem(PENDING, JSON.stringify(v)); else localStorage.removeItem(PENDING);
 }

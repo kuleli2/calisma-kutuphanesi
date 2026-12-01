@@ -86,5 +86,10 @@ Supabase'in hazır e-posta servisi yalnızca deneme amaçlıdır: saatte çok az
 
 Bu bağlantı yapılınca e-posta metinleri Türkçeleştirilebilir. Kurulum: `KURULUM.md`, Adım 6.
 
-### Çocuk hesabı (K-19)
-Oğlun için yaş sorulmaz, ek kişisel bilgi alınmaz. Oğlunun hesabı, babanın kontrol ettiği bir e-posta adresiyle açılabilir (ör. babanın Gmail'inde `adiniz+omer@gmail.com` biçimi aynı kutuya düşer).
+### Çocuk hesabı (K-19) – güncellendi 1 Aralık 2026
+Oğlun için yaş sorulmaz, hiçbir kişisel bilgi alınmaz.
+
+✅ **O-7 (1 Aralık 2026): İkinci oyuncu yalnızca davet koduyla girer.** E-posta ve şifre yok. Supabase'in ücretsiz "anonim giriş" özelliğiyle cihaza özel bir hesap açılır.
+- E-postasız hesap ekip **kuramaz**, yalnızca katılır (ekip, e-postalı babanın hesabına bağlı kalır).
+- Cihaz değişirse/veri silinirse: baba **Ayarlar**'dan tek kullanımlık, 1 gün geçerli bir **yeniden bağlanma kodu** üretir. Oğul bu kodu aynı "Davet kodum var" kutusuna yazar; karakteri, ekibi ve oyun kayıtları yeni cihaza taşınır, eski cihazdaki giriş kapanır.
+- İstenirse e-postayla hesap açma yolu da açık kalır.
