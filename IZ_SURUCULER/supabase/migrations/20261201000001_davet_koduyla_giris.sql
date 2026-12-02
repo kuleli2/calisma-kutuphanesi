@@ -135,3 +135,6 @@ grant execute on function public.invite_code_kind(text) to anon, authenticated;
 grant execute on function public.new_reconnect_code() to authenticated;
 grant execute on function public.create_team(text), public.renew_invite_code(),
                           public.join_team(text) to authenticated;
+
+-- Supabase'in fonksiyon listesini hemen yenile (yoksa 'schema cache' hatası görülebilir).
+notify pgrst, 'reload schema';
