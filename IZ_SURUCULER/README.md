@@ -25,6 +25,7 @@
 | `docs/06_AI_NARRATIVE_ARCHITECTURE.md` | Yapay zekâ anlatıcı adaptörü, kurallar, JSON şeması, doğrulama. |
 | `docs/test-raporlari/` | Her aşamanın test raporu. |
 | `KURULUM.md` | Windows'ta adım adım kurulum ve deneme. |
+| `YAYIN.md` | Oyunu internete koyma (Cloudflare Pages, ücretsiz): telefondan her yerden erişim. |
 | `app/` | Oyunun arayüzü (React + TypeScript PWA). |
 | `supabase/migrations/` | Veritabanı tabloları, güvenlik kuralları, oyun fonksiyonları. |
 | `supabase/seed/` | Vakaların veritabanına yüklenecek SQL hâli (otomatik üretilir). |

@@ -96,7 +96,7 @@ Supabase'in hazır e-posta servisi yalnızca deneme amaçlı: saatte çok az e-p
 1. **Authentication** → **URL Configuration**.
 2. **Site URL:** `http://localhost:5173`
 3. **Redirect URLs** → Add URL: `http://localhost:5173`
-   (AŞAMA 2'de oyunu internete koyunca buraya `https://iz-suruculer.pages.dev` da eklenecek.)
+   (Oyunu internete koyunca buraya `https://iz-suruculer.pages.dev` da eklenecek: `YAYIN.md`, Adım 4.)
 
 **6e – Davet koduyla girişi aç (oğlun için, e-postasız)**
 1. **Authentication** → **Sign In / Providers** (bazı ekranlarda **Providers**).
@@ -121,7 +121,7 @@ Ekranda `Local: http://localhost:5173` yazacak. Tarayıcıda bu adresi aç.
 6. Baba'nın ekranı birkaç saniye içinde Karargâh'a geçer → **Göreve hazırız** → **Karar ver**.
 7. Oğul'un ekranında **SIRA SENDE** belirmeli.
 
-**Telefonda denemek:** Telefon ve bilgisayar aynı Wi-Fi'deyse, `npm run dev` çıktısındaki `Network: http://192.168.x.x:5173` adresini telefonda aç. (Gerçek internet adresi AŞAMA 2'de.)
+**Telefonda denemek:** Telefon ve bilgisayar aynı Wi-Fi'deyse, `npm run dev` çıktısındaki `Network: http://192.168.x.x:5173` adresini telefonda aç. (Her yerden açmak için oyunu internete koy: **`YAYIN.md`**.)
 
 Durdurmak için PowerShell'de **Ctrl+C**.
 
