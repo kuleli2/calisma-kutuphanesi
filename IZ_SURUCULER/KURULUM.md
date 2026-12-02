@@ -144,6 +144,7 @@ Durdurmak için PowerShell'de **Ctrl+C**.
 
 | Belirti | Çözüm |
 |---|---|
+| `npm.ps1 cannot be loaded because running scripts is disabled` | PowerShell'de bir kez çalıştır: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` → `E` (Evet). Ya da `npm` yerine `npm.cmd` yaz (ör. `npm.cmd run dev`). |
 | "Kurulum eksik" ekranı | `app\.env.local` yok ya da değerler yanlış. Dosya adının `.env.local.txt` olmadığından emin ol (Dosya Gezgini → Görünüm → Dosya uzantılarını göster). |
 | "E-posta veya şifre hatalı" | Hesap onay e-postasına tıklandı mı? |
 | Onay/sıfırlama e-postası gelmiyor | Spam klasörü; Adım 6b'deki bilgiler; Supabase → Authentication → Logs. |
