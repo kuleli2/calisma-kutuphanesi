@@ -96,7 +96,7 @@ Supabase'in hazır e-posta servisi yalnızca deneme amaçlı: saatte çok az e-p
 1. **Authentication** → **URL Configuration**.
 2. **Site URL:** `http://localhost:5173`
 3. **Redirect URLs** → Add URL: `http://localhost:5173`
-   (Oyunu internete koyunca buraya `https://iz-suruculer.pages.dev` da eklenecek: `YAYIN.md`, Adım 4.)
+   (Oyunu internete koyunca buraya Cloudflare adresi (`https://iz-suruculer.kuleliali2.workers.dev`) eklenecek: `YAYIN.md`, Adım 4.)
 
 **6e – Davet koduyla girişi aç (oğlun için, e-postasız)**
 1. **Authentication** → **Sign In / Providers** (bazı ekranlarda **Providers**).
