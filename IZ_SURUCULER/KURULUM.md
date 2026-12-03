@@ -54,8 +54,12 @@ Bu rehber, oyunu kendi bilgisayarında çalıştırıp iki hesapla denemen için
    "Success. No rows returned" görmelisin.
 3. Yeni bir sorgu aç. Aynı şekilde `supabase\migrations\20261201000001_davet_koduyla_giris.sql` dosyasını yapıştır → **Run**. (Bu, davet koduyla e-postasız girişi ekler.)
 4. Aynı şekilde `supabase\migrations\20261204000001_uzmanlik_ve_ekipman.sql` dosyasını yapıştır → **Run**. (Uzmanlık ve ekipman sistemi.)
-5. Yeni bir sorgu aç. Bu kez `supabase\seed\deneme-01.sql` dosyasının içeriğini yapıştır → **Run**. (Bu, 3 turluk deneme vakasını yükler.)
-6. Kontrol: Sol menü **Table Editor** → `cases_public` tablosunda "Kayıp Anahtar (Deneme Vakası)" satırı görünmeli.
+5. Aynı şekilde `supabase\migrations\20261205000001_paket_a.sql` dosyasını yapıştır → **Run**. (Çağrılar, şüpheliler/mekânlar/zaman çizelgesi, teori ve puan, Nuri Usta ipuçları, deneyim puanı.)
+6. Yeni bir sorgu aç. Bu kez `supabase\seed\deneme-01.sql` dosyasının içeriğini yapıştır → **Run**. (3 turluk deneme vakası.)
+7. Aynı şekilde `supabase\seed\gece-pusulasi.sql` → **Run**. (İlk gerçek vaka: Paris, 12 tur.)
+8. Kontrol: Sol menü **Table Editor** (Tablo Düzenleyici) → `cases_public` tablosunda "Gece Pusulası" ve "Kayıp Anahtar (Deneme Vakası)" satırları görünmeli.
+
+> Daha önce kurduysan: Yalnızca henüz çalıştırmadığın dosyaları sırayla çalıştır. Seed (vaka) dosyalarını tekrar çalıştırmak zararsızdır.
 
 ## Adım 5 – Uygulamayı Supabase'e bağla
 

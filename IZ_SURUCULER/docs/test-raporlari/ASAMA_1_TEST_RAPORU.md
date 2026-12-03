@@ -77,3 +77,20 @@ ekipman bulamaz · ortak sonucu görür, yabancı göremez · aynı inceleme tek
 hikâye yolu katmanı açar · tabloya doğrudan yazılamaz · açık vakada uzmanlık değişmez.
 
 **Senin yapman gereken:** Supabase SQL Editor'de `20261204000001_uzmanlik_ve_ekipman.sql`, ardından `supabase/seed/deneme-01.sql` çalıştırılacak.
+
+---
+
+## Ek: Paket A ve "Gece Pusulası" (3 Aralık 2026)
+
+**Yapılanlar:** Çağrı sistemi (7 tür; iki dedektif de "Davayı alıyoruz" deyince vaka başlar) · dosyada Şüpheliler, Mekânlar,
+Zaman çizelgesi bölümleri · Teori (Kim? Nasıl? Neden? + en çok 3 delil; biri önerir, ortağı onaylar) · 100 puanlık puanlama,
+derece ve üç farklı final sahnesi · Nuri Usta ipuçları (puandan düşer) · deneyim puanı ve seviye · ilk tam vaka **Gece Pusulası**
+(Paris, 12 tur, 4 şüpheli, 13 delil, beş uzmanlığın her birine gizli katman ve uzman seçeneği, Pusula parçası 1).
+
+Arayüz, veritabanı güncellenene kadar eski akışla çalışmaya devam eder (çağrı yerine "Göreve hazırız" düğmesi).
+
+**Otomatik testler: 96/96 geçti.** Gece Pusulası bir ekip tarafından 12 tur baştan sona oynanıyor: her turda 3 seçenek,
+uzman seçeneği yalnızca uzmana, hikâyeyle açılan katman, kusursuz teoriye 100 puan ve tam final.
+
+**Senin yapman gereken (bir kez, bilgisayarda):** Supabase SQL Editor'de sırayla
+`20261204000001_uzmanlik_ve_ekipman.sql`, `20261205000001_paket_a.sql`, `seed/deneme-01.sql`, `seed/gece-pusulasi.sql`.

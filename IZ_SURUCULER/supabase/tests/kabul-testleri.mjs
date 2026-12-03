@@ -294,5 +294,45 @@ check("Yabancı teori ve ipuçlarını göremiyor",
 check("Oyuncu DP'sini doğrudan değiştiremiyor",
   await fails(ALI, `update profiles set level = 10 where id = $1`, [ALI]));
 
+// --- Gece Pusulası: ilk tam vaka baştan sona ---
+console.log("\nGece Pusulası (Paris)\n");
+const gp = JSON.parse(readFileSync(join(root, "content", "cases", "gece-pusulasi.json"), "utf8"));
+check("Gece Pusulası doğrulayıcıdan geçiyor", validateCase(gp).length === 0);
+await db.exec(caseToSql(gp));
+const ZEY = randomUUID(), KER = randomUUID();
+await db.query(`insert into auth.users (id, email) values ($1,'zey@x'),($2,'ker@x')`, [ZEY, KER]);
+await as(ZEY, `select save_profile('Tilki','teknoloji','{}')`);
+await as(KER, `select save_profile('Kartal','arsiv','{}')`);
+const kod4 = (await as(ZEY, `select create_team('Paris Ekibi') as c`)).rows[0].c;
+await as(KER, `select join_team($1)`, [kod4]);
+check("Çağrı listesinde Gece Pusulası en üstte",
+  (await as(KER, `select id, call_type from cases_public order by sort_order, id limit 1`)).rows[0].call_type === "mektup");
+await as(ZEY, `select accept_case('gece-pusulasi')`);
+const gpOyun = (await as(KER, `select accept_case('gece-pusulasi') as r`)).rows[0].r.game;
+check("Dört şüpheli baştan dosyada",
+  (await as(KER, `select * from found_items where game_id = $1 and kind = 'supheli'`, [gpOyun])).rows.length === 4);
+const yol = [[ZEY,"t1_b"],[KER,"t2_b"],[ZEY,"t3_b"],[KER,"t4_b"],[ZEY,"t5_b"],[KER,"t6_a"],
+             [ZEY,"t7_c"],[KER,"t8_a"],[ZEY,"t9_b"],[KER,"t10_u"],[ZEY,"t11_a"],[KER,"t12_a"]];
+let gpHata = null, uzmanGordu = false;
+for (const [i, [u, opt]] of yol.entries()) {
+  const sec = (await as(u, `select options from pending_options where game_id = $1`, [gpOyun])).rows[0]?.options ?? [];
+  if (sec.length !== 3) { gpHata = `tur ${i + 1}: ${sec.length} seçenek`; break; }
+  if (opt === "t10_u") uzmanGordu = sec.some((o) => o.id === "t10_u" && o.specialty === "arsiv");
+  try { await as(u, `select submit_decision($1, $2, $3, $4)`, [gpOyun, i + 1, opt, randomUUID()]); }
+  catch (e) { gpHata = `tur ${i + 1}: ${e.message}`; break; }
+}
+check("12 tur boyunca her turda 3 seçenek ve hatasız ilerleme" + (gpHata ? ` (${gpHata})` : ""), gpHata === null);
+check("Arşiv uzmanı kendi uzman seçeneğini gördü", uzmanGordu);
+check("Vaka teori aşamasına geldi",
+  (await as(ZEY, `select status from games where id = $1`, [gpOyun])).rows[0].status === "theory");
+check("Teknoloji katmanı hikâyeyle (dolambaçlı yol) açıldı",
+  (await as(ZEY, `select * from inspections where game_id = $1 and evidence_id = 'ev_kasa_kayit' and method = 'hikaye'`, [gpOyun])).rows.length === 1);
+check("Pusula parçası (sekiz kollu yıldız) dosyada",
+  (await as(ZEY, `select * from found_evidence where game_id = $1 and evidence_id = 'ev_yildiz'`, [gpOyun])).rows.length === 1);
+await as(ZEY, `select propose_theory($1,'sp_helene','kopya','hak','["ev_cila","ev_kasa_kayit","ev_fatura"]')`, [gpOyun]);
+const gpSonuc = (await as(KER, `select confirm_theory($1) as r`, [gpOyun])).rows[0].r;
+check("Kusursuz teori 100 puan ve 'Usta İz Sürücü'", gpSonuc.puan === 100 && gpSonuc.derece === "Usta İz Sürücü");
+check("Tam final: astrolab bulundu", gpSonuc.final_turu === "tam" && gpSonuc.final.includes("Gece Pusulası"));
+
 console.log(`\nSonuç: ${ok} geçti, ${bad} kaldı\n`);
 process.exit(bad ? 1 : 0);
