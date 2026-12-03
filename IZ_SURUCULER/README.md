@@ -4,7 +4,7 @@
 
 İki oyuncunun farklı cihazlardan, farklı zamanlarda sırayla oynadığı, Türkçe, asenkron bir dedektiflik ve macera oyunu.
 
-> **Durum:** AŞAMA 1 – Temel Altyapı kodu tamamlandı (58/58 veritabanı testi geçti; ikinci oyuncu e-postasız, davet koduyla girer; uzmanlık + ekipman sistemi kuruldu). Supabase kuruldu; oyun yayında: https://iz-suruculer.kuleliali2.workers.dev (her `main` güncellemesinde Cloudflare kendiliğinden yeniden yayınlar). Başlamak için: **`KURULUM.md`**.
+> **Durum:** AŞAMA 1 – Temel Altyapı kodu tamamlandı (61/61 veritabanı testi geçti; ikinci oyuncu e-postasız, davet koduyla girer; uzmanlık + ekipman sistemi kuruldu). Supabase kuruldu; oyun yayında: https://iz-suruculer.kuleliali2.workers.dev (her `main` güncellemesinde Cloudflare kendiliğinden yeniden yayınlar). Başlamak için: **`KURULUM.md`**.
 >
 > Komutlar: `npm run test:db` (veritabanı testleri) · `npm run dev` (oyunu çalıştır) · `npm run vaka -- content/cases/<vaka>.json` (vaka doğrula + SQL üret) · `npm run yedek` (yedek al)
 

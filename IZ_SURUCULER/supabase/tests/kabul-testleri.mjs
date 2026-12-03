@@ -166,6 +166,13 @@ check("Açık vaka varken uzmanlık değiştirilemiyor",
 await as(BABA, `select save_profile('Kartal Gözü','analiz','{}')`);
 check("Açık vakada ad değiştirmek serbest",
   (await as(BABA, `select detective_name from profiles where id = $1`, [BABA])).rows[0].detective_name === "Kartal Gözü");
+check("Ekibi olmayan vaka kapatamıyor",
+  await fails(YABANCI, `select close_case()`, [], "EKIP_YOK"));
+await as(OGUL, `select close_case()`);
+check("Biten vaka kapatılınca yeni vaka başlatılabiliyor",
+  (await as(BABA, `select start_case('deneme-01') as g`)).rows[0].g !== gameId);
+check("Yeni vaka açıkken uzmanlık yine kilitli",
+  await fails(BABA, `select save_profile('Kartal Gözü','teknoloji','{}')`, [], "UZMANLIK_KILITLI"));
 
 // --- Davet koduyla giriş (e-postasız ikinci oyuncu) ---
 console.log("\nDavet koduyla giriş\n");

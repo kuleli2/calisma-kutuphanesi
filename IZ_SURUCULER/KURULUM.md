@@ -35,7 +35,7 @@ Bu rehber, oyunu kendi bilgisayarında çalıştırıp iki hesapla denemen için
    ```powershell
    npm run test:db
    ```
-   Sonunda `Sonuç: 58 geçti, 0 kaldı` görmelisin. Bu testler internet veya Supabase gerektirmez.
+   Sonunda `Sonuç: 61 geçti, 0 kaldı` görmelisin. Bu testler internet veya Supabase gerektirmez.
 
 ## Adım 3 – Supabase projesi aç
 

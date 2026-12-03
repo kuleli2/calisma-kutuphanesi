@@ -16,6 +16,7 @@ const MESSAGES: Record<string, string> = {
   UZMANLIK_KILITLI: "Açık bir vaka varken uzmanlık değiştirilemez. Adını ve görünümünü değiştirebilirsin.",
   ZATEN_INCELENDI: "Bu delil bu ekipmanla zaten incelendi; sonucu dosyada.",
   DELIL_BULUNMADI: "Bu delil henüz bulunmadı.",
+  KAPATILACAK_VAKA_YOK: "Kapatılacak, soruşturması bitmiş bir vaka yok.",
   EKIPMAN_HAKKI_BITTI: "Bu vakadaki ekipman hakkın bitti.",
   MISAFIR_EKIP_KURAMAZ: "Davet koduyla giren dedektif ekip kuramaz; ekibe davet koduyla katılabilir.",
   MISAFIR_KOD_URETEMEZ: "Bu kodu yalnızca ekibi e-postayla kuran oyuncu üretebilir.",

@@ -72,7 +72,7 @@ Veritabanı boyutu: birkaç yüz KB (sınır 500 MB). Yayın: henüz yok.
 Vaka doğrulayıcı artık her yolu beş uzmanlığın her biri için ayrı ayrı dener ve her gizli katman için dolambaçlı yol arar.
 Deneme vakasına bir analiz seçeneği ve iki gözlem katmanı eklendi.
 
-**Otomatik testler: 58/58 geçti** (15 yeni): uzman seçeneğini yalnızca o uzman görür · ekipman doğru katmanı bulur, başka
+**Otomatik testler: 61/61 geçti** (18 yeni): uzman seçeneğini yalnızca o uzman görür · ekipman doğru katmanı bulur, başka
 ekipman bulamaz · ortak sonucu görür, yabancı göremez · aynı inceleme tekrarlanamaz · hak sınırı · bulunmamış delil incelenemez ·
 hikâye yolu katmanı açar · tabloya doğrudan yazılamaz · açık vakada uzmanlık değişmez.
 

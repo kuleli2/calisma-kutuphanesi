@@ -338,6 +338,16 @@ returns integer language sql stable security definer set search_path = public as
   where g.id = p_game and is_game_member(p_game);
 $$;
 
+-- Teori aşaması gelene kadar: soruşturması biten vakayı kapat (yeni vaka açılabilsin).
+create or replace function public.close_case()
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if my_team_id() is null then raise exception 'EKIP_YOK'; end if;
+  update games set status = 'finished', active_player = null
+  where team_id = my_team_id() and status = 'theory';
+  if not found then raise exception 'KAPATILACAK_VAKA_YOK'; end if;
+end $$;
+
 -- Yeni cihaza taşınmada ekipman kayıtları da taşınsın.
 create or replace function public.join_team(p_code text)
 returns uuid language plpgsql security definer set search_path = public as $$
@@ -386,7 +396,7 @@ revoke all on function public._tool_name(text), public._cond_ok(jsonb, jsonb, te
   public._add_evidence(uuid, jsonb, text, int, uuid),
   public.use_equipment(uuid, text), public.equipment_left(uuid)
   from public, anon, authenticated;
-grant execute on function public.use_equipment(uuid, text), public.equipment_left(uuid),
+grant execute on function public.use_equipment(uuid, text), public.equipment_left(uuid), public.close_case(),
   public.save_profile(text, text, jsonb), public.start_case(text),
   public.submit_decision(uuid, integer, text, uuid), public.join_team(text)
   to authenticated;

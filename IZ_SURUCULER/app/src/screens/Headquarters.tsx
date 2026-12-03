@@ -47,7 +47,17 @@ export default function Headquarters({ data, userId, go }: { data: TeamData; use
               {myTurn ? "● SIRA SENDE" : `Sıra ${partner!.detective_name}'de`}
             </div>
           ) : (
-            <div className="badge done">Soruşturma tamamlandı – teori aşaması yakında</div>
+            <>
+              <div className="badge done">Soruşturma tamamlandı – teori aşaması yakında</div>
+              <p className="muted small center-text">Dosyadaki delilleri ekipmanınla incelemeyi unutma. Bitirince vakayı kapatıp yenisine geçebilirsiniz.</p>
+              <button className="secondary" disabled={busy} onClick={async () => {
+                if (!confirm("Vakayı kapatıp yeni vaka seçme ekranına geçilsin mi?")) return;
+                setBusy(true); setErr(null);
+                const { error } = await supabase.rpc("close_case");
+                setBusy(false);
+                if (error) setErr(trError(error)); else data.reload();
+              }}>Vakayı kapat</button>
+            </>
           )}
 
           <section className="card">
