@@ -120,3 +120,26 @@ details summary { cursor: pointer; }
 .layer { border-left: 4px solid var(--fener); background: #fca31114; padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
 .layer.none { border-left-color: #0003; background: #0000000a; }
 .tool-btn { width: 100%; margin-top: 6px; }
+
+/* Paket A: çağrılar, teori, dosya bölümleri */
+.xp { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+button.card { text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%; }
+.call-item { display: flex; gap: 12px; align-items: center; }
+.call-icon { font-size: 2em; }
+.accent { color: var(--fener); }
+.call-closed { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px; border-radius: 16px;
+  border: 2px dashed var(--fener); background: #ffffff0d; color: inherit; font: inherit; cursor: pointer; }
+.call-big { font-size: 3.5em; }
+.call-open { position: relative; padding: 20px; border-radius: 12px; background: #f6ecd6; color: #2b2118; line-height: 1.6; }
+.call-open.call-radyo, .call-open.call-telefon { background: #1d2b3a; color: #d8f3ff; font-family: ui-monospace, monospace; }
+.call-open.call-gazete { background: #eee; font-family: Georgia, serif; }
+.call-open.call-gorev { background: #e9e4d0; font-family: ui-monospace, monospace; }
+.call-head { font-weight: bold; letter-spacing: .05em; margin-top: 0; }
+.call-text { white-space: pre-line; }
+.call-from { text-align: right; font-style: italic; }
+.seal { position: absolute; right: 14px; bottom: -14px; width: 44px; height: 44px; border-radius: 50%; background: #9b1c1c;
+  color: #f6ecd6; display: grid; place-items: center; font-size: 1.4em; }
+.score { font-size: 2.4em; font-weight: bold; margin: 0; }
+.result-mini { display: flex; flex-direction: column; gap: 4px; }
+.file-tabs { flex-wrap: wrap; }
+.timeline .time { font-family: ui-monospace, monospace; color: var(--fener); }

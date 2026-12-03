@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase, type CasePublic, type Game, type Option, type Profile, type Team } from "./supabase";
+import { supabase, type Accept, type CasePublic, type Game, type Option, type Profile, type Team, type Theory } from "./supabase";
 
 export interface TeamData {
   loading: boolean;
@@ -10,6 +10,9 @@ export interface TeamData {
   caseInfo: CasePublic | null;
   options: Option[] | null;      // yalnızca sıra bendeyken dolu
   cases: CasePublic[];
+  accepts: Accept[];             // ekibin "davayı alıyoruz" onayları
+  theory: Theory | null;         // son oyunun teorisi
+  paketA: boolean;               // veritabanında Paket A kurulu mu?
   reload: () => Promise<void>;
 }
 
@@ -19,7 +22,7 @@ export interface TeamData {
 export function useTeamData(userId: string): TeamData {
   const [s, setS] = useState<Omit<TeamData, "reload">>({
     loading: true, profile: null, team: null, partner: null, game: null,
-    caseInfo: null, options: null, cases: [],
+    caseInfo: null, options: null, cases: [], accepts: [], theory: null, paketA: false,
   });
 
   const reload = useCallback(async () => {
@@ -45,7 +48,19 @@ export function useTeamData(userId: string): TeamData {
       }
     }
     const { data: cases } = await supabase.from("cases_public").select("*").order("id");
-    setS({ loading: false, profile, team, partner, game, caseInfo, options, cases: cases ?? [] });
+    // Paket A tabloları yoksa (veritabanı henüz güncellenmediyse) eski davranış sürer.
+    let accepts: Accept[] = [], theory: Theory | null = null, paketA = false;
+    if (member) {
+      const a = await supabase.from("case_accepts").select("*").eq("team_id", member.team_id);
+      paketA = !a.error;
+      accepts = (a.data as Accept[]) ?? [];
+      if (paketA && game) {
+        const t = await supabase.from("theories").select("*").eq("game_id", game.id).maybeSingle();
+        theory = (t.data as Theory) ?? null;
+      }
+    }
+    const sorted = (cases ?? []).sort((x, y) => (x.sort_order ?? 100) - (y.sort_order ?? 100) || x.id.localeCompare(y.id));
+    setS({ loading: false, profile, team, partner, game, caseInfo, options, cases: sorted, accepts, theory, paketA });
   }, [userId]);
 
   useEffect(() => {
@@ -56,6 +71,8 @@ export function useTeamData(userId: string): TeamData {
     const channel = supabase.channel("iz-oyun")
       .on("postgres_changes", { event: "*", schema: "public", table: "games" }, () => reload())
       .on("postgres_changes", { event: "*", schema: "public", table: "pending_options" }, () => reload())
+      .on("postgres_changes", { event: "*", schema: "public", table: "case_accepts" }, () => reload())
+      .on("postgres_changes", { event: "*", schema: "public", table: "theories" }, () => reload())
       .subscribe();
     return () => {
       document.removeEventListener("visibilitychange", onVisible);
