@@ -4,7 +4,7 @@ import type { TeamData } from "../lib/useTeamData";
 import Avatar from "../components/Avatar";
 import { trError } from "../lib/util";
 
-const SIZES = [["normal", "Normal"], ["buyuk", "Büyük"], ["cokbuyuk", "Çok büyük"]] as const;
+const SIZES = [["kucuk", "Küçük"], ["normal", "Normal"], ["buyuk", "Büyük"], ["cokbuyuk", "Çok büyük"]] as const;
 
 export default function SettingsScreen({ data, isGuest, onEditProfile }: { data: TeamData; isGuest: boolean; onEditProfile: () => void }) {
   const p = data.profile!;

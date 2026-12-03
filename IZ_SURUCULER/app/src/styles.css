@@ -7,6 +7,7 @@
   --fs: 17px;
   color-scheme: dark;
 }
+:root[data-font="kucuk"] { --fs: 14px; }
 :root[data-font="buyuk"] { --fs: 19px; }
 :root[data-font="cokbuyuk"] { --fs: 22px; }
 
