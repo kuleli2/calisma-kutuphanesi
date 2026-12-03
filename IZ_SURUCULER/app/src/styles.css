@@ -113,3 +113,10 @@ details summary { cursor: pointer; }
 .pulse { animation: nabiz 2s infinite; }
 @keyframes nabiz { 50% { opacity: .65; } }
 @media (prefers-reduced-motion: reduce) { .pulse, .badge.mine { animation: none; } }
+
+/* Uzmanlık ve ekipman */
+.option.expert { border-color: var(--fener); box-shadow: inset 0 0 0 1px var(--fener); }
+.expert-tag { display: block; font-size: .75em; font-weight: 700; color: #9a5b00; margin-bottom: 2px; }
+.layer { border-left: 4px solid var(--fener); background: #fca31114; padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
+.layer.none { border-left-color: #0003; background: #0000000a; }
+.tool-btn { width: 100%; margin-top: 6px; }

@@ -63,3 +63,17 @@ Veritabanı boyutu: birkaç yüz KB (sınır 500 MB). Yayın: henüz yok.
 **Arayüz:** Tür denetimi ve derleme hatasız; giriş ekranı 390 px genişlikte kontrol edildi.
 
 **Senin yapman gereken:** Supabase'de ikinci SQL dosyasını çalıştırmak ve "Allow anonymous sign-ins" ayarını açmak (KURULUM.md, Adım 4 ve 6e).
+
+---
+
+## Ek: Uzmanlık ve ekipman motoru (4 Aralık 2026)
+
+**Yapılanlar:** Uzman seçeneği, kişisel ekipmanla gizli katman inceleme, hikâyeyle açılan dolambaçlı yol, uzmanlık kilidi; Küçük yazı boyutu.
+Vaka doğrulayıcı artık her yolu beş uzmanlığın her biri için ayrı ayrı dener ve her gizli katman için dolambaçlı yol arar.
+Deneme vakasına bir analiz seçeneği ve iki gözlem katmanı eklendi.
+
+**Otomatik testler: 58/58 geçti** (15 yeni): uzman seçeneğini yalnızca o uzman görür · ekipman doğru katmanı bulur, başka
+ekipman bulamaz · ortak sonucu görür, yabancı göremez · aynı inceleme tekrarlanamaz · hak sınırı · bulunmamış delil incelenemez ·
+hikâye yolu katmanı açar · tabloya doğrudan yazılamaz · açık vakada uzmanlık değişmez.
+
+**Senin yapman gereken:** Supabase SQL Editor'de `20261204000001_uzmanlik_ve_ekipman.sql`, ardından `supabase/seed/deneme-01.sql` çalıştırılacak.

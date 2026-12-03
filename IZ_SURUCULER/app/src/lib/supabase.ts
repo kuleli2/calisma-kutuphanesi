@@ -24,20 +24,30 @@ export interface Game {
   turn_no: number; active_player: string | null; current_scene: string;
   last_summary: string | null; last_turn_at: string | null; last_turn_by: string | null;
 }
-export interface Option { id: string; type: string; label: string; }
+export interface Option { id: string; type: string; label: string; specialty?: Specialty; }
 export interface Turn {
   id: number; turn_no: number; player_id: string; scene_text: string;
   option_type: string; option_label: string; result_text: string; created_at: string;
 }
+export interface Inspection {
+  id: number; evidence_id: string; user_id: string; specialty: Specialty;
+  method: "ekipman" | "hikaye"; found: boolean; text: string; turn_no: number;
+}
 export interface Evidence { evidence_id: string; type: string; title: string; description: string; found_turn: number; found_by: string; }
 
-export const SPECIALTIES: { id: Specialty; name: string; desc: string; icon: string }[] = [
-  { id: "gozlem",    name: "Gözlem Uzmanı",        desc: "Olay yerinde gözden kaçan ayrıntıları fark eder.", icon: "👁️" },
-  { id: "analiz",    name: "Analiz Uzmanı",        desc: "İfadeleri ve saatleri karşılaştırıp çelişki bulur.", icon: "🧩" },
-  { id: "teknoloji", name: "Teknoloji Uzmanı",     desc: "Kamera kayıtları ve dijital izlerde ustadır.", icon: "💻" },
-  { id: "iletisim",  name: "İletişim Uzmanı",      desc: "İnsanlarla konuşur, güven kazanır, ek soru sorar.", icon: "💬" },
-  { id: "arsiv",     name: "Tarih ve Arşiv Uzmanı", desc: "Eski belgeleri ve sembolleri çözer.", icon: "📜" },
+export const SPECIALTIES: { id: Specialty; name: string; desc: string; icon: string; tool: string; toolIcon: string; toolDesc: string }[] = [
+  { id: "gozlem",    name: "Gözlem Uzmanı",        desc: "Olay yerinde gözden kaçan ayrıntıları fark eder.", icon: "👁️",
+    tool: "UV Fener", toolIcon: "🔦", toolDesc: "Gözle görünmeyen izleri, lekeleri ve gizli mürekkebi gösterir." },
+  { id: "analiz",    name: "Analiz Uzmanı",        desc: "İfadeleri ve saatleri karşılaştırıp çelişki bulur.", icon: "🧩",
+    tool: "Zaman Çizelgesi", toolIcon: "⏱️", toolDesc: "Saatleri ve ifadeleri yan yana koyup çelişkileri yakalar." },
+  { id: "teknoloji", name: "Teknoloji Uzmanı",     desc: "Kamera kayıtları ve dijital izlerde ustadır.", icon: "💻",
+    tool: "Dijital Mercek", toolIcon: "🔬", toolDesc: "Fotoğraf ve kayıtlarda gizli ayrıntıyı ve kayıt bilgisini açar." },
+  { id: "iletisim",  name: "İletişim Uzmanı",      desc: "İnsanlarla konuşur, güven kazanır, ek soru sorar.", icon: "💬",
+    tool: "Ses Kaydedici", toolIcon: "🎙️", toolDesc: "İfadeleri yeniden dinler; ses tonundaki tereddüdü fark eder." },
+  { id: "arsiv",     name: "Tarih ve Arşiv Uzmanı", desc: "Eski belgeleri ve sembolleri çözer.", icon: "📜",
+    tool: "Şifre Çözücü", toolIcon: "🗝️", toolDesc: "Eski yazıları, sembolleri ve şifreli notları okur." },
 ];
+export const specialtyOf = (id: string | undefined) => SPECIALTIES.find((s) => s.id === id);
 
 export const OPTION_ICONS: Record<string, string> = {
   incele: "🔍", sorgula: "💬", git: "👣", arastir: "🗄️", gozle: "👁️",

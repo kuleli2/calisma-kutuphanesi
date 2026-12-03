@@ -18,6 +18,9 @@ export function validateCase(plan) {
   if (errors.length) return errors;
   need(plan.nodes[plan.start], `Başlangıç düğümü yok: ${plan.start}`);
 
+  const SPECS = ["gozlem", "analiz", "teknoloji", "iletisim", "arsiv"];
+  const revealed = new Set(); // hikâyeyle açılabilen katmanlar ("delil:uzmanlık")
+
   for (const [id, node] of Object.entries(plan.nodes)) {
     need(typeof node.text === "string" && node.text.length > 0, `${id}: metin yok`);
     if (node.text && node.text.length > 700) errors.push(`${id}: metin çok uzun (${node.text.length} > 700)`);
@@ -28,21 +31,40 @@ export function validateCase(plan) {
       need(plan.nodes[o.next], `${id}/${o.id}: sonraki düğüm yok (${o.next})`);
       for (const ev of o.effects?.add_evidence ?? [])
         need(plan.evidence[ev], `${id}/${o.id}: tanımsız delil ${ev}`);
+      if (o.requires?.specialty) need(SPECS.includes(o.requires.specialty), `${id}/${o.id}: bilinmeyen uzmanlık ${o.requires.specialty}`);
+      for (const rl of o.effects?.reveal_layers ?? []) {
+        const [ev, sp] = rl.split(":");
+        need(plan.evidence[ev]?.layers?.some((l) => l.specialty === sp), `${id}/${o.id}: tanımsız katman ${rl}`);
+        revealed.add(rl);
+      }
     }
     const types = new Set((node.options ?? []).map((o) => o.type));
     need(types.size >= 2, `${id}: seçenekler en az 2 farklı türde olmalı`);
   }
 
-  // Tüm yolları simüle et: her ulaşılabilir durumda tam 3 görünür seçenek olmalı
-  // ve her yol bir bitiş düğümüne varmalı.
-  const visible = (node, flags) =>
-    node.options.filter((o) => {
-      const r = o.requires;
-      if (!r) return true;
-      if (r.flag) return flags.has(r.flag);
-      if (r.not_flag) return !flags.has(r.not_flag);
-      return true;
-    }).slice(0, 3);
+  // Gizli katmanlar: geçerli uzmanlık, metin; ve (aksi belirtilmedikçe) uzman
+  // olmayan ekip için hikâyede dolambaçlı bir yol (K-15: hiçbir şey tek yola bağlı değil).
+  for (const [ev, e] of Object.entries(plan.evidence)) {
+    for (const l of e.layers ?? []) {
+      need(SPECS.includes(l.specialty), `${ev}: katmanda bilinmeyen uzmanlık ${l.specialty}`);
+      need(typeof l.text === "string" && l.text.length > 0, `${ev}: katman metni yok`);
+      if (!l.only_expert) need(revealed.has(`${ev}:${l.specialty}`),
+        `${ev}:${l.specialty}: uzman olmayanlar için dolambaçlı yol (reveal_layers) yok`);
+    }
+  }
+
+  // Tüm yolları simüle et: her ulaşılabilir durumda, oyuncunun uzmanlığı ne olursa
+  // olsun tam 3 görünür seçenek olmalı ve her yol bir bitiş düğümüne varmalı.
+  const cond = (r, flags, spec) => !r || (
+    (!r.flag || flags.has(r.flag)) && (!r.not_flag || !flags.has(r.not_flag)) &&
+    (!r.specialty || r.specialty === spec));
+  const visible = (node, flags, spec) => {
+    const ok = node.options.filter((o) => cond(o.requires, flags, spec));
+    const general = ok.filter((o) => !o.requires?.specialty);
+    const expert = ok.find((o) => o.requires?.specialty);
+    if (expert && general.length >= 2) return [...general.slice(0, 2), expert];
+    return general.slice(0, 3);
+  };
 
   const seen = new Set();
   let paths = 0;
@@ -54,9 +76,13 @@ export function validateCase(plan) {
     if (seen.has(key)) return;
     seen.add(key);
     if (node.end) { paths++; return; }
-    const opts = visible(node, flags);
-    if (opts.length !== 3) errors.push(`${nodeId}: bayraklar [${[...flags]}] iken ${opts.length} seçenek görünüyor (3 olmalı)`);
-    for (const o of opts) {
+    const next = new Map();
+    for (const spec of SPECS) {
+      const opts = visible(node, flags, spec);
+      if (opts.length !== 3) errors.push(`${nodeId}: bayraklar [${[...flags]}], uzmanlık ${spec} iken ${opts.length} seçenek görünüyor (3 olmalı)`);
+      for (const o of opts) next.set(o.id, o);
+    }
+    for (const o of next.values()) {
       const f = new Set(flags);
       (o.effects?.flags_add ?? []).forEach((x) => f.add(x));
       (o.effects?.flags_remove ?? []).forEach((x) => f.delete(x));

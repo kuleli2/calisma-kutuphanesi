@@ -95,6 +95,8 @@ check("İkinci açık vaka başlatılamıyor",
 
 const babaOpts = (await as(BABA, `select options from pending_options where game_id = $1`, [gameId])).rows;
 check("Aktif oyuncu (baba) tam 3 seçenek görüyor", babaOpts.length === 1 && babaOpts[0].options.length === 3);
+check("Analiz uzmanı (baba) kendi uzman seçeneğini görüyor",
+  babaOpts[0].options.some((o) => o.id === "n1_u" && o.specialty === "analiz"));
 check("Seçeneklerde gizli etki bilgisi yok", !JSON.stringify(babaOpts[0].options).includes("effects"));
 check("Sırası olmayan (oğul) seçenekleri göremiyor",
   (await as(OGUL, `select * from pending_options`)).rows.length === 0);
@@ -138,6 +140,33 @@ check("3 turdan sonra vaka teori aşamasına geçti", g3.status === "theory" && 
 check("Teori aşamasında karar verilemiyor",
   await fails(OGUL, `select submit_decision($1, 4, 'n3_a', $2)`, [gameId, randomUUID()], "OYUN_AKTIF_DEGIL"));
 
+// --- Uzmanlık ve ekipman ---
+console.log("\nUzmanlık ve ekipman\n");
+const ug = (await as(OGUL, `select use_equipment($1, 'ev_kayit') as r`, [gameId])).rows[0].r;
+check("Gözlem uzmanı UV Fener'le gizli katmanı buldu", ug.found === true && ug.text.includes("03:12"));
+check("Ortak, bulunan katmanı dosyada görüyor",
+  (await as(BABA, `select * from inspections where game_id = $1 and found`, [gameId])).rows.length === 1);
+check("Aynı delil aynı ekipmanla ikinci kez incelenemiyor",
+  await fails(OGUL, `select use_equipment($1, 'ev_kayit')`, [gameId], "ZATEN_INCELENDI"));
+check("Bulunmamış delil incelenemiyor",
+  await fails(OGUL, `select use_equipment($1, 'ev_tuy')`, [gameId], "DELIL_BULUNMADI"));
+check("Ekipman hakkı bitince kullanılamıyor",
+  await fails(OGUL, `select use_equipment($1, 'ev_cizik')`, [gameId], "EKIPMAN_HAKKI_BITTI"));
+const ub = (await as(BABA, `select use_equipment($1, 'ev_kayit') as r`, [gameId])).rows[0].r;
+check("Başka uzmanlığın ekipmanı o katmanı bulamıyor",
+  ub.found === false && ub.text.includes("Zaman Çizelgesi"));
+check("Kalan ekipman hakkı doğru hesaplanıyor",
+  (await as(BABA, `select equipment_left($1) as n`, [gameId])).rows[0].n === 0);
+check("Yabancı ekipman kayıtlarını göremiyor",
+  (await as(YABANCI, `select * from inspections`)).rows.length === 0);
+check("Oyuncu inceleme tablosuna doğrudan yazamıyor",
+  await fails(BABA, `insert into inspections (game_id, evidence_id, user_id, specialty, method, found, text, turn_no) values ($1,'ev_tuy',$2,'gozlem','ekipman',true,'x',1)`, [gameId, BABA]));
+check("Açık vaka varken uzmanlık değiştirilemiyor",
+  await fails(BABA, `select save_profile('Kartal Göz','teknoloji','{}')`, [], "UZMANLIK_KILITLI"));
+await as(BABA, `select save_profile('Kartal Gözü','analiz','{}')`);
+check("Açık vakada ad değiştirmek serbest",
+  (await as(BABA, `select detective_name from profiles where id = $1`, [BABA])).rows[0].detective_name === "Kartal Gözü");
+
 // --- Davet koduyla giriş (e-postasız ikinci oyuncu) ---
 console.log("\nDavet koduyla giriş\n");
 const ANNE = randomUUID(), COCUK = randomUUID(), YENI_CIHAZ = randomUUID(), MISAFIR = randomUUID();
@@ -164,7 +193,9 @@ check("E-postasız hesap davet koduyla ekibe katıldı",
   (await as(COCUK, `select * from team_members`)).rows.length === 2);
 
 const oyun2 = (await as(ANNE, `select start_case('deneme-01') as g`)).rows[0].g;
-await as(ANNE, `select submit_decision($1, 1, 'n1_b', $2)`, [oyun2, randomUUID()]);
+check("Analiz seçeneği arşiv uzmanına görünmüyor",
+  !JSON.stringify((await as(ANNE, `select options from pending_options`)).rows).includes("n1_u"));
+await as(ANNE, `select submit_decision($1, 1, 'n1_a', $2)`, [oyun2, randomUUID()]);
 check("Sıra e-postasız oyuncuya geçti",
   (await as(COCUK, `select active_player from games`)).rows[0].active_player === COCUK);
 
@@ -184,7 +215,11 @@ check("Eski cihazdaki hesap artık ekibi göremiyor",
   (await as(COCUK, `select * from games`)).rows.length === 0);
 check("Yeniden bağlanma kodu tek kullanımlık",
   await fails(MISAFIR, `select join_team($1)`, [geriKod], "KOD_GECERSIZ"));
-await as(YENI_CIHAZ, `select submit_decision($1, 2, (select options->0->>'id' from pending_options), $2)`, [oyun2, randomUUID()]);
+await as(YENI_CIHAZ, `select submit_decision($1, 2, 'n2_b', $2)`, [oyun2, randomUUID()]);
+check("Uzman olmayan yol: katman hikâyeyle ortaya çıktı (ortak dosyada)",
+  (await as(ANNE, `select * from inspections where evidence_id = 'ev_tuy' and method = 'hikaye' and found`)).rows.length === 1);
+check("Hikâyeyle açılan katman ekipmanla tekrar açılamıyor (hak harcanmıyor)",
+  await fails(YENI_CIHAZ, `select use_equipment($1, 'ev_tuy')`, [oyun2], "ZATEN_INCELENDI"));
 check("Yeni cihazdan oyuna devam edilebiliyor",
   (await as(ANNE, `select turn_no from games`)).rows[0].turn_no === 3);
 

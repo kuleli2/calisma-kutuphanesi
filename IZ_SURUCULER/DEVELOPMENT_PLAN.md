@@ -7,8 +7,8 @@
 | Aşama | Ad | Çıktı | Tahmini oturum* |
 |---|---|---|---|
 | 0 | Analiz ve Tasarım | Bu belgeler | ✅ Tamamlandı |
-| 1 | Temel Altyapı | Hesap, eşleşme, boş oyun, sıra değişimi | 🟡 Kod hazır, gerçek ortamda deneme bekleniyor |
-| 2 | İlk Oynanabilir Vaka | "Gece Pusulası" uçtan uca | 4–6 |
+| 1 | Temel Altyapı | Hesap, eşleşme, boş oyun, sıra değişimi | ✅ Yayında, iki cihazla denendi (3 Aralık 2026) |
+| 2 | İlk Oynanabilir Vaka | Uzmanlık + ekipman motoru ✅, "Gece Pusulası" uçtan uca | 4–6 (başladı) |
 | 3 | Soruşturma Sistemi | Pano, bağlantılar, ipucu, puanlama | 3–4 |
 | 4 | Karakter ve Ekipmanlar | Uzmanlık etkileri, DP, ekipman, başarılar | 2–4 |
 | 5 | Dünya ve Uzun Hikâye | Harita, 2. vaka, Büyük Gizem | 4–6 |

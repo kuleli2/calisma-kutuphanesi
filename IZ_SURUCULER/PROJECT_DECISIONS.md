@@ -93,3 +93,13 @@ Oğlun için yaş sorulmaz, hiçbir kişisel bilgi alınmaz.
 - E-postasız hesap ekip **kuramaz**, yalnızca katılır (ekip, e-postalı babanın hesabına bağlı kalır).
 - Cihaz değişirse/veri silinirse: baba **Ayarlar**'dan tek kullanımlık, 1 gün geçerli bir **yeniden bağlanma kodu** üretir. Oğul bu kodu aynı "Davet kodum var" kutusuna yazar; karakteri, ekibi ve oyun kayıtları yeni cihaza taşınır, eski cihazdaki giriş kapanır.
 - İstenirse e-postayla hesap açma yolu da açık kalır.
+
+## G. Onaylanan kararlar (3–4 Aralık 2026)
+
+| # | Karar |
+|---|---|
+| ✅ O-8 | Yazı boyutu seçeneklerine **Küçük** eklendi. |
+| ✅ O-9 | Uzmanlık avantajı iki yoldan: **uzman seçeneği** + **gizli katman/kişisel ekipman** (ayrıntı: `docs/02`, "Uzmanlık sistemi"). |
+| ✅ O-10 | İki oyuncu aynı uzmanlığı seçebilir (serbest). |
+| ✅ O-11 | Yol haritası: 1) uzmanlık + ekipman motoru ✅ → 2) "Gece Pusulası" tam vakası → 3) dünya haritası ve Büyük Gizem. Oyun uzun soluklu, sonsuz bir macera olarak tasarlanır. |
+| ✅ O-12 | Yayın: Cloudflare Workers (GitHub'a bağlı), adres `https://iz-suruculer.kuleliali2.workers.dev`. `main`'e her gönderim siteyi kendiliğinden günceller. |

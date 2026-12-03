@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { OPTION_ICONS, supabase, type Option } from "../lib/supabase";
+import { OPTION_ICONS, specialtyOf, supabase, type Option } from "../lib/supabase";
 import type { TeamData } from "../lib/useTeamData";
 import { requestKey, trError } from "../lib/util";
 
@@ -44,9 +44,9 @@ export default function DecisionScreen({ data, onDone }: { data: TeamData; onDon
       <h2>Ne yapacaksın?</h2>
       <div className="list">
         {(data.options ?? []).map((o) => (
-          <button key={o.id} className={"option" + (picked?.id === o.id ? " on" : "")} onClick={() => setPicked(o)} disabled={busy}>
+          <button key={o.id} className={"option" + (picked?.id === o.id ? " on" : "") + (o.specialty ? " expert" : "")} onClick={() => setPicked(o)} disabled={busy}>
             <span className="opt-icon" aria-hidden>{OPTION_ICONS[o.type] ?? "•"}</span>
-            <span>{o.label}</span>
+            <span>{o.specialty && <span className="expert-tag">{specialtyOf(o.specialty)?.icon} Uzman seçeneği</span>}{o.label}</span>
           </button>
         ))}
       </div>

@@ -29,6 +29,34 @@ Her uzmanlık **yeni bir inceleme imkânı** açar; çözümü vermez. İki oyun
 | İletişim Uzmanı | Sorgularda ek soru hakkı | "Şüpheliyle güven kurarak konuş" | Çıkarım |
 | Tarih ve Arşiv Uzmanı | Eski belge ve sembolleri okuyabilir | "Sembolü arşiv kataloğunda ara" | Çıkarım |
 
+### Uzmanlık sistemi – onaylandı ve kuruldu (4 Aralık 2026)
+
+İki mekanik birlikte çalışır:
+
+1. **Uzman seçeneği:** Karar ekranında, uzmanlığa özel bir seçenek çıkar (⭐ "Uzman seçeneği" etiketiyle).
+   Turda yine tam 3 seçenek vardır; uzman seçeneği genel seçeneklerden birinin yerini alır.
+   Diğer oyuncu bu seçeneği hiçbir yoldan göremez. (Vaka planında: `"requires": {"specialty": "analiz"}`)
+2. **Gizli katman + kişisel ekipman:** Bazı delillerin yalnızca bir uzmanlığın ekipmanıyla görülen gizli bir katmanı vardır.
+   Oyuncu, bulunmuş bir delili **sırası beklemeden** kendi ekipmanıyla inceler. Katman onun uzmanlığına aitse
+   ortaya çıkar ve ortak dosyaya düşer; değilse "dikkat çekici bir şey yok" sonucu alır (bu da bir bilgidir).
+   Ekipman hakkı vaka başına sınırlıdır (varsayılan 3), bu yüzden hangi delile kullanacağını düşünmek gerekir.
+   Hangi delilde katman olduğu önceden gösterilmez.
+3. **Dolambaçlı yol:** Uzman olmayan ekip aynı bilgiye hikâyede daha uzun bir yoldan (genelde 2–3 tur) ulaşabilir
+   (`"reveal_layers": ["delil:uzmanlık"]`). Doğrulayıcı, her katman için böyle bir yol olmasını şart koşar;
+   yalnızca süs niteliğindeki katmanlar `"only_expert": true` ile bundan muaf tutulur.
+
+| Uzmanlık | Ekipman | Ne açar |
+|---|---|---|
+| 👁️ Gözlem | 🔦 UV Fener | Görünmeyen izler, lekeler, gizli mürekkep |
+| 🧩 Analiz | ⏱️ Zaman Çizelgesi | Saat ve ifade çelişkileri |
+| 💻 Teknoloji | 🔬 Dijital Mercek | Fotoğraf/kayıtlarda gizli ayrıntı, kayıt bilgisi |
+| 💬 İletişim | 🎙️ Ses Kaydedici | İfadelerde ses tonu, tereddüt, söylenmeyen |
+| 📜 Tarih ve Arşiv | 🗝️ Şifre Çözücü | Eski yazı, sembol, şifreli not |
+
+- İki oyuncu **aynı uzmanlığı seçebilir** (serbest). O durumda bazı katmanlara ekip yalnızca dolambaçlı yoldan ulaşır.
+- Açık vaka varken uzmanlık değiştirilemez (ad ve görünüm değiştirilebilir).
+- Aşağıdaki "Dedektif ekipmanları" tablosu ilk taslaktır; ekipman geliştirme ve ek ekipmanlar AŞAMA 4'te bu sisteme eklenecek.
+
 **Kural:** Vaka planında her kritik delile en az iki yoldan ulaşılır; uzmanlık yolu bunlardan biri olabilir, tek yol olamaz. Böylece iki oyuncu da "Analiz" seçse bile vaka çözülebilir.
 
 ## 4. Deneyim ve seviye

@@ -41,11 +41,14 @@ export default function CharacterScreen({ current, onSaved }: { current: Profile
           <button key={c} className={"swatch" + (c === color ? " on" : "")} style={{ background: c }} onClick={() => setColor(c)} aria-label={"Renk " + c} />)}</div>
       </fieldset>
 
-      <fieldset><legend>Uzmanlık</legend>
+      <fieldset><legend>Uzmanlık ve ekipman</legend>
+        <p className="muted small">Her uzmanın kendi ekipmanı var. Ekipmanınla delillerde yalnızca senin görebileceğin
+          ayrıntıları bulursun; ortağın aynı bilgiye ancak uzun yoldan ulaşır.</p>
         <div className="list">{SPECIALTIES.map((s) => (
           <button key={s.id} className={"option" + (s.id === spec ? " on" : "")} onClick={() => setSpec(s.id)}>
             <span className="opt-icon">{s.icon}</span>
-            <span><b>{s.name}</b><br /><span className="muted small">{s.desc}</span></span>
+            <span><b>{s.name}</b><br /><span className="muted small">{s.desc}</span>
+              <br /><span className="small">{s.toolIcon} <b>{s.tool}:</b> {s.toolDesc}</span></span>
           </button>))}
         </div>
       </fieldset>

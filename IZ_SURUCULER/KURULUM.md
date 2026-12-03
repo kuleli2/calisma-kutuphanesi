@@ -35,7 +35,7 @@ Bu rehber, oyunu kendi bilgisayarında çalıştırıp iki hesapla denemen için
    ```powershell
    npm run test:db
    ```
-   Sonunda `Sonuç: 43 geçti, 0 kaldı` görmelisin. Bu testler internet veya Supabase gerektirmez.
+   Sonunda `Sonuç: 58 geçti, 0 kaldı` görmelisin. Bu testler internet veya Supabase gerektirmez.
 
 ## Adım 3 – Supabase projesi aç
 
@@ -53,8 +53,9 @@ Bu rehber, oyunu kendi bilgisayarında çalıştırıp iki hesapla denemen için
 2. Bilgisayarında `supabase\migrations\20261129000001_temel_altyapi.sql` dosyasını **Not Defteri** ile aç → tümünü seç (Ctrl+A) → kopyala → SQL Editor'e yapıştır → **Run**.
    "Success. No rows returned" görmelisin.
 3. Yeni bir sorgu aç. Aynı şekilde `supabase\migrations\20261201000001_davet_koduyla_giris.sql` dosyasını yapıştır → **Run**. (Bu, davet koduyla e-postasız girişi ekler.)
-4. Yeni bir sorgu aç. Bu kez `supabase\seed\deneme-01.sql` dosyasının içeriğini yapıştır → **Run**. (Bu, 3 turluk deneme vakasını yükler.)
-5. Kontrol: Sol menü **Table Editor** → `cases_public` tablosunda "Kayıp Anahtar (Deneme Vakası)" satırı görünmeli.
+4. Aynı şekilde `supabase\migrations\20261204000001_uzmanlik_ve_ekipman.sql` dosyasını yapıştır → **Run**. (Uzmanlık ve ekipman sistemi.)
+5. Yeni bir sorgu aç. Bu kez `supabase\seed\deneme-01.sql` dosyasının içeriğini yapıştır → **Run**. (Bu, 3 turluk deneme vakasını yükler.)
+6. Kontrol: Sol menü **Table Editor** → `cases_public` tablosunda "Kayıp Anahtar (Deneme Vakası)" satırı görünmeli.
 
 ## Adım 5 – Uygulamayı Supabase'e bağla
 
