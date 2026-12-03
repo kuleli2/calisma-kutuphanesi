@@ -19,6 +19,40 @@ export function validateCase(plan) {
   need(plan.nodes[plan.start], `Başlangıç düğümü yok: ${plan.start}`);
 
   const SPECS = ["gozlem", "analiz", "teknoloji", "iletisim", "arsiv"];
+  const CALLS = ["mektup", "ziyaretci", "radyo", "telefon", "gazete", "paket", "gorev"];
+  const KINDS = ["supheli", "mekan", "zaman", "ifade"];
+  const items = plan.items ?? {};
+
+  // Çağrı (vakanın dedektiflere geliş yolu)
+  if (plan.call) {
+    need(CALLS.includes(plan.call.type), `Çağrı türü geçersiz: ${plan.call.type}`);
+    need(plan.call.title && plan.call.text && plan.call.from, "Çağrıda başlık/metin/gönderen eksik");
+    need(plan.evidence.cagri?.type === "cagri", "Çağrı varsa 'cagri' adlı, türü 'cagri' olan bir delil olmalı");
+  }
+  // Dosya kayıtları
+  for (const [id, it] of Object.entries(items)) {
+    need(KINDS.includes(it.kind), `${id}: kayıt türü geçersiz (${it.kind})`);
+    need(it.title && it.body, `${id}: başlık/metin eksik`);
+    if (it.kind === "ifade") need(items[it.ref]?.kind === "supheli", `${id}: ifade bir şüpheliye bağlı olmalı (ref)`);
+    if (it.kind === "zaman") need(/^\d\d:\d\d$/.test(it.ref ?? ""), `${id}: zaman kaydında ref "SS:DD" olmalı`);
+  }
+  for (const it of plan.start_items ?? []) need(items[it], `start_items: tanımsız kayıt ${it}`);
+  const reachableItems = new Set(plan.start_items ?? []);
+
+  // Teori, gerçek ve final
+  if (plan.theory) {
+    const t = plan.truth;
+    need(items[t.culprit]?.kind === "supheli", `truth.culprit bir şüpheli kaydı olmalı (${t.culprit})`);
+    need(plan.theory.how?.some((h) => h.id === t.method), `truth.method teori kartlarında yok (${t.method})`);
+    need((t.motives ?? []).length > 0 && t.motives.every((m) => plan.theory.why?.some((w) => w.id === m)), "truth.motives teori kartlarında yok");
+    need((t.key_evidence ?? []).length >= 3 && t.key_evidence.every((e) => plan.evidence[e]), "truth.key_evidence en az 3 tanımlı delil olmalı");
+    need(t.solution_summary, "truth.solution_summary eksik");
+    for (const k of ["tam", "kismi", "yanlis"]) need(plan.finale?.[k], `finale.${k} eksik`);
+  }
+  for (const h of plan.hints ?? []) {
+    need(h.id && [1, 2, 3].includes(h.level) && h.text, `İpucu eksik/hatalı: ${h.id}`);
+    for (const n of h.needs ?? []) need(plan.evidence[n], `İpucu ${h.id}: tanımsız delil ${n}`);
+  }
   const revealed = new Set(); // hikâyeyle açılabilen katmanlar ("delil:uzmanlık")
 
   for (const [id, node] of Object.entries(plan.nodes)) {
@@ -31,6 +65,10 @@ export function validateCase(plan) {
       need(plan.nodes[o.next], `${id}/${o.id}: sonraki düğüm yok (${o.next})`);
       for (const ev of o.effects?.add_evidence ?? [])
         need(plan.evidence[ev], `${id}/${o.id}: tanımsız delil ${ev}`);
+      for (const it of o.effects?.add_items ?? []) {
+        need(items[it], `${id}/${o.id}: tanımsız kayıt ${it}`);
+        reachableItems.add(it);
+      }
       if (o.requires?.specialty) need(SPECS.includes(o.requires.specialty), `${id}/${o.id}: bilinmeyen uzmanlık ${o.requires.specialty}`);
       for (const rl of o.effects?.reveal_layers ?? []) {
         const [ev, sp] = rl.split(":");
@@ -52,6 +90,10 @@ export function validateCase(plan) {
         `${ev}:${l.specialty}: uzman olmayanlar için dolambaçlı yol (reveal_layers) yok`);
     }
   }
+
+  // Teoride seçilebilmesi için her şüpheli bir yoldan dosyaya düşebilmeli.
+  if (plan.theory) for (const [id, it] of Object.entries(items))
+    if (it.kind === "supheli") need(reachableItems.has(id), `${id}: şüpheli hiçbir yoldan dosyaya girmiyor`);
 
   // Tüm yolları simüle et: her ulaşılabilir durumda, oyuncunun uzmanlığı ne olursa
   // olsun tam 3 görünür seçenek olmalı ve her yol bir bitiş düğümüne varmalı.
@@ -99,10 +141,12 @@ const sq = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 export function caseToSql(plan) {
   const { truth, ...rest } = plan; // tümü gizli tabloya gider; truth dahil
   return `-- Otomatik üretildi: ${plan.id}
-insert into public.cases_public (id, title, city, briefing, total_turns)
-values (${sq(plan.id)}, ${sq(plan.title)}, ${sq(plan.city)}, ${sq(plan.briefing)}, ${plan.total_turns})
+insert into public.cases_public (id, title, city, briefing, total_turns${plan.call ? ", call_type, call_from, call_title, call_text, sort_order" : ""})
+values (${sq(plan.id)}, ${sq(plan.title)}, ${sq(plan.city)}, ${sq(plan.briefing)}, ${plan.total_turns}${plan.call ? `, ${sq(plan.call.type)}, ${sq(plan.call.from)}, ${sq(plan.call.title)}, ${sq(plan.call.text)}, ${plan.sort_order ?? 100}` : ""})
 on conflict (id) do update set title = excluded.title, city = excluded.city,
-  briefing = excluded.briefing, total_turns = excluded.total_turns;
+  briefing = excluded.briefing, total_turns = excluded.total_turns${plan.call ? `,
+  call_type = excluded.call_type, call_from = excluded.call_from, call_title = excluded.call_title,
+  call_text = excluded.call_text, sort_order = excluded.sort_order` : ""};
 
 insert into public.case_secrets (case_id, plan)
 values (${sq(plan.id)}, ${sq(JSON.stringify({ ...rest, truth }))}::jsonb)

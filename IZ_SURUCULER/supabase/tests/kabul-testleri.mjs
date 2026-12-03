@@ -122,7 +122,7 @@ check("Oğul geçmişte yalnızca seçilen seçeneği görüyor",
   JSON.stringify((await as(OGUL, `select * from turns`)).rows).includes("n1_b") &&
   !JSON.stringify((await as(OGUL, `select * from turns`)).rows).includes("n1_a"));
 check("Delil ortak dosyaya düştü (iki oyuncu da görüyor)",
-  (await as(OGUL, `select * from found_evidence`)).rows.length === 1);
+  (await as(OGUL, `select * from found_evidence where type <> 'cagri'`)).rows.length === 1);
 check("Delilin gizli anlamı oyuncuya gitmiyor",
   !JSON.stringify((await as(OGUL, `select * from found_evidence`)).rows).includes("Hırsız dışarıdan"));
 check("Baba artık seçenek göremiyor",
@@ -229,6 +229,70 @@ check("Hikâyeyle açılan katman ekipmanla tekrar açılamıyor (hak harcanmıy
   await fails(YENI_CIHAZ, `select use_equipment($1, 'ev_tuy')`, [oyun2], "ZATEN_INCELENDI"));
 check("Yeni cihazdan oyuna devam edilebiliyor",
   (await as(ANNE, `select turn_no from games`)).rows[0].turn_no === 3);
+
+// --- Paket A: çağrı, dosya kayıtları, teori, ipucu, DP ---
+console.log("\nÇağrı, teori, ipucu, DP\n");
+const ALI = randomUUID(), VELI = randomUUID();
+await db.query(`insert into auth.users (id, email) values ($1,'ali@x'),($2,'veli@x')`, [ALI, VELI]);
+await as(ALI, `select save_profile('Şahin','iletisim','{}')`);
+await as(VELI, `select save_profile('Baykuş','gozlem','{}')`);
+const kod3 = (await as(ALI, `select create_team('Çağrı Ekibi') as c`)).rows[0].c;
+await as(VELI, `select join_team($1)`, [kod3]);
+
+check("Çağrı bilgileri vaka listesinde görünüyor",
+  (await as(VELI, `select call_type from cases_public where id = 'deneme-01'`)).rows[0].call_type === "ziyaretci");
+const k1 = (await as(VELI, `select accept_case('deneme-01') as r`)).rows[0].r;
+check("Tek kabul vakayı başlatmıyor", k1.basladi === false && (await as(ALI, `select * from games`)).rows.length === 0);
+check("Ortak, diğerinin kabulünü görüyor",
+  (await as(ALI, `select * from case_accepts`)).rows.length === 1);
+const k2 = (await as(ALI, `select accept_case('deneme-01') as r`)).rows[0].r;
+const oyun3 = k2.game;
+check("İki kabulle vaka başladı", k2.basladi === true && !!oyun3);
+const g3a = (await as(ALI, `select * from games where id = $1`, [oyun3])).rows[0];
+check("İlk sırayı çağrıyı ilk kabul eden aldı", g3a.active_player === VELI);
+check("Kabuller vaka başlayınca temizlendi", (await as(ALI, `select * from case_accepts`)).rows.length === 0);
+check("Çağrı belgesi ilk delil olarak dosyada",
+  (await as(ALI, `select * from found_evidence where game_id = $1 and evidence_id = 'cagri'`, [oyun3])).rows.length === 1);
+check("Başlangıç kayıtları (şüpheliler, mekân, zaman) dosyada",
+  (await as(ALI, `select * from found_items where game_id = $1`, [oyun3])).rows.length === 5);
+const u1 = (await as(ALI, `select use_equipment($1, 'cagri') as r`, [oyun3])).rows[0].r;
+check("İletişim uzmanı çağrının gizli katmanını buldu", u1.found === true);
+
+check("Teori erken açılamıyor",
+  await fails(ALI, `select propose_theory($1,'sp_pamuk','itti','puskul','["cagri"]')`, [oyun3], "TEORI_KAPALI"));
+await as(VELI, `select submit_decision($1, 1, 'n1_c', $2)`, [oyun3, randomUUID()]);
+check("Seçenek etkisiyle ifade kaydı dosyaya düştü",
+  (await as(ALI, `select * from found_items where item_id = 'if_hasan'`)).rows.length === 1);
+check("Karar veren DP kazandı",
+  (await as(VELI, `select xp from profiles where id = $1`, [VELI])).rows[0].xp >= 10);
+await as(ALI, `select submit_decision($1, 2, 'n2_b', $2)`, [oyun3, randomUUID()]);
+const h1 = (await as(VELI, `select request_hint($1) as r`, [oyun3])).rows[0].r;
+const h2 = (await as(ALI, `select request_hint($1) as r`, [oyun3])).rows[0].r;
+check("İpuçları seviye sırasıyla geliyor", h1.level === 1 && h2.level === 2);
+check("Ortak, alınan ipuçlarını görüyor", (await as(VELI, `select * from hints_used`)).rows.length === 2);
+await as(VELI, `select submit_decision($1, 3, 'n3_a', $2)`, [oyun3, randomUUID()]);
+
+check("Bulunmamış şüpheli/delil ile teori kurulamıyor",
+  await fails(ALI, `select propose_theory($1,'sp_pamuk','itti','puskul','["ev_kayit"]')`, [oyun3], "TEORI_GECERSIZ"));
+check("Teori formunda gerçek çözüm yok",
+  !JSON.stringify((await as(ALI, `select theory_options($1) as r`, [oyun3])).rows[0].r).includes("culprit"));
+await as(ALI, `select propose_theory($1,'sp_pamuk','itti','puskul','["ev_tuy","ev_cizik"]')`, [oyun3]);
+check("Teoriyi öneren kendisi onaylayamıyor",
+  await fails(ALI, `select confirm_theory($1)`, [oyun3], "ORTAK_ONAYLAMALI"));
+const xpOnce = (await as(ALI, `select xp from profiles where id = $1`, [ALI])).rows[0].xp;
+const sonuc = (await as(VELI, `select confirm_theory($1) as r`, [oyun3])).rows[0].r;
+check("Puan doğru hesaplandı (35+20+15+20−6 ipucu = 84)", sonuc.puan === 84 && sonuc.derece === "Keskin Göz");
+check("Doğru teoriye tam final sahnesi geldi", sonuc.final_turu === "tam" && sonuc.final.includes("Pamuk"));
+check("Vaka bitti", (await as(ALI, `select status from games where id = $1`, [oyun3])).rows[0].status === "finished");
+check("Puan iki oyuncuya da DP olarak yazıldı",
+  (await as(ALI, `select xp from profiles where id = $1`, [ALI])).rows[0].xp === xpOnce + 84);
+check("Seviye DP'ye göre yükseldi", (await as(ALI, `select level from profiles where id = $1`, [ALI])).rows[0].level >= 2);
+check("Puanlanmış teori değiştirilemiyor",
+  await fails(ALI, `select propose_theory($1,'sp_hasan','itti','puskul','["ev_tuy"]')`, [oyun3]));
+check("Yabancı teori ve ipuçlarını göremiyor",
+  (await as(YABANCI, `select * from theories`)).rows.length === 0 && (await as(YABANCI, `select * from hints_used`)).rows.length === 0);
+check("Oyuncu DP'sini doğrudan değiştiremiyor",
+  await fails(ALI, `update profiles set level = 10 where id = $1`, [ALI]));
 
 console.log(`\nSonuç: ${ok} geçti, ${bad} kaldı\n`);
 process.exit(bad ? 1 : 0);

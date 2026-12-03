@@ -5,10 +5,18 @@
   "briefing": "Karargâhın arşiv dolabının anahtarı kayboldu. Bu kısa vaka, sıra sistemini ve uzmanlık ekipmanlarını denemek için hazırlandı.",
   "total_turns": 3,
   "truth": {
-    "culprit": "kedi_pamuk",
+    "culprit": "sp_pamuk",
     "motive": "Anahtarlıktaki parlak püskül ilgisini çekti.",
-    "method": "Masadan düşürüp koltuğun altına itti.",
-    "solution_summary": "Anahtarı karargâhın kedisi Pamuk koltuğun altına itti."
+    "method": "itti",
+    "solution_summary": "Anahtarı karargâhın kedisi Pamuk koltuğun altına itti.",
+    "motives": [
+      "puskul"
+    ],
+    "key_evidence": [
+      "ev_tuy",
+      "ev_cizik",
+      "ev_kayit"
+    ]
   },
   "start": "n1",
   "evidence": {
@@ -43,6 +51,20 @@
           "specialty": "gozlem",
           "only_expert": true,
           "text": "UV Fener'le ekrana yakından bakınca kaydın köşesinde, 03:12'de koltuğa doğru giden küçük bir gölge seçiliyor."
+        }
+      ]
+    },
+    "cagri": {
+      "type": "cagri",
+      "title": "Bekçi Hasan'ın ziyareti",
+      "visible_description": "Hasan sabah kapıya geldi: anahtar masada yok, gece kedi çok miyavlamış.",
+      "true_meaning": "Hasan, Pamuk'tan şüpheleniyor.",
+      "key": false,
+      "layers": [
+        {
+          "specialty": "iletisim",
+          "only_expert": true,
+          "text": "Ses Kaydedici'de dinleyince Hasan'ın 'kediniz' derken gülümsediğini fark ediyorsun. Pamuk'tan şüpheleniyor gibi."
         }
       ]
     }
@@ -85,7 +107,10 @@
           "type": "sorgula",
           "label": "Komşu ofisteki bekçiye sor",
           "effects": {
-            "clock": 15
+            "clock": 15,
+            "add_items": [
+              "if_hasan"
+            ]
           },
           "result": "Bekçi bir şey görmemiş ama 'Kediniz bütün gece miyavladı' dedi.",
           "next": "n2"
@@ -101,7 +126,10 @@
             "flags_add": [
               "saat_hesaplandi"
             ],
-            "clock": 10
+            "clock": 10,
+            "add_items": [
+              "zc_1805"
+            ]
           },
           "result": "Dolap dün 18:05'te kilitlenmiş. Anahtar ondan sonra, gece kaybolmuş.",
           "next": "n2"
@@ -209,5 +237,122 @@
       "text": "Deneme vakası bitti. Teori aşaması AŞAMA 2–3'te eklenecek."
     }
   },
-  "equipment_uses": 1
+  "equipment_uses": 1,
+  "sort_order": 900,
+  "call": {
+    "type": "ziyaretci",
+    "from": "Bekçi Hasan",
+    "title": "Kapıda Bekçi Hasan",
+    "text": "Günaydın dedektifler! Arşiv dolabınızın anahtarını sabah göremedim, hep masanızda dururdu. Gece kediniz de çok miyavladı. Bir bakar mısınız?"
+  },
+  "items": {
+    "sp_pamuk": {
+      "kind": "supheli",
+      "icon": "🐈",
+      "title": "Pamuk",
+      "body": "Karargâhın beyaz kedisi. Parlak şeylere bayılır."
+    },
+    "sp_hasan": {
+      "kind": "supheli",
+      "icon": "💂",
+      "title": "Bekçi Hasan",
+      "body": "Komşu ofisin gece bekçisi. Sabah kapıya o geldi."
+    },
+    "sp_selim": {
+      "kind": "supheli",
+      "icon": "📮",
+      "title": "Postacı Selim",
+      "body": "Dün akşam 18:00'de paket bırakmaya geldi."
+    },
+    "ml_karargah": {
+      "kind": "mekan",
+      "icon": "🏠",
+      "title": "Karargâh",
+      "body": "Masa, koltuk, arşiv dolabı ve kapı kamerası olan ofisiniz."
+    },
+    "zc_1800": {
+      "kind": "zaman",
+      "ref": "18:00",
+      "title": "Postacı geldi",
+      "body": "Selim paketi bırakıp gitti."
+    },
+    "zc_1805": {
+      "kind": "zaman",
+      "ref": "18:05",
+      "title": "Dolap kilitlendi",
+      "body": "Kilit kaydına göre dolap en son 18:05'te kilitlendi."
+    },
+    "if_hasan": {
+      "kind": "ifade",
+      "ref": "sp_hasan",
+      "title": "Hasan'ın ifadesi",
+      "body": "\"Gece kimseyi görmedim ama kediniz bütün gece miyavladı.\""
+    }
+  },
+  "start_items": [
+    "sp_pamuk",
+    "sp_hasan",
+    "sp_selim",
+    "ml_karargah",
+    "zc_1800"
+  ],
+  "theory": {
+    "how": [
+      {
+        "id": "itti",
+        "label": "Masadan düşürüp koltuğun altına itti"
+      },
+      {
+        "id": "cebine",
+        "label": "Cebine koyup götürdü"
+      },
+      {
+        "id": "dolap",
+        "label": "Dolabı açıp içine sakladı"
+      }
+    ],
+    "why": [
+      {
+        "id": "puskul",
+        "label": "Parlak püskül ilgisini çekti"
+      },
+      {
+        "id": "saka",
+        "label": "Şaka yapmak istedi"
+      },
+      {
+        "id": "esya",
+        "label": "Dolaptaki eşyaları istedi"
+      }
+    ]
+  },
+  "finale": {
+    "tam": "Koltuğun altından anahtarı çıkarıyorsunuz. Pamuk püskülüne bakıp masum masum miyavlıyor. Vaka çözüldü, dedektifler!",
+    "kismi": "Suçluyu buldunuz ama nasıl olduğunu tam açıklayamadınız. Pamuk yine de yakalandı; anahtar koltuğun altında.",
+    "yanlis": "Teoriniz tutmadı. Tam o sırada Pamuk koltuğun altından anahtarı patisiyle itip çıkarıyor. Gerçek suçlu bambaşkaymış!"
+  },
+  "hints": [
+    {
+      "id": "h1",
+      "level": 1,
+      "needs": [],
+      "text": "Nuri Usta: \"Önce masaya bak evlat. Küçük şeyler büyük şey söyler.\""
+    },
+    {
+      "id": "h2",
+      "level": 2,
+      "needs": [
+        "ev_tuy"
+      ],
+      "text": "Nuri Usta: \"Tüyleri ve halıdaki izleri yan yana koy.\""
+    },
+    {
+      "id": "h3",
+      "level": 3,
+      "needs": [
+        "ev_tuy"
+      ],
+      "text": "Nuri Usta: \"Kapıdan kimse girmediyse, gece içeride kim vardı?\""
+    }
+  ]
 }
