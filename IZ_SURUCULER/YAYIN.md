@@ -1,6 +1,6 @@
 # Oyunu İnternete Koyma (Cloudflare Pages, ücretsiz)
 
-Bunu **bir kez** yaparsın. Sonra oyun `https://iz-suruculer.pages.dev` gibi kalıcı bir adreste açılır:
+Bunu **bir kez** yaparsın. Sonra oyun `https://iz-suruculer.….workers.dev` gibi kalıcı bir adreste açılır:
 telefondan, her yerden, bilgisayar kapalıyken de. Bundan sonra yaptığım her güncelleme
 GitHub'a gönderildiğinde oyun **kendiliğinden** yenilenir. Ödeme ya da kredi kartı gerekmez.
 
@@ -15,37 +15,33 @@ Adım 3'te kullanacaksın:
 (Bu anahtar "herkese açık" anahtardır, sitede zaten görünür; sorun değil.
 ⚠ `service_role` / `secret` anahtarını **asla** Cloudflare'e yazma.)
 
-## Adım 2 – Cloudflare hesabı ve GitHub bağlantısı
-1. https://dash.cloudflare.com/sign-up → e-posta ve şifreyle ücretsiz hesap aç → e-postanı onayla.
-2. Sol menü → **Workers & Pages (Çalışanlar ve Sayfalar)** → **Create application (Uygulama oluştur)**.
-3. **Pages (Sayfalar)** sekmesini seç. (Ekranda yalnızca Workers görünüyorsa alttaki
-   "Looking to deploy Pages? Get started" bağlantısına tıkla.)
-4. **Import an existing Git repository (Mevcut bir Git deposunu içe aktar)** → **Get started (Başla)**.
-5. **Connect GitHub (GitHub'ı bağla)** → GitHub'da izin ver. Depo seçiminde
-   **Only select repositories (Yalnızca seçili depolar)** → `calisma-kutuphanesi` → **Install & Authorize (Yükle ve Yetkilendir)**.
-6. Listeden `calisma-kutuphanesi` deposunu seç → **Begin setup (Kurulumu başlat)**.
+## Adım 2 – GitHub bağlantısı
+1. Cloudflare → sol menü **Compute (Hesapla)** → **Workers & Pages (Çalışanlar ve Sayfalar)**.
+2. **Create application (Uygulama oluştur)** → **From Git repository (Git deposundan)** → **Connect GitHub (GitHub'ı bağlayın)**.
+3. GitHub'da izin ver: **Only select repositories (Yalnızca seçili depolar)** → `calisma-kutuphanesi` → **Install & Authorize (Yükle ve Yetkilendir)**.
+4. Listeden `calisma-kutuphanesi` deposunu seç → **Next (İleri)**.
 
 ## Adım 3 – Ayarlar (aynen yaz)
 | Alan | Değer |
 |---|---|
-| **Project name (Proje adı)** | `iz-suruculer` → adresin `iz-suruculer.pages.dev` olur (alınmışsa sonuna bir şey ekle) |
-| **Production branch (Üretim dalı)** | `main` |
-| **Framework preset (Çerçeve ön ayarı)** | `None` (Yok) |
+| **Project name (Proje adı)** | `iz-suruculer` (tam olarak bu; ayar dosyasındaki adla aynı olmalı) |
 | **Build command (Derleme komutu)** | `npm run build` |
-| **Build output directory (Çıktı dizini)** | `dist` |
-| **Root directory (Kök dizin)** – "Advanced" / "Gelişmiş" altında | `IZ_SURUCULER/app` |
+| **Deploy command (Dağıtım komutu)** | `npx wrangler deploy` (genelde zaten yazılıdır) |
+| **Path / Root directory (Yol / Kök dizin)** – "Advanced settings" / "Gelişmiş ayarlar" altında | `IZ_SURUCULER/app` |
+| **Production branch (Üretim dalı)** | `main` |
 
-**Environment variables (Ortam değişkenleri)** → **Add variable (Değişken ekle)** ile iki satır:
+**Build variables (Derleme değişkenleri)** → **Add variable (Değişken ekle)** ile iki satır
+(⚠ "Build" değişkeni olmalı; oyun derlenirken kullanılır):
 | Variable name (Ad) | Value (Değer) |
 |---|---|
 | `VITE_SUPABASE_URL` | Adım 1'deki URL |
 | `VITE_SUPABASE_ANON_KEY` | Adım 1'deki anahtar |
 
-→ **Save and Deploy (Kaydet ve Dağıt)**. 1–3 dakika bekle. "Success" çıkınca adresin görünür.
+→ **Deploy (Dağıt)**. 1–3 dakika bekle. Bitince adresin görünür: `https://iz-suruculer.<hesap-adın>.workers.dev`.
 
 ## Adım 4 – Supabase'e yeni adresi bildir
 Supabase → projen → **Authentication (Kimlik doğrulama)** → **URL Configuration (URL Yapılandırması)**:
-- **Site URL:** `https://iz-suruculer.pages.dev` (kendi adresin) → **Save (Kaydet)**
+- **Site URL:** Cloudflare'in verdiği adres (ör. `https://iz-suruculer.kuleliali2.workers.dev`) → **Save (Kaydet)**
 - **Redirect URLs (Yönlendirme URL'leri)** → **Add URL (URL ekle)** → aynı adres → **Save**
 
 (Bu, hesap onayı ve "şifremi unuttum" e-postalarındaki bağlantıların yeni adrese gitmesi içindir.)
@@ -56,12 +52,12 @@ Supabase → projen → **Authentication (Kimlik doğrulama)** → **URL Configu
 
 ## İsteğe bağlı – gereksiz yeniden derlemeyi kapat
 Depoda başka projeler de var; onlar değişince de oyun yeniden derlenir (zararı yok, sadece gereksiz).
-Kapatmak için: Cloudflare → projen → **Settings (Ayarlar)** → **Builds (Derlemeler)** →
+Kapatmak için: Cloudflare → projen → **Settings (Ayarlar)** → **Build (Derleme)** →
 **Build watch paths (Derleme izleme yolları)** → Include (Dahil et): `IZ_SURUCULER/*`.
 
 ## Sorun giderme
 | Belirti | Çözüm |
 |---|---|
-| Sitede "Kurulum eksik" | Adım 3'teki iki değişken eksik/yanlış. Cloudflare → projen → Settings → Variables and Secrets'ten düzelt → **Deployments → Retry deployment (Yeniden dene)**. |
+| Sitede "Kurulum eksik" | Adım 3'teki iki değişken eksik/yanlış. Cloudflare → projen → Settings → Build → **Build variables** bölümünden düzelt → **Deployments (Dağıtımlar)** → yeniden derle. |
 | Derleme "Failed" (Başarısız) | Root directory `IZ_SURUCULER/app` mi? Hata yazısının ekran görüntüsünü Claude'a gönder. |
 | Telefonda eski sürüm görünüyor | Sayfayı kapatıp yeniden aç; güncelleme kendiliğinden gelir. |
