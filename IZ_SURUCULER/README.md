@@ -23,6 +23,7 @@
 | `docs/04_TECHNICAL_ARCHITECTURE.md` | Teknoloji karşılaştırması, önerilen ücretsiz mimari, veritabanı, güvenlik, ücretsiz plan sınırları. |
 | `docs/05_VISUAL_DESIGN_GUIDE.md` | Görsel dil, renkler, ekranlar, karakter tasarımı. |
 | `docs/06_AI_NARRATIVE_ARCHITECTURE.md` | Yapay zekâ anlatıcı adaptörü, kurallar, JSON şeması, doğrulama. |
+| `docs/07_OYUN_SISTEMLERI.md` | **Bütün oyun sistemleri tek yerde:** çağrılar, vaka yapısı, teori, ipucu, gelişim, harita, Büyük Gizem, yapım sırası. |
 | `docs/test-raporlari/` | Her aşamanın test raporu. |
 | `KURULUM.md` | Windows'ta adım adım kurulum ve deneme. |
 | `YAYIN.md` | Oyunu internete koyma (Cloudflare Pages, ücretsiz): telefondan her yerden erişim. |
