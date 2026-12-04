@@ -1,0 +1,52 @@
+// localStorage sarmalayıcı: gizli mod / kota hatalarında oyun çökmez.
+
+export const KEYS = {
+  seenIntro: "mok_seen_intro",
+  lastGame: "mok_last_game",
+  cerezBest: "mok_cerez_best",
+  dagitBest: "mok_dagit_best",
+  dagitUnlocked: "mok_dagit_unlocked_level",
+  dagitLevelBest: (n: number) => `mok_dagit_lv${n}_best`,
+};
+
+export function getStr(key: string, def: string | null = null): string | null {
+  try { const v = localStorage.getItem(key); return v === null ? def : v; } catch { return def; }
+}
+export function setStr(key: string, value: string): void {
+  try { localStorage.setItem(key, value); } catch { /* yok say */ }
+}
+export function remove(key: string): void {
+  try { localStorage.removeItem(key); } catch { /* yok say */ }
+}
+export function getNum(key: string, def = 0): number {
+  const n = parseInt(getStr(key) || "", 10);
+  return isFinite(n) ? n : def;
+}
+export function setNum(key: string, value: number): void { setStr(key, String(Math.floor(value))); }
+
+/**
+ * Eski "Metrodan Kaçış" (ve ilk tasarımdaki "Çerez Kaçışı") anahtarlarını yenilerine taşır.
+ * Tek seferlik ve idempotent: hedef doluysa üzerine yazmaz, eski anahtarları siler.
+ */
+export function migrateLegacy(): void {
+  const oldBest = ["metrodan_kacis_best", "cerez_kacisi_best"];
+  let found = false, maxOld = 0;
+  for (const k of oldBest) {
+    const v = getStr(k);
+    if (v === null) continue;
+    found = true;
+    const n = parseInt(v, 10);
+    if (isFinite(n) && n > maxOld) maxOld = n;
+  }
+  if (found) {
+    if (getStr(KEYS.cerezBest) === null && maxOld > 0) setNum(KEYS.cerezBest, maxOld);
+    for (const k of oldBest) remove(k);
+  }
+  const oldIntro = ["metrodan_kacis_seen_intro", "cerez_kacisi_seen_intro"];
+  let introSeen = false;
+  for (const k of oldIntro) if (getStr(k) !== null) introSeen = true;
+  if (introSeen) {
+    setStr(KEYS.seenIntro, "1");
+    for (const k of oldIntro) remove(k);
+  }
+}

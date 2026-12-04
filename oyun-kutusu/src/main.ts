@@ -1,0 +1,293 @@
+// Uygulama kabuğu + yönlendirici: LOADING → INTRO (yalnızca ilk sefer) → MENU → GAME
+
+import { APP_NAME } from "./core/config.js";
+import { view, initScale, applyWorld, BASE_H } from "./core/scale.js";
+import { initOrientation, isPortrait, tryLandscapeFullscreen } from "./core/orientation.js";
+import { initInput, setHandlers, toWorld } from "./core/input.js";
+import { KEYS, getStr, setStr, getNum, setNum, migrateLegacy } from "./core/storage.js";
+import * as HUD from "./core/hud.js";
+import type { MiniGame, GameResult } from "./core/types.js";
+import metro, { debug as metroDebug } from "./games/cerez-kacisi/game.js";
+import daginik, { LEVELS, unlockedLevel, debug as dagitDebug } from "./games/dagit-topla/game.js";
+
+const GAMES: MiniGame[] = [metro, daginik];
+const LOADING_TIME = 1.2;
+
+type Mode = "LOADING" | "INTRO" | "MENU" | "GAME";
+let mode: Mode = "LOADING";
+let active: MiniGame | null = null;
+let activeParams: Record<string, number> = {};
+let lastResult: GameResult | null = null;
+let paused = false, autoPaused = false, ended = false, countdown = 0;
+let rafId = 0, lastTs = 0, loadT = 0;
+
+// ---------- DOM ----------
+const canvas = document.getElementById("oyun") as HTMLCanvasElement;
+const ctx = canvas.getContext("2d", { alpha: false }) as CanvasRenderingContext2D;
+const $ = (id: string) => document.getElementById(id) as HTMLElement;
+const show = (e: HTMLElement) => e.classList.remove("gizli");
+const hide = (e: HTMLElement) => e.classList.add("gizli");
+const ekranGiris = $("ekran-giris"), ekranMenu = $("ekran-menu"), ekranMola = $("ekran-mola"), ekranSon = $("ekran-son");
+const btnMola = $("btn-mola");
+
+document.title = APP_NAME;
+document.querySelectorAll("[data-app-name]").forEach((e) => { e.textContent = APP_NAME; });
+
+// ---------- Başlatma ----------
+migrateLegacy();
+initScale(canvas, onResize);
+initInput(canvas);
+initOrientation($("ekran-cevir"), onOrientation);
+
+function onResize(): void {
+  if (active && active.onResize) active.onResize();
+  if (mode === "GAME" && active && (paused || ended) && !isPortrait()) active.render();
+  if (mode === "MENU") { drawMenuBackground(); drawPreviews(); }
+  if (mode === "INTRO") drawMenuBackground();
+}
+
+function onOrientation(portrait: boolean): void {
+  if (portrait) {
+    if (mode === "GAME" && !paused && !ended) pauseGame(true);
+  } else {
+    if (mode === "GAME" && paused && autoPaused) resumeGame();
+    onResize();
+  }
+}
+
+// ---------- Döngü: yalnızca aktif oyun güncellenir/çizilir ----------
+function requestFrame() { if (!rafId) rafId = requestAnimationFrame(frame); }
+
+function frame(ts: number): void {
+  rafId = 0;
+  const dt = lastTs ? Math.min(0.25, (ts - lastTs) / 1000) : 0;
+  lastTs = ts;
+  if (mode === "LOADING") {
+    loadT += dt;
+    drawLoading(Math.min(1, loadT / LOADING_TIME));
+    if (loadT >= LOADING_TIME) finishLoading(); else requestFrame();
+    return;
+  }
+  if (mode !== "GAME" || !active || paused || ended) return;
+  if (isPortrait()) return;
+  if (countdown > 0) {
+    countdown -= dt;
+    active.render();
+    drawCountdown();
+  } else {
+    active.update(dt);
+    if (active) active.render();
+  }
+  if (mode === "GAME" && active && !paused && !ended) requestFrame();
+}
+
+function finishLoading(): void {
+  if (getStr(KEYS.seenIntro) === "1") toMenu();
+  else { mode = "INTRO"; drawMenuBackground(); show(ekranGiris); }
+}
+
+// ---------- Oyun yaşam döngüsü ----------
+function startGame(id: string, params: Record<string, number>): void {
+  if (active) { active.destroy(); active = null; }
+  setHandlers(null, null);
+  const g = GAMES.find((x) => x.id === id);
+  if (!g) { toMenu(); return; }
+  tryLandscapeFullscreen();
+  hide(ekranMenu); hide(ekranSon); hide(ekranMola); hide(ekranGiris);
+  show(btnMola);
+  setStr(KEYS.lastGame, id);
+  mode = "GAME";
+  active = g;
+  activeParams = params;
+  paused = false; autoPaused = false; ended = false; countdown = 0;
+  clearCanvas();
+  g.start({ ctx, view, params, toWorld, gameOver });
+  setHandlers(
+    (e) => { if (active && !paused && !ended && countdown <= 0) active.onPointer(e); },
+    (code) => {
+      if (code === "Escape" || code === "KeyP") { if (!paused) pauseGame(false); return; }
+      if (active && active.onKey && !paused && !ended && countdown <= 0) active.onKey(code);
+    },
+  );
+  lastTs = 0;
+  requestFrame();
+}
+
+function pauseGame(auto: boolean): void {
+  if (mode !== "GAME" || paused || ended) return;
+  paused = true; autoPaused = auto;
+  hide(btnMola);
+  if (!auto) show(ekranMola);
+}
+
+function resumeGame(): void {
+  if (mode !== "GAME" || !paused) return;
+  paused = false; autoPaused = false;
+  hide(ekranMola); show(btnMola);
+  countdown = 1.5; // 3-2-1, kaldığı yerden devam
+  lastTs = 0;
+  requestFrame();
+}
+
+function gameOver(r: GameResult): void {
+  if (!active) return;
+  ended = true;
+  lastResult = r;
+  hide(btnMola);
+  const best = getNum(active.bestKey, 0);
+  const isRecord = r.score > best;
+  if (isRecord) setNum(active.bestKey, r.score);
+  $("son-baslik").textContent = r.title;
+  $("son-detay").textContent = r.detail || "";
+  $("son-skor").textContent = String(r.score);
+  $("son-rekor").textContent = String(Math.max(best, r.score));
+  (isRecord ? show : hide)($("yeni-rekor"));
+  const nextBtn = $("btn-sonraki");
+  if (r.next) { nextBtn.textContent = r.next.label; show(nextBtn); } else hide(nextBtn);
+  show(ekranSon);
+}
+
+function toMenu(): void {
+  if (active) { active.destroy(); active = null; }
+  setHandlers(null, null);
+  mode = "MENU";
+  paused = false; ended = false; countdown = 0;
+  hide(btnMola); hide(ekranSon); hide(ekranMola); hide(ekranGiris);
+  clearCanvas();
+  fillMenu();
+  show(ekranMenu);
+  drawMenuBackground();
+  drawPreviews();
+}
+
+// ---------- Düğmeler ----------
+$("btn-basla").addEventListener("click", () => { setStr(KEYS.seenIntro, "1"); tryLandscapeFullscreen(); toMenu(); });
+$("btn-devam").addEventListener("click", resumeGame);
+$("btn-mola-menu").addEventListener("click", toMenu);
+btnMola.addEventListener("click", () => pauseGame(false));
+$("btn-tekrar").addEventListener("click", () => { if (active) startGame(active.id, activeParams); });
+$("btn-sonraki").addEventListener("click", () => { if (active && lastResult && lastResult.next) startGame(active.id, lastResult.next.params); });
+$("btn-son-menu").addEventListener("click", toMenu);
+$("kart-cerez-kacisi").addEventListener("click", () => startGame("cerez-kacisi", {}));
+$("kart-dagit-topla").addEventListener("click", (e) => {
+  // Seviye çipine dokunulduysa o seviye, değilse açık olan en yüksek seviye
+  const chip = (e.target as HTMLElement).closest(".cip") as HTMLButtonElement | null;
+  if (chip) { if (!chip.disabled) startGame("dagit-topla", { level: Number(chip.dataset.level) }); return; }
+  startGame("dagit-topla", { level: unlockedLevel() });
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(false); });
+
+// ---------- Menü ----------
+function fillMenu(): void {
+  const last = getStr(KEYS.lastGame);
+  for (const g of GAMES) {
+    const card = $("kart-" + g.id);
+    card.classList.toggle("son", last === g.id);
+    (card.querySelector(".baslik") as HTMLElement).textContent = g.title;
+    (card.querySelector(".alt") as HTMLElement).textContent = g.subtitle;
+    (card.querySelector(".rekor b") as HTMLElement).textContent = String(getNum(g.bestKey, 0));
+  }
+  // Dağınık seviye çipleri
+  const box = $("seviyeler");
+  box.innerHTML = "";
+  const open = unlockedLevel();
+  LEVELS.forEach((lv, i) => {
+    const n = i + 1;
+    const b = document.createElement("button");
+    b.className = "cip" + (n <= open ? "" : " kilitli");
+    b.textContent = n <= open ? String(n) : "🔒";
+    b.title = `${n}. ${lv.name}`;
+    b.disabled = n > open;
+    b.dataset.level = String(n);
+    box.appendChild(b);
+  });
+}
+
+function drawPreviews(): void {
+  for (const g of GAMES) {
+    const cv = document.querySelector(`#kart-${g.id} canvas`) as HTMLCanvasElement | null;
+    if (!cv || !g.drawPreview) continue;
+    const r = cv.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    cv.width = Math.round(r.width * view.dpr);
+    cv.height = Math.round(r.height * view.dpr);
+    const c = cv.getContext("2d") as CanvasRenderingContext2D;
+    g.drawPreview(c, cv.width, cv.height);
+  }
+}
+
+// ---------- Kabuk çizimleri ----------
+function clearCanvas(): void {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = HUD.PALET.bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+function drawMenuBackground(): void {
+  clearCanvas();
+  applyWorld(ctx);
+  const W = view.worldW;
+  ctx.fillStyle = "#151a26";
+  for (let x = 0; x < W; x += 140) ctx.fillRect(x, 0, 16, BASE_H);
+  ctx.fillStyle = "#8e98a3"; ctx.fillRect(0, BASE_H - 40, W, 6);
+  ctx.fillStyle = "#4a3b2c";
+  for (let x = 0; x < W; x += 46) ctx.fillRect(x, BASE_H - 33, 30, 8);
+}
+
+function drawLogo(cx: number, cy: number, s: number): void {
+  // Metro tabelası "M" + çerez + oyun kutusu
+  ctx.fillStyle = HUD.PALET.blue;
+  HUD.rrect(ctx, cx - 60 * s, cy - 60 * s, 120 * s, 120 * s, 22 * s); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 5 * s; ctx.stroke();
+  ctx.fillStyle = "#fff"; HUD.font(ctx, 86 * s, "900");
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("M", cx, cy + 4 * s);
+  const kx = cx + 52 * s, ky = cy + 48 * s;
+  ctx.fillStyle = "#d99a4e"; ctx.beginPath(); ctx.arc(kx, ky, 26 * s, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#a8692c"; ctx.lineWidth = 3 * s; ctx.stroke();
+  ctx.fillStyle = "#4a2a14";
+  for (const [x, y] of [[-9, -8], [8, -10], [10, 6], [-6, 10], [0, 0]]) {
+    ctx.beginPath(); ctx.arc(kx + x * s, ky + y * s, 3 * s, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function drawLoading(p: number): void {
+  drawMenuBackground();
+  const cx = view.worldW / 2, cy = BASE_H / 2 - 50;
+  drawLogo(cx, cy, 1);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  HUD.font(ctx, 34, "900"); ctx.fillStyle = HUD.PALET.gold;
+  ctx.fillText(APP_NAME, cx, cy + 112);
+  HUD.font(ctx, 17, "600"); ctx.fillStyle = HUD.PALET.soft;
+  ctx.fillText(APP_NAME + " — hazırlanıyor...", cx, cy + 146);
+  HUD.drawBar(ctx, cx - 110, cy + 170, 220, 10, p, HUD.PALET.orange);
+}
+
+function drawCountdown(): void {
+  applyWorld(ctx);
+  const n = Math.max(1, Math.ceil(countdown / 0.5));
+  const cx = view.worldW / 2, cy = BASE_H / 2;
+  ctx.fillStyle = "rgba(13,15,21,0.55)";
+  ctx.beginPath(); ctx.arc(cx, cy, 60, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = HUD.PALET.gold; HUD.font(ctx, 64, "900");
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(String(n), cx, cy + 3);
+}
+
+// ---------- Test erişimi (yalnızca ?test) ----------
+if (location.search.indexOf("test") >= 0) {
+  (window as unknown as { __mok: unknown }).__mok = {
+    metro: metroDebug, dagit: dagitDebug, view,
+    state: () => ({ mode, active: active ? active.id : null, paused, autoPaused, ended, countdown, raf: rafId }),
+  };
+}
+
+// ---------- Başla ----------
+requestFrame();
+
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => { /* çevrimdışı da çalışır */ });
+  });
+}
