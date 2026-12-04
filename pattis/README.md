@@ -5,14 +5,31 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 
 | Oyun | Ne yapıyorsun |
 |---|---|
-| **Metrodan Kaçış** | Sırtında laptop çantası olan adam metro tünelinde koşuyor, dev patates Paris kovalıyor. Ekrana dokun, zıpla; çerez topla, Ankara metrosunda durak durak ilerle. |
+| **Metrodan Kaçış** | Sırtında laptop çantası olan adam metro tünelinde koşuyor, dev patates Paris kovalıyor. Çerez topla, Ankara metrosunda durak durak ilerle. |
 | **Dağınık** | Çocuk önde evi dağıtıyor, baba arkadan topluyor. Eşyayı sürükleyip doğru sepete at: OYUNCAK, ÇANTA (kitap/defter/kalem), GİYSİ. |
+
+## Metrodan Kaçış nasıl oynanır
+- **Ekrana dokun** (ya da `Boşluk` / `↑`): zıpla. Havada ikinci zıplama **yok**.
+- **Parmağını aşağı kaydır** (ya da `↓` / `S`): yere yatıp kay. Havadayken kaydırırsan hızla iner, yere değince kayarsın.
+- **Zıplanacaklar:** bavul, turnike, ıslak zemin levhası ve **karşıdan yürüyen yolcular**.
+- **Eğilinecekler:** tavandan sarkan sarı "EĞİL!" tabelası, kopup sarkan havalandırma borusu.
+- **Karşıdan gelen tren:** önce sağda far yanıp söner, "TREN GELİYOR!" yazar. Zamanında zıplarsan trenin
+  **çatısına** çıkar, üstünden koşup arkasından inersin (+50, çatıda çerezler var). Trenin önüne çarparsan oyun biter.
+- Engele çarpınca yavaşlarsın ve Paris yaklaşır. Paris yakalarsa oyun biter.
+- İstasyonlarda tavan engeli yok ama peronda yolcular yürür; duvarlarda uydurma reklam afişleri var.
 
 ## Metrodan Kaçış zorluğu
 Zorluk sayıları `src/games/cerez-kacisi/game.ts` içindeki `TUNE` tablosunda. Oyunu otomatik oynayan bir botla
-30'ar oyun ölçüldü: ilk sürümde bot ortalama ~6 dakika dayanıyordu (bazen 15 dk+). Şimdiki ayarla ortalama
-~2 dk 20 sn (1–5,5 dk). Değişenler: çerezler Paris'i daha az geri itiyor, oyun daha çabuk zorlaşıyor,
-engeller daha sık ve zorlaştıkça art arda iki engel çıkabiliyor; her durak geçişinde Paris biraz geri düşüyor.
+ölçüldü (bot artık eğilmeyi ve trene çıkmayı da biliyor):
+
+| Bot | Ortanca süre | Ortanca skor | En uzun |
+|---|---|---|---|
+| Hiç hata yapmayan | ~4 dk | ~8.700 | 14 dk |
+| İyi oyuncu (engellerin %5'inde geç kalır) | ~2 dk | ~4.200 | 6 dk |
+| Ortalama oyuncu (%12) | ~1,5 dk | ~2.800 | 2,5 dk |
+
+Önceki sürümde (çift zıplamalı) 25.000 puan geçilebiliyordu; bu ayarla oraya ancak neredeyse kusursuz uzun bir oyunla
+varılır. Dikkat: Paris'in baskısı (`p1`) çok hassas; 12'den 14'e çıkınca hatasız bot bile 2 dakikada yakalanıyor.
 
 ## Dağınık nasıl oynanır
 - **Sürükle-bırak:** Eşyaya dokun, odanın altındaki doğru kaba sürükle (oyuncak sandığı, okul çantası, çamaşır sepeti). Eşya parmağının biraz üstünde durur, böylece parmağın onu kapatmaz.
@@ -43,7 +60,7 @@ src/core/input.ts               tek dokunma/klavye katmanı (yalnızca aktif oyu
 src/core/storage.ts             localStorage sarmalayıcı + eski rekor göçü
 src/core/hud.ts                 ortak çizim araçları ve palet
 src/core/types.ts               MiniGame / GameContext kontratı
-src/games/cerez-kacisi/game.ts  Metrodan Kaçış (eski oyundan birebir taşındı)
+src/games/cerez-kacisi/game.ts  Metrodan Kaçış (oyun, çizimler, TUNE zorluk tablosu)
 src/games/dagit-topla/game.ts   Dağınık (oyun kuralları)
 src/games/dagit-topla/art.ts    Dağınık çizimleri (odalar, karakterler, eşyalar, sepetler)
 js/                             derlenmiş dosyalar (tarayıcı bunları çalıştırır)
@@ -94,7 +111,7 @@ Ana ekrandan açınca oyun tam ekran başlar; telefonu yatay tutun.
 ## Yatay test kontrol listesi (telefonda)
 - [ ] Uygulama açılıyor: yükleme ekranı, sonra (ilk seferde) karşılama, sonra menü
 - [ ] Eski Metrodan Kaçış rekoru menüde görünüyor
-- [ ] Metrodan Kaçış eskisi gibi: zıplama yüksekliği, Paris'in yaklaşması, çerezler, duraklar
+- [ ] Metrodan Kaçış: dokununca zıplıyor, aşağı kaydırınca kayıyor; tren uyarısı görünüyor, çatısına çıkılabiliyor
 - [ ] Dağınık: sürüklenen eşya parmağın üstünde görünüyor, kaplar kolay tutturuluyor (üzerine gelince büyüyüp parlıyor)
 - [ ] Kıyafete çift dokununca katlanıyor; katlamadan atınca "Önce katla!" çıkıyor
 - [ ] Oyun sırasında telefonu dikey çevirince oyun duruyor, "Telefonu yan çevir" çıkıyor
