@@ -282,30 +282,72 @@ function drawMenuBackground() {
         ctx.fillRect(x, BASE_H - 33, 30, 8);
 }
 function drawLogo(cx, cy, s) {
-    // Metro tabelası "M" + çerez + oyun kutusu
-    ctx.fillStyle = HUD.PALET.blue;
-    HUD.rrect(ctx, cx - 60 * s, cy - 60 * s, 120 * s, 120 * s, 22 * s);
+    // Pattis: sevimli patates (Paris'in tatlı kuzeni) + çerez
+    const OUT = "#2b2233";
+    ctx.lineJoin = "round";
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 74 * s, 54 * s, 9 * s, 0, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 5 * s;
+    const g = ctx.createRadialGradient(cx - 20 * s, cy - 30 * s, 8 * s, cx, cy, 80 * s);
+    g.addColorStop(0, "#f2d18f");
+    g.addColorStop(1, "#c4914a");
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, 58 * s, 72 * s, 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 4 * s;
     ctx.stroke();
-    ctx.fillStyle = "#fff";
-    HUD.font(ctx, 86 * s, "900");
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("M", cx, cy + 4 * s);
-    const kx = cx + 52 * s, ky = cy + 48 * s;
+    ctx.fillStyle = "rgba(140,95,45,0.5)";
+    for (const [x, y, r] of [[-28, -30, 5], [24, 28, 6], [-20, 40, 4], [30, -44, 4]]) {
+        ctx.beginPath();
+        ctx.ellipse(cx + x * s, cy + y * s, r * s, r * 0.7 * s, 0.4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    for (const ex of [-18, 16]) {
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.ellipse(cx + ex * s, cy - 14 * s, 11 * s, 13 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = OUT;
+        ctx.lineWidth = 3 * s;
+        ctx.stroke();
+        ctx.fillStyle = OUT;
+        ctx.beginPath();
+        ctx.arc(cx + (ex + 2) * s, cy - 12 * s, 5.5 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(cx + (ex + 4) * s, cy - 15 * s, 2 * s, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.fillStyle = "rgba(255,120,120,0.5)";
+    ctx.beginPath();
+    ctx.arc(cx - 32 * s, cy + 6 * s, 7 * s, 0, Math.PI * 2);
+    ctx.arc(cx + 30 * s, cy + 6 * s, 7 * s, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#7a1f1f";
+    ctx.beginPath();
+    ctx.moveTo(cx - 14 * s, cy + 12 * s);
+    ctx.quadraticCurveTo(cx, cy + 32 * s, cx + 14 * s, cy + 12 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 3 * s;
+    ctx.stroke();
+    const kx = cx + 58 * s, ky = cy + 44 * s;
     ctx.fillStyle = "#d99a4e";
     ctx.beginPath();
-    ctx.arc(kx, ky, 26 * s, 0, Math.PI * 2);
+    ctx.arc(kx, ky, 22 * s, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = "#a8692c";
+    ctx.strokeStyle = OUT;
     ctx.lineWidth = 3 * s;
     ctx.stroke();
     ctx.fillStyle = "#4a2a14";
-    for (const [x, y] of [[-9, -8], [8, -10], [10, 6], [-6, 10], [0, 0]]) {
+    for (const [x, y] of [[-8, -7], [7, -9], [9, 5], [-5, 9], [0, 0]]) {
         ctx.beginPath();
-        ctx.arc(kx + x * s, ky + y * s, 3 * s, 0, Math.PI * 2);
+        ctx.arc(kx + x * s, ky + y * s, 2.8 * s, 0, Math.PI * 2);
         ctx.fill();
     }
 }
@@ -317,11 +359,11 @@ function drawLoading(p) {
     ctx.textBaseline = "middle";
     HUD.font(ctx, 34, "900");
     ctx.fillStyle = HUD.PALET.gold;
-    ctx.fillText(APP_NAME, cx, cy + 112);
+    ctx.fillText(APP_NAME, cx, cy + 118);
     HUD.font(ctx, 17, "600");
     ctx.fillStyle = HUD.PALET.soft;
-    ctx.fillText(APP_NAME + " — hazırlanıyor...", cx, cy + 146);
-    HUD.drawBar(ctx, cx - 110, cy + 170, 220, 10, p, HUD.PALET.orange);
+    ctx.fillText("Oyunlar hazırlanıyor...", cx, cy + 150);
+    HUD.drawBar(ctx, cx - 110, cy + 172, 220, 10, p, HUD.PALET.orange);
 }
 function drawCountdown() {
     applyWorld(ctx);

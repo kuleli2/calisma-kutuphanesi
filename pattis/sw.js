@@ -1,6 +1,6 @@
 // Service worker: tüm dosyaları önbelleğe alır; uygulama internetsiz açılır.
 // Dosyalar değişince CACHE sürümünü artırın.
-const CACHE = "oyun-kutusu-v1";
+const CACHE = "pattis-v1";
 const FILES = [
   "./",
   "./index.html",
@@ -18,6 +18,7 @@ const FILES = [
   "./js/core/types.js",
   "./js/games/cerez-kacisi/game.js",
   "./js/games/dagit-topla/game.js",
+  "./js/games/dagit-topla/art.js",
 ];
 
 self.addEventListener("install", (event) => {
@@ -27,7 +28,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("oyun-kutusu-") && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("pattis-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

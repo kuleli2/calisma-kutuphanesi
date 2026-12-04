@@ -5,8 +5,8 @@ Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kö
 
 ## Projeler
 - `yuvarlak-masa/` — kendi `CLAUDE.md` dosyası var, o projede çalışırken onu oku.
-- `oyun-kutusu/` — çevrimdışı, yatay mini oyun kutusu PWA (Metrodan Kaçış + Dağınık). Uygulamanın genel adı henüz geçici. Ayrıntılar README'de; TypeScript `npx tsc -p .` ile `js/`'e derlenir.
-- `metrodan-kacis/` — Metrodan Kaçış'ın ilk tek oyunluk sürümü; artık `oyun-kutusu/` içinde, bu klasör yedek.
+- `pattis/` — "Pattis": çevrimdışı, yatay mini oyun kutusu PWA (Metrodan Kaçış + Dağınık). Ayrıntılar README'de; TypeScript `npx tsc -p .` ile `js/`'e derlenir.
+- `metrodan-kacis/` — Metrodan Kaçış'ın ilk tek oyunluk sürümü; artık `pattis/` içinde, bu klasör yedek.
 - Gelişim Dünyası bu depoda değil: ayrı depo `kuleli2/gelisimdunyas-` (main'e gönderim canlı siteyi günceller).
 
 ## Yeni iş istenirse

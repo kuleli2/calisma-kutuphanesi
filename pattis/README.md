@@ -1,4 +1,4 @@
-# Metro Oyun Kutusu *(geçici ad)*
+# Pattis
 
 Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini oyun kutusu (PWA).
 İçinde iki oyun var:
@@ -9,7 +9,7 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 | **Dağınık** | Çocuk önde evi dağıtıyor, baba arkadan topluyor. Eşyayı sürükleyip doğru sepete at: OYUNCAK, ÇANTA (kitap/defter/kalem), GİYSİ. |
 
 ## Dağınık nasıl oynanır
-- **Sürükle-bırak:** Eşyaya dokun, doğru sepete sürükle. Eşya parmağının biraz üstünde durur, böylece parmağın onu kapatmaz.
+- **Sürükle-bırak:** Eşyaya dokun, odanın altındaki doğru kaba sürükle (oyuncak sandığı, okul çantası, çamaşır sepeti). Eşya parmağının biraz üstünde durur, böylece parmağın onu kapatmaz.
 - **Kıyafetler** buruşuk bırakılmıştır ("2x" rozetli). Önce **çift dokun** ve katla, sonra GİYSİ sepetine at. Katlamadan atarsan yanlış sayılır.
 - **LEGO:** Bir parçayı sepete atınca yakındaki parçalar mıknatıs gibi peşinden gelir (+puan).
 - **Yanlış sepet:** Eşya geri düşer, baba yavaşlar, çocukla arası açılır.
@@ -38,7 +38,8 @@ src/core/storage.ts             localStorage sarmalayıcı + eski rekor göçü
 src/core/hud.ts                 ortak çizim araçları ve palet
 src/core/types.ts               MiniGame / GameContext kontratı
 src/games/cerez-kacisi/game.ts  Metrodan Kaçış (eski oyundan birebir taşındı)
-src/games/dagit-topla/game.ts   Dağınık
+src/games/dagit-topla/game.ts   Dağınık (oyun kuralları)
+src/games/dagit-topla/art.ts    Dağınık çizimleri (odalar, karakterler, eşyalar, sepetler)
 js/                             derlenmiş dosyalar (tarayıcı bunları çalıştırır)
 sw.js, manifest.json            çevrimdışı çalışma ve ana ekran ayarları
 ```
@@ -58,7 +59,7 @@ Eski tek oyunluk sürüm `../metrodan-kacis/` klasöründe yedek olarak duruyor.
 
 ## Bilgisayarda çalıştırma
 ```bash
-cd oyun-kutusu
+cd pattis
 python3 -m http.server 8000      # ya da: npx serve .
 ```
 Ardından tarayıcıda `http://localhost:8000` adresini açın. Pencere dikeyse "Telefonu yan çevir" yazısı çıkar; pencereyi genişletin.
@@ -67,13 +68,13 @@ Kodu değiştirdikten sonra:
 ```bash
 npx tsc -p .            # src/ → js/
 ```
-Değişikliğin telefonlara ulaşması için `sw.js` içindeki `CACHE` sürümünü artırın (`oyun-kutusu-v2` gibi). Yeni bir `.js` dosyası eklerseniz `sw.js` içindeki `FILES` listesine de ekleyin.
+Değişikliğin telefonlara ulaşması için `sw.js` içindeki `CACHE` sürümünü artırın (`pattis-v2` gibi). Yeni bir `.js` dosyası eklerseniz `sw.js` içindeki `FILES` listesine de ekleyin.
 
 ## Telefona yükleme
 Telefonun oyunu indirebilmesi için bir kez **https** adresinden açılması gerekir. En kolay yol GitHub Pages:
 
 1. GitHub'da depoya girin: **Settings → Pages**. Kaynak olarak **main** dalını ve **/ (root)** klasörünü seçin.
-2. Birkaç dakika sonra adres: `https://kuleli2.github.io/calisma-kutuphanesi/oyun-kutusu/`
+2. Birkaç dakika sonra adres: `https://kuleli2.github.io/calisma-kutuphanesi/pattis/`
 
 **Android (Chrome):** Adresi açın → **⋮** menüsü → **"Uygulamayı yükle"** ya da **"Ana ekrana ekle"**.
 Ana ekrandan açınca oyun tam ekran ve yatay başlar.
@@ -87,7 +88,7 @@ Ana ekrandan açınca oyun tam ekran ve yatay başlar.
 - [ ] Uygulama açılıyor: yükleme ekranı, sonra (ilk seferde) karşılama, sonra menü
 - [ ] Eski Metrodan Kaçış rekoru menüde görünüyor
 - [ ] Metrodan Kaçış eskisi gibi: zıplama yüksekliği, Paris'in yaklaşması, çerezler, duraklar
-- [ ] Dağınık: sürüklenen eşya parmağın üstünde görünüyor, sepetler kolay tutturuluyor
+- [ ] Dağınık: sürüklenen eşya parmağın üstünde görünüyor, kaplar kolay tutturuluyor (üzerine gelince büyüyüp parlıyor)
 - [ ] Kıyafete çift dokununca katlanıyor; katlamadan atınca "Önce katla!" çıkıyor
 - [ ] Oyun sırasında telefonu dikey çevirince oyun duruyor, "Telefonu yan çevir" çıkıyor
 - [ ] Yataya dönünce 3-2-1 sonrası kaldığı yerden devam ediyor
