@@ -130,6 +130,9 @@ export const TUNE = {
   trainFirst: 7000,        // ilk trenin geleceği mesafe
   train0: 9000, train1: 4000, // trenler arası mesafe: train0 - train1 * zorluk (+ rastgele 3000)
   trainBonus: 15,          // trenin üstünden geçince Paris geri itilir
+  potScore: 1500,          // bu skordan sonra Paris arkadan patates yuvarlar
+  pot0: 9, pot1: 4,        // patatesler arası süre: pot0 - pot1 * zorluk (+ rastgele 4 sn)
+  darkScore: 700,          // bu skordan sonra tünelde ara sıra ampul patlar, kısa süre karanlık olur
 };
 
 // Engel türleri: 0 bavul, 1 turnike, 2 ıslak zemin, 3 iki bavul (zıpla)
@@ -141,7 +144,9 @@ interface Cookie { x: number; y: number; taken: boolean; spin: number; vx: numbe
 interface Popup { x: number; y: number; text: string; life: number; color: string; }
 interface Station { x: number; len: number; idx: number; passed: boolean; }
 interface Train { x: number; len: number; cars: number; rode: boolean; color: string; }
-const isLow = (k: number) => k === 4 || k === 5 || k === 7 || k === 8;
+const isLow = (k: number) => k === 4 || k === 5 || k === 7 || k === 8 || k === 9;
+const POT_V = 240;           // yuvarlanan patatesin koşucuya yetişme hızı
+const CAUGHT_T = 2.6, CRASH_T = 2.0; // yakalanma / trene çarpma animasyon süreleri
 
 const g = {
   time: 0, speed: 280, distance: 0, bonus: 0, score: 0, cookies: 0,
@@ -157,6 +162,10 @@ const g = {
   train: null as Train | null, nextTrainAt: 7000, trains: 0,
   banner: "", bannerSub: "", bannerColor: "#1f4e9c", bannerLife: 0,
   duckHint: 0, lowSeen: 0,
+  dark: -1, darkNext: 30, throwT: -1, throwNext: 8,
+  bag: null as null | { x: number; y: number; vx: number; vy: number; rot: number },
+  fly: null as null | { x: number; y: number; vx: number; vy: number; rot: number },
+  trainBrake: 0,
   shake: 0, caught: -1, crash: false, startedAt: 0, bgOff: 0,
   parts: [] as Part[], streak: 0, lastCookieT: -9, growlT: 0, flicker: -1, flickerT: 0,
 };
@@ -172,6 +181,7 @@ function resetGame(): void {
   g.lastStation = DURAKLAR[0].ad;
   setBanner(DURAKLAR[0].ad + "'dan hareket", "Sonraki durak: " + DURAKLAR[1].ad, hatRengi(DURAKLAR[0].hat), 2.4);
   g.duckHint = 0; g.lowSeen = 0;
+  g.dark = -1; g.darkNext = 25 + Math.random() * 10; g.throwT = -1; g.throwNext = 3; g.bag = null; g.fly = null;
   g.shake = 0; g.caught = -1; g.crash = false; g.startedAt = performance.now(); g.bgOff = 0;
   g.parts = []; g.streak = 0; g.lastCookieT = -9; g.growlT = 3; g.flicker = -1; g.flickerT = 2;
 }
@@ -208,14 +218,50 @@ function update(dt: number): void {
 
   // Yakalanma / trene çarpma animasyonu
   if (g.caught >= 0) {
+    const prev = g.caught;
     g.caught += dt;
+    if (g.dark >= 0) g.dark = Math.max(g.dark, 1.9) + dt; // karanlık hemen kalksın
     if (!g.crash) {
-      g.gap = Math.max(-40, g.gap - 260 * dt);
+      // Paris öne atılır, yakalar, başının üstüne kaldırır; çanta düşer, çerezler saçılır
+      g.gap = Math.max(-6, g.gap - 320 * dt);
       g.runY = Math.max(g.floor, g.runY - 400 * dt);
+      if (prev < 0.45 && g.caught >= 0.45) {
+        sfx.grab();
+        g.shake = 0.35;
+        g.bag = { x: runnerX - 20, y: groundY - 150, vx: 70, vy: -260, rot: 0 };
+      }
+      if (prev < 0.75 && g.caught >= 0.75) sfx.laugh();
+    } else {
+      // Trene çarptı: adam havaya savrulur, tren fren yapıp durur
+      if (prev < 1.0 && g.caught >= 1.0) sfx.laugh();
+      const f = g.fly;
+      if (f) {
+        f.vy -= GRAVITY * 0.55 * dt;
+        f.x += f.vx * dt; f.y += f.vy * dt;
+        if (f.y <= 0) { f.y = 0; f.vy = Math.abs(f.vy) > 260 ? -f.vy * 0.3 : 0; f.vx *= 0.3; if (f.vy === 0) f.rot = Math.PI / 2; } else f.rot += 10 * dt;
+        // Paris'in ayaklarının dibine düşsün (ekrandan çıkmasın)
+        const parisFront = runnerX - 18 - g.gap * Math.min(1, (runnerX - 90) / GAP_MAX);
+        if (f.x < parisFront + 20) { f.x = parisFront + 20; f.vx = 0; }
+      }
+      const tr = g.train;
+      if (tr && g.trainBrake > 0) {
+        tr.x -= g.trainBrake * dt;
+        g.trainBrake = Math.max(0, g.trainBrake - 1300 * dt);
+        if (Math.random() < 0.8) burst(tr.x + Math.random() * 200, groundY - 2, 1, { colors: ["#ffe15a", "#ffb347"], speed: 160, up: 1, kind: 2, life: 0.35, grav: 600, vx: 160 });
+      }
     }
-    for (const p of g.popups) p.life -= dt;
+    const b = g.bag;
+    if (b) {
+      b.vy += 1400 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vx * 0.03 * dt;
+      if (b.y > groundY - 8) {
+        b.y = groundY - 8;
+        if (b.vy > 150) { burst(b.x, b.y - 6, 7, { colors: ["#d99a4e", "#a8692c", "#ffcf6e"], speed: 150, up: 1.2, kind: 3, life: 0.8, grav: 900 }); sfx.land(); }
+        b.vy = -b.vy * 0.35; b.vx *= 0.6;
+      }
+    }
+    for (const p of g.popups) { p.life -= dt; p.y -= 40 * dt; }
     updateParts(dt, 0);
-    if (g.caught > (g.crash ? 1.0 : 0.8)) endGame();
+    if (g.caught > (g.crash ? CRASH_T : CAUGHT_T)) endGame();
     return;
   }
 
@@ -263,6 +309,9 @@ function update(dt: number): void {
     } else {
       // Trenin önüne çarptı
       g.caught = 0; g.crash = true; g.shake = 0.7; g.stumble = 1;
+      g.fly = { x: runnerX, y: g.runY, vx: -230, vy: 560, rot: 0 };
+      g.trainBrake = g.speed + TRAIN_V;
+      sfx.screech();
       haptic.crash();
       sfx.crash();
       burst(runnerX + 12, groundY - g.runY - 34, 26, { colors: ["#ffe15a", "#ff8a65", "#dfe5ea", "#9aa5b1"], speed: 320, up: 0.6, kind: 3, life: 0.9, grav: 900 });
@@ -277,6 +326,51 @@ function update(dt: number): void {
   music.set(Math.min(1, (g.speed - 280) / 250), danger);
   g.growlT -= dt;
   if (danger > 0.68 && g.growlT <= 0) { sfx.growl(); g.growlT = 4 + Math.random() * 3; }
+  // Ampul patlaması: tünelde kısa süre karanlık
+  if (g.dark >= 0) {
+    const was = g.dark;
+    g.dark += dt;
+    if (was < 1.9 && g.dark >= 1.9) sfx.lightsOn();
+    if (g.dark > 2.4) g.dark = -1;
+  } else if (g.score >= TUNE.darkScore && !g.station && !g.train && !outdoorAt(runnerX) && !outdoorAt(viewW)) {
+    g.darkNext -= dt;
+    if (g.darkNext <= 0) {
+      g.dark = 0;
+      g.darkNext = 22 + Math.random() * 14;
+      sfx.bulb(); haptic.station();
+      const lx = runnerX + 110, ly = groundY - 212;
+      burst(lx, ly, 14, { colors: ["#ffe15a", "#fff7c2", "#ffffff"], speed: 220, up: -0.3, kind: 2, life: 0.5, grav: 700 });
+      burst(lx, ly, 6, { colors: ["#cfe8ff", "#ffffff"], speed: 120, up: -0.5, kind: 3, life: 0.8, grav: 900 });
+      addPopup(lx, ly + 40, "Ampul patladı!", "#ffe15a");
+    }
+  }
+  // Paris arkadan patates yuvarlar (belli bir skordan sonra)
+  if (g.throwT >= 0) {
+    g.throwT += dt;
+    if (g.throwT >= 0.55) {
+      g.throwT = -1;
+      const k = Math.min(1, (runnerX - 90) / GAP_MAX);
+      const o = ob(runnerX - 18 - g.gap * k - 6, 10, 18, 18);
+      o.vx = -(g.speed + POT_V);
+      g.obstacles.push(o);
+      sfx.roll();
+      g.throwNext = rand(TUNE.pot0 - TUNE.pot1 * d, TUNE.pot0 - TUNE.pot1 * d + 4);
+    }
+  } else if (g.score >= TUNE.potScore && !g.train) {
+    g.throwNext -= dt;
+    if (g.throwNext <= 0 && g.gap > 75 && onFloor()) {
+      // Adil olsun: patates koşucuya ulaştığında önden bir engel de gelmiyorsa fırlat
+      const k = Math.min(1, (runnerX - 90) / GAP_MAX);
+      const tPot = 0.55 + Math.max(0, (runnerX - 13) - (runnerX - 18 - g.gap * k + 12)) / POT_V;
+      const clash = g.obstacles.some((o) => o.kind !== 10 && o.x + o.w > runnerX - 40 && (o.x - runnerX) / Math.max(1, g.speed) < tPot + 0.8);
+      if (clash) g.throwNext = 0.3;
+      else {
+        g.throwT = 0; sfx.grunt();
+        // patates yolda iken önden yeni engel gelmesin (aynı anda zıpla + eğil imkânsız olmasın)
+        g.nextObstacle = Math.max(g.nextObstacle, g.speed * (tPot + 0.9) - (viewW + 40 - runnerX));
+      }
+    }
+  }
   // Ara sıra bir tünel lambası titrer
   g.flickerT -= dt;
   if (g.flickerT <= 0) { g.flicker = g.flicker < 0 ? Math.floor(Math.random() * 4) : -1; g.flickerT = g.flicker < 0 ? 3 + Math.random() * 5 : 0.8; }
@@ -328,9 +422,15 @@ function update(dt: number): void {
       g.gap -= TUNE.h0 + TUNE.h1 * d;
       g.shake = 0.3;
       if (o.kind === 6) haptic.bump(); else haptic.hit();
-      if (o.kind === 6) sfx.bump(); else sfx.hit();
-      burst(runnerX + 10, footY - 40, 8, { colors: ["#ffe15a", "#fff"], speed: 180, up: 0.8, kind: 1, life: 0.6, grav: 500 });
-      addPopup(runnerX, footY - 80, o.kind === 6 ? "Pardon!" : "Ah!", "#ff8a65");
+      if (o.kind === 9) {
+        sfx.splash();
+        burst(runnerX + 6, footY - 50, 14, { colors: ["#8fd3ff", "#cfeaff", "#5aa9e6"], speed: 200, up: 0.6, kind: 0, life: 0.6, grav: 900 });
+        addPopup(runnerX, footY - 80, "Islandın!", "#8fd3ff");
+      } else {
+        if (o.kind === 6) sfx.bump(); else sfx.hit();
+        burst(runnerX + 10, footY - 40, 8, { colors: ["#ffe15a", "#fff"], speed: 180, up: 0.8, kind: 1, life: 0.6, grav: 500 });
+        addPopup(runnerX, footY - 80, o.kind === 6 ? "Pardon!" : o.kind === 10 ? "Patates!" : "Ah!", "#ff8a65");
+      }
     }
   }
   // Trenin önüne kalan şeyler kenara savrulur
@@ -338,7 +438,7 @@ function update(dt: number): void {
     g.obstacles = g.obstacles.filter((o) => !(o.x + o.w > tr.x && o.x < tr.x + tr.len));
     g.treats = g.treats.filter((c) => c.vx !== 0 || !(c.x > tr.x && c.x < tr.x + tr.len));
   }
-  g.obstacles = g.obstacles.filter((o) => o.x + o.w > -60);
+  g.obstacles = g.obstacles.filter((o) => o.x + o.w > -60 && !(o.kind === 10 && o.x > viewW + 40));
 
   const cx = runnerX, cy = footY - (sliding ? 18 : 34);
   for (const c of g.treats) {
@@ -409,7 +509,7 @@ function update(dt: number): void {
   g.score = Math.floor(g.distance / 30) + g.bonus;
 
   if (g.gap <= GAP_CATCH) {
-    sfx.chomp();
+    sfx.grab();
     g.caught = 0;
     g.shake = 0.5;
     haptic.caught();
@@ -471,10 +571,11 @@ function makeLow(x: number): Obstacle {
   if (g.lowSeen <= 2) g.duckHint = 2.2;
   if (outdoorAt(x) && outdoorAt(x + 80)) {
     // Açık havada tavan yok: alçaktan uçan güvercin sürüsü ya da kopup sarkan katener teli
-    if (Math.random() < 0.6) { const o = ob(x, 7, 60, 42); o.vx = 40; return o; }
+    if (Math.random() < 0.6) { const o = ob(x, 7, 60, 42); o.vx = 40; sfx.flap(); return o; }
     return ob(x, 8, 46, 42);
   }
-  return Math.random() < 0.55 ? ob(x, 4, 58, 42) : ob(x, 5, 44, 42);
+  const r = Math.random();
+  return r < 0.4 ? ob(x, 4, 58, 42) : r < 0.7 ? ob(x, 5, 44, 42) : ob(x, 9, 52, 42); // 9: patlak su borusu
 }
 function spawnPed(x: number): void {
   const o = ob(x, 6, 22, 58);
@@ -945,21 +1046,73 @@ function drawLandmark(kind: number, x: number, hz: number, P: typeof SKIES[numbe
   }
 }
 
+/** Tavandan inen patlak su borusu: çatlaktan iki yana su fışkırır, yerde birikinti */
+function drawWaterPipe(o: Obstacle): void {
+  const wallTop = groundY - 230, bottom = groundY - o.h, cx = o.x + o.w / 2;
+  // birikinti
+  ctx.fillStyle = "rgba(120, 185, 245, 0.45)"; ell(cx, groundY + 3, 44, 5); ctx.fill();
+  ctx.fillStyle = "rgba(220, 240, 255, 0.5)"; ell(cx - 10, groundY + 2, 14, 1.5); ctx.fill();
+  // damlalar
+  ctx.fillStyle = "#8fd3ff";
+  for (let i = 0; i < 3; i++) { const t = (g.time * 1.8 + i / 3) % 1; ell(cx + (i - 1) * 6, bottom + t * (groundY - bottom), 1.8, 3); ctx.fill(); }
+  // boru
+  rrect(cx - 9, wallTop - 4, 18, bottom - wallTop + 4, 3); fillOut("#4f7fa8", 2.5);
+  ctx.fillStyle = "#6f9fc8"; ctx.fillRect(cx - 5, wallTop, 3, bottom - wallTop - 4);
+  for (const y of [wallTop + 40, bottom - 60]) { rrect(cx - 12, y, 24, 7, 2); fillOut("#8a96a3", 2); }
+  rrect(cx - 12, bottom - 8, 24, 10, 3); fillOut("#3d6a91", 2.5);
+  // çatlak + fışkıran su (iki yana yay çizer)
+  const cy = bottom - 30;
+  ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx - 9, cy - 6); ctx.lineTo(cx - 3, cy); ctx.lineTo(cx - 7, cy + 4); ctx.lineTo(cx + 2, cy + 8); ctx.stroke();
+  ctx.lineCap = "round";
+  for (let i = 0; i < 7; i++) {
+    const side = i % 2 ? 1 : -1, w = Math.sin(g.time * 22 + i * 2.1);
+    const len = 22 + (i % 3) * 7 + w * 3;
+    ctx.strokeStyle = i % 3 === 0 ? "rgba(255,255,255,0.9)" : "rgba(140, 205, 255, 0.85)";
+    ctx.lineWidth = 3 - (i % 3) * 0.6;
+    ctx.beginPath(); ctx.moveTo(cx + side * 4, cy);
+    ctx.quadraticCurveTo(cx + side * len * 0.6, cy - 16 - (i % 3) * 6 + w * 2, cx + side * len, cy + 6 + (i % 2) * 8);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#cfeaff";
+  for (let i = 0; i < 6; i++) { const t = (g.time * 3 + i / 6) % 1; circ(cx + (i % 2 ? 1 : -1) * (14 + t * 18), cy + t * t * 30 - 6, 1.6); ctx.fill(); }
+}
+/** Paris'in arkadan yuvarladığı küçük patates */
+function drawRollingPotato(o: Obstacle): void {
+  const cx = o.x + o.w / 2, cy = groundY - o.h / 2;
+  ctx.fillStyle = "rgba(210,200,180,0.5)";
+  for (let i = 0; i < 3; i++) { circ(cx - 14 - i * 9, groundY - 3 - i * 2, 3 + i); ctx.fill(); }
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(g.time * 16);
+  ell(0, 0, 10.5, 8.5, 0.3); fillOut("#d9a85a", 2.2);
+  ctx.fillStyle = "#9a6a30";
+  ell(-4, -3, 1.8, 1.3); ctx.fill(); ell(4, 2, 2, 1.4); ctx.fill(); ell(-1, 5, 1.5, 1); ctx.fill();
+  ctx.restore();
+  // küçük kızgın yüz dönmez, hep öne bakar
+  ctx.fillStyle = OUT; circ(cx + 3, cy - 2, 1.3); ctx.fill(); circ(cx + 7, cy - 2, 1.3); ctx.fill();
+}
+
 /** Açık hava engelleri: güvercin sürüsü (7) ve sarkan katener teli (8); 1 ve 2 açık havada koni ve bozkır otu olur */
 function drawOutdoorObstacle(o: Obstacle): boolean {
   const x = o.x, base = groundY;
+  if (o.kind === 9) { drawWaterPipe(o); return true; }
+  if (o.kind === 10) { drawRollingPotato(o); return true; }
   if (o.kind === 7) {
     const bottom = base - o.h;
-    for (let i = 0; i < 9; i++) {
-      const px = x + 8 + hash(o.seed + i) * (o.w - 16);
-      const py = bottom - 8 - hash(o.seed + i * 3 + 1) * 150;
+    // Kolay fark edilsin: büyük, açık renkli, kalın dış hatlı güvercinler
+    for (let i = 0; i < 8; i++) {
+      const px = x + 10 + hash(o.seed + i) * (o.w - 20);
+      const py = bottom - 12 - hash(o.seed + i * 3 + 1) * 140;
       const flap = Math.sin(g.time * 18 + i * 1.7);
-      ctx.save(); ctx.translate(px, py);
-      ell(0, 0, 8, 5); fillOut("#9aa3b5", 1.6);
-      circ(-7, -3, 3.6); fillOut("#7c87a0", 1.4);
-      ctx.fillStyle = "#e6a03a"; ctx.fillRect(-12, -3, 3, 1.6);
-      ctx.fillStyle = OUT; ctx.fillRect(-8.5, -4.5, 1.4, 1.4);
-      ctx.beginPath(); ctx.moveTo(-2, -2); ctx.lineTo(4, -2 - 9 * flap); ctx.lineTo(8, -1); ctx.closePath(); fillOut("#b7bfcf", 1.4);
+      ctx.save(); ctx.translate(px, py); ctx.scale(1.4, 1.4);
+      ctx.beginPath(); ctx.moveTo(7, -1); ctx.lineTo(14, -4); ctx.lineTo(14, 3); ctx.closePath(); fillOut("#9aa6bd", 1.8); // kuyruk
+      ell(0, 0, 9, 5.5); fillOut("#f4f6fb", 2.2);
+      ell(-5, -1, 3.6, 3.2); ctx.fillStyle = "#6cc79a"; ctx.fill();          // boyun parlaklığı
+      circ(-8, -4, 4.2); fillOut("#d6dcea", 2);
+      ctx.beginPath(); ctx.moveTo(-12, -4.5); ctx.lineTo(-15.5, -3.2); ctx.lineTo(-12, -2.4); ctx.closePath(); fillOut("#ff9a2a", 1.2);
+      ctx.fillStyle = "#fff"; circ(-9, -5, 1.6); ctx.fill(); ctx.fillStyle = OUT; circ(-9.3, -5, 0.9); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-3, -2); ctx.quadraticCurveTo(2, -4 - 12 * flap, 9, -4 - 6 * flap); ctx.lineTo(6, 0); ctx.closePath(); fillOut("#ffffff", 2);
+      ctx.strokeStyle = "#ff7a2a"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(-1, 5); ctx.lineTo(-2, 8); ctx.moveTo(2, 5); ctx.lineTo(1, 8); ctx.stroke();
       ctx.restore();
     }
     return true;
@@ -1273,6 +1426,7 @@ function drawArm(x: number, y: number, swing: number, sleeve: string): void {
   circ(hx, hy, 3); fillOut(SKIN, 1.8);
 }
 type Pose = "run" | "air" | "slide";
+let hideBag = false;
 function drawRunnerBody(x: number, footY: number, phase: number, pose: Pose, danger: number): void {
   const hipY = footY - 30, shY = footY - 53, headY = footY - 63;
   const s = pose === "run" ? Math.sin(phase) : 0;
@@ -1286,6 +1440,7 @@ function drawRunnerBody(x: number, footY: number, phase: number, pose: Pose, dan
 
   // LAPTOP ÇANTASI (sırtta)
   const bx = x - 27, by = shY - 3, bw = 20, bh = 31;
+  if (!hideBag) {
   ctx.strokeStyle = OUT; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(bx + 5, by + 1); ctx.quadraticCurveTo(bx + 10, by - 7, bx + 15, by + 1); ctx.stroke();
   ctx.strokeStyle = "#3d4452"; ctx.lineWidth = 2; ctx.stroke();
@@ -1295,6 +1450,7 @@ function drawRunnerBody(x: number, footY: number, phase: number, pose: Pose, dan
   ctx.strokeStyle = "#5b6475"; ctx.lineWidth = 1.2;
   ctx.strokeRect(bx + 3.5, by + 17, bw - 7, 10);
   ctx.fillStyle = "#7f8aa0"; ctx.fillRect(bx + 6, by + 20, bw - 12, 1.5); // laptop
+  }
 
   // Gövde
   rrect(x - 4, hipY - 4, 15, 8, 3); fillOut(PANTS, 2);
@@ -1303,9 +1459,11 @@ function drawRunnerBody(x: number, footY: number, phase: number, pose: Pose, dan
   ctx.fillStyle = "#fff";
   ctx.beginPath(); ctx.moveTo(x + 1, shY - 1); ctx.lineTo(x + 6, shY + 5); ctx.lineTo(x + 9, shY - 1); ctx.closePath(); ctx.fill(); // yaka
   // Omuz askısı
+  if (!hideBag) {
   ctx.strokeStyle = OUT; ctx.lineWidth = 4.5; ctx.lineCap = "butt";
   ctx.beginPath(); ctx.moveTo(bx + bw - 3, by + 3); ctx.lineTo(x + 9, hipY - 2); ctx.stroke();
   ctx.strokeStyle = "#f39c12"; ctx.lineWidth = 1.4; ctx.stroke();
+  }
   ctx.lineCap = "round";
 
   drawLeg(x, hipY, footY, legF, PANTS);
@@ -1416,16 +1574,17 @@ function potatoPath(cx: number, cy: number, rx: number, ry: number): void {
   for (let i = 1; i <= n; i++) { const m = mid(i); ctx.quadraticCurveTo(pts[i % n][0], pts[i % n][1], m[0], m[1]); }
   ctx.closePath();
 }
-function drawParisArm(x: number, y: number, ang: number): void {
-  const len = 30;
+function drawParisArm(x: number, y: number, ang: number, len = 30): void {
   const ex = x + Math.sin(ang) * len, ey = y + Math.cos(ang) * len;
   limbO([[x, y], [ex, ey]], 9, "#c4914a");
   circ(ex, ey, 8.5); fillOut("#d9a85a", 2.5);
   ell(ex + Math.sin(ang) * 6, ey + Math.cos(ang) * 6 - 2, 3, 4, ang); fillOut("#d9a85a", 1.8); // başparmak
 }
-function drawParis(cx: number, footY: number, t: number, danger: number): void {
+let parisEyes = [0, 0, 0]; // karanlıkta parlayan gözler için son konum
+/** mode: 0 kovalama, 1 patates fırlatmaya hazırlanma, 2 yakalayıp başının üstüne kaldırma */
+function drawParis(cx: number, footY: number, t: number, danger: number, mode = 0): void {
   const rx = 58, ry = 76;
-  const bob = Math.abs(Math.sin(t * 9)) * 6;
+  const bob = mode === 2 ? Math.abs(Math.sin(t * 14)) * 4 : Math.abs(Math.sin(t * 9)) * 6;
   const cy = footY - ry - 22 - bob;
   // gölge
   ctx.fillStyle = "rgba(0,0,0,0.3)"; ell(cx + 4, footY + 1, 52, 6); ctx.fill();
@@ -1440,7 +1599,15 @@ function drawParis(cx: number, footY: number, t: number, danger: number): void {
   }
   // Arka kol
   const arm = Math.sin(t * 10);
-  drawParisArm(cx - rx + 14, cy - 4, -1.9 - arm * 0.6);
+  if (mode === 1) {
+    // kolu geride, elinde küçük patates
+    drawParisArm(cx - rx + 14, cy - 4, Math.PI + 0.9, 36);
+    const hx = cx - rx + 14 + Math.sin(Math.PI + 0.9) * 36, hy = cy - 4 + Math.cos(Math.PI + 0.9) * 36;
+    ell(hx - 4, hy - 8, 9, 7, 0.3); fillOut("#d9a85a", 2);
+  } else if (mode === 2) {
+    limbO([[cx - rx + 16, cy - 10], [cx - 34, cy - ry - 18]], 9, "#c4914a");
+    circ(cx - 34, cy - ry - 18, 8.5); fillOut("#d9a85a", 2.5);
+  } else drawParisArm(cx - rx + 14, cy - 4, -1.9 - arm * 0.6);
   // Gövde: patates
   potatoPath(cx, cy, rx, ry);
   ctx.fillStyle = "#e0b46a"; ctx.fill();
@@ -1459,7 +1626,13 @@ function drawParis(cx: number, footY: number, t: number, danger: number): void {
   // Gözler
   const ey = cy - 30;
   const focus = 3 + danger * 2;
+  parisEyes = [cx + 12, cx + 40, ey];
   for (const ex of [cx + 12, cx + 40]) {
+    if (mode === 2) { // kahkaha: gözler mutlu yay
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(ex, ey + 4, 8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+      continue;
+    }
     ell(ex, ey, 11.5, 13.5); fillOut("#fff", 2.5);
     ctx.fillStyle = OUT; circ(ex + focus, ey + 2, 5.5); ctx.fill();
     ctx.fillStyle = "#fff"; circ(ex + focus + 2, ey - 0.5, 1.8); ctx.fill();
@@ -1471,7 +1644,7 @@ function drawParis(cx: number, footY: number, t: number, danger: number): void {
   ctx.fillStyle = "rgba(235, 120, 90, 0.35)";
   ell(cx + 4, cy - 6, 7, 4); ctx.fill(); ell(cx + 52, cy - 6, 6, 4); ctx.fill();
   // Ağız (yaklaştıkça açılır)
-  const open = 4 + danger * 14;
+  const open = mode === 2 ? 16 + Math.abs(Math.sin(t * 14)) * 5 : 4 + danger * 14;
   ell(cx + 28, cy + 4, 17, open); fillOut("#6e1a12", 2.5);
   if (open > 7) { ctx.fillStyle = "#e86a6a"; ell(cx + 28, cy + 4 + open * 0.5, 9, open * 0.35); ctx.fill(); }
   if (danger > 0.35) {
@@ -1479,8 +1652,13 @@ function drawParis(cx: number, footY: number, t: number, danger: number): void {
     ctx.fillRect(cx + 19, cy + 4 - open + 1.5, 6, 5);
     ctx.fillRect(cx + 31, cy + 4 - open + 1.5, 6, 5);
   }
-  // Ön kol: kaçana uzanıyor
-  drawParisArm(cx + rx - 10, cy + 6, 1.55 + arm * 0.6 - danger * 0.3);
+  // Ön kol: kaçana uzanıyor (yakalayınca yukarıda)
+  if (mode === 2) {
+    limbO([[cx + rx - 12, cy - 4], [cx + 36, cy - ry - 18]], 9, "#c4914a");
+    circ(cx + 36, cy - ry - 18, 8.5); fillOut("#d9a85a", 2.5);
+  } else drawParisArm(cx + rx - 10, cy + 6, 1.55 + arm * 0.6 - danger * 0.3);
+  if (mode === 1) speech(cx + 92, cy - ry + 2, "Al sana!");
+  if (mode === 2) return; // yakalarken isim etiketi yerine konuşma balonu
   // İsim etiketi
   font(14, "900");
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -1661,6 +1839,59 @@ function drawSpeedLines(): void {
   ctx.stroke();
 }
 
+/** Çizgi film konuşma balonu */
+function speech(x: number, y: number, text: string): void {
+  font(16, "900");
+  const w = ctx.measureText(text).width + 22, h = 30;
+  ctx.beginPath();
+  ctx.moveTo(x - 14, y + h / 2 - 2); ctx.lineTo(x - 30, y + h / 2 + 16); ctx.lineTo(x - 2, y + h / 2 - 2); ctx.closePath();
+  fillOut("#fff", 2.5);
+  rrect(x - w / 2, y - h / 2, w, h, 12); fillOut("#fff", 2.5);
+  ctx.fillStyle = "#fff"; ctx.fillRect(x - 13, y + h / 2 - 4, 10, 5);
+  ctx.fillStyle = OUT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y + 1);
+}
+/** Yere düşen laptop çantası */
+function drawBag(x: number, y: number, rot: number): void {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  rrect(-15, -10, 30, 20, 4); fillOut("#2b2f38", 2.5);
+  rrect(-15, -10, 30, 8, 4); fillOut("#3d4452", 2);
+  ctx.fillStyle = "#f39c12"; ctx.fillRect(-3, -5, 6, 5);
+  ctx.restore();
+}
+/** Ampul patlayınca karanlık: yalnızca koşucunun telefon feneri aydınlatır, Paris'in gözleri parlar */
+function darkLevel(): number {
+  const t = g.dark;
+  if (t < 0) return 0;
+  if (t < 0.15) return (t / 0.15) * 0.92;
+  if (t < 1.9) return 0.92;
+  const f = 1 - (t - 1.9) / 0.5;
+  return Math.max(0, 0.92 * f * (Math.sin(t * 60) > 0 ? 1 : 0.5)); // titreyerek geri yanar
+}
+function drawDark(): void {
+  const L = darkLevel();
+  if (L <= 0) return;
+  const fy = groundY - g.runY - 40, fx = runnerX + 90;
+  const gr = ctx.createRadialGradient(fx, fy + 10, 25, fx, fy + 10, 230);
+  gr.addColorStop(0, `rgba(4, 5, 12, ${L * 0.1})`);
+  gr.addColorStop(0.5, `rgba(4, 5, 12, ${L * 0.55})`);
+  gr.addColorStop(1, `rgba(4, 5, 12, ${L})`);
+  ctx.fillStyle = gr;
+  ctx.fillRect(-50, -50, viewW + 100, viewH + 100);
+  // fener konisi
+  ctx.fillStyle = `rgba(255, 244, 190, ${0.09 * L})`;
+  ctx.beginPath(); ctx.moveTo(runnerX + 10, fy - 6); ctx.lineTo(runnerX + 300, fy - 90); ctx.lineTo(runnerX + 300, groundY + 20); ctx.closePath(); ctx.fill();
+  // telefon ışığı
+  ctx.fillStyle = `rgba(255, 250, 220, ${L})`; circ(runnerX + 10, fy - 6, 2.5); ctx.fill();
+  // Paris'in karanlıkta parlayan gözleri
+  const [e1, e2, ey] = parisEyes;
+  for (const ex of [e1, e2]) {
+    ctx.fillStyle = `rgba(255, 240, 150, ${0.25 * L})`; ell(ex, ey, 15, 17); ctx.fill();
+    ctx.fillStyle = `rgba(255, 250, 210, ${L})`; ell(ex, ey, 10, 12); ctx.fill();
+    ctx.fillStyle = `rgba(40, 10, 10, ${L})`; circ(ex + 4, ey + 2, 4.5); ctx.fill();
+  }
+}
+
 // ---------- Ana çizim ----------
 function runnerPose(): Pose {
   if (g.slide > 0 && g.runY <= g.floor + 0.5) return "slide";
@@ -1671,6 +1902,19 @@ function render(): void {
   const ox = sh ? (Math.random() - 0.5) * sh : 0, oy = sh ? (Math.random() - 0.5) * sh : 0;
   ctx.setTransform(dpr * scale, 0, 0, dpr * scale, ox * dpr, oy * dpr);
 
+  // Dar ekranlarda Paris görünür kalsın diye mesafe görsel olarak sıkıştırılır
+  const k = Math.min(1, (runnerX - 90) / GAP_MAX);
+  const parisRight = runnerX - 18 - g.gap * k;
+  const pcx = parisRight - 58;
+  const caught = g.caught >= 0 && !g.crash ? g.caught : -1;
+  // Yakalanınca kamera Paris'e doğru yakınlaşır
+  ctx.save();
+  if (caught > 0) {
+    const e = Math.min(1, caught / 0.7), z = 1 + 0.22 * e * e * (3 - 2 * e);
+    const fx = pcx, fy = groundY - 165;
+    ctx.translate(fx, fy); ctx.scale(z, z); ctx.translate(-fx, -fy);
+  }
+
   drawBackground(g.bgOff);
   if (g.outdoor) drawOutdoor(g.outdoor, g.bgOff);
   drawRails(g.bgOff);
@@ -1679,14 +1923,39 @@ function render(): void {
   if (g.train) drawTrain(g.train);
   for (const c of g.treats) if (c.x < viewW + 30) drawCookie(c.x, c.y, c.spin);
 
-  // Dar ekranlarda Paris görünür kalsın diye mesafe görsel olarak sıkıştırılır
-  const k = Math.min(1, (runnerX - 90) / GAP_MAX);
-  const parisRight = runnerX - 18 - g.gap * k;
-  drawParis(parisRight - 58, groundY, g.time, dangerLevel());
-  drawRunner(runnerX, groundY - g.runY, g.phase, runnerPose(), g.stumble > 0);
-  if (g.stumble > 0 && !g.crash) drawDizzy(runnerX + 2, groundY - g.runY - (runnerPose() === "slide" ? 40 : 76));
+  const pMode = caught >= 0.45 ? 2 : g.throwT >= 0 ? 1 : 0;
+  drawParis(pcx, groundY, g.time, dangerLevel(), pMode);
+  if (caught >= 0.45) {
+    // Paris adamı başının üstünde tutuyor: bacaklar çırpınıyor
+    const pcy = groundY - 98 - Math.abs(Math.sin(g.time * 14)) * 4;
+    ctx.save();
+    ctx.translate(pcx - 32, pcy - 96);
+    ctx.rotate(Math.PI / 2 + Math.sin(g.time * 16) * 0.07);
+    hideBag = true;
+    drawRunnerBody(0, 0, g.time * 28, "run", 1);
+    hideBag = false;
+    ctx.restore();
+    if (caught > 0.6) speech(pcx + 70, pcy - 150, "Yakaladım!");
+  } else if (g.crash && g.fly) {
+    // Trene çarpınca savrulup takla atar, yere düşünce yıldızlar
+    const f = g.fly;
+    ctx.save();
+    const lying = f.y <= 0 && f.vy === 0; // sırtüstü yerde
+    ctx.translate(f.x, lying ? groundY - 10 : groundY - f.y - 32);
+    ctx.rotate(-f.rot);
+    drawRunnerBody(0, 32, 0, "air", 1);
+    ctx.restore();
+    if (lying) drawDizzy(f.x - 26, groundY - 30);
+    if (g.caught > 1.0) speech(pcx + 120, groundY - 215, "Hah hah!");
+  } else {
+    drawRunner(runnerX, groundY - g.runY, g.phase, runnerPose(), g.stumble > 0);
+    if (g.stumble > 0) drawDizzy(runnerX + 2, groundY - g.runY - (runnerPose() === "slide" ? 40 : 76));
+  }
+  if (g.bag) drawBag(g.bag.x, g.bag.y, g.bag.rot);
   drawParts();
   drawSpeedLines();
+  drawDark();
+  ctx.restore();
 
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.lineJoin = "round";

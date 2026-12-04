@@ -218,6 +218,56 @@ export const sfx = {
         return; [392, 370, 349, 294].forEach((f, i) => tone(f, i === 3 ? 0.7 : 0.3, "triangle", 0.22, { delay: 0.35 + i * 0.3 })); },
     record() { if (!live())
         return; [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.25, "square", 0.08, { delay: 0.3 + i * 0.09 })); },
+    flap() {
+        if (!live())
+            return;
+        for (let i = 0; i < 6; i++)
+            noise(0.05, 0.16, "bandpass", 900 + i * 120, { delay: i * 0.055, q: 2 });
+        tone(520, 0.12, "sine", 0.06, { to: 440, delay: 0.05 });
+    },
+    splash() {
+        if (!live())
+            return;
+        noise(0.45, 0.4, "bandpass", 2200, { to: 700, q: 0.8 });
+        noise(0.25, 0.2, "highpass", 5000, { delay: 0.05 });
+    },
+    bulb() {
+        if (!live())
+            return;
+        noise(0.08, 0.5, "highpass", 3500);
+        tone(2400, 0.15, "square", 0.08, { to: 300 });
+        for (let i = 0; i < 5; i++)
+            noise(0.03, 0.15, "bandpass", 4000, { delay: 0.12 + i * 0.07 + Math.random() * 0.04, q: 3 });
+    },
+    lightsOn() { if (live())
+        for (let i = 0; i < 3; i++)
+            tone(120, 0.05, "square", 0.05, { delay: i * 0.09 }); },
+    grunt() {
+        if (!live())
+            return;
+        tone(160, 0.18, "sawtooth", 0.18, { to: 110 });
+        noise(0.15, 0.15, "lowpass", 600, { delay: 0.02 });
+    },
+    roll() { if (live())
+        noise(0.5, 0.18, "lowpass", 260, { attack: 0.05 }); },
+    grab() {
+        if (!live())
+            return;
+        noise(0.25, 0.35, "bandpass", 1200, { to: 300, q: 1 });
+        tone(140, 0.2, "sine", 0.4, { to: 60, delay: 0.12 });
+    },
+    laugh() {
+        if (!live())
+            return;
+        [210, 196, 185, 175, 165].forEach((f, i) => {
+            tone(f, 0.13, "sawtooth", 0.16, { delay: i * 0.17, to: f * 0.85, attack: 0.02 });
+            noise(0.1, 0.06, "bandpass", 900, { delay: i * 0.17, q: 3 });
+        });
+    },
+    screech() { if (live()) {
+        noise(1.0, 0.3, "bandpass", 3200, { to: 2400, q: 8 });
+        tone(1800, 0.9, "sawtooth", 0.03, { to: 1500 });
+    } },
     // Dağınık için
     good() { if (live()) {
         tone(660, 0.08, "triangle", 0.22);

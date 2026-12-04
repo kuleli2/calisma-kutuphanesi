@@ -12,7 +12,14 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 - **Ekrana dokun** (ya da `Boşluk` / `↑`): zıpla. Havada ikinci zıplama **yok**.
 - **Parmağını aşağı kaydır** (ya da `↓` / `S`): yere yatıp kay. Havadayken kaydırırsan hızla iner, yere değince kayarsın.
 - **Zıplanacaklar:** bavul, turnike, ıslak zemin levhası ve **karşıdan yürüyen yolcular**.
-- **Eğilinecekler:** tavandan sarkan sarı "EĞİL!" tabelası, kopup sarkan havalandırma borusu.
+- **Eğilinecekler:** tavandan sarkan sarı "EĞİL!" tabelası, kopup sarkan havalandırma borusu, duvardan çıkan
+  **patlak su borusu** (fışkıran suya çarparsan "Islandın!").
+- **Ampul patlaması:** 700 puandan sonra tünelde arada bir ampul patlar, ~2,5 sn karanlık olur; yalnızca kafa
+  fenerinin ışığı ve Paris'in parlayan gözleri görünür (istasyonda, açık havada ve tren varken olmaz).
+- **Patates atma:** 1.500 puandan sonra Paris arada bir kolunu kaldırıp "Al sana!" der ve arkadan küçük bir patates
+  yuvarlar; üstünden zıpla. Çarparsan yavaşlarsın. Önde engel varken atmaz (adil olsun diye).
+- **Yakalanınca:** Paris koşucuyu havaya kaldırır, çanta düşer, çerezler saçılır, "Yakaladım!" deyip güler; kamera yaklaşır.
+- **Trene çarpınca:** koşucu savrulup Paris'in önüne sırtüstü düşer, başında yıldızlar döner, Paris "Hah hah!" der.
 - **Karşıdan gelen tren:** önce sağda far yanıp söner, "TREN GELİYOR!" yazar. Zamanında zıplarsan trenin
   **çatısına** çıkar, üstünden koşup arkasından inersin (+50, çatıda çerezler var). Trenin önüne çarparsan oyun biter.
 - Engele çarpınca yavaşlarsın ve Paris yaklaşır. Paris yakalarsa oyun biter.
@@ -20,7 +27,7 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 - **Açık hava:** Bazı duraklar arasında tren tünelden çıkar (M1'in İvedik–Batıkent tarafı ve M3 her zaman, M2'de her üç arada bir).
   Arkada Ankara manzarası: Atakule, Kocatepe Camii, Anıtkabir, Ankara Kalesi, apartmanlar, bozkır tepeleri, kavaklar.
   Gök telefonun saatine göre değişir: 07–17 gündüz, 17–20 gün batımı, gece yıldızlar ve ışıklı pencereler.
-  Açık havada tavan olmadığı için eğilme engelleri **güvercin sürüsü** ve **kopup sarkan elektrik teli** olur;
+  Açık havada tavan olmadığı için eğilme engelleri **güvercin sürüsü** (beyaz, yeşil boyunlu, kolay görünür) ve **kopup sarkan elektrik teli** olur;
   turnike yerine trafik konisi, ıslak zemin levhası yerine yuvarlanan bozkır otu çıkar.
 
 ## Sesler
@@ -28,7 +35,8 @@ Hiç ses dosyası yok; müzik ve efektler `src/core/audio.ts` içinde Web Audio 
 - **Kovalamaca müziği:** 8-bit, La minör (Am–F–G–E). Oyun hızlandıkça ve Paris yaklaştıkça tempo artar, davul sıklaşır.
 - **Paris yaklaşınca:** kalp atışı ve homurtu; yakalayınca "Ham!".
 - **Efektler:** zıplama, kayma, iniş, çerez (art arda toplayınca sesi incelir), engel, yolcu, durak zili (ding-dong-ding),
-  tren kornası ve gürültüsü, çatıya iniş, trene çarpma, rekor ve kaybetme sesleri. Dağınık'ta doğru/yanlış sepet ve katlama sesi.
+  tren kornası ve gürültüsü, çatıya iniş, trene çarpma, güvercin kanadı, su sıçraması,
+  ampul patlaması, patates yuvarlanması, Paris'in kahkahası, tren freni, rekor ve kaybetme sesleri. Dağınık'ta doğru/yanlış sepet ve katlama sesi.
 - Sağ üstteki **🔊** düğmesi sesi açar/kapatır (tercih `mok_sound` anahtarında saklanır). Mola ekranında ve uygulamadan çıkınca ses susar.
 - Tarayıcılar sesi ancak ilk dokunuştan sonra açar; bu yüzden yükleme ekranı sessizdir.
 
@@ -49,7 +57,7 @@ Zorluk sayıları `src/games/cerez-kacisi/game.ts` içindeki `TUNE` tablosunda. 
 | Ortalama oyuncu (%12) | ~1,5 dk | ~2.800 | 2,5 dk |
 
 Önceki sürümde (çift zıplamalı) 25.000 puan geçilebiliyordu; bu ayarla oraya ancak neredeyse kusursuz uzun bir oyunla
-varılır. Dikkat: Paris'in baskısı (`p1`) çok hassas; 12'den 14'e çıkınca hatasız bot bile 2 dakikada yakalanıyor.
+varılır. Patatesler `potScore`/`pot0`/`pot1`, karanlık `darkScore` ile ayarlanır. Dikkat: Paris'in baskısı (`p1`) çok hassas; 12'den 14'e çıkınca hatasız bot bile 2 dakikada yakalanıyor.
 
 ## Dağınık nasıl oynanır
 - **Sürükle-bırak:** Eşyaya dokun, odanın altındaki doğru kaba sürükle (oyuncak sandığı, okul çantası, çamaşır sepeti). Eşya parmağının biraz üstünde durur, böylece parmağın onu kapatmaz.
