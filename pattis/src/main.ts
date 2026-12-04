@@ -6,6 +6,7 @@ import { initOrientation, isPortrait, tryLandscapeFullscreen } from "./core/orie
 import { initInput, setHandlers, toWorld } from "./core/input.js";
 import { KEYS, getStr, setStr, getNum, setNum, migrateLegacy } from "./core/storage.js";
 import * as HUD from "./core/hud.js";
+import * as Audio from "./core/audio.js";
 import type { MiniGame, GameResult } from "./core/types.js";
 import metro, { debug as metroDebug } from "./games/cerez-kacisi/game.js";
 import daginik, { LEVELS, unlockedLevel, debug as dagitDebug } from "./games/dagit-topla/game.js";
@@ -29,6 +30,14 @@ const show = (e: HTMLElement) => e.classList.remove("gizli");
 const hide = (e: HTMLElement) => e.classList.add("gizli");
 const ekranGiris = $("ekran-giris"), ekranMenu = $("ekran-menu"), ekranMola = $("ekran-mola"), ekranSon = $("ekran-son");
 const btnMola = $("btn-mola");
+const btnSes = $("btn-ses");
+
+// ---------- Ses: ilk dokunuşta açılır, düğmeyle kapanır ----------
+function showSound(): void { btnSes.textContent = Audio.isMuted() ? "🔇" : "🔊"; btnSes.setAttribute("aria-label", Audio.isMuted() ? "Sesi aç" : "Sesi kapat"); }
+window.addEventListener("pointerdown", () => Audio.unlock(), true);
+window.addEventListener("keydown", () => Audio.unlock(), true);
+btnSes.addEventListener("click", () => { Audio.unlock(); Audio.setMuted(!Audio.isMuted()); showSound(); });
+showSound();
 
 document.title = APP_NAME;
 document.querySelectorAll("[data-app-name]").forEach((e) => { e.textContent = APP_NAME; });
@@ -100,6 +109,7 @@ function startGame(id: string, params: Record<string, number>): void {
   active = g;
   activeParams = params;
   paused = false; autoPaused = false; ended = false; countdown = 0;
+  Audio.setPaused(false);
   clearCanvas();
   g.start({ ctx, view, params, toWorld, gameOver });
   setHandlers(
@@ -116,6 +126,7 @@ function startGame(id: string, params: Record<string, number>): void {
 function pauseGame(auto: boolean): void {
   if (mode !== "GAME" || paused || ended) return;
   paused = true; autoPaused = auto;
+  Audio.setPaused(true);
   hide(btnMola);
   if (!auto) show(ekranMola);
 }
@@ -123,6 +134,7 @@ function pauseGame(auto: boolean): void {
 function resumeGame(): void {
   if (mode !== "GAME" || !paused) return;
   paused = false; autoPaused = false;
+  Audio.setPaused(false);
   hide(ekranMola); show(btnMola);
   countdown = 1.5; // 3-2-1, kaldığı yerden devam
   lastTs = 0;
@@ -136,7 +148,8 @@ function gameOver(r: GameResult): void {
   hide(btnMola);
   const best = getNum(active.bestKey, 0);
   const isRecord = r.score > best;
-  if (isRecord) setNum(active.bestKey, r.score);
+  if (isRecord) { setNum(active.bestKey, r.score); if (best > 0) Audio.sfx.record(); }
+  Audio.music.stop();
   $("son-baslik").textContent = r.title;
   $("son-detay").textContent = r.detail || "";
   $("son-skor").textContent = String(r.score);
@@ -149,6 +162,7 @@ function gameOver(r: GameResult): void {
 
 function toMenu(): void {
   if (active) { active.destroy(); active = null; }
+  Audio.music.stop(); Audio.setPaused(false);
   setHandlers(null, null);
   mode = "MENU";
   paused = false; ended = false; countdown = 0;
@@ -296,7 +310,7 @@ function drawCountdown(): void {
 // ---------- Test erişimi (yalnızca ?test) ----------
 if (location.search.indexOf("test") >= 0) {
   (window as unknown as { __mok: unknown }).__mok = {
-    metro: metroDebug, dagit: dagitDebug, view,
+    metro: metroDebug, dagit: dagitDebug, view, audio: Audio.debugState,
     state: () => ({ mode, active: active ? active.id : null, paused, autoPaused, ended, countdown, raf: rafId }),
   };
 }

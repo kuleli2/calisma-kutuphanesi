@@ -6,6 +6,7 @@ import type { MiniGame, GameContext } from "../../core/types.js";
 import { view, makeLayer } from "../../core/scale.js";
 import * as HUD from "../../core/hud.js";
 import { KEYS, getNum, setNum } from "../../core/storage.js";
+import { sfx } from "../../core/audio.js";
 import { type Cat, type Kind, drawDad, drawKid, drawItemLook, drawBasket, paintRoom, groundShadow, dadFace, kidFace, BASKET_W, BASKET_H } from "./art.js";
 
 // ---------- Tanımlar ----------
@@ -243,6 +244,7 @@ function onPointer(e: PointerEvent): void {
     const now = performance.now();
     if (it.cat === "giysi" && !it.ready && now - it.lastTap < DOUBLE_TAP_MS && Math.hypot(p.x - it.tapX, p.y - it.tapY) < DOUBLE_TAP_DIST) {
       it.ready = true;
+      sfx.pop();
       it.lastTap = 0;
       popup(it.x, it.y - 30, "Katlandı!", "124,242,154");
       return;
@@ -277,6 +279,7 @@ function drop(it: Item, fx: number, fy: number, cancel: boolean): void {
   const correct = b.cat === it.cat && it.ready;
   if (correct) {
     s.combo++;
+    sfx.good();
     if (s.combo % 5 === 0) { s.superT = 6; banner("Süper Baba!", `${s.combo} üst üste doğru · 2x puan`, 1.6); vibrate(30); }
     const mult = s.combo >= 5 ? 2 : 1;
     s.score += 10 * mult;
@@ -299,6 +302,7 @@ function drop(it: Item, fx: number, fy: number, cancel: boolean): void {
     }
   } else {
     s.combo = 0;
+    sfx.bad();
     s.slowT = 2;
     s.gap += WRONG_PUSH;
     vibrate(40);
@@ -417,7 +421,7 @@ function drawHud(): void {
   c.fillText(`${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`, W / 2, top + 17);
 
   // Sağ: dağınıklık göstergesi (duraklat düğmesinin solunda)
-  const btn = 62 / view.scale;
+  const btn = 116 / view.scale; // duraklat + ses düğmeleri
   const mw = Math.min(130, W * 0.16);
   const mx = W - view.safe.right - btn - mw - 10;
   const chaos = Math.min(1, onFloor() / MAX_FLOOR);

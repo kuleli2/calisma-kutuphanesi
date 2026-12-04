@@ -92,6 +92,12 @@
       width: 46px; height: 46px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25);
       background: rgba(20, 24, 36, .6); color: #fff; font-size: 18px; font-weight: 900;
     }
+    #btn-ses {
+      position: fixed; z-index: 3;
+      top: calc(8px + var(--sat)); right: calc(62px + var(--sar));
+      width: 46px; height: 46px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25);
+      background: rgba(20, 24, 36, .6); color: #fff; font-size: 20px; line-height: 1;
+    }
     #ekran-cevir { z-index: 10; background: #0d0f15; flex-direction: column; gap: 14px; text-align: center; }
     #ekran-cevir .ikon { font-size: 64px; animation: cevir 1.6s ease-in-out infinite; }
     #ekran-cevir p { font-size: 22px; font-weight: 800; color: #ffcf6e; }
@@ -102,6 +108,7 @@
   <canvas id="oyun" aria-label="Oyun alanı"></canvas>
 
   <button id="btn-mola" class="gizli" aria-label="Duraklat">II</button>
+  <button id="btn-ses" aria-label="Ses">🔊</button>
 
   <div id="ekran-giris" class="katman gizli">
     <div class="kart">

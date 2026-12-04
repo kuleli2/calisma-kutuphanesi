@@ -5,6 +5,7 @@
 import { view, makeLayer } from "../../core/scale.js";
 import * as H from "../../core/hud.js";
 import { KEYS, getNum } from "../../core/storage.js";
+import { sfx, music } from "../../core/audio.js";
 // Oyunun dünyası 360 birim yüksekliğinde; kabuğun BASE_H=540 ekranına 1.5 kat büyütülür.
 // Böylece yatay ekranda ölçek eskisiyle birebir aynı kalır (dpr * ekranYüksekliği / 360).
 const K = 540 / 360;
@@ -41,6 +42,9 @@ function layout() {
 function endGame() {
     state = "GAMEOVER";
     const title = g.crash ? "Trene çarptın!" : "Paris seni yakaladı!";
+    music.stop();
+    if (g.score <= getBest())
+        sfx.sad();
     if (host)
         host.gameOver({ score: g.score, title, detail: "Son geçilen durak: " + g.lastStation });
 }
@@ -133,6 +137,7 @@ const g = {
     banner: "", bannerSub: "", bannerColor: "#1f4e9c", bannerLife: 0,
     duckHint: 0, lowSeen: 0,
     shake: 0, caught: -1, crash: false, startedAt: 0, bgOff: 0,
+    parts: [], streak: 0, lastCookieT: -9, growlT: 0, flicker: -1, flickerT: 0,
 };
 function resetGame() {
     g.time = 0;
@@ -170,6 +175,12 @@ function resetGame() {
     g.crash = false;
     g.startedAt = performance.now();
     g.bgOff = 0;
+    g.parts = [];
+    g.streak = 0;
+    g.lastCookieT = -9;
+    g.growlT = 3;
+    g.flicker = -1;
+    g.flickerT = 2;
 }
 function setBanner(text, sub, color, life) {
     g.banner = text;
@@ -195,14 +206,18 @@ function jump() {
         g.vy = JUMP_V;
         g.slide = 0;
         g.slideQ = false;
+        sfx.jump();
     }
 }
 /** Aşağı kaydırma: yerdeyse eğilip kayar, havadaysa hızla iner ve yere değince kayar. */
 function duck() {
     if (!canAct())
         return;
-    if (onFloor())
+    if (onFloor()) {
+        if (g.slide <= 0)
+            sfx.slide();
         g.slide = SLIDE_T;
+    }
     else {
         g.vy = Math.min(g.vy, FAST_FALL_V);
         g.slideQ = true;
@@ -226,6 +241,7 @@ function update(dt) {
         }
         for (const p of g.popups)
             p.life -= dt;
+        updateParts(dt, 0);
         if (g.caught > (g.crash ? 1.0 : 0.8))
             endGame();
         return;
@@ -259,13 +275,22 @@ function update(dt) {
     }
     if (g.runY < floor || (g.runY <= floor && g.vy < 0)) {
         if (prevY >= floor - 18) {
+            const fell = prevY > floor + 8;
             g.runY = floor;
             g.vy = 0;
             if (g.slideQ) {
                 g.slide = SLIDE_T;
                 g.slideQ = false;
+                sfx.slide();
+            }
+            else if (fell && !(floor > 0 && tr && !tr.rode)) {
+                sfx.land();
+                dust(runnerX, groundY - floor, 4);
             }
             if (floor > 0 && tr && !tr.rode) {
+                sfx.roof();
+                sfx.surf();
+                burst(runnerX, groundY - floor, 10, { colors: ["#ffe15a", "#fff7c2"], speed: 160, up: 1, kind: 2, life: 0.4 });
                 tr.rode = true;
                 g.trains++;
                 g.bonus += 50;
@@ -280,11 +305,27 @@ function update(dt) {
             g.shake = 0.7;
             g.stumble = 1;
             vibrate(300);
+            sfx.crash();
+            burst(runnerX + 12, groundY - g.runY - 34, 26, { colors: ["#ffe15a", "#ff8a65", "#dfe5ea", "#9aa5b1"], speed: 320, up: 0.6, kind: 3, life: 0.9, grav: 900 });
             addPopup(runnerX, groundY - 90, "Bam!", "#ff6b5b");
             return;
         }
     }
     // Paris: sürekli bastırır, temiz koşu ve çerezler mesafeyi açar
+    // Müzik ve Paris'in sesleri tehlikeye göre
+    const danger = dangerLevel();
+    music.set(Math.min(1, (g.speed - 280) / 250), danger);
+    g.growlT -= dt;
+    if (danger > 0.68 && g.growlT <= 0) {
+        sfx.growl();
+        g.growlT = 4 + Math.random() * 3;
+    }
+    // Ara sıra bir tünel lambası titrer
+    g.flickerT -= dt;
+    if (g.flickerT <= 0) {
+        g.flicker = g.flicker < 0 ? Math.floor(Math.random() * 4) : -1;
+        g.flickerT = g.flicker < 0 ? 3 + Math.random() * 5 : 0.8;
+    }
     const pressure = TUNE.p0 + TUNE.p1 * d;
     g.gap = Math.min(GAP_MAX, g.gap + (TUNE.rec - pressure) * dt);
     // İstasyon ve tren zamanlaması
@@ -339,6 +380,11 @@ function update(dt) {
             g.gap -= TUNE.h0 + TUNE.h1 * d;
             g.shake = 0.3;
             vibrate(50);
+            if (o.kind === 6)
+                sfx.bump();
+            else
+                sfx.hit();
+            burst(runnerX + 10, footY - 40, 8, { colors: ["#ffe15a", "#fff"], speed: 180, up: 0.8, kind: 1, life: 0.6, grav: 500 });
             addPopup(runnerX, footY - 80, o.kind === 6 ? "Pardon!" : "Ah!", "#ff8a65");
         }
     }
@@ -355,6 +401,10 @@ function update(dt) {
         if (!c.taken && Math.abs(c.x - cx) < 26 && Math.abs(c.y - cy) < 40) {
             c.taken = true;
             g.cookies++;
+            g.streak = g.time - g.lastCookieT < 0.7 ? g.streak + 1 : 0;
+            g.lastCookieT = g.time;
+            sfx.cookie(g.streak);
+            burst(c.x, c.y, 6, { colors: ["#ffcf6e", "#fff7c2", "#d99a4e"], speed: 120, up: 0, kind: 1, life: 0.45 });
             g.bonus += 10;
             g.gap = Math.min(GAP_MAX, g.gap + TUNE.cookie);
             addPopup(c.x, c.y - 14, "+10", "#ffcf6e");
@@ -377,6 +427,7 @@ function update(dt) {
             if (TUNE.station > 0)
                 g.gap = Math.min(GAP_MAX, g.gap + TUNE.station);
             addPopup(runnerX, footY - 90, "+25 " + durak.ad, "#7cf29a");
+            sfx.chime();
             let next = st.idx + g.stationDir;
             let sub = "";
             if (next < 0 || next >= DURAKLAR.length) {
@@ -396,13 +447,48 @@ function update(dt) {
         p.life -= dt;
         p.y -= 40 * dt;
     }
+    updateParts(dt, dx);
+    // Tren tekerleklerinden kıvılcım
+    if (tr && tr.x < viewW && Math.random() < 0.5) {
+        const wx = tr.x + Math.random() * Math.min(tr.len, viewW - tr.x);
+        burst(wx, groundY - 2, 1, { colors: ["#ffe15a", "#ffb347"], speed: 140, up: 1, kind: 2, life: 0.3, grav: 600, vx: 120 });
+    }
     g.popups = g.popups.filter((p) => p.life > 0);
     g.score = Math.floor(g.distance / 30) + g.bonus;
     if (g.gap <= GAP_CATCH) {
+        sfx.chomp();
         g.caught = 0;
         g.shake = 0.5;
         vibrate(200);
     }
+}
+function burst(x, y, n, o) {
+    var _a;
+    if (g.parts.length > 160)
+        return;
+    for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, sp = o.speed * (0.4 + Math.random() * 0.6);
+        g.parts.push({
+            x, y, vx: Math.cos(a) * sp + (o.vx || 0), vy: Math.sin(a) * sp - o.up * o.speed * 0.6,
+            life: o.life * (0.6 + Math.random() * 0.4), max: o.life, size: 2 + Math.random() * 2.5,
+            color: o.colors[i % o.colors.length], kind: o.kind, grav: (_a = o.grav) !== null && _a !== void 0 ? _a : 0,
+        });
+    }
+}
+function dust(x, y, n) {
+    for (let i = 0; i < n; i++) {
+        g.parts.push({ x: x - 10 + Math.random() * 20, y: y - 2, vx: -40 - Math.random() * 60, vy: -20 - Math.random() * 30,
+            life: 0.4, max: 0.4, size: 3 + Math.random() * 3, color: "rgba(210,200,180,0.55)", kind: 0, grav: 0 });
+    }
+}
+function updateParts(dt, dx) {
+    for (const p of g.parts) {
+        p.life -= dt;
+        p.vy += p.grav * dt;
+        p.x += p.vx * dt - dx;
+        p.y += p.vy * dt;
+    }
+    g.parts = g.parts.filter((p) => p.life > 0);
 }
 function addPopup(x, y, text, color) {
     g.popups.push({ x, y, text, color, life: 0.9 });
@@ -511,6 +597,7 @@ function spawnTrain(d) {
     // Ekrana girmeden önce ~1,3 sn uyarı (far + "TREN!")
     const x = viewW + 40 + (g.speed + TRAIN_V) * 1.3;
     g.train = { x, len, cars, rode: false, color: hatRengi(DURAKLAR[g.stationIdx].hat) };
+    sfx.horn();
     // Çatıda çerezler: üstüne çıkana ödül
     const n = cars * 3;
     for (let i = 0; i < n; i++) {
@@ -562,11 +649,34 @@ function drawBackground(off) {
     // Tünel lambaları
     const lampGap = 280;
     o = (off * 0.5) % lampGap;
-    for (let x = -o; x < viewW + lampGap; x += lampGap) {
+    const lamp0 = Math.floor((off * 0.5) / lampGap);
+    for (let x = -o, i = 0; x < viewW + lampGap; x += lampGap, i++) {
+        // titreyen lamba: kısa kısa söner
+        const dead = g.flicker >= 0 && (lamp0 + i) % 4 === g.flicker && Math.sin(g.time * 47) + Math.sin(g.time * 23) > 0.3;
+        if (dead) {
+            ctx.fillStyle = "#6b5f45";
+            ctx.fillRect(x, wallTop + 18, 20, 6);
+            continue;
+        }
+        // ışık konisi + yerde ışık havuzu
+        ctx.fillStyle = "rgba(255, 214, 120, 0.05)";
+        ctx.beginPath();
+        ctx.moveTo(x - 4, wallTop + 24);
+        ctx.lineTo(x + 24, wallTop + 24);
+        ctx.lineTo(x + 75, groundY);
+        ctx.lineTo(x - 55, groundY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "rgba(255, 214, 120, 0.09)";
+        ctx.beginPath();
+        ctx.ellipse(x + 10, groundY + 4, 70, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = "rgba(255, 214, 120, 0.10)";
         ctx.fillRect(x - 30, wallTop + 8, 80, 50);
         ctx.fillStyle = "#ffd678";
         ctx.fillRect(x, wallTop + 18, 20, 6);
+        ctx.fillStyle = "#fff7d6";
+        ctx.fillRect(x + 3, wallTop + 19, 14, 2);
     }
     // Zemin: traversler + ray
     const sl = 46;
@@ -1525,7 +1635,7 @@ function drawHUD() {
     ctx.fillStyle = "#a9b1c7";
     ctx.fillText("Rekor " + Math.max(getBestCached(), g.score) + "  ·  🍪 " + g.cookies, left, top + 30);
     // Paris yakınlık göstergesi (sağ üst, duraklat düğmesinin solunda)
-    const btn = 62 / scale;
+    const btn = 116 / scale; // duraklat + ses düğmeleri
     const mw = Math.min(130, viewW * 0.26), mh = 12;
     const mx = viewW - safe.right - btn - mw - 8, my = top + 8;
     const danger = dangerLevel();
@@ -1643,6 +1753,78 @@ let bestCache = -1;
 function getBestCached() { if (bestCache < 0 || state !== "PLAYING")
     bestCache = getBest(); return bestCache; }
 function dangerLevel() { return Math.max(0, Math.min(1, 1 - (g.gap - GAP_CATCH) / (GAP_MAX - GAP_CATCH))); }
+// ---------- Efekt çizimleri ----------
+function drawParts() {
+    for (const p of g.parts) {
+        const k = Math.max(0, p.life / p.max);
+        ctx.globalAlpha = Math.min(1, k * 1.5);
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = p.color;
+        if (p.kind === 0) {
+            circ(p.x, p.y, p.size * (1.6 - k * 0.6));
+            ctx.fill();
+        }
+        else if (p.kind === 1)
+            star(p.x, p.y, p.size * 1.3, g.time * 6 + p.x);
+        else if (p.kind === 2) {
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03);
+            ctx.stroke();
+        }
+        else {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.life * 9);
+            ctx.fillRect(-p.size, -p.size * 0.6, p.size * 2, p.size * 1.2);
+            ctx.restore();
+        }
+    }
+    ctx.globalAlpha = 1;
+}
+function star(x, y, r, rot) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+        const a = rot + i * Math.PI / 5, rr = i % 2 === 0 ? r : r * 0.45;
+        if (i === 0)
+            ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+        else
+            ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+    ctx.fill();
+}
+/** Çarpınca başının üstünde dönen yıldızlar */
+function drawDizzy(x, y) {
+    for (let i = 0; i < 3; i++) {
+        const a = g.time * 7 + i * 2.09;
+        const sx = x + Math.cos(a) * 14, sy = y + Math.sin(a) * 4;
+        ctx.fillStyle = OUT;
+        star(sx, sy, 5.5, a);
+        ctx.fillStyle = "#ffe15a";
+        star(sx, sy, 4, a);
+    }
+}
+/** Hızlandıkça ekrandan geçen hız çizgileri */
+function drawSpeedLines() {
+    const k = Math.min(1, Math.max(0, (g.speed - 380) / 150));
+    if (k <= 0 || g.caught >= 0)
+        return;
+    ctx.strokeStyle = `rgba(255, 255, 255, ${0.07 + 0.1 * k})`;
+    ctx.lineWidth = 1.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    for (let i = 0; i < 7; i++) {
+        const y = groundY - 30 - ((i * 53) % 190);
+        const len = 40 + (i % 3) * 25;
+        const x = viewW - ((g.bgOff * 1.6 + i * 137) % (viewW + 200));
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + len * k, y);
+    }
+    ctx.stroke();
+}
 // ---------- Ana çizim ----------
 function runnerPose() {
     if (g.slide > 0 && g.runY <= g.floor + 0.5)
@@ -1669,11 +1851,20 @@ function render() {
     const parisRight = runnerX - 18 - g.gap * k;
     drawParis(parisRight - 58, groundY, g.time, dangerLevel());
     drawRunner(runnerX, groundY - g.runY, g.phase, runnerPose(), g.stumble > 0);
+    if (g.stumble > 0 && !g.crash)
+        drawDizzy(runnerX + 2, groundY - g.runY - (runnerPose() === "slide" ? 40 : 76));
+    drawParts();
+    drawSpeedLines();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
     for (const p of g.popups) {
         ctx.globalAlpha = Math.min(1, p.life * 2);
-        font(16, "900");
+        const sc = 1 + Math.max(0, p.life - 0.75) * 2.5; // belirirken hafifçe büyür
+        font(17 * sc, "900");
+        ctx.strokeStyle = OUT;
+        ctx.lineWidth = 4;
+        ctx.strokeText(p.text, p.x, p.y);
         ctx.fillStyle = p.color;
         ctx.fillText(p.text, p.x, p.y);
     }
@@ -1682,10 +1873,20 @@ function render() {
         drawHUD();
     // Tehlike: kenarlarda kırmızı parıltı
     const danger = dangerLevel();
-    if (state === "PLAYING" && danger > 0.65) {
-        const pulse = 0.5 + 0.5 * Math.sin(g.time * 10);
-        ctx.fillStyle = `rgba(255, 40, 30, ${(danger - 0.65) * 0.5 * pulse})`;
-        ctx.fillRect(0, 0, 18, viewH);
+    if (state === "PLAYING" && danger > 0.55) {
+        // kalp atışı gibi nabız: soldan (Paris'in tarafından) kırmızı gölge
+        const beat = Math.pow(Math.max(0, Math.sin(g.time * (6 + danger * 4))), 6);
+        const a = (danger - 0.55) * (0.5 + beat * 0.9);
+        const vg = ctx.createLinearGradient(0, 0, 140, 0);
+        vg.addColorStop(0, `rgba(255, 30, 20, ${Math.min(0.6, a)})`);
+        vg.addColorStop(1, "rgba(255, 30, 20, 0)");
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, 140, viewH);
+        const vt = ctx.createLinearGradient(0, 0, 0, 40);
+        vt.addColorStop(0, `rgba(255, 30, 20, ${Math.min(0.35, a * 0.6)})`);
+        vt.addColorStop(1, "rgba(255, 30, 20, 0)");
+        ctx.fillStyle = vt;
+        ctx.fillRect(0, 0, viewW, 40);
     }
 }
 // ---------- Kabuk bağlantısı ----------
@@ -1704,6 +1905,7 @@ const game = {
         swipe.id = -1;
         layout();
         resetGame();
+        music.start();
     },
     update(dt) {
         // Eski oyundaki gibi kare süresi en fazla 0.05 sn
@@ -1740,6 +1942,7 @@ const game = {
     onResize() { if (host)
         layout(); },
     destroy() {
+        music.stop();
         g.obstacles = [];
         g.treats = [];
         g.popups = [];

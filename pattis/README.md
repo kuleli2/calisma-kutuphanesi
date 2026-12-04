@@ -18,6 +18,15 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 - Engele çarpınca yavaşlarsın ve Paris yaklaşır. Paris yakalarsa oyun biter.
 - İstasyonlarda tavan engeli yok ama peronda yolcular yürür; duvarlarda uydurma reklam afişleri var.
 
+## Sesler
+Hiç ses dosyası yok; müzik ve efektler `src/core/audio.ts` içinde Web Audio ile kodda üretilir (internetsiz çalışır).
+- **Kovalamaca müziği:** 8-bit, La minör (Am–F–G–E). Oyun hızlandıkça ve Paris yaklaştıkça tempo artar, davul sıklaşır.
+- **Paris yaklaşınca:** kalp atışı ve homurtu; yakalayınca "Ham!".
+- **Efektler:** zıplama, kayma, iniş, çerez (art arda toplayınca sesi incelir), engel, yolcu, durak zili (ding-dong-ding),
+  tren kornası ve gürültüsü, çatıya iniş, trene çarpma, rekor ve kaybetme sesleri. Dağınık'ta doğru/yanlış sepet ve katlama sesi.
+- Sağ üstteki **🔊** düğmesi sesi açar/kapatır (tercih `mok_sound` anahtarında saklanır). Mola ekranında ve uygulamadan çıkınca ses susar.
+- Tarayıcılar sesi ancak ilk dokunuştan sonra açar; bu yüzden yükleme ekranı sessizdir.
+
 ## Metrodan Kaçış zorluğu
 Zorluk sayıları `src/games/cerez-kacisi/game.ts` içindeki `TUNE` tablosunda. Oyunu otomatik oynayan bir botla
 ölçüldü (bot artık eğilmeyi ve trene çıkmayı da biliyor):
@@ -60,6 +69,7 @@ src/core/input.ts               tek dokunma/klavye katmanı (yalnızca aktif oyu
 src/core/storage.ts             localStorage sarmalayıcı + eski rekor göçü
 src/core/hud.ts                 ortak çizim araçları ve palet
 src/core/types.ts               MiniGame / GameContext kontratı
+src/core/audio.ts               ses motoru: müzik + efektler (dosyasız, kodla üretilir)
 src/games/cerez-kacisi/game.ts  Metrodan Kaçış (oyun, çizimler, TUNE zorluk tablosu)
 src/games/dagit-topla/game.ts   Dağınık (oyun kuralları)
 src/games/dagit-topla/art.ts    Dağınık çizimleri (odalar, karakterler, eşyalar, sepetler)
@@ -74,6 +84,7 @@ Eski tek oyunluk sürüm `../metrodan-kacis/` klasöründe yedek olarak duruyor.
 | `mok_seen_intro` | karşılama gösterildi |
 | `mok_last_game` | son oynanan oyun (menüde vurgulanır) |
 | `mok_cerez_best` | Metrodan Kaçış rekoru |
+| `mok_sound` | `0` ise ses kapalı |
 | `mok_dagit_best` | Dağınık rekoru |
 | `mok_dagit_lv<n>_best` | Dağınık seviye rekorları |
 | `mok_dagit_unlocked_level` | açılmış en yüksek seviye |

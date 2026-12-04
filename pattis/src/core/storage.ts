@@ -3,6 +3,7 @@
 export const KEYS = {
   seenIntro: "mok_seen_intro",
   lastGame: "mok_last_game",
+  sound: "mok_sound",           // "0" = ses kapalı
   cerezBest: "mok_cerez_best",
   dagitBest: "mok_dagit_best",
   dagitUnlocked: "mok_dagit_unlocked_level",
