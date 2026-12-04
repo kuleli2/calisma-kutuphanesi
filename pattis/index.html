@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Pattis</title>
+  <meta name="theme-color" content="#0d0f15">
+  <meta name="description" content="Metroda sıkılma! Tek elle, çevrimdışı mini oyunlar.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pattis">
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px); --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0d0f15; color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+      touch-action: none; overscroll-behavior: none;
+    }
+    canvas#oyun { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+    button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
+    .katman {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      padding: calc(10px + var(--sat)) calc(14px + var(--sar)) calc(10px + var(--sab)) calc(14px + var(--sal));
+      background: rgba(8, 10, 16, 0.72);
+    }
+    .gizli { display: none !important; }
+    .kart {
+      width: 100%; max-width: 420px; text-align: center;
+      background: #1b2030; border: 2px solid #2f3852; border-radius: 20px;
+      padding: 18px 20px; max-height: 100%; overflow: auto;
+    }
+    .kart h1 { font-size: 26px; color: #ffcf6e; margin-bottom: 8px; }
+    .kart h2 { font-size: 22px; color: #ff8a65; margin-bottom: 6px; }
+    .kart p { font-size: 17px; line-height: 1.4; margin-bottom: 8px; color: #e6e9f2; }
+    .kart .kucuk { font-size: 14px; color: #a9b1c7; }
+    .kart .skor { font-size: 21px; margin: 2px 0; }
+    .kart .skor b { color: #ffcf6e; }
+    #yeni-rekor { color: #7cf29a; font-weight: 800; font-size: 20px; animation: nabiz .8s ease-in-out infinite alternate; }
+    @keyframes nabiz { from { transform: scale(1); } to { transform: scale(1.08); } }
+    .btn {
+      margin-top: 8px; width: 100%; min-height: 52px; border: 0; border-radius: 14px;
+      background: #ffb347; color: #241a0a; font-size: 20px; font-weight: 800;
+      box-shadow: 0 5px 0 #c97f1e;
+    }
+    .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c97f1e; }
+    .btn.ikincil { background: #2f3852; color: #fff; box-shadow: 0 5px 0 #1d2335; }
+    .satir { display: flex; gap: 10px; }
+    .satir .btn { flex: 1; }
+
+    /* Ana menü: iki kart yan yana */
+    #ekran-menu { flex-direction: column; gap: 10px; background: rgba(8,10,16,0.55); }
+    #ekran-menu h1 { font-size: clamp(18px, 5vh, 26px); color: #ffcf6e; }
+    .kartlar { display: flex; gap: 14px; width: 100%; max-width: 900px; min-height: 0; flex: 0 1 auto; }
+    .oyun-kart {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left;
+      background: #1b2030; border: 2px solid #2f3852; border-radius: 18px; padding: 10px; color: #fff;
+      position: relative;
+    }
+    .oyun-kart.son { border-color: #ffb347; box-shadow: 0 0 0 3px rgba(255,179,71,.25); }
+    .oyun-kart.son::after {
+      content: "Son oynanan"; position: absolute; top: -10px; right: 14px;
+      background: #ffb347; color: #241a0a; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 8px;
+    }
+    .oyun-kart canvas { width: 100%; height: 30vh; border-radius: 12px; background: #0d0f15; display: block; }
+    .oyun-kart .baslik { font-size: clamp(17px, 5vh, 22px); font-weight: 900; margin-top: 8px; }
+    .oyun-kart .alt { font-size: clamp(12px, 3.4vh, 14px); color: #a9b1c7; margin-top: 2px; }
+    .oyun-kart .alt-satir { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; gap: 8px; }
+    .oyun-kart .rekor { font-size: 15px; color: #e6e9f2; }
+    .oyun-kart .rekor b { color: #ffcf6e; }
+    .oyun-kart .oyna { background: #ffb347; color: #241a0a; font-weight: 900; border-radius: 10px; padding: 6px 14px; font-size: 15px; }
+    #seviyeler { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .cip {
+      min-width: 38px; height: 34px; border-radius: 10px; border: 2px solid #3a4560;
+      background: #2f3852; color: #fff; font-weight: 900; font-size: 15px;
+    }
+    .cip.kilitli { opacity: .5; }
+
+    #btn-mola {
+      position: fixed; z-index: 2;
+      top: calc(8px + var(--sat)); right: calc(8px + var(--sar));
+      width: 46px; height: 46px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25);
+      background: rgba(20, 24, 36, .6); color: #fff; font-size: 18px; font-weight: 900;
+    }
+    #ekran-cevir { z-index: 10; background: #0d0f15; flex-direction: column; gap: 14px; text-align: center; }
+    #ekran-cevir .ikon { font-size: 64px; animation: cevir 1.6s ease-in-out infinite; }
+    #ekran-cevir p { font-size: 22px; font-weight: 800; color: #ffcf6e; }
+    @keyframes cevir { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
+  </style>
+</head>
+<body>
+  <canvas id="oyun" aria-label="Oyun alanı"></canvas>
+
+  <button id="btn-mola" class="gizli" aria-label="Duraklat">II</button>
+
+  <div id="ekran-giris" class="katman gizli">
+    <div class="kart">
+      <h1 data-app-name>Pattis</h1>
+      <p>Metroda sıkılma! İki mini oyun: Metrodan Kaçış ve Dağınık. Tek elle, çevrimdışı.</p>
+      <button id="btn-basla" class="btn">Başla</button>
+    </div>
+  </div>
+
+  <div id="ekran-menu" class="katman gizli">
+    <h1 data-app-name>Pattis</h1>
+    <div class="kartlar">
+      <div id="kart-cerez-kacisi" class="oyun-kart" role="button" tabindex="0">
+        <canvas></canvas>
+        <div class="baslik"></div>
+        <div class="alt"></div>
+        <div class="alt-satir"><span class="rekor">Rekor: <b>0</b></span><span class="oyna">Oyna ▶</span></div>
+      </div>
+      <div id="kart-dagit-topla" class="oyun-kart" role="button" tabindex="0">
+        <canvas></canvas>
+        <div class="baslik"></div>
+        <div class="alt"></div>
+        <div class="alt-satir"><span class="rekor">Rekor: <b>0</b></span><span class="oyna">Oyna ▶</span></div>
+        <div id="seviyeler"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ekran-mola" class="katman gizli">
+    <div class="kart">
+      <h2>Mola</h2>
+      <p class="kucuk">Oyun bekliyor…</p>
+      <button id="btn-devam" class="btn">Devam</button>
+      <button id="btn-mola-menu" class="btn ikincil">Menüye Dön</button>
+    </div>
+  </div>
+
+  <div id="ekran-son" class="katman gizli">
+    <div class="kart">
+      <h2 id="son-baslik"></h2>
+      <p class="kucuk" id="son-detay"></p>
+      <p class="skor">Skor: <b id="son-skor">0</b> &nbsp;·&nbsp; Rekor: <b id="son-rekor">0</b></p>
+      <p id="yeni-rekor" class="gizli">Yeni rekor!</p>
+      <button id="btn-sonraki" class="btn gizli">Sonraki Seviye</button>
+      <div class="satir">
+        <button id="btn-tekrar" class="btn">Tekrar Oyna</button>
+        <button id="btn-son-menu" class="btn ikincil">Menüye Dön</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ekran-cevir" class="katman gizli">
+    <div class="ikon">📱</div>
+    <p>Telefonu yan çevir</p>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

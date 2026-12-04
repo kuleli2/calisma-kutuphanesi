@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Metrodan Kaçış</title>
+  <meta name="theme-color" content="#0d0f15">
+  <meta name="description" content="Metro tünelinde çerezleri topla, dev patates Paris'ten kaç!">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Metrodan Kaçış">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0d0f15; color: #fff;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+      touch-action: none; overscroll-behavior: none;
+    }
+    canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+    #safe {
+      position: fixed; visibility: hidden; pointer-events: none;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .katman {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+               calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+      background: rgba(8, 10, 16, 0.72);
+    }
+    .gizli { display: none !important; }
+    .kart {
+      width: 100%; max-width: 400px; text-align: center;
+      background: #1b2030; border: 2px solid #2f3852; border-radius: 20px;
+      padding: 24px 20px; box-shadow: 0 12px 40px rgba(0,0,0,.5);
+      max-height: 100%; overflow: auto;
+    }
+    .kart h1 { font-size: 28px; color: #ffcf6e; margin-bottom: 12px; }
+    .kart h2 { font-size: 24px; color: #ff8a65; margin-bottom: 10px; }
+    .kart p { font-size: 18px; line-height: 1.45; margin-bottom: 10px; color: #e6e9f2; }
+    .kart .kucuk { font-size: 15px; color: #a9b1c7; }
+    .kart .skor { font-size: 24px; margin: 4px 0; }
+    .kart .skor b { color: #ffcf6e; }
+    #yeni-rekor { color: #7cf29a; font-weight: 700; font-size: 22px; animation: nabiz 0.8s ease-in-out infinite alternate; }
+    @keyframes nabiz { from { transform: scale(1); } to { transform: scale(1.08); } }
+    .kart button {
+      margin-top: 10px; width: 100%; min-height: 58px; border: 0; border-radius: 14px;
+      background: #ffb347; color: #241a0a; font-size: 22px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 5px 0 #c97f1e; touch-action: manipulation;
+    }
+    .kart button:active { transform: translateY(3px); box-shadow: 0 2px 0 #c97f1e; }
+    #btn-duraklat {
+      position: fixed; z-index: 2;
+      top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right));
+      width: 46px; height: 46px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25);
+      background: rgba(20, 24, 36, .6); color: #fff; font-size: 18px; font-weight: 900;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="oyun" aria-label="Metrodan Kaçış oyun alanı"></canvas>
+  <div id="safe"></div>
+
+  <button id="btn-duraklat" class="gizli" aria-label="Duraklat">II</button>
+
+  <div id="ekran-giris" class="katman gizli">
+    <div class="kart">
+      <h1>Metrodan Kaçış</h1>
+      <p>Metro tünelinde çerezleri topla, dev patates Paris'ten kaç! Tek dokunuşla zıpla.</p>
+      <p class="kucuk">Ankara metrosunda durak durak ilerle. Havadayken bir daha dokunursan çift zıplarsın.</p>
+      <button id="btn-basla">Başla</button>
+    </div>
+  </div>
+
+  <div id="ekran-duraklat" class="katman gizli">
+    <div class="kart">
+      <h2>Mola</h2>
+      <p class="kucuk">Paris de bekliyor…</p>
+      <button id="btn-devam">Devam</button>
+    </div>
+  </div>
+
+  <div id="ekran-son" class="katman gizli">
+    <div class="kart">
+      <h2>Paris seni yakaladı!</h2>
+      <p class="kucuk" id="son-durak"></p>
+      <p class="skor">Skor: <b id="son-skor">0</b></p>
+      <p class="skor">Rekor: <b id="son-rekor">0</b></p>
+      <p id="yeni-rekor" class="gizli">Yeni rekor!</p>
+      <button id="btn-tekrar">Tekrar Oyna</button>
+    </div>
+  </div>
+
+  <script src="main.js" defer></script>
+</body>
+</html>
