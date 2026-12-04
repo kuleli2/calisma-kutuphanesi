@@ -96,6 +96,19 @@ const GAP_MAX = 220;
 const GAP_CATCH = 30; // bunun altına düşerse yakalanırsın
 const STATION_LEN = 1600; // istasyon peronunun uzunluğu
 const STATION_EVERY = 5200;
+// Zorluk ayarları (tek yerde). Bot ile 30'ar oyun ölçüldü:
+// ilk sürüm ortalama ~6 dk (bazıları 15 dk+), bu ayar ortalama ~2 dk 20 sn (1–5,5 dk).
+export const TUNE = {
+    dScore: 2000, // bu skorda zorluk en üst seviyeye ulaşır (ilk sürüm 2500)
+    p0: 9, p1: 12, // Paris'in baskısı: p0 + p1 * zorluk, birim/sn (ilk: 9 + 11)
+    rec: 7, // temiz koşuda mesafenin kendiliğinden açılması (birim/sn)
+    cookie: 7, // her çerezin Paris'i geri itmesi (ilk: 9 — asıl kolaylık buydu)
+    h0: 42, h1: 18, // engele çarpınca kaybedilen mesafe (ilk: 40 + 15)
+    s0: 490, s1: 220, // engel aralığı alt sınırı: s0 - s1 * zorluk + hız * 0.3 (ilk: 520)
+    r0: 440, r1: 260, // engel aralığı genişliği (ilk: 480)
+    combo: 0.3, // art arda iki engel olasılığı × zorluk (ilk: yoktu)
+    station: 20, // durak geçince Paris geri itilir (ilk: yoktu)
+};
 const g = {
     time: 0, speed: 280, distance: 0, bonus: 0, score: 0, cookies: 0,
     gap: GAP_START,
@@ -144,7 +157,7 @@ function setBanner(text, sub, color, life) {
     g.bannerColor = color;
     g.bannerLife = life;
 }
-function difficulty() { return Math.min(1, g.score / 2500); }
+function difficulty() { return Math.min(1, g.score / TUNE.dScore); }
 function rand(a, b) { return a + Math.random() * (b - a); }
 function vibrate(ms) { try {
     if (navigator.vibrate)
@@ -204,8 +217,8 @@ function update(dt) {
         }
     }
     // Paris: sürekli bastırır, temiz koşu ve çerezler mesafeyi açar
-    const pressure = 9 + 11 * d;
-    const recover = 7;
+    const pressure = TUNE.p0 + TUNE.p1 * d;
+    const recover = TUNE.rec;
     g.gap = Math.min(GAP_MAX, g.gap + (recover - pressure) * dt);
     // İstasyon zamanlaması
     if (!g.station && g.distance >= g.nextStationAt)
@@ -216,8 +229,8 @@ function update(dt) {
     if (g.nextObstacle <= 0) {
         if (!quiet)
             spawnObstacle(d);
-        const minSpace = 520 - 220 * d + g.speed * 0.3;
-        g.nextObstacle = rand(minSpace, minSpace + 480 - 260 * d);
+        const minSpace = TUNE.s0 - TUNE.s1 * d + g.speed * 0.3;
+        g.nextObstacle = rand(minSpace, minSpace + TUNE.r0 - TUNE.r1 * d);
     }
     // Çerez üretimi
     g.nextCookie -= dx;
@@ -237,7 +250,7 @@ function update(dt) {
         if (rR > o.x + 4 && rL < o.x + o.w - 4 && rB > oT && rT < groundY) {
             o.hit = true;
             g.stumble = 0.8;
-            g.gap -= 40 + 15 * d;
+            g.gap -= TUNE.h0 + TUNE.h1 * d;
             g.shake = 0.3;
             vibrate(50);
             addPopup(runnerX, footY - 80, "Ah!", "#ff8a65");
@@ -252,7 +265,7 @@ function update(dt) {
             c.taken = true;
             g.cookies++;
             g.bonus += 10;
-            g.gap = Math.min(GAP_MAX, g.gap + 9);
+            g.gap = Math.min(GAP_MAX, g.gap + TUNE.cookie);
             addPopup(c.x, c.y - 14, "+10", "#ffcf6e");
         }
     }
@@ -266,6 +279,8 @@ function update(dt) {
             const durak = DURAKLAR[st.idx];
             g.lastStation = durak.ad;
             g.bonus += 25;
+            if (TUNE.station > 0)
+                g.gap = Math.min(GAP_MAX, g.gap + TUNE.station);
             addPopup(runnerX, footY - 90, "+25 " + durak.ad, "#7cf29a");
             let next = st.idx + g.stationDir;
             let sub = "";
@@ -326,6 +341,11 @@ function spawnObstacle(d) {
     }
     const x = viewW + 40;
     g.obstacles.push({ x, w, h, kind, hit: false });
+    // Zorlaştıkça art arda ikinci engel (tek uzun zıplamayla ya da çift zıplamayla geçilir)
+    if (kind !== 3 && Math.random() < TUNE.combo * d) {
+        const second = Math.random() < 0.5 ? { kind: 0, w: 36, h: 30 } : { kind: 2, w: 30, h: 40 };
+        g.obstacles.push({ x: x + w + rand(24, 60), ...second, hit: false });
+    }
     if (Math.random() < 0.4) {
         // Engelin üstünde zıplama yayı boyunca çerezler
         for (let i = 0; i < 3; i++) {
@@ -992,4 +1012,4 @@ const game = {
 };
 export default game;
 /** Yalnızca otomatik testler için. */
-export const debug = { g };
+export const debug = { g, TUNE, step: (dt) => update(dt), jump: () => jump(), get runnerX() { return runnerX; } };

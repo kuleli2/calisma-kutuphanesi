@@ -8,6 +8,12 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 | **Metrodan Kaçış** | Sırtında laptop çantası olan adam metro tünelinde koşuyor, dev patates Paris kovalıyor. Ekrana dokun, zıpla; çerez topla, Ankara metrosunda durak durak ilerle. |
 | **Dağınık** | Çocuk önde evi dağıtıyor, baba arkadan topluyor. Eşyayı sürükleyip doğru sepete at: OYUNCAK, ÇANTA (kitap/defter/kalem), GİYSİ. |
 
+## Metrodan Kaçış zorluğu
+Zorluk sayıları `src/games/cerez-kacisi/game.ts` içindeki `TUNE` tablosunda. Oyunu otomatik oynayan bir botla
+30'ar oyun ölçüldü: ilk sürümde bot ortalama ~6 dakika dayanıyordu (bazen 15 dk+). Şimdiki ayarla ortalama
+~2 dk 20 sn (1–5,5 dk). Değişenler: çerezler Paris'i daha az geri itiyor, oyun daha çabuk zorlaşıyor,
+engeller daha sık ve zorlaştıkça art arda iki engel çıkabiliyor; her durak geçişinde Paris biraz geri düşüyor.
+
 ## Dağınık nasıl oynanır
 - **Sürükle-bırak:** Eşyaya dokun, odanın altındaki doğru kaba sürükle (oyuncak sandığı, okul çantası, çamaşır sepeti). Eşya parmağının biraz üstünde durur, böylece parmağın onu kapatmaz.
 - **Kıyafetler** buruşuk bırakılmıştır ("2x" rozetli). Önce **çift dokun** ve katla, sonra GİYSİ sepetine at. Katlamadan atarsan yanlış sayılır.
@@ -78,7 +84,7 @@ Telefonun oyunu indirebilmesi için bir kez **https** adresinden açılması ger
 
 **Android (Chrome):** Adresi açın → **⋮** menüsü → **"Uygulamayı yükle"** ya da **"Ana ekrana ekle"**.
 Ana ekrandan açınca oyun tam ekran başlar; telefonu yatay tutun.
-(Not: manifest'te bilerek `orientation` yok — Poco/Xiaomi (HyperOS) telefonda yüklü uygulamanın açılmaması bu ayardan şüphelenilerek kaldırıldı. Yatay kilidi oyun içinden denenir.)
+(Not: manifest bilerek en sade halde: `orientation`, `display_override`, maskable/SVG ikon yok. Poco X6 Pro'da (HyperOS) yüklü uygulama açılmıyordu; sadeleştirince sorun çözüldü. Yatay kilidi oyun içinden denenir.)
 
 **iPhone (Safari):** Adresi **Safari**'de açın → **Paylaş** düğmesi → **"Ana Ekrana Ekle"**.
 (iPhone ekranı yatay kilitleyemez; telefon dikey tutulursa "Telefonu yan çevir" yazısı çıkar.)
