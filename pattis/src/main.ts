@@ -7,6 +7,7 @@ import { initInput, setHandlers, toWorld } from "./core/input.js";
 import { KEYS, getStr, setStr, getNum, setNum, migrateLegacy } from "./core/storage.js";
 import * as HUD from "./core/hud.js";
 import * as Audio from "./core/audio.js";
+import * as Haptics from "./core/haptics.js";
 import type { MiniGame, GameResult } from "./core/types.js";
 import metro, { debug as metroDebug } from "./games/cerez-kacisi/game.js";
 import daginik, { LEVELS, unlockedLevel, debug as dagitDebug } from "./games/dagit-topla/game.js";
@@ -38,6 +39,15 @@ window.addEventListener("pointerdown", () => Audio.unlock(), true);
 window.addEventListener("keydown", () => Audio.unlock(), true);
 btnSes.addEventListener("click", () => { Audio.unlock(); Audio.setMuted(!Audio.isMuted()); showSound(); });
 showSound();
+// Titreşim düğmesi: menüde ve molada görünür (oyun sırasında ekranı kalabalıklaştırmasın)
+const btnTit = $("btn-titresim");
+function showVib(): void {
+  btnTit.classList.toggle("kapali", !Haptics.isOn());
+  btnTit.setAttribute("aria-label", Haptics.isOn() ? "Titreşimi kapat" : "Titreşimi aç");
+}
+btnTit.addEventListener("click", () => { Haptics.setOn(!Haptics.isOn()); showVib(); if (Haptics.isOn()) Haptics.buzz(40); });
+showVib();
+if (!Haptics.supported()) hide(btnTit); // iPhone: titreşim yok, düğme de yok
 
 document.title = APP_NAME;
 document.querySelectorAll("[data-app-name]").forEach((e) => { e.textContent = APP_NAME; });
@@ -104,6 +114,7 @@ function startGame(id: string, params: Record<string, number>): void {
   tryLandscapeFullscreen();
   hide(ekranMenu); hide(ekranSon); hide(ekranMola); hide(ekranGiris);
   show(btnMola);
+  hide(btnTit);
   setStr(KEYS.lastGame, id);
   mode = "GAME";
   active = g;
@@ -128,6 +139,7 @@ function pauseGame(auto: boolean): void {
   paused = true; autoPaused = auto;
   Audio.setPaused(true);
   hide(btnMola);
+  if (Haptics.supported()) show(btnTit);
   if (!auto) show(ekranMola);
 }
 
@@ -135,7 +147,7 @@ function resumeGame(): void {
   if (mode !== "GAME" || !paused) return;
   paused = false; autoPaused = false;
   Audio.setPaused(false);
-  hide(ekranMola); show(btnMola);
+  hide(ekranMola); show(btnMola); hide(btnTit);
   countdown = 1.5; // 3-2-1, kaldığı yerden devam
   lastTs = 0;
   requestFrame();
@@ -167,6 +179,7 @@ function toMenu(): void {
   mode = "MENU";
   paused = false; ended = false; countdown = 0;
   hide(btnMola); hide(ekranSon); hide(ekranMola); hide(ekranGiris);
+  if (Haptics.supported()) show(btnTit);
   clearCanvas();
   fillMenu();
   show(ekranMenu);

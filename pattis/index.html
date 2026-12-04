@@ -98,6 +98,14 @@
       width: 46px; height: 46px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25);
       background: rgba(20, 24, 36, .6); color: #fff; font-size: 20px; line-height: 1;
     }
+    #btn-titresim {
+      position: fixed; z-index: 3;
+      top: calc(8px + var(--sat)); right: calc(116px + var(--sar));
+      width: 46px; height: 46px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25);
+      background: rgba(20, 24, 36, .6); color: #fff; font-size: 20px; line-height: 1;
+    }
+    #btn-titresim.kapali, #btn-ses.kapali { opacity: .55; }
+    #btn-titresim.kapali::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 3px; background: #ff6b5b; transform: rotate(-35deg); border-radius: 2px; }
     #ekran-cevir { z-index: 10; background: #0d0f15; flex-direction: column; gap: 14px; text-align: center; }
     #ekran-cevir .ikon { font-size: 64px; animation: cevir 1.6s ease-in-out infinite; }
     #ekran-cevir p { font-size: 22px; font-weight: 800; color: #ffcf6e; }
@@ -109,6 +117,7 @@
 
   <button id="btn-mola" class="gizli" aria-label="Duraklat">II</button>
   <button id="btn-ses" aria-label="Ses">🔊</button>
+  <button id="btn-titresim" class="gizli" aria-label="Titreşim">📳</button>
 
   <div id="ekran-giris" class="katman gizli">
     <div class="kart">

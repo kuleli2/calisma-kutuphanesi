@@ -7,6 +7,7 @@ import { view, makeLayer } from "../../core/scale.js";
 import * as HUD from "../../core/hud.js";
 import { KEYS, getNum, setNum } from "../../core/storage.js";
 import { sfx } from "../../core/audio.js";
+import { haptic } from "../../core/haptics.js";
 import { type Cat, type Kind, drawDad, drawKid, drawItemLook, drawBasket, paintRoom, groundShadow, dadFace, kidFace, BASKET_W, BASKET_H } from "./art.js";
 
 // ---------- Tanımlar ----------
@@ -81,7 +82,6 @@ let hover: Basket | null = null;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const pick = <T>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
-function vibrate(ms: number) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch { /* yok say */ } }
 
 export function unlockedLevel(): number { return clamp(getNum(KEYS.dagitUnlocked, 1), 1, LEVELS.length); }
 
@@ -279,8 +279,8 @@ function drop(it: Item, fx: number, fy: number, cancel: boolean): void {
   const correct = b.cat === it.cat && it.ready;
   if (correct) {
     s.combo++;
-    sfx.good();
-    if (s.combo % 5 === 0) { s.superT = 6; banner("Süper Baba!", `${s.combo} üst üste doğru · 2x puan`, 1.6); vibrate(30); }
+    sfx.good(); haptic.good();
+    if (s.combo % 5 === 0) { s.superT = 6; banner("Süper Baba!", `${s.combo} üst üste doğru · 2x puan`, 1.6); haptic.combo(); }
     const mult = s.combo >= 5 ? 2 : 1;
     s.score += 10 * mult;
     s.gap -= s.superT > 0 ? SUPER_PULL : CORRECT_PULL;
@@ -305,7 +305,7 @@ function drop(it: Item, fx: number, fy: number, cancel: boolean): void {
     sfx.bad();
     s.slowT = 2;
     s.gap += WRONG_PUSH;
-    vibrate(40);
+    haptic.bad();
     popup(b.x + b.w / 2, b.y - 8, it.cat === "giysi" && !it.ready && b.cat === "giysi" ? "Önce katla! (çift dokun)" : "Yanlış sepet!", "255,138,101");
     // Eşya geri düşer
     it.state = "back"; it.fx = it.x; it.fy = it.y; it.tx = o.ox; it.ty = o.oy; it.t = 0; it.dur = 0.35; it.arc = 30;

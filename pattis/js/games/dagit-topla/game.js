@@ -5,6 +5,7 @@ import { view, makeLayer } from "../../core/scale.js";
 import * as HUD from "../../core/hud.js";
 import { KEYS, getNum, setNum } from "../../core/storage.js";
 import { sfx } from "../../core/audio.js";
+import { haptic } from "../../core/haptics.js";
 import { drawDad, drawKid, drawItemLook, drawBasket, paintRoom, groundShadow, dadFace, kidFace, BASKET_W, BASKET_H } from "./art.js";
 // ---------- Tanımlar ----------
 const CAT_OF = {
@@ -61,11 +62,6 @@ let hover = null;
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-function vibrate(ms) { try {
-    if (navigator.vibrate)
-        navigator.vibrate(ms);
-}
-catch { /* yok say */ } }
 export function unlockedLevel() { return clamp(getNum(KEYS.dagitUnlocked, 1), 1, LEVELS.length); }
 // ---------- Yerleşim (BASE_H = 540) ----------
 // HUD üst ~%11 · ince mesafe çubuğu · oda tüm alt kısmı kaplar; sepetler zeminde, baş parmak hizasında
@@ -310,10 +306,11 @@ function drop(it, fx, fy, cancel) {
     if (correct) {
         s.combo++;
         sfx.good();
+        haptic.good();
         if (s.combo % 5 === 0) {
             s.superT = 6;
             banner("Süper Baba!", `${s.combo} üst üste doğru · 2x puan`, 1.6);
-            vibrate(30);
+            haptic.combo();
         }
         const mult = s.combo >= 5 ? 2 : 1;
         s.score += 10 * mult;
@@ -344,7 +341,7 @@ function drop(it, fx, fy, cancel) {
         sfx.bad();
         s.slowT = 2;
         s.gap += WRONG_PUSH;
-        vibrate(40);
+        haptic.bad();
         popup(b.x + b.w / 2, b.y - 8, it.cat === "giysi" && !it.ready && b.cat === "giysi" ? "Önce katla! (çift dokun)" : "Yanlış sepet!", "255,138,101");
         // Eşya geri düşer
         it.state = "back";

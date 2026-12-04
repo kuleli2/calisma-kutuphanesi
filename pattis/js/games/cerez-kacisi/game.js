@@ -6,6 +6,7 @@ import { view, makeLayer } from "../../core/scale.js";
 import * as H from "../../core/hud.js";
 import { KEYS, getNum } from "../../core/storage.js";
 import { sfx, music } from "../../core/audio.js";
+import { haptic } from "../../core/haptics.js";
 // Oyunun dünyası 360 birim yüksekliğinde; kabuğun BASE_H=540 ekranına 1.5 kat büyütülür.
 // Böylece yatay ekranda ölçek eskisiyle birebir aynı kalır (dpr * ekranYüksekliği / 360).
 const K = 540 / 360;
@@ -122,7 +123,7 @@ export const TUNE = {
     train0: 9000, train1: 4000, // trenler arası mesafe: train0 - train1 * zorluk (+ rastgele 3000)
     trainBonus: 15, // trenin üstünden geçince Paris geri itilir
 };
-const isLow = (k) => k === 4 || k === 5;
+const isLow = (k) => k === 4 || k === 5 || k === 7 || k === 8;
 const g = {
     time: 0, speed: 280, distance: 0, bonus: 0, score: 0, cookies: 0,
     gap: GAP_START,
@@ -132,6 +133,7 @@ const g = {
     popups: [],
     nextObstacle: 600, nextCookie: 300,
     station: null,
+    outdoor: null, sky: 0,
     stationIdx: 1, stationDir: 1, nextStationAt: 3600, lastStation: "Koru",
     train: null, nextTrainAt: 7000, trains: 0,
     banner: "", bannerSub: "", bannerColor: "#1f4e9c", bannerLife: 0,
@@ -159,6 +161,8 @@ function resetGame() {
     g.popups = [];
     g.nextObstacle = 700;
     g.nextCookie = 250;
+    g.outdoor = null;
+    g.sky = skyMode();
     g.station = null;
     g.stationIdx = 1;
     g.stationDir = 1;
@@ -190,11 +194,6 @@ function setBanner(text, sub, color, life) {
 }
 function difficulty() { return Math.min(1, g.score / TUNE.dScore); }
 function rand(a, b) { return a + Math.random() * (b - a); }
-function vibrate(ms) { try {
-    if (navigator.vibrate)
-        navigator.vibrate(ms);
-}
-catch { /* yok say */ } }
 function canAct() {
     return state === "PLAYING" && g.caught < 0 && performance.now() - g.startedAt >= 150; // "Başla" dokunuşu zıplatmasın
 }
@@ -290,6 +289,7 @@ function update(dt) {
             if (floor > 0 && tr && !tr.rode) {
                 sfx.roof();
                 sfx.surf();
+                haptic.roof();
                 burst(runnerX, groundY - floor, 10, { colors: ["#ffe15a", "#fff7c2"], speed: 160, up: 1, kind: 2, life: 0.4 });
                 tr.rode = true;
                 g.trains++;
@@ -304,7 +304,7 @@ function update(dt) {
             g.crash = true;
             g.shake = 0.7;
             g.stumble = 1;
-            vibrate(300);
+            haptic.crash();
             sfx.crash();
             burst(runnerX + 12, groundY - g.runY - 34, 26, { colors: ["#ffe15a", "#ff8a65", "#dfe5ea", "#9aa5b1"], speed: 320, up: 0.6, kind: 3, life: 0.9, grav: 900 });
             addPopup(runnerX, groundY - 90, "Bam!", "#ff6b5b");
@@ -379,7 +379,10 @@ function update(dt) {
             g.slide = 0;
             g.gap -= TUNE.h0 + TUNE.h1 * d;
             g.shake = 0.3;
-            vibrate(50);
+            if (o.kind === 6)
+                haptic.bump();
+            else
+                haptic.hit();
             if (o.kind === 6)
                 sfx.bump();
             else
@@ -428,6 +431,7 @@ function update(dt) {
                 g.gap = Math.min(GAP_MAX, g.gap + TUNE.station);
             addPopup(runnerX, footY - 90, "+25 " + durak.ad, "#7cf29a");
             sfx.chime();
+            haptic.station();
             let next = st.idx + g.stationDir;
             let sub = "";
             if (next < 0 || next >= DURAKLAR.length) {
@@ -441,7 +445,17 @@ function update(dt) {
         if (st.x + st.len < -80) {
             g.station = null;
             g.nextStationAt = g.distance + STATION_EVERY;
+            // Bazı duraklar arası açık havadan geçer (M1'in Batıkent tarafı ve M3 gerçekten yer üstünde)
+            const key = Math.min(st.idx, g.stationIdx);
+            if (key >= 16 || key % 3 === 1)
+                g.outdoor = { x: viewW + 60, len: STATION_EVERY - 700 };
         }
+    }
+    const od = g.outdoor;
+    if (od) {
+        od.x -= dx;
+        if (od.x + od.len < -100)
+            g.outdoor = null;
     }
     for (const p of g.popups) {
         p.life -= dt;
@@ -459,7 +473,7 @@ function update(dt) {
         sfx.chomp();
         g.caught = 0;
         g.shake = 0.5;
-        vibrate(200);
+        haptic.caught();
     }
 }
 function burst(x, y, n, o) {
@@ -494,7 +508,13 @@ function addPopup(x, y, text, color) {
     g.popups.push({ x, y, text, color, life: 0.9 });
 }
 function ob(x, kind, w, h) {
-    return { x, w, h, kind, hit: false, vx: 0, seed: 0 };
+    return { x, w, h, kind, hit: false, vx: 0, seed: Math.floor(Math.random() * 1000), out: outdoorAt(x) && outdoorAt(x + w) };
+}
+function outdoorAt(x) { const o = g.outdoor; return o !== null && x > o.x && x < o.x + o.len; }
+/** Gökyüzü telefonun saatine göre: 0 gündüz, 1 gün batımı, 2 gece */
+function skyMode() {
+    const h = new Date().getHours();
+    return h >= 7 && h < 17 ? 0 : h >= 17 && h < 20 ? 1 : 2;
 }
 function makeGround(x, d) {
     const r = Math.random();
@@ -511,6 +531,15 @@ function makeLow(x) {
     g.lowSeen++;
     if (g.lowSeen <= 2)
         g.duckHint = 2.2;
+    if (outdoorAt(x) && outdoorAt(x + 80)) {
+        // Açık havada tavan yok: alçaktan uçan güvercin sürüsü ya da kopup sarkan katener teli
+        if (Math.random() < 0.6) {
+            const o = ob(x, 7, 60, 42);
+            o.vx = 40;
+            return o;
+        }
+        return ob(x, 8, 46, 42);
+    }
     return Math.random() < 0.55 ? ob(x, 4, 58, 42) : ob(x, 5, 44, 42);
 }
 function spawnPed(x) {
@@ -598,6 +627,7 @@ function spawnTrain(d) {
     const x = viewW + 40 + (g.speed + TRAIN_V) * 1.3;
     g.train = { x, len, cars, rode: false, color: hatRengi(DURAKLAR[g.stationIdx].hat) };
     sfx.horn();
+    haptic.trainWarn();
     // Çatıda çerezler: üstüne çıkana ödül
     const n = cars * 3;
     for (let i = 0; i < n; i++) {
@@ -678,9 +708,11 @@ function drawBackground(off) {
         ctx.fillStyle = "#fff7d6";
         ctx.fillRect(x + 3, wallTop + 19, 14, 2);
     }
+}
+function drawRails(off) {
     // Zemin: traversler + ray
     const sl = 46;
-    o = off % sl;
+    const o = off % sl;
     ctx.fillStyle = "#4a3b2c";
     for (let x = -o; x < viewW + sl; x += sl)
         ctx.fillRect(x, groundY + 7, 30, 8);
@@ -895,6 +927,398 @@ function drawPerson(cx, footY, seed, phase, walking, faceLeft) {
     }
     ctx.restore();
 }
+// ---------- Açık hava: Ankara manzarası ----------
+const SKIES = [
+    { top: "#3f97e0", bot: "#c4e6f7", far: "#93a9c2", farD: "#7f96b0", win: "#b9cadb", hill: "#cdb57a", hillD: "#b39a60", near: "#7f9a4e", ground: "#8a7f6c", cloud: "rgba(255,255,255,0.85)" },
+    { top: "#3a3c86", bot: "#f6a26a", far: "#6b5178", farD: "#59446a", win: "#ffcf8a", hill: "#9a6a5a", hillD: "#80564a", near: "#5a5240", ground: "#6e5f54", cloud: "rgba(255,190,160,0.7)" },
+    { top: "#070d24", bot: "#1f2f5a", far: "#1b2442", farD: "#141b33", win: "#ffd678", hill: "#1d2838", hillD: "#172030", near: "#141c26", ground: "#3a3632", cloud: "rgba(120,140,180,0.25)" },
+];
+function hash(i) { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
+function drawOutdoor(od, off) {
+    const a = Math.max(0, od.x), b = Math.min(viewW, od.x + od.len);
+    if (b <= a)
+        return;
+    const P = SKIES[g.sky];
+    const horizon = groundY - 50;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(a, 0, b - a, viewH);
+    ctx.clip();
+    // Gök
+    const sk = ctx.createLinearGradient(0, 0, 0, groundY);
+    sk.addColorStop(0, P.top);
+    sk.addColorStop(1, P.bot);
+    ctx.fillStyle = sk;
+    ctx.fillRect(a, 0, b - a, groundY);
+    if (g.sky === 2) {
+        ctx.fillStyle = "#fff";
+        for (let i = 0; i < 40; i++) {
+            const sx = hash(i) * viewW, sy = hash(i + 99) * (horizon - 60);
+            const tw = 0.6 + 0.4 * Math.sin(g.time * 3 + i);
+            ctx.fillRect(sx, sy, 1.6 * tw, 1.6 * tw);
+        }
+    }
+    // Güneş / ay
+    const sunX = viewW * 0.78;
+    if (g.sky === 0) {
+        ctx.fillStyle = "rgba(255,240,170,0.35)";
+        circ(sunX, 70, 34);
+        ctx.fill();
+        ctx.fillStyle = "#fff1a8";
+        circ(sunX, 70, 22);
+        ctx.fill();
+    }
+    else if (g.sky === 1) {
+        ctx.fillStyle = "rgba(255,140,80,0.35)";
+        circ(sunX, horizon - 30, 52);
+        ctx.fill();
+        ctx.fillStyle = "#ff9a52";
+        circ(sunX, horizon - 30, 36);
+        ctx.fill();
+    }
+    else {
+        ctx.fillStyle = "#f4f1dc";
+        circ(sunX, 64, 16);
+        ctx.fill();
+        ctx.fillStyle = P.top;
+        circ(sunX + 7, 59, 14);
+        ctx.fill();
+    }
+    // Bulutlar
+    ctx.fillStyle = P.cloud;
+    for (let i = -1; i < viewW / 300 + 2; i++) {
+        const idx = Math.floor((off * 0.04) / 300) + i;
+        const cx = i * 300 - ((off * 0.04) % 300) + hash(idx) * 120;
+        const cy = 40 + hash(idx + 7) * 70;
+        if (hash(idx + 3) < 0.35)
+            continue;
+        ell(cx, cy, 34, 11);
+        ctx.fill();
+        ell(cx + 20, cy - 8, 22, 12);
+        ctx.fill();
+        ell(cx - 18, cy - 5, 18, 9);
+        ctx.fill();
+    }
+    // Uzak şehir: apartmanlar + simge yapılar (Atakule, Kocatepe, Anıtkabir, Kale)
+    const TILE = 1500, fo = off * 0.12;
+    for (let t = Math.floor((fo + a) / TILE) - 1; t <= Math.floor((fo + b) / TILE) + 1; t++) {
+        const base = t * TILE - fo;
+        for (let k = 0; k < 24; k++) {
+            const bx = base + k * 62 + hash(t * 31 + k) * 20;
+            if (bx > b + 80 || bx < a - 80)
+                continue;
+            const bh = 40 + hash(t * 17 + k * 3) * 70, bw = 34 + hash(k + t * 5) * 26;
+            ctx.fillStyle = k % 2 ? P.far : P.farD;
+            ctx.fillRect(bx, horizon - bh, bw, bh + 10);
+            ctx.fillStyle = P.win;
+            for (let wy = horizon - bh + 8; wy < horizon - 6; wy += 12)
+                for (let wx = bx + 5; wx < bx + bw - 6; wx += 10) {
+                    if (g.sky !== 2 || hash(wx * 0.7 + wy) > 0.45)
+                        ctx.fillRect(wx, wy, 4, 5);
+                }
+        }
+        drawLandmark(0, base + 220, horizon, P);
+        drawLandmark(1, base + 640, horizon, P);
+        drawLandmark(2, base + 1000, horizon, P);
+        drawLandmark(3, base + 1330, horizon, P);
+    }
+    // Bozkır tepeleri
+    const ho = off * 0.25;
+    ctx.fillStyle = P.hill;
+    ctx.beginPath();
+    ctx.moveTo(a, groundY);
+    for (let x = a; x <= b + 10; x += 10) {
+        const w = x + ho;
+        ctx.lineTo(x, horizon + 18 - 22 * Math.sin(w * 0.006) - 12 * Math.sin(w * 0.017 + 1));
+    }
+    ctx.lineTo(b + 10, groundY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = P.hillD;
+    ctx.fillRect(a, groundY - 26, b - a, 26);
+    // Yakın: kavaklar, gecekondu çatıları
+    const no = off * 0.5, NG = 110;
+    for (let i = Math.floor((no + a) / NG) - 1; i <= Math.floor((no + b) / NG) + 1; i++) {
+        const x = i * NG - no + hash(i) * 40;
+        const r = hash(i * 7 + 1);
+        if (r < 0.5) { // kavak
+            const h = 70 + hash(i + 50) * 40;
+            ctx.fillStyle = g.sky === 2 ? "#2a2018" : "#6b4a2a";
+            ctx.fillRect(x - 2, groundY - 24, 4, 14);
+            ctx.fillStyle = P.near;
+            ctx.beginPath();
+            ctx.ellipse(x, groundY - 24 - h / 2, 10, h / 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = OUT;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+        else if (r < 0.72) { // küçük ev
+            ctx.fillStyle = g.sky === 2 ? "#3a3244" : "#e8d2b0";
+            ctx.fillRect(x - 18, groundY - 52, 36, 30);
+            ctx.strokeStyle = OUT;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x - 18, groundY - 52, 36, 30);
+            ctx.fillStyle = g.sky === 2 ? "#4a2a2a" : "#c0563a";
+            ctx.beginPath();
+            ctx.moveTo(x - 23, groundY - 52);
+            ctx.lineTo(x, groundY - 68);
+            ctx.lineTo(x + 23, groundY - 52);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = g.sky === 2 ? "#ffd678" : "#7aa7c7";
+            ctx.fillRect(x - 10, groundY - 44, 8, 8);
+            ctx.fillRect(x + 3, groundY - 44, 8, 8);
+        }
+    }
+    // Ray kenarı: çit
+    ctx.fillStyle = g.sky === 2 ? "#3a3a40" : "#8d949c";
+    ctx.fillRect(a, groundY - 18, b - a, 2);
+    const fs = 24, fof = off % fs;
+    for (let x = a - fof; x < b; x += fs)
+        ctx.fillRect(x, groundY - 20, 2, 20);
+    // Katener direkleri ve tel (trenin elektriği)
+    const wireY = groundY - 200, MS = 320, mo = off % MS;
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = -mo - MS; x < viewW + MS; x += MS) {
+        ctx.moveTo(x, wireY);
+        ctx.quadraticCurveTo(x + MS / 2, wireY + 10, x + MS, wireY);
+    }
+    ctx.stroke();
+    for (let x = -mo; x < viewW + MS; x += MS) {
+        if (x < a - 20 || x > b + 20)
+            continue;
+        ctx.fillStyle = "#6f7780";
+        ctx.fillRect(x - 3, wireY - 16, 6, groundY - wireY + 16);
+        ctx.fillRect(x - 3, wireY - 16, 26, 4);
+        ctx.strokeStyle = OUT;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(x - 3, wireY - 16, 6, groundY - wireY + 16);
+    }
+    // Zemin: balast + çimen
+    ctx.fillStyle = P.ground;
+    ctx.fillRect(a, groundY, b - a, viewH - groundY);
+    ctx.fillStyle = g.sky === 2 ? "#26301f" : "#6f8f45";
+    ctx.fillRect(a, groundY + 22, b - a, viewH - groundY);
+    ctx.restore();
+    // Tünel ağızları (beton portal)
+    for (const [px, side] of [[od.x, 1], [od.x + od.len, -1]]) {
+        if (px < -60 || px > viewW + 60)
+            continue;
+        const wallTop = groundY - 230;
+        const pw = 26;
+        const x0 = side > 0 ? px - pw : px;
+        // tünel tarafındaki toprak tepe
+        ctx.fillStyle = g.sky === 2 ? "#1c2430" : "#a98d5a";
+        ctx.beginPath();
+        if (side > 0) {
+            ctx.moveTo(px - 200, 0);
+            ctx.lineTo(px, 0);
+            ctx.lineTo(px, wallTop - 20);
+            ctx.quadraticCurveTo(px - 60, wallTop - 70, px - 200, wallTop - 60);
+        }
+        else {
+            ctx.moveTo(px + 200, 0);
+            ctx.lineTo(px, 0);
+            ctx.lineTo(px, wallTop - 20);
+            ctx.quadraticCurveTo(px + 60, wallTop - 70, px + 200, wallTop - 60);
+        }
+        ctx.closePath();
+        ctx.fill();
+        rrect(x0, wallTop - 26, pw, groundY - wallTop + 26, 3);
+        fillOut("#a9a49b", 2.5);
+        rrect(side > 0 ? px - 120 : px, wallTop - 34, 120, 14, 3);
+        fillOut("#b9b4ab", 2.5);
+        ctx.fillStyle = "#1d3f80";
+        rrect((side > 0 ? px - 120 : px) + 40, wallTop - 32, 40, 10, 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        font(7, "900");
+        ctx.fillText("METRO", (side > 0 ? px - 120 : px) + 60, wallTop - 26.5);
+    }
+}
+function drawLandmark(kind, x, hz, P) {
+    if (x < -200 || x > viewW + 200)
+        return;
+    const c = P.farD;
+    ctx.fillStyle = c;
+    if (kind === 0) { // Atakule
+        ctx.fillRect(x - 6, hz - 150, 12, 150);
+        ctx.beginPath();
+        ctx.ellipse(x, hz - 150, 26, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(x, hz - 162, 18, 9, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(x - 1, hz - 190, 2, 30);
+        ctx.fillStyle = P.win;
+        ctx.fillRect(x - 20, hz - 152, 40, 3);
+        if (g.sky === 2 && Math.floor(g.time * 2) % 2 === 0) {
+            ctx.fillStyle = "#ff4b3a";
+            circ(x, hz - 190, 2.5);
+            ctx.fill();
+        }
+    }
+    else if (kind === 1) { // Kocatepe Camii
+        ctx.fillRect(x - 50, hz - 40, 100, 40);
+        ctx.beginPath();
+        ctx.arc(x, hz - 40, 34, Math.PI, 0);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(x - 34, hz - 40, 14, Math.PI, 0);
+        ctx.arc(x + 34, hz - 40, 14, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(x - 1, hz - 84, 2, 10);
+        for (const mx of [-62, -48, 48, 62]) {
+            ctx.fillRect(x + mx - 3, hz - 128, 6, 128);
+            ctx.beginPath();
+            ctx.moveTo(x + mx - 3, hz - 128);
+            ctx.lineTo(x + mx, hz - 146);
+            ctx.lineTo(x + mx + 3, hz - 128);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillRect(x + mx - 5, hz - 100, 10, 3);
+        }
+    }
+    else if (kind === 2) { // Anıtkabir
+        ctx.beginPath();
+        ctx.moveTo(x - 110, hz);
+        ctx.quadraticCurveTo(x, hz - 40, x + 110, hz);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillRect(x - 60, hz - 62, 120, 30);
+        ctx.fillRect(x - 66, hz - 68, 132, 8);
+        ctx.fillStyle = P.win;
+        for (let i = 0; i < 9; i++)
+            ctx.fillRect(x - 54 + i * 13, hz - 58, 4, 24);
+    }
+    else { // Ankara Kalesi
+        ctx.beginPath();
+        ctx.moveTo(x - 120, hz);
+        ctx.quadraticCurveTo(x - 20, hz - 70, x + 120, hz);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillRect(x - 50, hz - 72, 100, 20);
+        for (let i = 0; i < 7; i++)
+            ctx.fillRect(x - 50 + i * 16, hz - 80, 8, 8);
+        ctx.fillRect(x - 60, hz - 92, 18, 40);
+        ctx.fillRect(x + 40, hz - 88, 18, 36);
+        ctx.fillStyle = "#d8423a";
+        ctx.fillRect(x - 52, hz - 112, 14, 9); // bayrak
+        ctx.fillStyle = c;
+        ctx.fillRect(x - 53, hz - 112, 2, 20);
+    }
+}
+/** Açık hava engelleri: güvercin sürüsü (7) ve sarkan katener teli (8); 1 ve 2 açık havada koni ve bozkır otu olur */
+function drawOutdoorObstacle(o) {
+    const x = o.x, base = groundY;
+    if (o.kind === 7) {
+        const bottom = base - o.h;
+        for (let i = 0; i < 9; i++) {
+            const px = x + 8 + hash(o.seed + i) * (o.w - 16);
+            const py = bottom - 8 - hash(o.seed + i * 3 + 1) * 150;
+            const flap = Math.sin(g.time * 18 + i * 1.7);
+            ctx.save();
+            ctx.translate(px, py);
+            ell(0, 0, 8, 5);
+            fillOut("#9aa3b5", 1.6);
+            circ(-7, -3, 3.6);
+            fillOut("#7c87a0", 1.4);
+            ctx.fillStyle = "#e6a03a";
+            ctx.fillRect(-12, -3, 3, 1.6);
+            ctx.fillStyle = OUT;
+            ctx.fillRect(-8.5, -4.5, 1.4, 1.4);
+            ctx.beginPath();
+            ctx.moveTo(-2, -2);
+            ctx.lineTo(4, -2 - 9 * flap);
+            ctx.lineTo(8, -1);
+            ctx.closePath();
+            fillOut("#b7bfcf", 1.4);
+            ctx.restore();
+        }
+        return true;
+    }
+    if (o.kind === 8) {
+        const bottom = base - o.h, wireY = base - 200, cx = x + o.w / 2;
+        ctx.strokeStyle = OUT;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, wireY);
+        ctx.quadraticCurveTo(cx - 14, (wireY + bottom) / 2, cx, bottom - 30);
+        ctx.stroke();
+        ctx.strokeStyle = "#555b66";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        rrect(x, bottom - 30, o.w, 30, 4);
+        fillOut("#ffd23a", 2.5);
+        ctx.fillStyle = OUT;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        fitText("TEHLİKE", o.w - 6, 10, "900");
+        ctx.fillText("TEHLİKE", cx, bottom - 20);
+        fitText("EĞİL!", o.w - 6, 11, "900");
+        ctx.fillText("EĞİL!", cx, bottom - 8);
+        if (Math.floor(g.time * 12 + x) % 3 !== 0) {
+            ctx.strokeStyle = "#ffe15a";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const an = i * 1.3 + g.time * 9;
+                ctx.moveTo(cx, bottom - 30);
+                ctx.lineTo(cx + Math.cos(an) * 10, bottom - 30 + Math.sin(an) * 10);
+            }
+            ctx.stroke();
+        }
+        return true;
+    }
+    if (!o.out)
+        return false;
+    if (o.kind === 1) { // trafik konisi
+        ctx.beginPath();
+        ctx.moveTo(x + 12, base - 48);
+        ctx.lineTo(x + 22, base - 4);
+        ctx.lineTo(x + 2, base - 4);
+        ctx.closePath();
+        ctx.lineJoin = "round";
+        fillOut("#ff7a2a", 2.5);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(x + 7, base - 32, 10, 5);
+        ctx.fillRect(x + 5, base - 18, 14, 5);
+        rrect(x - 2, base - 6, 28, 6, 2);
+        fillOut("#e2611a", 2);
+        return true;
+    }
+    if (o.kind === 2) { // yuvarlanan bozkır otu
+        const r = 18;
+        ctx.save();
+        ctx.translate(x + 15, base - r);
+        ctx.rotate(-g.time * 6);
+        circ(0, 0, r);
+        ctx.fillStyle = "rgba(160,120,60,0.35)";
+        ctx.fill();
+        ctx.strokeStyle = "#8a6a3a";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < 9; i++) {
+            const an = i * 0.7;
+            ctx.moveTo(Math.cos(an) * r, Math.sin(an) * r);
+            ctx.quadraticCurveTo(0, 0, Math.cos(an + 2.3) * r, Math.sin(an + 2.3) * r);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = OUT;
+        ctx.lineWidth = 1.5;
+        circ(0, 0, r);
+        ctx.stroke();
+        ctx.restore();
+        return true;
+    }
+    return false;
+}
 // ---------- İstasyon ----------
 function drawStation(st) {
     const x0 = st.x, x1 = st.x + st.len;
@@ -985,6 +1409,10 @@ function drawStation(st) {
 function drawObstacle(o) {
     const x = o.x, base = groundY;
     ctx.globalAlpha = o.hit ? 0.45 : 1;
+    if (drawOutdoorObstacle(o)) {
+        ctx.globalAlpha = 1;
+        return;
+    }
     if (o.kind === 0 || o.kind === 3) {
         const count = o.kind === 3 ? 2 : 1;
         for (let i = 0; i < count; i++) {
@@ -1836,6 +2264,9 @@ function render() {
     const ox = sh ? (Math.random() - 0.5) * sh : 0, oy = sh ? (Math.random() - 0.5) * sh : 0;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, ox * dpr, oy * dpr);
     drawBackground(g.bgOff);
+    if (g.outdoor)
+        drawOutdoor(g.outdoor, g.bgOff);
+    drawRails(g.bgOff);
     if (g.station)
         drawStation(g.station);
     for (const o of g.obstacles)
@@ -1965,6 +2396,7 @@ const game = {
         g.stumble = 0;
         g.floor = 0;
         drawBackground(60);
+        drawRails(60);
         drawCookie(runnerX + 70, groundY - 60, 0.4);
         drawCookie(runnerX + 112, groundY - 60, 1.1);
         drawParis(runnerX - 150, groundY, 0.35, 0.5);
