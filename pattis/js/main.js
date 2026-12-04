@@ -1,5 +1,5 @@
 // Uygulama kabuğu + yönlendirici: LOADING → INTRO (yalnızca ilk sefer) → MENU → GAME
-import { APP_NAME } from "./core/config.js";
+import { APP_NAME, APP_VERSION } from "./core/config.js";
 import { view, initScale, applyWorld, BASE_H } from "./core/scale.js";
 import { initOrientation, isPortrait, tryLandscapeFullscreen } from "./core/orientation.js";
 import { initInput, setHandlers, toWorld } from "./core/input.js";
@@ -44,6 +44,7 @@ showVib();
 if (!Haptics.supported())
     hide(btnTit); // iPhone: titreşim yok, düğme de yok
 document.title = APP_NAME;
+$("surum").textContent = "Sürüm " + APP_VERSION;
 document.querySelectorAll("[data-app-name]").forEach((e) => { e.textContent = APP_NAME; });
 // ---------- Başlatma ----------
 migrateLegacy();
@@ -427,7 +428,27 @@ if (location.search.indexOf("test") >= 0) {
 // ---------- Başla ----------
 requestFrame();
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    // Güncelleme: yüklü uygulama arka planda açık kalabildiği için yeni sürüm açılışta ve
+    // uygulamaya her dönüşte aranır. Yeni sürüm devreye girince oyun ortasında değilse sayfa yenilenir.
+    let reg = null;
+    let reloadWanted = false;
+    const hadController = !!navigator.serviceWorker.controller;
+    const check = () => { if (reg && navigator.onLine !== false)
+        reg.update().catch(() => { }); };
     window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => { });
+        navigator.serviceWorker.register("./sw.js").then((r) => { reg = r; check(); }).catch(() => { });
     });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden)
+        check(); });
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController)
+            return; // ilk kurulum: yenilemeye gerek yok
+        if (mode === "GAME" && !ended)
+            reloadWanted = true;
+        else
+            location.reload();
+    });
+    // Oyun bitip menüye dönülünce bekleyen güncelleme uygulanır
+    window.setInterval(() => { if (reloadWanted && (mode !== "GAME" || ended))
+        location.reload(); }, 1000);
 }

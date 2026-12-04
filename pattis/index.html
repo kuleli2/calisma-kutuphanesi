@@ -61,6 +61,7 @@
     /* Ana menü: iki kart yan yana */
     #ekran-menu { flex-direction: column; gap: 10px; background: rgba(8,10,16,0.55); }
     #ekran-menu h1 { font-size: clamp(18px, 5vh, 26px); color: #ffcf6e; }
+    #surum { position: fixed; left: calc(10px + var(--sal)); bottom: calc(6px + var(--sab)); font-size: 12px; color: #a9b1c7; opacity: .7; }
     .kartlar { display: flex; gap: 14px; width: 100%; max-width: 900px; min-height: 0; flex: 0 1 auto; }
     .oyun-kart {
       flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left;
@@ -129,6 +130,7 @@
 
   <div id="ekran-menu" class="katman gizli">
     <h1 data-app-name>Pattis</h1>
+    <div id="surum"></div>
     <div class="kartlar">
       <div id="kart-cerez-kacisi" class="oyun-kart" role="button" tabindex="0">
         <canvas></canvas>

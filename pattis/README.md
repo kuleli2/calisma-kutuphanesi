@@ -130,6 +130,10 @@ Ana ekrandan açınca oyun tam ekran başlar; telefonu yatay tutun.
 **iPhone (Safari):** Adresi **Safari**'de açın → **Paylaş** düğmesi → **"Ana Ekrana Ekle"**.
 (iPhone ekranı yatay kilitleyemez; telefon dikey tutulursa "Telefonu yan çevir" yazısı çıkar.)
 
+**Güncelleme:** Uygulama her açılışta ve uygulamaya her dönüşte yeni sürümü arar; bulursa oyun ortasında değilseniz
+kendini yeniler (oyun ortasındaysanız menüye dönünce). Menünün sol alt köşesinde sürüm numarası yazar
+(`src/core/config.ts` → `APP_VERSION`, `sw.js` → `CACHE` ile aynı numara olmalı).
+
 **İnternetsiz:** İnternet varken bir kez açmanız yeterli. Sonra uçak modunda da açılır, rekorlar telefonda kalır.
 
 ## Yatay test kontrol listesi (telefonda)

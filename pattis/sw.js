@@ -1,6 +1,6 @@
 // Service worker: tüm dosyaları önbelleğe alır; uygulama internetsiz açılır.
 // Dosyalar değişince CACHE sürümünü artırın.
-const CACHE = "pattis-v9";
+const CACHE = "pattis-v10";
 const FILES = [
   "./",
   "./index.html",
@@ -26,7 +26,8 @@ const FILES = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: "reload" → tarayıcının eski HTTP kopyasını değil, sunucudaki yeni dosyayı al
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
