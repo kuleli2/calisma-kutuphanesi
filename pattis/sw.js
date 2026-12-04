@@ -1,6 +1,6 @@
 // Service worker: tüm dosyaları önbelleğe alır; uygulama internetsiz açılır.
 // Dosyalar değişince CACHE sürümünü artırın.
-const CACHE = "pattis-v3";
+const CACHE = "pattis-v4";
 const FILES = [
   "./",
   "./index.html",
