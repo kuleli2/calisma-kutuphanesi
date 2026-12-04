@@ -78,7 +78,7 @@ Telefonun oyunu indirebilmesi için bir kez **https** adresinden açılması ger
 
 **Android (Chrome):** Adresi açın → **⋮** menüsü → **"Uygulamayı yükle"** ya da **"Ana ekrana ekle"**.
 Ana ekrandan açınca oyun tam ekran başlar; telefonu yatay tutun.
-(Not: manifest'te bilerek `orientation` yok — Oppo/ColorOS'ta yatay zorlaması yüklü uygulamanın açılmasını engelliyordu. Yatay kilidi oyun içinden denenir.)
+(Not: manifest'te bilerek `orientation` yok — Poco/Xiaomi (HyperOS) telefonda yüklü uygulamanın açılmaması bu ayardan şüphelenilerek kaldırıldı. Yatay kilidi oyun içinden denenir.)
 
 **iPhone (Safari):** Adresi **Safari**'de açın → **Paylaş** düğmesi → **"Ana Ekrana Ekle"**.
 (iPhone ekranı yatay kilitleyemez; telefon dikey tutulursa "Telefonu yan çevir" yazısı çıkar.)
