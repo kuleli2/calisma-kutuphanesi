@@ -235,10 +235,7 @@ export class Input {
   private onKey(e: KeyboardEvent, down: boolean) {
     if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
     const code = e.code;
-    if (down && !this.enabled) {
-      if (code === 'Escape') this.events.push('menu');
-      return;
-    }
+    if (!this.enabled) return;
     if (down) {
       if (e.repeat && code !== 'Space') return;
       if ((e.ctrlKey || e.metaKey) && code === 'KeyZ') { this.push(e.shiftKey ? 'redo' : 'undo'); e.preventDefault(); return; }

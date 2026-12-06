@@ -31,9 +31,9 @@ export class Kupcuk {
   update(dt: number, world: World, px: number, py: number, pz: number, playerYaw: number): KupcukEvents {
     const ev: KupcukEvents = { hopped: false, chirp: false, flower: null };
     const b = this.body;
-    // Follow point: a bit behind and to the side of the player.
-    const tx = px - Math.sin(playerYaw) * -1.6 + Math.cos(playerYaw) * 1.2;
-    const tz = pz - Math.cos(playerYaw) * -1.6 - Math.sin(playerYaw) * 1.2;
+    // Follow point: in front of the player and a little to the right, so it stays in view.
+    const tx = px - Math.sin(playerYaw) * 2.4 + Math.cos(playerYaw) * 1.4;
+    const tz = pz - Math.cos(playerYaw) * 2.4 - Math.sin(playerYaw) * 1.4;
     const dx = tx - b.x, dz = tz - b.z;
     const dist = Math.hypot(dx, dz);
     const dy = py - b.y;

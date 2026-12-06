@@ -103,6 +103,7 @@ export class Game {
       if (save.hotbar?.length === 9) this.hotbar = save.hotbar.map((id) => (blockDef(id).hidden ? B.Stone : id));
     } else {
       this.meta = { id: newWorldId(), name: newWorld!.name, created: Date.now() };
+      this.isNew = true;
       const sp = this.world.gen.findSpawn();
       this.body.x = sp.x; this.body.y = sp.y; this.body.z = sp.z;
     }
@@ -327,6 +328,7 @@ export class Game {
       const r = renderer.chunks;
       if (r && r.isReadyAround(this.body.x, this.body.z)) {
         this.ready = true;
+        if (this.isNew) this.moveOffTrees();
         unstick(this.world, this.body);
       }
     }
@@ -396,10 +398,18 @@ export class Game {
     const wishZ = (rz * st.moveX + fz * st.moveZ) * speed;
     const jumpH = 1.25 * Math.max(1, s);
     const ox = b.x, oz = b.z;
-    const ev = stepBody(this.world, b, {
+    const moveIn = {
       wishX, wishZ, jump: st.jump, down: st.down,
       jumpVelocity: Math.sqrt(2 * 28 * jumpH), flySpeed: 8 * Math.max(1, s * 0.8),
-    }, dt);
+    };
+    // Sub-steps keep movement correct on slow devices (low FPS ⇒ big dt).
+    const steps = Math.max(1, Math.ceil(dt / (1 / 40)));
+    const ev = stepBody(this.world, b, moveIn, dt / steps);
+    for (let i = 1; i < steps; i++) {
+      const e2 = stepBody(this.world, b, moveIn, dt / steps);
+      ev.bounced ||= e2.bounced; ev.enteredWater ||= e2.enteredWater;
+      ev.stepped += e2.stepped; ev.landedSpeed = Math.max(ev.landedSpeed, e2.landedSpeed);
+    }
     if (this.local.flying && !b.flying) this.host.hud.setFlying(false);
     this.local.flying = b.flying;
     if (ev.bounced) { sound.play('boing'); this.effects.spawnBurst(b.x, b.y, b.z, '#ff4f6d', 14, 4, 0.6); }
@@ -441,6 +451,23 @@ export class Game {
     this.local.x = b.x; this.local.y = b.y; this.local.z = b.z;
   }
   private wasOnGround = false;
+  private isNew = false;
+
+  /** New worlds: don't start on top of a tree — find nearby open ground. */
+  private moveOffTrees() {
+    const bx = Math.floor(this.body.x), bz = Math.floor(this.body.z);
+    for (let r = 0; r <= 24; r++) for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+      if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+      const x = bx + dx, z = bz + dz;
+      const y = this.world.surfaceY(x, z);
+      const top = this.world.getBlock(x, y, z);
+      if ((top === B.Grass || top === B.Sand || top === B.SnowGrass) && this.world.getBlock(x, y + 1, z) !== B.Water && !isSolid(this.world.getBlock(x, y + 2, z)) && !isSolid(this.world.getBlock(x, y + 3, z))) {
+        this.body.x = x + 0.5; this.body.y = y + 1; this.body.z = z + 0.5;
+        this.kupcuk.placeNear(this.world, this.body.x, this.body.y, this.body.z);
+        return;
+      }
+    }
+  }
 
   private updateCamera() {
     const cam = this.host.renderer.camera;
@@ -504,7 +531,7 @@ export class Game {
 
   private handleEvent(ev: string) {
     if (this.tm) return;
-    if (ev === 'menu') { this.pause(); return; }
+    if (ev === 'menu') { if (this.paused) this.resume(); else this.pause(); return; }
     if (this.paused) return;
     switch (ev) {
       case 'tap': case 'place': this.placeBlock(); break;

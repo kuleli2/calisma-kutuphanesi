@@ -200,6 +200,16 @@ export class TerrainGenerator {
 
   /** Find a dry spawn point near the origin. */
   findSpawn(): { x: number; y: number; z: number } {
+    // Prefer open meadows (few trees), then any dry land.
+    for (let r = 0; r < 600; r += 8) {
+      const steps = Math.max(1, r);
+      for (let k = 0; k < steps; k += 2) {
+        const a = (k / steps) * Math.PI * 2;
+        const x = Math.round(Math.cos(a) * r), z = Math.round(Math.sin(a) * r);
+        const c = this.column(x, z);
+        if (c.biome === 'meadow' && c.height < SEA_LEVEL + 16 && hash3(this.seedHash, x, 3, z) > 0.05) return { x: x + 0.5, y: c.height + 1, z: z + 0.5 };
+      }
+    }
     for (let r = 0; r < 400; r += 4) {
       const steps = Math.max(1, r);
       for (let k = 0; k < steps; k++) {
