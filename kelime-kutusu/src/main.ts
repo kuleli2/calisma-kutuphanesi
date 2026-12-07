@@ -1,11 +1,13 @@
 import { registerSW } from 'virtual:pwa-register';
 import './style.css';
 import { kutuEkrani } from './ekranlar/kutu';
+import { defterEkrani } from './ekranlar/defter';
 
 import { bildir, type Ekran } from './ui';
 
 const ROTALAR: Record<string, { baslik: string; simge: string; ekran: Ekran }> = {
   kutu: { baslik: 'Kutu', simge: '🎁', ekran: kutuEkrani },
+  defter: { baslik: 'Defterim', simge: '📒', ekran: defterEkrani },
 };
 
 const app = document.getElementById('app')!;
