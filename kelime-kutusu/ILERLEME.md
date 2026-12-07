@@ -37,3 +37,26 @@ sandık ikonu), alt menülü boş ana ekran, GitHub Pages iş akışına ekleme
 **Bilinen sorunlar:** Ses kalitesi cihazın yüklü seslerine bağlı; bazı Android'lerde Almanca ses
 yüklü değilse okunmaz (uygulama bozulmaz).
 **Sıradaki:** AŞAMA 3 — Matter.js fizikli sandık, sallama, eğme, altın kart.
+
+## AŞAMA 3 — Fizikli kutu, sallama, eğme, altın kart ✅
+**Yapıldı:**
+- Kutu ekranı (`src/ekranlar/kutu.ts`): Matter.js fiziği; kartlar DOM öğesi olarak çizilir (net yazı,
+  kolay dokunma). Sevimli sandık maskotu "Kutucuk" (göz kırpar, açılınca ağzı "O" olur).
+- Salla → kapak açılır, günün kartlarından 3–5 tanesi fırlar. Yerde cevaplanmamış kart varken
+  sallamak yeni kart dökmez, kartları zıplatır.
+- Sallama algılama ve eğme (`src/hareket.ts`): `devicemotion`; iOS için "📳 Sallamayı aç" düğmesi
+  izni bir dokunuşla ister. "Salla!" düğmesi her zaman çalışır. Eğince yerçekimi yönü değişir,
+  kartlar kayar; ekran dönüşü (yatay/dikey) ve iOS/Android işaret farkı hesaba katılır.
+- Kartlar sürüklenip fırlatılabilir; dokununca büyük kart açılır. Yavaşlayınca kendiliğinden dik durur.
+- "Biliyorum" → kart kutuya uçar (üst kutu). "Tekrar" → kırmızı kesikli çerçeveyle yanda bekler
+  (kutu 1); tekrar bakılıp kutuya atılabilir (Leitner'e ikinci kez işlenmez).
+- Altın sürpriz kart: her düşüşte %20 olasılık; bilinirse konfeti ve günlük "altın" sayacı.
+- Bugünkü kartlar bitince "🎲 Serbest oyun": rastgele kartlar, cevaplar Leitner'e işlenmez.
+- Titreşim (Android) sallamada ve cevaplarda.
+- Birim testleri: sallama algılayıcı ve eğim→yerçekimi dönüşümü (`tests/hareket.test.ts`).
+**Test:** Telefonda aç → (iPhone'da "Sallamayı aç") → salla. Bilgisayarda "Salla!" düğmesi.
+Yatay telefon görünümünde "Salla!" sağ altta durur.
+**Bilinen sorunlar:** Sallama eşiği gerçek cihazda denenmedi; çok hassas/az hassas gelirse
+`SallamaAlgilayici` içindeki `esik` (13 m/s²) değiştirilebilir. Sayfadan çıkınca yerdeki
+cevaplanmamış kartlar kutuya döner (bir sonraki sallamada yine gelir).
+**Sıradaki:** AŞAMA 4 — mini oyunlar.

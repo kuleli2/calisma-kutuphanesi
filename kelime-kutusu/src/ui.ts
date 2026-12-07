@@ -60,3 +60,23 @@ export function karistir<T>(dizi: T[]): T[] {
   }
   return a;
 }
+
+/** Ekranın bir noktasından emoji konfetisi saçar. */
+export function konfeti(x: number, y: number, emojiler = ['⭐', '✨', '🎉', '💛', '🌟'], adet = 18) {
+  if (azHareket()) adet = Math.min(adet, 5);
+  for (let i = 0; i < adet; i++) {
+    const s = document.createElement('span');
+    s.className = 'konfeti';
+    s.textContent = emojiler[i % emojiler.length];
+    s.style.left = `${x}px`;
+    s.style.top = `${y}px`;
+    document.body.append(s);
+    const aci = Math.random() * Math.PI * 2;
+    const uzak = 60 + Math.random() * 140;
+    const dx = Math.cos(aci) * uzak, dy = Math.sin(aci) * uzak - 60;
+    s.animate(
+      [{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.2) rotate(${Math.random() * 360}deg)`, opacity: 1, offset: 0.6 }, { transform: `translate(calc(-50% + ${dx * 1.1}px), calc(-50% + ${dy + 120}px)) scale(.8)`, opacity: 0 }],
+      { duration: 900 + Math.random() * 400, easing: 'cubic-bezier(.2,.8,.4,1)' },
+    ).finished.finally(() => s.remove());
+  }
+}

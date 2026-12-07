@@ -23,6 +23,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body { overscroll-behavior: none; }
 #app { min-height: 100%; display: flex; flex-direction: column; }
@@ -100,9 +101,6 @@ label { font-weight: 700; }
 }
 #bildirim.acik { opacity: 1; transform: translate(-50%, 0); }
 
-/* Kutu (geçici) */
-.sandik-alan { display: grid; place-items: center; min-height: 50vh; }
-.sandik { font-size: 9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -214,5 +212,77 @@ dialog.pencere h2 { color: var(--mor-koyu); margin-top: 0; }
 .buyuk-kart.altin .yuz { border-color: #e0b03c; box-shadow: 0 10px 0 #b88a1e, 0 0 40px rgba(255, 216, 77, 0.9); background: linear-gradient(160deg, #fffbe6, #fff1b8); }
 .altin-yazi { font-weight: 900; color: #b88a1e; margin: 0; font-size: 1.2rem; }
 
-.sandik-dugme { background: none; box-shadow: none; padding: 0; }
-.sandik-dugme:active { transform: scale(0.95); box-shadow: none; }
+/* ---------- Kutu ekranı ---------- */
+#ekran.ekran-kutu { position: relative;
+  height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 85%, #ffe9b8 0%, var(--krem) 60%);
+  max-width: none;
+}
+.kutu-ust { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; max-width: 1100px; width: 100%; margin: 0 auto; }
+.kutu-ust .baslik { text-align: left; font-size: clamp(1.4rem, 5vw, 2.2rem); }
+.kalan-rozet { background: var(--beyaz); border-radius: 999px; padding: 8px 14px; font-weight: 800; box-shadow: var(--golge); color: var(--mor-koyu); }
+.kalan-rozet:empty { display: none; }
+.sahne { position: relative; flex: 1; min-height: 240px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kartlar { position: absolute; inset: 0; }
+.durum-yazi { margin: 6px 0; min-height: 1.4em; font-weight: 700; }
+.kutu-alt { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.salla-dugme { font-size: 1.3rem; min-height: 60px; padding: 10px 28px; border-radius: 20px; }
+
+.mini-kart {
+  position: absolute; left: 0; top: 0; padding: 6px; will-change: transform;
+  flex-direction: column; gap: 2px; background: var(--beyaz); color: var(--metin);
+  border: 4px solid var(--renk, var(--mor)); border-radius: 16px;
+  box-shadow: 0 4px 0 rgba(43, 36, 64, 0.2), 0 6px 14px rgba(43, 36, 64, 0.15);
+  touch-action: none; transition: none; font-weight: 800; cursor: grab;
+}
+.mini-kart:active { transform: none; }
+.mini-kart.tutuluyor { cursor: grabbing; box-shadow: 0 12px 24px rgba(43, 36, 64, 0.3); z-index: 2; }
+.mk-emoji { font-size: 2.6em; line-height: 1; pointer-events: none; }
+.mk-tr { font-size: 0.95em; line-height: 1.1; text-align: center; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
+.mini-kart.altin { background: linear-gradient(150deg, #fff7cc, #ffd84d 60%, #ffe98a); border-color: #e0b03c; box-shadow: 0 4px 0 #b88a1e, 0 0 18px rgba(255, 200, 40, 0.8); }
+.mk-pirilti { position: absolute; top: -10px; right: -8px; font-size: 1.4em; animation: pirilti 1.2s ease-in-out infinite; }
+@keyframes pirilti { 50% { transform: scale(1.3) rotate(20deg); } }
+.mini-kart.bekliyor { border-style: dashed; border-color: var(--kirmizi); background: #fff0f0; }
+.mini-kart.bekliyor::after { content: '🔁'; position: absolute; top: -10px; left: -8px; font-size: 1.2em; }
+
+/* Sandık maskotu: "Kutucuk" */
+.sandik-kutu { position: absolute; left: 50%; bottom: 4px; transform-origin: 50% 100%; translate: -50% 0; pointer-events: none; }
+.sandik-govde {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 72%;
+  background: linear-gradient(180deg, #b0642b, #8b4513); border-radius: 14px 14px 22px 22px;
+  border: 5px solid #6b3410; box-shadow: inset 0 -10px 0 rgba(0, 0, 0, 0.12), 0 8px 18px rgba(80, 40, 10, 0.3);
+}
+.sandik-govde::before, .sandik-govde::after { content: ''; position: absolute; top: 0; bottom: 0; width: 9%; background: #f2c94c; border-left: 3px solid #d6a92e; border-right: 3px solid #d6a92e; }
+.sandik-govde::before { left: 10%; } .sandik-govde::after { right: 10%; }
+.kapak {
+  position: absolute; left: -3%; right: -3%; top: 0; height: 36%;
+  background: linear-gradient(180deg, #c0703a, #9a4f1d); border: 5px solid #6b3410; border-radius: 50% 50% 10px 10px / 90% 90% 10px 10px;
+  transform-origin: 6% 100%; transition: transform 0.35s cubic-bezier(.3, 1.6, .5, 1); z-index: 1;
+}
+.kapak-serit { position: absolute; left: 50%; top: -5px; bottom: -5px; width: 12%; translate: -50% 0; background: #f2c94c; border-left: 3px solid #d6a92e; border-right: 3px solid #d6a92e; }
+.sandik-kutu.acik .kapak { transform: rotate(-32deg) translateY(-10%); }
+.goz { position: absolute; top: 26%; width: 9%; aspect-ratio: 1; background: #2b2440; border-radius: 50%; animation: kirp 4s infinite; }
+.goz.sol { left: 33%; } .goz.sag { right: 33%; }
+.goz::after { content: ''; position: absolute; width: 35%; aspect-ratio: 1; background: #fff; border-radius: 50%; top: 18%; left: 20%; }
+@keyframes kirp { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+.yanak { position: absolute; top: 44%; width: 10%; height: 9%; background: #ff8fa3; border-radius: 50%; opacity: 0.8; }
+.yanak.sol { left: 24%; } .yanak.sag { right: 24%; }
+.agiz { position: absolute; left: 50%; top: 44%; width: 14%; height: 12%; translate: -50% 0; border: 4px solid #2b2440; border-top: 0; border-radius: 0 0 40px 40px; transition: 0.2s; }
+.sandik-kutu.acik .agiz { height: 18%; width: 11%; border: 0; background: #2b2440; border-radius: 50%; }
+.kilit { position: absolute; left: 50%; bottom: 10%; width: 12%; height: 18%; translate: -50% 0; background: #f2c94c; border: 3px solid #d6a92e; border-radius: 6px; }
+
+.konfeti { position: fixed; z-index: 60; pointer-events: none; font-size: 1.6rem; }
+
+/* Kısa (yatay telefon) ekranlar */
+@media (max-height: 520px) and (orientation: landscape) {
+  :root { --menu-h: 52px; }
+  .alt-menu { padding-top: 2px; padding-bottom: calc(2px + env(safe-area-inset-bottom)); }
+  .alt-menu a { min-height: 48px; flex-direction: row; gap: 6px; }
+  .alt-menu a span { font-size: 1.3rem; }
+  #ekran { padding-top: 6px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .kutu-ust .baslik { font-size: 1.2rem; margin: 0; }
+  .kalan-rozet { padding: 4px 12px; }
+  .sahne { min-height: 0; }
+  .ekran-kutu .durum-yazi { position: absolute; left: 16px; top: 42px; margin: 0; text-align: left; max-width: 45vw; font-size: 0.9rem; }
+  .ekran-kutu .kutu-alt { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: calc(var(--menu-h) + 12px + env(safe-area-inset-bottom)); flex-direction: column; align-items: stretch; z-index: 5; }
+}
