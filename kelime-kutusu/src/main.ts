@@ -3,6 +3,8 @@ import './style.css';
 import { kutuEkrani } from './ekranlar/kutu';
 import { defterEkrani } from './ekranlar/defter';
 import { oyunlarEkrani } from './ekranlar/oyunlar';
+import { rozetlerEkrani } from './ekranlar/rozetler';
+import { ayarlarEkrani } from './ekranlar/ayarlar';
 
 import { bildir, type Ekran } from './ui';
 import { sesAyarla } from './ses';
@@ -12,6 +14,8 @@ const ROTALAR: Record<string, { baslik: string; simge: string; ekran: Ekran }> =
   kutu: { baslik: 'Kutu', simge: '🎁', ekran: kutuEkrani },
   defter: { baslik: 'Defterim', simge: '📒', ekran: defterEkrani },
   oyunlar: { baslik: 'Oyunlar', simge: '🎮', ekran: oyunlarEkrani },
+  rozetler: { baslik: 'Rozetler', simge: '🏅', ekran: rozetlerEkrani },
+  ayarlar: { baslik: 'Ayarlar', simge: '⚙️', ekran: ayarlarEkrani },
 };
 
 const app = document.getElementById('app')!;

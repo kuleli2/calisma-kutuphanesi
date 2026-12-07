@@ -1,5 +1,6 @@
 import { dilUygun } from '../calisma';
 import { oku } from '../ses';
+import { rozetKontrol } from '../rozet-kontrol';
 import { ayarlariOku, degerOku, degerYaz, gunArtir, tumKelimeler, uniteler } from '../veri/db';
 import { UNITE_SIMGE } from '../veri/paketler';
 import type { Ayarlar, Kelime } from '../veri/tipler';
@@ -32,7 +33,7 @@ function tekil(liste: Kelime[], anahtar: (k: Kelime) => string): Kelime[] {
 function yildiz(oran: number) { return oran >= 0.9 ? 3 : oran >= 0.6 ? 2 : 1; }
 
 function sonucGoster(kok: HTMLElement, baslik: string, ayrinti: string, yildizSayisi: number, tekrar: () => void) {
-  gunArtir({ oyun: 1 });
+  gunArtir({ oyun: 1 }).then(rozetKontrol);
   kok.innerHTML = `
     <div class="oyun-sonuc">
       <div class="yildizlar" aria-label="${yildizSayisi} yıldız">${[1, 2, 3].map((i) => `<span class="${i <= yildizSayisi ? 'dolu' : ''}">⭐</span>`).join('')}</div>

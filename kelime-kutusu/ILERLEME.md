@@ -74,3 +74,19 @@ cevaplanmamış kartlar kutuya döner (bir sonraki sallamada yine gelir).
 **Test:** Oyunlar sekmesi → her oyunu oyna. Ayarlar'da Almanca kapatılırsa artikel oyunu gizlenir (AŞAMA 5).
 **Bilinen sorunlar:** Yok.
 **Sıradaki:** AŞAMA 5 — seri, rozetler, ayarlar, yedekleme.
+
+## AŞAMA 5 — Seri, rozetler, ayarlar, yedekleme ✅
+**Yapıldı:**
+- 🏅 Rozetlerim (`src/ekranlar/rozetler.ts`): günlük seri (bugün çalışılmadıysa dünkü seri sürer),
+  en uzun seri, son 7 gün takvimi, öğrenilen kelime (3. kutu ve üstü), bugünkü/toplam tekrar,
+  altın kartlar, 5 kutunun dağılımı, 17 rozet (ilerleme çubuklu). Yeni rozet kazanınca bildirim +
+  konfeti (`src/rozet-kontrol.ts`; kart cevabı, oyun sonu, altın kart, kelime ekleme sonrası).
+- ⚙️ Ayarlar (`src/ekranlar/ayarlar.ts`): İngilizce/Almanca aç-kapa (en az biri açık), ses aç-kapa,
+  konuşma hızı + "Dene", günlük yeni kelime sayısı (5/10/15/20), cihazda dil sesi yoksa uyarı.
+- 💾 Yedekleme: JSON yedeği indir (telefonda paylaşım menüsüyle), yedekten yükle (doğrulamalı;
+  bozuk dosya veriyi değiştirmez), ilerlemeyi sıfırla (kelimeler kalır, iki kez onay).
+- Testler: seri/özet/rozet (`tests/istatistik.test.ts`), yedekleme ve sıfırlama (`tests/db.test.ts`). Toplam 35 test.
+**Test:** Birkaç kart cevapla → Rozetler. Ayarlar → Yedeği indir → Yedekten yükle.
+**Bilinen sorunlar:** iPhone'da ana ekrana eklenmiş uygulamada "Yedeği indir" paylaşım menüsünü açar
+("Dosyalar'a Kaydet" seçilmeli).
+**Sıradaki:** AŞAMA 6 — cila, erişilebilirlik, tablet yatay düzen, performans, son test.

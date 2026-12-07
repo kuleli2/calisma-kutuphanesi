@@ -111,3 +111,74 @@ export async function gunArtir(degisim: Partial<Omit<GunKaydi, 'tarih'>>, tarih 
 export async function tumGunler(): Promise<GunKaydi[]> {
   return (await vt()).getAll('gunler');
 }
+
+// ---------------------------------------------------------------- Yedekleme
+export interface Yedek {
+  uygulama: 'kelime-kutusu';
+  surum: 1;
+  tarih: string;
+  kelimeler: Kelime[];
+  gunler: GunKaydi[];
+  /** ayarlar deposundaki tüm anahtar/değerler */
+  degerler: Record<string, unknown>;
+}
+
+export async function yedekAl(): Promise<Yedek> {
+  const db = await vt();
+  const tx = db.transaction(['kelimeler', 'gunler', 'ayarlar']);
+  const [kelimeler, gunler, anahtarlar, degerler] = await Promise.all([
+    tx.objectStore('kelimeler').getAll(), tx.objectStore('gunler').getAll(),
+    tx.objectStore('ayarlar').getAllKeys(), tx.objectStore('ayarlar').getAll(),
+  ]);
+  return {
+    uygulama: 'kelime-kutusu', surum: 1, tarih: new Date().toISOString(), kelimeler, gunler,
+    degerler: Object.fromEntries(anahtarlar.map((a, i) => [String(a), degerler[i]])),
+  };
+}
+
+const TARIH = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Yedek dosyasını doğrular; sorun varsa açıklayan bir hata fırlatır. */
+export function yedekDogrula(veri: unknown): Yedek {
+  const y = veri as Partial<Yedek>;
+  if (!y || typeof y !== 'object' || y.uygulama !== 'kelime-kutusu') throw new Error('Bu bir Kelime Kutusu yedeği değil.');
+  if (y.surum !== 1) throw new Error('Bu yedek daha yeni bir sürümden; uygulamayı güncelle.');
+  if (!Array.isArray(y.kelimeler) || !Array.isArray(y.gunler) || typeof y.degerler !== 'object' || !y.degerler) throw new Error('Yedek dosyası bozuk.');
+  for (const k of y.kelimeler) {
+    const tamam = k && typeof k.id === 'string' && typeof k.tr === 'string' && typeof k.en === 'string' && typeof k.de === 'string'
+      && ['der', 'die', 'das', '–'].includes(k.deArtikel) && [1, 2, 3, 4, 5].includes(k.kutu)
+      && typeof k.sonrakiTekrar === 'string' && TARIH.test(k.sonrakiTekrar) && (k.sonTekrar === null || TARIH.test(k.sonTekrar));
+    if (!tamam) throw new Error(`Yedekte hatalı bir kelime var: ${String(k?.tr ?? '?')}`);
+  }
+  for (const g of y.gunler) if (!g || typeof g.tarih !== 'string' || !TARIH.test(g.tarih)) throw new Error('Yedekteki gün kayıtları bozuk.');
+  return y as Yedek;
+}
+
+/** Tüm verileri yedektekiyle değiştirir. */
+export async function yedekYukle(veri: unknown) {
+  const y = yedekDogrula(veri);
+  const db = await vt();
+  const tx = db.transaction(['kelimeler', 'gunler', 'ayarlar'], 'readwrite');
+  await Promise.all([tx.objectStore('kelimeler').clear(), tx.objectStore('gunler').clear(), tx.objectStore('ayarlar').clear()]);
+  await Promise.all([
+    ...y.kelimeler.map((k) => tx.objectStore('kelimeler').put({ ...k, emoji: k.emoji || '📝', unite: k.unite || 'Benim Kelimelerim', dogru: k.dogru || 0, yanlis: k.yanlis || 0 })),
+    ...y.gunler.map((g) => tx.objectStore('gunler').put({ tarih: g.tarih, tekrar: g.tekrar || 0, dogru: g.dogru || 0, yeni: g.yeni || 0, oyun: g.oyun || 0, altin: g.altin || 0 })),
+    ...Object.entries(y.degerler).map(([a, v]) => tx.objectStore('ayarlar').put(v, a)),
+  ]);
+  await tx.done;
+  await paketleriYukle(db);
+}
+
+/** Kelimeleri korur, tüm ilerlemeyi (kutular, seri, rozetler) sıfırlar. */
+export async function ilerlemeyiSifirla() {
+  const db = await vt();
+  const kelimeler = await db.getAll('kelimeler');
+  const tx = db.transaction(['kelimeler', 'gunler', 'ayarlar'], 'readwrite');
+  await Promise.all([
+    ...kelimeler.map((k) => tx.objectStore('kelimeler').put({ ...k, kutu: 1, sonTekrar: null, sonrakiTekrar: bugun(), dogru: 0, yanlis: 0 })),
+    tx.objectStore('gunler').clear(),
+    tx.objectStore('ayarlar').delete('kazanilanRozetler'),
+    tx.objectStore('ayarlar').delete('enIyiArtikel'),
+  ]);
+  await tx.done;
+}

@@ -1,6 +1,7 @@
 import { bugun, cevapla, gununKartlari, yeniMi } from './leitner';
 import { ayarlariOku, gunArtir, gunGetir, kelimeKaydet, tumKelimeler } from './veri/db';
 import { PAKETLER } from './veri/paketler';
+import { rozetKontrol } from './rozet-kontrol';
 import type { Kelime } from './veri/tipler';
 
 /** Kartın cevabını kaydeder (Leitner) ve günün sayaçlarını artırır. */
@@ -9,6 +10,7 @@ export async function cevapKaydet(k: Kelime, bildi: boolean): Promise<Kelime> {
   const yeni = cevapla(k, bildi, gun);
   await kelimeKaydet(yeni);
   await gunArtir({ tekrar: 1, dogru: bildi ? 1 : 0, yeni: yeniMi(k) ? 1 : 0 }, gun);
+  void rozetKontrol();
   return yeni;
 }
 

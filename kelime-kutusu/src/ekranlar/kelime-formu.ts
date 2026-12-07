@@ -1,6 +1,7 @@
 import { kelimeKaydet, kelimeSil, uniteler, yeniKelime } from '../veri/db';
 import type { Artikel, Kelime } from '../veri/tipler';
 import { bildir, kac, pencereAc } from '../ui';
+import { rozetKontrol } from '../rozet-kontrol';
 
 const EMOJILER: Record<string, string> = {
   'Hayvan': '🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🦆🦉🐴🦄🐝🐛🦋🐌🐞🐢🐍🦖🐙🦀🐠🐬🐳🦈🐊🦒🐘🐑',
@@ -96,6 +97,7 @@ export function kelimeFormu(mevcut?: Kelime): Promise<boolean> {
       const kayit = k ? { ...k, ...yeniKelime({ ...alanlar, id: k.id }), kutu: k.kutu, sonTekrar: k.sonTekrar, sonrakiTekrar: k.sonrakiTekrar, dogru: k.dogru, yanlis: k.yanlis, ozel: k.ozel } : yeniKelime({ ...alanlar, ozel: true });
       await kelimeKaydet(kayit);
       bildir(k ? '✅ Kaydedildi' : `✅ "${tr}" defterine eklendi`);
+      if (!k) void rozetKontrol();
       sonuc = true;
       d.close();
     });

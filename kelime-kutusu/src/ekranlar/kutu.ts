@@ -5,6 +5,7 @@ import { ayarlariOku, gunArtir, tumKelimeler } from '../veri/db';
 import type { Kelime } from '../veri/tipler';
 import { azHareket, bildir, kac, karistir, konfeti, titret, type Ekran } from '../ui';
 import { kartAc } from './kart';
+import { rozetKontrol } from '../rozet-kontrol';
 
 const { Engine, Bodies, Body, Composite } = Matter;
 
@@ -209,7 +210,7 @@ export const kutuEkrani: Ekran = async (kok) => {
     if (sonuc === 'biliyorum') {
       if (c.durum === 'yeni' && !c.pratik) c.k = await cevapKaydet(c.k, true);
       if (c.altin && c.durum === 'yeni') {
-        if (!c.pratik) await gunArtir({ altin: 1 });
+        if (!c.pratik) await gunArtir({ altin: 1 }).then(rozetKontrol);
         const r = c.el.getBoundingClientRect();
         konfeti(r.left + r.width / 2, r.top + r.height / 2, ['⭐', '🌟', '💛', '✨', '🏆']);
         bildir('🌟 Altın kartı bildin! Süper!');

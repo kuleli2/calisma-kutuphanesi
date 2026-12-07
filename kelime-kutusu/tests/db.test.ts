@@ -51,3 +51,37 @@ describe('paket içeriği', () => {
     }
   });
 });
+
+describe('yedekleme', () => {
+  it('yedek alınıp geri yüklenince her şey aynı olur', async () => {
+    const { yedekAl, yedekYukle, kelimeKaydet: kaydet, gunArtir: artir, degerYaz } = await import('../src/veri/db');
+    const k = (await tumKelimeler())[0];
+    await kaydet({ ...k, kutu: 4, dogru: 7 });
+    await artir({ tekrar: 5 }, '2026-02-02');
+    await degerYaz('enIyiArtikel', 9);
+    const yedek = JSON.parse(JSON.stringify(await yedekAl()));
+    await kelimeSil(k.id);
+    await kaydet(yeniKelime({ tr: 'geçici', en: 'temp', de: '', deArtikel: '–', emoji: '', unite: 'X' }));
+    await yedekYukle(yedek);
+    const sonra = await tumKelimeler();
+    expect(sonra.length).toBe(yedek.kelimeler.length);
+    expect(sonra.find((x) => x.id === k.id)).toMatchObject({ kutu: 4, dogru: 7 });
+    expect(await gunGetir('2026-02-02')).toMatchObject({ tekrar: 5 });
+  });
+  it('bozuk yedek reddedilir ve veri değişmez', async () => {
+    const { yedekYukle } = await import('../src/veri/db');
+    const once = (await tumKelimeler()).length;
+    await expect(yedekYukle({ foo: 1 })).rejects.toThrow('Kelime Kutusu yedeği değil');
+    await expect(yedekYukle({ uygulama: 'kelime-kutusu', surum: 1, kelimeler: [{ id: 'x', tr: 'a', en: 'b', de: 'c', deArtikel: 'den', kutu: 1, sonrakiTekrar: '2026-01-01', sonTekrar: null }], gunler: [], degerler: {} })).rejects.toThrow('hatalı');
+    expect((await tumKelimeler()).length).toBe(once);
+  });
+  it('ilerlemeyi sıfırlama kelimeleri korur', async () => {
+    const { ilerlemeyiSifirla, kelimeKaydet: kaydet } = await import('../src/veri/db');
+    const k = (await tumKelimeler())[0];
+    await kaydet({ ...k, kutu: 5, sonTekrar: '2026-01-01' });
+    await gunArtir({ tekrar: 1 }, '2026-01-01');
+    await ilerlemeyiSifirla();
+    expect((await tumKelimeler()).find((x) => x.id === k.id)).toMatchObject({ kutu: 1, sonTekrar: null });
+    expect((await gunGetir('2026-01-01')).tekrar).toBe(0);
+  });
+});
