@@ -6,6 +6,7 @@ import type { Kelime } from '../veri/tipler';
 import { azHareket, bildir, kac, karistir, konfeti, titret, type Ekran } from '../ui';
 import { kartAc } from './kart';
 import { efekt } from '../efekt';
+import { Kutucuk } from '../karakter';
 import { rozetKontrol } from '../rozet-kontrol';
 
 const { Engine, Bodies, Body, Composite } = Matter;
@@ -34,15 +35,7 @@ export const kutuEkrani: Ekran = async (kok) => {
       <span class="kalan-rozet" aria-live="polite"></span>
     </div>
     <div class="sahne">
-      <div class="sandik-kutu" aria-hidden="true">
-        <div class="kapak"><span class="kapak-serit"></span></div>
-        <div class="sandik-govde">
-          <span class="goz sol"></span><span class="goz sag"></span>
-          <span class="yanak sol"></span><span class="yanak sag"></span>
-          <span class="agiz"></span>
-          <span class="kilit"></span>
-        </div>
-      </div>
+      <div class="sandik-kutu" aria-hidden="true"></div>
       <div class="kartlar"></div>
     </div>
     <p class="ipucu durum-yazi" aria-live="polite"></p>
@@ -55,6 +48,7 @@ export const kutuEkrani: Ekran = async (kok) => {
   const sahne = kok.querySelector<HTMLElement>('.sahne')!;
   const kartlarEl = kok.querySelector<HTMLElement>('.kartlar')!;
   const sandik = kok.querySelector<HTMLElement>('.sandik-kutu')!;
+  const kutucuk = new Kutucuk(sandik);
   const durumYazi = kok.querySelector<HTMLElement>('.durum-yazi')!;
   const kalanRozet = kok.querySelector<HTMLElement>('.kalan-rozet')!;
   const sallaDugme = kok.querySelector<HTMLButtonElement>('.salla-dugme')!;
@@ -81,6 +75,7 @@ export const kutuEkrani: Ekran = async (kok) => {
     sandikR = { x: W / 2, y: H - sh / 2 - 4, w: sw, h: sh };
     sandik.style.width = `${sw}px`;
     sandik.style.height = `${sh}px`;
+    sandik.style.fontSize = `${sw / 10}px`;
     Composite.remove(engine.world, duvarlar);
     const t = 400; // kalın duvarlar: hızlı kartlar delip geçmesin
     duvarlar = [
@@ -121,12 +116,31 @@ export const kutuEkrani: Ekran = async (kok) => {
         if (c.govde.speed < 4 && Math.abs(a) > 0.02) Body.setAngularVelocity(c.govde, c.govde.angularVelocity * 0.85 - a * 0.035);
       }
     }
+    gozleriGezdir();
     for (const c of kartlar) {
       if (c.durum === 'gidiyor') continue;
       const { x, y } = c.govde.position;
       c.el.style.transform = `translate(${x - c.w / 2}px, ${y - c.h / 2}px) rotate(${c.govde.angle}rad)`;
     }
   }
+  let parmak: { x: number; y: number; t: number } | null = null;
+  /** Kutucuk tutulan karta, uçan karta ya da parmağa bakar. */
+  function gozleriGezdir() {
+    const gx = sandikR.x, gy = sandikR.y - sandikR.h / 2;
+    const tutulan = kartlar.find((c) => c.el.classList.contains('tutuluyor'));
+    const ucan = [...kartlar].reverse().find((c) => c.durum !== 'gidiyor' && c.govde.speed > 1.5);
+    const hedef = tutulan?.govde.position ?? ucan?.govde.position ?? (parmak && performance.now() - parmak.t < 3000 ? parmak : null);
+    if (hedef) kutucuk.bak(hedef.x, hedef.y, gx, gy);
+    else kutucuk.bak(gx, gy, gx, gy);
+  }
+  const parmakTakip = (e: PointerEvent) => {
+    const r = sahne.getBoundingClientRect();
+    parmak = { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() };
+    kutucuk.canlan();
+  };
+  sahne.addEventListener('pointermove', parmakTakip);
+  sahne.addEventListener('pointerdown', parmakTakip);
+
   const gorunurluk = () => {
     cancelAnimationFrame(rafId);
     if (!document.hidden) { onceki = 0; rafId = requestAnimationFrame(dongu); }
@@ -223,6 +237,8 @@ export const kutuEkrani: Ekran = async (kok) => {
       if (c.durum === 'yeni' && !c.pratik) c.k = await cevapKaydet(c.k, false);
       c.durum = 'bekliyor';
       c.el.classList.add('bekliyor');
+      kutucuk.ruh('uzgun', 1800);
+      kutucuk.soyle('tekrar');
       const sola = c.govde.position.x < W / 2;
       Body.setVelocity(c.govde, { x: sola ? -14 : 14, y: -8 });
     }
@@ -234,12 +250,12 @@ export const kutuEkrani: Ekran = async (kok) => {
     Composite.remove(engine.world, c.govde);
     const { x, y } = c.govde.position;
     const hx = sandikR.x - c.w / 2, hy = sandikR.y - sandikR.h / 2 - c.h / 2;
-    sandik.classList.add('acik');
+    kutucuk.ac();
     const bitir = () => {
       c.el.remove();
       kartlar.splice(kartlar.indexOf(c), 1);
-      sandik.classList.remove('acik');
-      sandik.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08, .92)' }, { transform: 'scale(1)' }], { duration: 260 });
+      kutucuk.kapa();
+      kutucuk.yut(c.altin);
     };
     if (azHareket()) return bitir();
     c.el.animate(
@@ -253,20 +269,20 @@ export const kutuEkrani: Ekran = async (kok) => {
   }
 
   // ---------- Sallama ----------
-  function sars(guc = 1) {
+  function sars(guc = 1, sersem = false) {
     for (const c of kartlar) {
       if (c.durum === 'gidiyor') continue;
       Body.setVelocity(c.govde, { x: c.govde.velocity.x + (Math.random() - 0.5) * 18 * guc, y: c.govde.velocity.y - (6 + Math.random() * 10) * guc });
       Body.setAngularVelocity(c.govde, (Math.random() - 0.5) * 0.3 * guc);
     }
-    if (!azHareket()) sandik.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-6deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(0)' }], { duration: 400 });
+    kutucuk.sallan(sersem);
   }
 
   async function salla(serbest = false) {
     if (mesgul || acikKart) return;
     titret([30, 40, 30]);
     if (kartlar.some((c) => c.durum === 'yeni')) {
-      sars();
+      sars(1, true);
       durum('👀 Önce yerdeki kartlara dokun!');
       return;
     }
@@ -284,13 +300,16 @@ export const kutuEkrani: Ekran = async (kok) => {
       }
       if (!liste.length) {
         sars();
+        kutucuk.ruh('tok', 1800);
+        kutucuk.soyle('bitti');
         await durumuGuncelle();
         return;
       }
       const adet = Math.min(liste.length, 3 + Math.floor(Math.random() * 3));
       const altinNo = Math.random() < ALTIN_OLASILIK ? Math.floor(Math.random() * adet) : -1;
       sars(0.6);
-      sandik.classList.add('acik');
+      kutucuk.ac();
+      kutucuk.soyle('dok', 1500);
       efekt.acil();
       durum('');
       for (let i = 0; i < adet; i++) {
@@ -298,9 +317,14 @@ export const kutuEkrani: Ekran = async (kok) => {
         if (bitti) return;
         kartEkle(liste[i], i === altinNo, serbest);
       }
-      if (altinNo >= 0) { titret([60, 40, 60]); bildir('✨ Altın sürpriz kart düştü!'); }
+      if (altinNo >= 0) {
+        titret([60, 40, 60]);
+        bildir('✨ Altın sürpriz kart düştü!');
+        kutucuk.ruh('heyecan', 2200);
+        kutucuk.soyle('altinDustu');
+      }
       await bekle(700);
-      sandik.classList.remove('acik');
+      kutucuk.kapa();
       await durumuGuncelle();
     } finally {
       mesgul = false;
@@ -317,6 +341,7 @@ export const kutuEkrani: Ekran = async (kok) => {
     const bekleyen = kartlar.filter((c) => c.durum === 'bekliyor').length;
     kalanRozet.textContent = kalan ? `🃏 Kutuda ${kalan} kart` : '✅ Kutu boş';
     serbestDugme.hidden = kalan > 0 || yerde > 0;
+    kutucuk.temel = !kalan && !yerde && !bekleyen ? 'tok' : 'normal';
     if (yerde) durum('Bir karta dokun, ne olduğunu hatırla!');
     else if (kalan) durum(hareketIzniVar() && hareketVar() ? '📳 Telefonu salla ya da “Salla!”ya bas' : '“Salla!”ya bas, kartlar dökülsün!');
     else if (bekleyen) durum('🔁 Yandaki kartlara bir daha bak, sonra kutuya at!');
@@ -366,8 +391,11 @@ export const kutuEkrani: Ekran = async (kok) => {
   document.addEventListener('visibilitychange', gorunurluk);
   gorunurluk();
   await durumuGuncelle();
+  if (kutucuk.temel === 'tok') kutucuk.ruh('tok', 0);
+  setTimeout(() => kutucuk.soyle(kutucuk.temel === 'tok' ? 'bitti' : 'merhaba', 2600), 500);
 
   return () => {
+    kutucuk.temizle();
     bitti = true;
     cancelAnimationFrame(rafId);
     hareketiBirak();

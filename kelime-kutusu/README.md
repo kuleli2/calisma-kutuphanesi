@@ -8,7 +8,7 @@ Telefonu salla, sandığın kapağı açılsın ve o günün kelime kartları d�
 
 ## Neler var?
 
-- 🎁 **Kutu:** telefonu salla (ya da "Salla!"), sandıktan günün kartları fizikle dökülür; eğince kayar.
+- 🎁 **Kutu:** oynak gözlü, konuşan sandık karakteri "Kutucuk". Telefonu salla (ya da "Salla!"), sandıktan günün kartları fizikle dökülür; eğince kayar.
   Karta dokun → çevir → "Biliyorum" (kutuya uçar) / "Tekrar" (yanda bekler). Bazen ✨ altın kart çıkar!
 - 📒 **Defterim:** 10 hazır ünite (187 kelime), arama, ünite filtresi, kendi kelimeni ekle (emoji seçici).
 - 🎮 **Oyunlar:** Eşleştir, Harf Karıştır, der·die·das hızlı tur.

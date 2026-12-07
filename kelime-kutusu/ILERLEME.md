@@ -122,3 +122,15 @@ cevaplanmamış kartlar kutuya döner (bir sonraki sallamada yine gelir).
 - Kendi ünitesini seçip yalnızca o üniteden kart dökme
 - Kelime listesini CSV'den içe aktarma
 - Fiiller için örnek cümleler
+
+## Ek — Daha eğlenceli kutu karakteri "Kutucuk" ✅
+**İstek:** Sevimli sandık yerine daha eğlenceli bir kutu karakteri.
+**Yapıldı** (`src/karakter.ts`, stil `src/style.css` → "Kutucuk"):
+- Kapağın üstünden fırlayan kocaman oynak gözler; gözler parmağı, tutulan kartı ve uçan kartları takip eder.
+- Kaşlar, iki sevimli diş, minik ayaklar; kapak açılınca ağzı açılır ve dili sallanır.
+- Konuşma balonu, olaylara göre rastgele sözler ("Nyam nyam!", "Başım dönüyor!", "Altııın!"…).
+- Ruh hâlleri: mutlu (zıplar), heyecan (yıldız gözler, altın kartta), sersem (yerde kart varken
+  sallanınca gözleri döner), üzgün ("Tekrar" denince), gıdık (sandığa dokununca kıkırdar),
+  tok (bugünkü kartlar bitince), uyku (20 sn hareketsizlikte Zzz; dokununca/sallayınca uyanır).
+- Kart bilinince kapak çatırdayarak "yutar".
+**Test:** Kutu ekranında sandığa dokun, salla, kart sürükle, bir kartı bil / bilme.
