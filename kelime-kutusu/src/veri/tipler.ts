@@ -32,6 +32,8 @@ export interface Ayarlar {
   gunlukYeni: number;
   /** Ses açık mı. */
   ses: boolean;
+  /** Kutucuk karakterinin rengi (src/karakter.ts → KUTUCUK_RENKLERI). */
+  kutuRengi: string;
 }
 
 export const VARSAYILAN_AYARLAR: Ayarlar = {
@@ -39,6 +41,7 @@ export const VARSAYILAN_AYARLAR: Ayarlar = {
   sesHizi: 0.9,
   gunlukYeni: 10,
   ses: true,
+  kutuRengi: 'ahsap',
 };
 
 /** Bir günün etkinlik kaydı (seri ve rozetler için). */

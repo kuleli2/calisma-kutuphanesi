@@ -6,7 +6,7 @@ import type { Kelime } from '../veri/tipler';
 import { azHareket, bildir, kac, karistir, konfeti, titret, type Ekran } from '../ui';
 import { kartAc } from './kart';
 import { efekt } from '../efekt';
-import { Kutucuk } from '../karakter';
+import { Kutucuk, renkUygula } from '../karakter';
 import { rozetKontrol } from '../rozet-kontrol';
 
 const { Engine, Bodies, Body, Composite } = Matter;
@@ -49,6 +49,7 @@ export const kutuEkrani: Ekran = async (kok) => {
   const kartlarEl = kok.querySelector<HTMLElement>('.kartlar')!;
   const sandik = kok.querySelector<HTMLElement>('.sandik-kutu')!;
   const kutucuk = new Kutucuk(sandik);
+  renkUygula(sandik, (await ayarlariOku()).kutuRengi);
   const durumYazi = kok.querySelector<HTMLElement>('.durum-yazi')!;
   const kalanRozet = kok.querySelector<HTMLElement>('.kalan-rozet')!;
   const sallaDugme = kok.querySelector<HTMLButtonElement>('.salla-dugme')!;

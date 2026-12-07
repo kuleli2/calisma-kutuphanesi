@@ -134,3 +134,9 @@ cevaplanmamış kartlar kutuya döner (bir sonraki sallamada yine gelir).
   tok (bugünkü kartlar bitince), uyku (20 sn hareketsizlikte Zzz; dokununca/sallayınca uyanır).
 - Kart bilinince kapak çatırdayarak "yutar".
 **Test:** Kutu ekranında sandığa dokun, salla, kart sürükle, bir kartı bil / bilme.
+
+## Ek — Kutucuk renk seçenekleri ✅
+**Yapıldı:** Ayarlar → "🎨 Kutucuk'un rengi": canlı önizleme ve 10 renk — Ahşap, Gece Siyahı, Mor Büyü,
+Okyanus, Şeker Pembe, Orman, Ateş, Altın, Buz, Gökkuşağı. Seçim kaydedilir (yedeğe de girer),
+Kutu ekranında hemen uygulanır. Renkler `src/karakter.ts` → `KUTUCUK_RENKLERI` içinde; yeni renk
+eklemek için oraya bir satır eklemek yeterli.

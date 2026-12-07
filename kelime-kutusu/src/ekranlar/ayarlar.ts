@@ -1,7 +1,8 @@
 import { oku, sesAyarla, sesVarMi } from '../ses';
 import { ayarlariOku, ayarlariYaz, ilerlemeyiSifirla, yedekAl, yedekYukle } from '../veri/db';
 import type { Ayarlar } from '../veri/tipler';
-import { bildir, type Ekran } from '../ui';
+import { bildir, kac, type Ekran } from '../ui';
+import { Kutucuk, KUTUCUK_RENKLERI, renkUygula } from '../karakter';
 
 export const ayarlarEkrani: Ekran = async (kok) => {
   let a = await ayarlariOku();
@@ -13,6 +14,13 @@ export const ayarlarEkrani: Ekran = async (kok) => {
 
   kok.innerHTML = `
     <h1 class="baslik">⚙️ Ayarlar</h1>
+    <section class="ayar-kart">
+      <h2>🎨 Kutucuk'un rengi</h2>
+      <div class="kutucuk-onizleme"><div class="sandik-kutu" aria-hidden="true"></div></div>
+      <div class="renk-izgara" role="radiogroup" aria-label="Kutucuk'un rengi">
+        ${Object.entries(KUTUCUK_RENKLERI).map(([id, r]) => `<button class="renk-secenek" role="radio" data-renk="${id}" aria-checked="${a.kutuRengi === id}"><span class="renk-ornek" style="background:${r.govde};border-color:${r.kenar};--serit:${r.serit}" aria-hidden="true"></span>${kac(r.ad)}</button>`).join('')}
+      </div>
+    </section>
     <section class="ayar-kart">
       <h2>🌍 Hangi dilleri öğreniyorum?</h2>
       <label class="anahtar"><input type="checkbox" name="en" ${a.diller.en ? 'checked' : ''}><span class="kaydirici"></span>🇬🇧 İngilizce</label>
@@ -53,6 +61,21 @@ export const ayarlarEkrani: Ekran = async (kok) => {
       <button class="kirmizi sifirla">İlerlemeyi sıfırla</button>
     </section>
     <p class="ipucu kunye">Kelime Kutusu · internetsiz çalışır · veriler yalnızca bu cihazda</p>`;
+
+  // Kutucuk önizlemesi ve renk seçimi
+  const onizleme = new Kutucuk(kok.querySelector<HTMLElement>('.kutucuk-onizleme .sandik-kutu')!);
+  renkUygula(onizleme.el, a.kutuRengi);
+  setTimeout(() => onizleme.konus('Hangi rengi seversin?', 2400), 300);
+  kok.querySelectorAll<HTMLButtonElement>('[data-renk]').forEach((b) => {
+    b.onclick = async () => {
+      const id = b.dataset.renk!;
+      await kaydet({ ...a, kutuRengi: id });
+      kok.querySelectorAll('[data-renk]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      renkUygula(onizleme.el, id);
+      onizleme.ruh('mutlu', 1200);
+      onizleme.konus(id === 'siyah' ? 'Gece gibi havalıyım!' : id === 'gokkusagi' ? 'Rengârenk oldum!' : `${KUTUCUK_RENKLERI[id].ad}! Yakıştı mı?`, 2000);
+    };
+  });
 
   const hizDeger = kok.querySelector<HTMLElement>('.hiz-deger')!;
   const hizYaz = () => { hizDeger.textContent = a.sesHizi < 0.8 ? '🐢 yavaş' : a.sesHizi > 1.05 ? '🐇 hızlı' : '🙂 normal'; };
@@ -130,4 +153,5 @@ export const ayarlarEkrani: Ekran = async (kok) => {
     await ilerlemeyiSifirla();
     bildir('🧹 İlerleme sıfırlandı');
   };
+  return () => onizleme.temizle();
 };
