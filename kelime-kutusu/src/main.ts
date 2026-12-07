@@ -4,6 +4,8 @@ import { kutuEkrani } from './ekranlar/kutu';
 import { defterEkrani } from './ekranlar/defter';
 
 import { bildir, type Ekran } from './ui';
+import { sesAyarla } from './ses';
+import { ayarlariOku } from './veri/db';
 
 const ROTALAR: Record<string, { baslik: string; simge: string; ekran: Ekran }> = {
   kutu: { baslik: 'Kutu', simge: '🎁', ekran: kutuEkrani },
@@ -42,6 +44,9 @@ async function yonlendir() {
 }
 
 window.addEventListener('hashchange', yonlendir);
-yonlendir();
+ayarlariOku()
+  .then((a) => sesAyarla(a.ses, a.sesHizi))
+  .catch(() => bildir('⚠️ Kayıtlar açılamadı. Gizli sekmede olabilirsin.', 5000))
+  .finally(yonlendir);
 
 registerSW({ immediate: true, onOfflineReady: () => bildir('✅ Kelime Kutusu artık internetsiz de çalışır!') });

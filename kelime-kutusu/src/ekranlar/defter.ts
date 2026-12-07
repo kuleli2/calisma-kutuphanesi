@@ -3,6 +3,7 @@ import { UNITE_SIMGE } from '../veri/paketler';
 import type { Kelime } from '../veri/tipler';
 import { almancaHtml, kac, sadelestir, type Ekran } from '../ui';
 import { kelimeFormu } from './kelime-formu';
+import { kartAc } from './kart';
 
 export const defterEkrani: Ekran = async (kok) => {
   const ayar = await ayarlariOku();
@@ -69,7 +70,9 @@ export const defterEkrani: Ekran = async (kok) => {
   liste.addEventListener('click', async (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.kelime-satir');
     const k = b && kelimeler.find((x) => x.id === b.dataset.id);
-    if (k && (await kelimeFormu(k))) await yukle();
+    if (!k) return;
+    const sonuc = await kartAc(k, { duzenle: true, kaynak: b.getBoundingClientRect() });
+    if (sonuc === 'duzenle' && (await kelimeFormu(k))) await yukle();
   });
   kok.querySelector<HTMLButtonElement>('.ekle')!.onclick = async () => { if (await kelimeFormu()) await yukle(); };
 
