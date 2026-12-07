@@ -1,4 +1,4 @@
-# Builds KüpKüp (kupkup/) and publishes the whole repository to GitHub Pages.
+# Builds KüpKüp (kupkup/) and Kelime Kutusu (kelime-kutusu/) and publishes the whole repository to GitHub Pages.
 # Static projects (e.g. pattis/) are copied as-is, so their URLs keep working.
 # One-time setup: Settings → Pages → Source: "GitHub Actions".
 name: GitHub Pages
@@ -26,7 +26,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: kupkup/package-lock.json
+          cache-dependency-path: |
+            kupkup/package-lock.json
+            kelime-kutusu/package-lock.json
       - name: KüpKüp — bağımlılıklar
         working-directory: kupkup
         run: npm ci
@@ -38,11 +40,23 @@ jobs:
         env:
           KUPKUP_BASE: /${{ github.event.repository.name }}/kupkup/
         run: npm run build
+      - name: Kelime Kutusu — bağımlılıklar
+        working-directory: kelime-kutusu
+        run: npm ci
+      - name: Kelime Kutusu — testler
+        working-directory: kelime-kutusu
+        run: npm test
+      - name: Kelime Kutusu — derleme
+        working-directory: kelime-kutusu
+        env:
+          KELIME_BASE: /${{ github.event.repository.name }}/kelime-kutusu/
+        run: npm run build
       - name: Siteyi birleştir
         run: |
           mkdir _site
-          rsync -a --exclude .git --exclude .github --exclude node_modules --exclude kupkup --exclude _site ./ _site/
+          rsync -a --exclude .git --exclude .github --exclude node_modules --exclude kupkup --exclude kelime-kutusu --exclude _site ./ _site/
           cp -r kupkup/dist _site/kupkup
+          cp -r kelime-kutusu/dist _site/kelime-kutusu
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
