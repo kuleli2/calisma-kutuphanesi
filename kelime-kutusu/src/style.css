@@ -408,3 +408,19 @@ input[type='range'] { padding: 0; border: 0; accent-color: var(--mor); min-heigh
 .mod-secici.sola, .form-dugmeler.sola { justify-content: flex-start; }
 .cip[aria-checked='true'] { background: var(--mor); color: var(--beyaz); box-shadow: 0 3px 0 var(--mor-koyu); }
 .kunye { margin: 24px 0 8px; font-size: 0.9rem; }
+
+/* Geniş yatay ekranlar (tablet yatay, bilgisayar): menü solda dikey şerit */
+@media (min-width: 900px) and (orientation: landscape) and (min-height: 521px) {
+  :root { --menu-h: 0px; --ray: 104px; }
+  .alt-menu {
+    top: 0; bottom: 0; right: auto; width: var(--ray); flex-direction: column; justify-content: center; gap: 10px;
+    border-radius: 0 28px 28px 0; padding: 12px 8px; box-shadow: 4px 0 16px rgba(43, 36, 64, 0.08);
+  }
+  .alt-menu a { flex: none; min-height: 80px; max-width: none; }
+  .alt-menu a span { font-size: 2rem; }
+  .alt-menu a small { font-size: 0.8rem; }
+  #app { padding-left: var(--ray); }
+  #ekran { padding-bottom: 24px; }
+  #bildirim { bottom: 24px; left: calc(50% + var(--ray) / 2); }
+}
+h1[tabindex='-1']:focus { outline: none; }

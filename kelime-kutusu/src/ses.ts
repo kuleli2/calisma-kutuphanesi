@@ -1,3 +1,5 @@
+import { efektAyarla } from './efekt';
+
 /** Web Speech API ile sesli okuma. Ses yoksa ya da hata olursa sessizce atlar. */
 export type Dil = 'tr' | 'en' | 'de';
 
@@ -8,6 +10,7 @@ let hiz = 0.9;
 
 export function sesAyarla(sesAcik: boolean, sesHizi: number) {
   acik = sesAcik;
+  efektAyarla(sesAcik);
   hiz = Math.min(1.5, Math.max(0.5, sesHizi));
   if (!acik) sus();
 }

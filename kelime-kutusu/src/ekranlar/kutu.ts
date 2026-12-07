@@ -5,6 +5,7 @@ import { ayarlariOku, gunArtir, tumKelimeler } from '../veri/db';
 import type { Kelime } from '../veri/tipler';
 import { azHareket, bildir, kac, karistir, konfeti, titret, type Ekran } from '../ui';
 import { kartAc } from './kart';
+import { efekt } from '../efekt';
 import { rozetKontrol } from '../rozet-kontrol';
 
 const { Engine, Bodies, Body, Composite } = Matter;
@@ -75,7 +76,7 @@ export const kutuEkrani: Ekran = async (kok) => {
   function olcule() {
     const r = sahne.getBoundingClientRect();
     W = r.width; H = r.height;
-    const sw = Math.min(280, Math.max(170, W * 0.5), H * 0.6);
+    const sw = Math.min(W > 700 ? 340 : 280, Math.max(170, W * 0.5), H * 0.55);
     const sh = sw * 0.62;
     sandikR = { x: W / 2, y: H - sh / 2 - 4, w: sw, h: sh };
     sandik.style.width = `${sw}px`;
@@ -152,6 +153,7 @@ export const kutuEkrani: Ekran = async (kok) => {
     Body.setVelocity(govde, { x: (Math.random() - 0.5) * W * 0.045, y: -Math.sqrt(2 * 0.28 * tepe) });
     Body.setAngularVelocity(govde, (Math.random() - 0.5) * 0.25);
     Composite.add(engine.world, govde);
+    efekt.pop();
     const c: SahneKarti = { k, govde, el, w, h, altin, durum: 'yeni', pratik };
     kartlar.push(c);
     surukle(c);
@@ -214,6 +216,7 @@ export const kutuEkrani: Ekran = async (kok) => {
         const r = c.el.getBoundingClientRect();
         konfeti(r.left + r.width / 2, r.top + r.height / 2, ['⭐', '🌟', '💛', '✨', '🏆']);
         bildir('🌟 Altın kartı bildin! Süper!');
+        efekt.altin();
       }
       kutuyaUcur(c);
     } else if (sonuc === 'tekrar') {
@@ -288,6 +291,7 @@ export const kutuEkrani: Ekran = async (kok) => {
       const altinNo = Math.random() < ALTIN_OLASILIK ? Math.floor(Math.random() * adet) : -1;
       sars(0.6);
       sandik.classList.add('acik');
+      efekt.acil();
       durum('');
       for (let i = 0; i < adet; i++) {
         await bekle(azHareket() ? 60 : 200);

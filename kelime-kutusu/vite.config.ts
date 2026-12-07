@@ -5,8 +5,8 @@ import { VitePWA } from 'vite-plugin-pwa';
 // Başka bir yerde yayınlamak için KELIME_BASE ile değiştir (ör. "/").
 const PAGES_BASE = '/calisma-kutuphanesi/kelime-kutusu/';
 
-export default defineConfig(({ command }) => ({
-  base: process.env.KELIME_BASE ?? (command === 'build' ? PAGES_BASE : '/'),
+export default defineConfig(({ command, isPreview }) => ({
+  base: process.env.KELIME_BASE ?? (command === 'build' || isPreview ? PAGES_BASE : '/'),
   build: { target: 'es2020' },
   server: { host: true },
   plugins: [

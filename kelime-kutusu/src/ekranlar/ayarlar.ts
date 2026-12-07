@@ -20,7 +20,7 @@ export const ayarlarEkrani: Ekran = async (kok) => {
     </section>
     <section class="ayar-kart">
       <h2>🔊 Ses</h2>
-      <label class="anahtar"><input type="checkbox" name="ses" ${a.ses ? 'checked' : ''}><span class="kaydirici"></span>Kelimeleri sesli oku</label>
+      <label class="anahtar"><input type="checkbox" name="ses" ${a.ses ? 'checked' : ''}><span class="kaydirici"></span>Sesler ve sesli okuma</label>
       <label class="hiz">Konuşma hızı: <b class="hiz-deger"></b>
         <input type="range" name="hiz" min="0.6" max="1.3" step="0.05" value="${a.sesHizi}">
       </label>
@@ -40,6 +40,12 @@ export const ayarlarEkrani: Ekran = async (kok) => {
         <button class="yesil yedek-al">📤 Yedeği indir</button>
         <label class="dugme ikincil yedek-yukle">📥 Yedekten yükle<input type="file" accept="application/json,.json" hidden></label>
       </div>
+    </section>
+    <section class="ayar-kart">
+      <h2>📲 Ana ekrana ekle</h2>
+      <p><b>iPhone / iPad:</b> Safari'de Paylaş <span aria-hidden="true">⬆️</span> → “Ana Ekrana Ekle”.<br>
+      <b>Android:</b> Chrome menüsü <span aria-hidden="true">⋮</span> → “Ana ekrana ekle” ya da “Uygulamayı yükle”.<br>
+      Bir kez açtıktan sonra internetsiz de çalışır.</p>
     </section>
     <section class="ayar-kart tehlike">
       <h2>🧹 Baştan başla</h2>

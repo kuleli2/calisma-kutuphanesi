@@ -1,5 +1,6 @@
 import { dilUygun } from '../calisma';
 import { oku } from '../ses';
+import { efekt } from '../efekt';
 import { rozetKontrol } from '../rozet-kontrol';
 import { ayarlariOku, degerOku, degerYaz, gunArtir, tumKelimeler, uniteler } from '../veri/db';
 import { UNITE_SIMGE } from '../veri/paketler';
@@ -44,6 +45,7 @@ function sonucGoster(kok: HTMLElement, baslik: string, ayrinti: string, yildizSa
         <button class="yesil tekrar">🔁 Tekrar oyna</button>
       </div>
     </div>`;
+  if (yildizSayisi >= 2) efekt.altin();
   const r = kok.querySelector('.yildizlar')!.getBoundingClientRect();
   if (yildizSayisi >= 2) konfeti(r.left + r.width / 2, r.top + r.height / 2);
   kok.querySelector<HTMLButtonElement>('.geri')!.onclick = () => { location.hash = '#/oyunlar'; };
@@ -146,6 +148,7 @@ async function eslestirme(kok: HTMLElement, ayar: Ayarlar, unite: string) {
       if (secili.dataset.id === b.dataset.id) {
         for (const x of [secili, b]) { x.classList.remove('secili'); x.classList.add('dogru'); x.disabled = true; }
         titret(20);
+        efekt.dogru();
         seslendir(k, sag);
         secili = null;
         if (++bulunan === liste.length) {
@@ -155,6 +158,7 @@ async function eslestirme(kok: HTMLElement, ayar: Ayarlar, unite: string) {
       } else {
         hata++;
         titret(60);
+        efekt.yanlis();
         for (const x of [secili, b]) { x.classList.add('yanlis'); salla(x); setTimeout(() => x.classList.remove('yanlis'), 450); }
         secili.classList.remove('secili');
         secili = null;
@@ -213,6 +217,7 @@ async function harfOyunu(kok: HTMLElement, ayar: Ayarlar, unite: string) {
         yerler[i] = j;
         yuvaEl(i).textContent = karisik[j].h;
         harfEl(j).disabled = true;
+        efekt.pop();
         kontrol();
       };
       const kontrol = () => {
@@ -222,6 +227,7 @@ async function harfOyunu(kok: HTMLElement, ayar: Ayarlar, unite: string) {
           if (!hataYapti && ipucuSayisi === 0) puan++;
           kok.querySelector('.yuvalar')!.classList.add('dogru');
           titret([20, 30, 20]);
+          efekt.dogru();
           seslendir(k, dil);
           const r = kok.querySelector('.yuvalar')!.getBoundingClientRect();
           konfeti(r.left + r.width / 2, r.top, ['⭐', '✨'], 8);
@@ -229,6 +235,7 @@ async function harfOyunu(kok: HTMLElement, ayar: Ayarlar, unite: string) {
         } else {
           hataYapti = true;
           titret(60);
+          efekt.yanlis();
           const y = kok.querySelector('.yuvalar')!;
           y.classList.add('yanlis');
           salla(y);
@@ -334,12 +341,14 @@ async function artikelOyunu(kok: HTMLElement, ayar: Ayarlar, unite: string): Pro
       if (b.dataset.a === k.deArtikel) {
         dogru++;
         titret(15);
+        efekt.dogru();
         soruEl.innerHTML = almancaHtml(k);
         b.animate([{ transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 200 });
       } else {
         yanlis++;
         yanlislar.push(k);
         titret(80);
+        efekt.yanlis();
         soruEl.innerHTML = almancaHtml(k);
         salla(b);
       }

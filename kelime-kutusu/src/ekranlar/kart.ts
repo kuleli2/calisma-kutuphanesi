@@ -1,4 +1,5 @@
 import { oku, sus } from '../ses';
+import { efekt } from '../efekt';
 import { ayarlariOku } from '../veri/db';
 import type { Kelime } from '../veri/tipler';
 import { almancaHtml, azHareket, kac, titret } from '../ui';
@@ -112,6 +113,8 @@ export async function kartAc(k: Kelime, s: Secenek = {}): Promise<KartSonucu> {
         // Cevap vermeden önce arka yüzü en az bir kez görsün
         if (!cevrildi && b.dataset.sonuc !== 'duzenle') { cevir(); return; }
         titret(b.dataset.sonuc === 'biliyorum' ? [20, 40, 20] : 40);
+        if (b.dataset.sonuc === 'biliyorum') efekt.dogru();
+        else if (b.dataset.sonuc === 'tekrar') efekt.yanlis();
         bitir(b.dataset.sonuc as KartSonucu);
       };
     });

@@ -90,3 +90,35 @@ cevaplanmamış kartlar kutuya döner (bir sonraki sallamada yine gelir).
 **Bilinen sorunlar:** iPhone'da ana ekrana eklenmiş uygulamada "Yedeği indir" paylaşım menüsünü açar
 ("Dosyalar'a Kaydet" seçilmeli).
 **Sıradaki:** AŞAMA 6 — cila, erişilebilirlik, tablet yatay düzen, performans, son test.
+
+## AŞAMA 6 — Cila, erişilebilirlik, tablet yatay, performans, son test ✅
+**Yapıldı:**
+- Küçük ses efektleri (`src/efekt.ts`, Web Audio ile üretilir, dosya yok): kart düşme "pop", doğru,
+  yanlış, altın kart, sandık açılışı. Ayarlar'daki ses anahtarı bunları da kapatır.
+- Tablet/bilgisayar yatay (≥900px): alt menü sola dikey şeride geçer; sandık büyür.
+  Yatay telefon: ince menü, "Salla!" sağ altta.
+- Erişilebilirlik: ekran değişince odak yeni başlığa taşınır, sayfa başlığı güncellenir; kartlar
+  klavyeyle (Enter/Boşluk) açılır, Esc kapatır; düğmelerde açıklayıcı etiketler; artikel ve kutu
+  bilgisi yalnızca renkle değil yazıyla da verilir; `prefers-reduced-motion` açıkken animasyonlar
+  kısalır, zıplama azalır, konfeti azalır.
+- Ayarlar'a "Ana ekrana ekle" yönergesi.
+- Performans: tüm uygulama ~53 KB (gzip); fizik yalnızca Kutu ekranında çalışır, sekme
+  arka plandayken durur.
+- `vite preview` artık Pages yoluyla çalışır (çevrimdışı test için).
+**Son test (Playwright, 390×844, 820×1180, 1180×820, 844×390):**
+- Kutu: salla → kartlar düşer → aç/çevir → Biliyorum (kutuya uçar) / Tekrar (yanda bekler), sürükle-fırlat ✔
+- Oyunlar: üçü de baştan sona oynandı ✔ · Rozetler/seri güncelleniyor ✔
+- **Uçak modu:** yayın derlemesi bir kez açıldıktan sonra internet kesildi, yeniden yüklendi →
+  Kutu, Defterim ve oyunlar çalıştı ✔
+- `npm test`: 35 test geçiyor ✔
+**Bilinen sorunlar / gerçek cihazda denenmesi gerekenler:**
+- Sallama hassasiyeti ve eğme yönü gerçek iPhone/Android'de denenmedi (masaüstü tarayıcıda sensör yok).
+- Sesli okuma cihazdaki yüklü seslere bağlı.
+- GitHub Pages: bu bulut oturumundan yapılan gönderimlerde iş akışı bir süre kuyrukta bekledi;
+  yayın gecikirse GitHub → Actions → "GitHub Pages" → "Run workflow" ile elle başlatılabilir.
+  Adres: https://kuleli2.github.io/calisma-kutuphanesi/kelime-kutusu/
+
+## Sonraki fikirler (istenirse)
+- Kendi ünitesini seçip yalnızca o üniteden kart dökme
+- Kelime listesini CSV'den içe aktarma
+- Fiiller için örnek cümleler

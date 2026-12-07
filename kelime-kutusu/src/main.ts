@@ -31,6 +31,7 @@ app.innerHTML = `
 const ekranKok = document.getElementById('ekran')!;
 let temizle: (() => void) | void;
 let gecis = 0;
+let ilkYukleme = true;
 
 async function yonlendir() {
   const id = location.hash.replace(/^#\/?/, '').split('/')[0] || 'kutu';
@@ -44,9 +45,14 @@ async function yonlendir() {
     if (a.dataset.rota === id) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+  document.title = id === 'kutu' ? 'Kelime Kutusu' : `${rota.baslik} · Kelime Kutusu`;
+  window.scrollTo(0, 0);
   const sonuc = await rota.ekran(ekranKok);
   if (bu !== gecis) { if (typeof sonuc === 'function') sonuc(); return; }
   temizle = sonuc;
+  // Ekran değişince ekran okuyucular ve klavye için odağı yeni başlığa taşı
+  if (ilkYukleme) ilkYukleme = false;
+  else ekranKok.querySelector<HTMLElement>('h1')?.setAttribute('tabindex', '-1'), ekranKok.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true });
 }
 
 window.addEventListener('hashchange', yonlendir);
