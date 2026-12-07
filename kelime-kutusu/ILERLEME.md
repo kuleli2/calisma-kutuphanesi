@@ -60,3 +60,17 @@ Yatay telefon görünümünde "Salla!" sağ altta durur.
 `SallamaAlgilayici` içindeki `esik` (13 m/s²) değiştirilebilir. Sayfadan çıkınca yerdeki
 cevaplanmamış kartlar kutuya döner (bir sonraki sallamada yine gelir).
 **Sıradaki:** AŞAMA 4 — mini oyunlar.
+
+## AŞAMA 4 — Mini oyunlar ✅
+**Yapıldı** (`src/ekranlar/oyunlar.ts`, menüde 🎮 Oyunlar):
+- Ünite seçimi (ya da hepsi karışık). Önce daha önce görülmüş kelimeler kullanılır, azsa hepsi.
+- 🧩 **Eşleştir:** TR↔EN, TR↔DE, EN↔DE (açık dillere göre); telefonda 5, tablette 6 çift. Seçilen
+  kelime okunur; yanlışta sallanır. Sonuçta süre, hata ve yıldız.
+- 🔤 **Harf Karıştır:** emoji + Türkçe; İngilizce ya da Almanca kelimeyi karışık harflerden kur.
+  Almanca isimlerde artikel renkli ipucu olarak görünür. 💡 İpucu baştan doğru harfi koyar, ⏭️ Geç.
+- 🎯 **der · die · das:** 45 saniyelik hızlı tur, artikel renkli düğmeler, yanlışta doğrusu
+  gösterilir ve okunur; en iyi skor kaydedilir, sonda yanlış yapılanlar listelenir.
+- Oyunlar Leitner kutularını değiştirmez (yalnızca günlük "oyun" sayacı artar).
+**Test:** Oyunlar sekmesi → her oyunu oyna. Ayarlar'da Almanca kapatılırsa artikel oyunu gizlenir (AŞAMA 5).
+**Bilinen sorunlar:** Yok.
+**Sıradaki:** AŞAMA 5 — seri, rozetler, ayarlar, yedekleme.

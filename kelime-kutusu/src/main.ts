@@ -2,6 +2,7 @@ import { registerSW } from 'virtual:pwa-register';
 import './style.css';
 import { kutuEkrani } from './ekranlar/kutu';
 import { defterEkrani } from './ekranlar/defter';
+import { oyunlarEkrani } from './ekranlar/oyunlar';
 
 import { bildir, type Ekran } from './ui';
 import { sesAyarla } from './ses';
@@ -10,6 +11,7 @@ import { ayarlariOku } from './veri/db';
 const ROTALAR: Record<string, { baslik: string; simge: string; ekran: Ekran }> = {
   kutu: { baslik: 'Kutu', simge: '🎁', ekran: kutuEkrani },
   defter: { baslik: 'Defterim', simge: '📒', ekran: defterEkrani },
+  oyunlar: { baslik: 'Oyunlar', simge: '🎮', ekran: oyunlarEkrani },
 };
 
 const app = document.getElementById('app')!;
