@@ -32,7 +32,7 @@ p.l{color:var(--mut);margin:0 0 24px;max-width:640px}
 </head>
 <body>
 <h1>Listem · ikon taslakları</h1>
-<p class="l">Alışveriş filesi temalı dört taslak. Her birini büyük boyutta, küçük boyutlarda (bilgisayardaki görev çubuğu ve sekme ikonu bu kadar küçülür) ve telefonun ana ekranında görebilirsin. Beğendiğinin harfini yazman yeterli; karışık istek de olur, örneğin “C ama ekmeksiz”.</p>
+<p class="l">Siyah zemin, mercan ve gri file: dört taslak. Her birini büyük boyutta, küçük boyutlarda (bilgisayardaki görev çubuğu ve sekme ikonu bu kadar küçülür) ve telefonun ana ekranında görebilirsin. Beğendiğinin harfini yazman yeterli; karışık istek de olur, örneğin “E ama ağ daha seyrek”.</p>
 <div class="grid" id="g"></div>
 
 <script>
@@ -43,29 +43,30 @@ function bag(o){
   for(let x=-520;x<=1040;x+=sp){mesh+=`<path d="M${x} 0L${x+512} 512M${x} 0L${x-512} 512"/>`}
   const bg=o.bg==='coral'
     ?`<defs><linearGradient id="bg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a70"/><stop offset="1" stop-color="#c8432a"/></linearGradient></defs><rect width="512" height="512" rx="114" fill="url(#bg${id})"/>`
-    :`<defs><linearGradient id="bg${id}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#22272c"/><stop offset="1" stop-color="#0d0f11"/></linearGradient><radialGradient id="am${id}" cx="1" cy="0" r="1"><stop offset="0" stop-color="#ff8066" stop-opacity=".3"/><stop offset=".6" stop-color="#ff8066" stop-opacity="0"/></radialGradient><filter id="gl${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="114" fill="url(#bg${id})"/><rect width="512" height="512" rx="114" fill="url(#am${id})"/><rect x="120" y="452" width="272" height="5" rx="2.5" fill="#ffb4a2" filter="url(#gl${id})"/>`;
+    :`<defs><linearGradient id="bg${id}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#22272c"/><stop offset="1" stop-color="#0d0f11"/></linearGradient><radialGradient id="am${id}" cx="1" cy="0" r="1"><stop offset="0" stop-color="#ff8066" stop-opacity=".3"/><stop offset=".6" stop-color="#ff8066" stop-opacity="0"/></radialGradient><filter id="gl${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="114" fill="url(#bg${id})"/>${o.amb?`<rect width="512" height="512" rx="114" fill="url(#am${id})"/>`:""}${o.line?`<rect x="120" y="452" width="272" height="5" rx="2.5" fill="#ffb4a2" filter="url(#gl${id})"/>`:""}`;
   const items=o.items?`
     <g transform="translate(206 236) rotate(-18)"><rect x="-26" y="-150" width="52" height="250" rx="26" fill="#f4c886"/><path d="M-12 -112l22 -14M-12 -72l22 -14M-12 -32l22 -14" stroke="#c98a3a" stroke-width="9" stroke-linecap="round"/></g>
     <g transform="translate(318 230) rotate(16)"><path d="M0 -150 C-26 -110 -22 -60 -8 0 L8 0 C22 -60 26 -110 0 -150Z" fill="#5fb36a"/><path d="M-22 -120 C-40 -90 -30 -40 -10 0" stroke="#3f8f4b" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="-14" y="-10" width="28" height="110" rx="12" fill="#eaf3dc"/></g>
     <circle cx="300" cy="330" r="46" fill="#ffb347"/><circle cx="214" cy="340" r="40" fill="#ff6b5a"/>`:'';
-  const glow=o.bg==='dark'?` filter="url(#gl${id})"`:'';
+  const glow=o.glow?` filter="url(#gl${id})"`:'';
   return `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">${bg}
   <g transform="translate(0 ${o.dy||0})">
   ${items}
   <g fill="none" stroke="${s}" stroke-linecap="round" stroke-linejoin="round"${glow}>
-    <path d="M190 206 C178 90 250 84 262 150" stroke-width="${lw*1.15}"/>
-    <path d="M322 206 C334 90 262 84 250 150" stroke-width="${lw*1.15}"/>
+    <path d="M190 206 C178 90 250 84 262 150" stroke="${o.hc||s}" stroke-width="${lw*1.15}"/>
+    <path d="M322 206 C334 90 262 84 250 150" stroke="${o.hc||s}" stroke-width="${lw*1.15}"/>
     <clipPath id="cl${id}"><path d="${BODY}"/></clipPath>
-    <g clip-path="url(#cl${id})" stroke-width="${lw*.42}" opacity="${o.mo||1}">${mesh}</g>
-    <path d="${BODY}" stroke-width="${lw}"/>
-    <path d="M176 206 H336" stroke-width="${lw*1.3}"/>
+    <g clip-path="url(#cl${id})" stroke="${o.mc||s}" stroke-width="${lw*.42}" opacity="${o.mo||1}">${mesh}</g>
+    <path d="${BODY}" stroke="${o.oc||s}" stroke-width="${lw}"/>
+    <path d="M176 206 H336" stroke="${o.rc||s}" stroke-width="${lw*1.3}"/>
   </g></g></svg>`;
 }
+const CO='#ff7a5c',GR='#b4bac1';
 const V=[
-  ['A','Klasik file','Mercan zemin, beyaz file. Şu anki logonun rengini korur, sade ve tanıdık.',{bg:'coral',stroke:'#fff',lw:20,sp:60,dy:18}],
-  ['B','Gece paneli','Uygulamanın üstündeki grafit gösterge kartı gibi: koyu zemin, parlayan mercan file ve alttaki ambiyans ışığı.',{bg:'dark',stroke:'#ff8066',lw:20,sp:60,dy:6}],
-  ['C','Dolu file','Mercan zemin, içinde ekmek, pırasa ve meyve olan file. Daha sıcak ve neşeli; küçükte biraz kalabalık.',{bg:'coral',stroke:'#fff',lw:18,sp:62,dy:18,items:true}],
-  ['D','Kalın ve sade','Az ve kalın ağ çizgisi. En küçük boyutlarda (görev çubuğu, sekme) en net okunan.',{bg:'coral',stroke:'#fff',lw:28,sp:78,dy:18}],
+  ['E','Mercan file, gri ağ','Siyah zemin. Filenin kenarı ve sapları mercan, içindeki ağ gümüş gri. En dengeli olanı.',{bg:'dark',stroke:CO,mc:GR,lw:20,sp:60,dy:18}],
+  ['F','Gri file, mercan sap','Siyah zemin. Filenin gövdesi gri, sapları ve ağzı mercan; göz önce saplara gidiyor.',{bg:'dark',stroke:GR,hc:CO,rc:CO,lw:20,sp:60,dy:18}],
+  ['G','Kalın, küçükte net','E ile aynı renkler, daha kalın çizgi ve seyrek ağ. Bilgisayarın görev çubuğunda en net okunan.',{bg:'dark',stroke:CO,mc:GR,lw:28,sp:78,dy:18}],
+  ['H','Işıklı panel','E\'nin renkleri; üstüne mercan parıltı ve alta ambiyans ışığı. Uygulamanın gösterge kartına en yakın.',{bg:'dark',stroke:CO,mc:GR,lw:20,sp:60,dy:6,glow:true,amb:true,line:true}],
 ];
 document.getElementById('g').innerHTML=V.map(([k,t,d,o],n)=>{
   const mk=sfx=>bag({...o,id:k+sfx});
