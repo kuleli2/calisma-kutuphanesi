@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eserlerim</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2643c9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Eserlerim">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kişisel, sıcak, gururlu bir vitrin; sade.
+   IDEA: yazarın kendi rafı: kitap sırtları ve plaklar yan yana.
+   PICTURE: kapak ızgarasının kendisi; kapağı olmayan kitaba tipografik kapak, şarkıya plak.
+   COLOUR and TYPE: kobalt alan, beyaz, mercan vurgu; DM Serif Display + Figtree.
+   LAYOUT: kobalt başlık bandı, altında sekme+arama, ızgara; altta yapışkan çalar. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3fa,#0b1030);--card:light-dark(#fff,#161d4a);--ink:light-dark(#121633,#eef0ff);--mute:light-dark(#5a6080,#a7aed6);--line:light-dark(#dfe2f0,#2a3266);--co:#2643c9;--co2:light-dark(#2643c9,#7d93ff);--acc:#ff6a4d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:12px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--co);color:#fff;padding:calc(28px + env(safe-area-inset-top)) 0 22px}
+.top .wrap{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{font-size:clamp(34px,6vw,52px)}
+.top p{margin:6px 0 0;opacity:.85}
+.add{background:var(--acc);color:#fff;font-weight:700;padding:0 20px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:10px;padding-block:10px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px}
+.tabs button{padding:0 16px;font-weight:500;color:var(--mute)}
+.tabs button[aria-pressed=true]{background:var(--co);color:#fff}
+.q{flex:1 1 200px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+</style>
+<header class="top"><div class="wrap">
+  <div><h1>Eserlerim</h1><p id="sum">Kitaplarım ve şarkılarım</p></div>
+  <div style="display:flex;gap:8px"><button class="add" id="bakBtn" style="background:rgba(255,255,255,.16)">Yedek</button><button class="add" id="addBtn">+ Yeni eser</button></div>
+</div></header>
+<div class="bar"><div class="wrap">
+  <div class="tabs" role="group" aria-label="Tür">
+    <button data-t="all" aria-pressed="true">Hepsi</button><button data-t="book" aria-pressed="false">Kitaplar</button><button data-t="song" aria-pressed="false">Şarkılar</button>
+  </div>
+  <input class="q" id="q" type="search" placeholder="Başlık, söz, etiket ara…" aria-label="Ara">
+</div></div>
+
+<style>
+main{padding:24px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 18px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
+.it{text-align:left;padding:0;display:block;width:100%;border-radius:0;color:inherit}
+.art{position:relative;border-radius:6px 10px 10px 6px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.08),0 10px 24px -12px rgba(10,20,80,.45);transition:transform .2s}
+.it:hover .art{transform:translateY(-3px)}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.b .art{aspect-ratio:2/3}
+.s .art{aspect-ratio:1;border-radius:10px}
+.gen{position:absolute;inset:0;padding:14% 12% 10% 16%;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.gen::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7%;background:rgba(0,0,0,.22)}
+.gen h3{font-size:clamp(17px,2.2vw,22px)}
+.gen small{font-size:13px;opacity:.85}
+.vin{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,var(--v) 0 17%,#111 17.5% 19%,#1b1b1f 19.5%,#2a2a30 34%,#16161a 35%,#24242a 52%,#141418 53%,#202026 70%)}
+.vin::after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,transparent 35%,rgba(255,255,255,.14) 48%,transparent 60%)}
+.chip{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);color:#121633;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px}
+.pl{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;background:var(--acc);display:grid;place-items:center}
+.pl svg{width:16px;fill:#fff}
+.meta{padding:10px 2px 0}
+.meta b{display:block;font-weight:700;line-height:1.3}
+.meta span{font-size:13px;color:var(--mute)}
+.empty{text-align:center;padding:60px 16px;color:var(--mute)}
+.empty h2{color:var(--ink);font-size:32px;margin-bottom:8px}
+</style>
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty"><h2>Raf hazırlanıyor</h2><p>Eserler yükleniyor…</p></div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:rgba(8,12,40,.55);display:none;align-items:end;justify-content:center}
+.ov.on{display:flex}
+.sh{background:var(--card);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px max(4vw,18px) 28px;animation:up .25s ease}
+@media(min-width:760px){.ov{align-items:center}.sh{border-radius:22px}}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.shh{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:16px}
+.shh h2{font-size:clamp(26px,5vw,36px)}
+.x{width:44px;flex:none;font-size:24px;color:var(--mute)}
+.dt{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:20px;margin-bottom:18px}
+@media(max-width:560px){.dt{grid-template-columns:minmax(0,1fr)}.dt .art{max-width:220px}}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tg{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px}
+.sec{margin-top:18px}
+.sec h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:700}
+.txt{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:14px 16px}
+.pr{display:flex;justify-content:space-between;align-items:center}
+.btn{background:var(--bg);border:1px solid var(--line);padding:0 16px;font-weight:500}
+.btn.p{background:var(--co);border-color:var(--co);color:#fff;font-weight:700}
+.btn.d{color:#d6332a}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+label.f{display:block;margin-top:14px;font-weight:500}
+label.f small{color:var(--mute);font-weight:400}
+.in{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 13px;font-size:16px;min-height:46px}
+textarea.in{min-height:120px;resize:vertical}
+.kind{display:flex;gap:8px;margin-top:6px}
+.kind button{flex:1;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.kind button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
+.cur{font-size:13px;color:var(--mute);margin-top:4px}
+.prog{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:12px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.msg{font-size:14px;color:var(--mute);margin-top:8px;min-height:1.4em}
+</style>
+<div class="ov" id="ov"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
+
+<style>
+.player{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--co);color:#fff;padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom));display:none;gap:12px;align-items:center}
+.player.on{display:flex}
+.player b{flex:0 1 auto;max-width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player audio{flex:1;height:44px}
+.player .x{color:#fff}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#121633;color:#fff;padding:10px 18px;border-radius:12px;z-index:30;display:none}
+</style>
+<div class="player" id="player"><b id="ptitle"></b><audio id="aud" controls preload="none"></audio><button class="x" id="pclose" aria-label="Çaları kapat">×</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL=['#2643c9','#c2412d','#1d7a6b','#7a3fb0','#b7791f','#1f5f99','#a33a6b','#3d4a5c'];
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const STAT={plan:'Planlanıyor',writing:'Yazılıyor',done:'Tamamlandı'};
+const PLAY='<svg viewBox="0 0 16 16"><path d="M4 2l10 6-10 6z"/></svg>';
+const uid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let items=[],tab='all',q='',loaded=false;
+const urls=new Map();
+
+/* --- Telefonun içindeki depo (IndexedDB) --- */
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('eserlerim',1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('files')};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function tx(store,mode,fn){const d=await dbp;return new Promise((res,rej)=>{const t=d.transaction(store,mode),s=t.objectStore(store);const r=fn(s);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+const getAll=()=>tx('items','readonly',s=>s.getAll());
+const putItem=it=>tx('items','readwrite',s=>s.put(it));
+const delItem=id=>tx('items','readwrite',s=>s.delete(id));
+const getFile=id=>tx('files','readonly',s=>s.get(id));
+const putFile=(id,b)=>tx('files','readwrite',s=>s.put(b,id));
+const delFile=id=>{const u=urls.get(id);if(u){URL.revokeObjectURL(u);urls.delete(id)}return tx('files','readwrite',s=>s.delete(id))};
+async function url(id){if(!id)return'';if(!urls.has(id)){const b=await getFile(id);if(!b)return'';urls.set(id,URL.createObjectURL(b))}return urls.get(id)}
+async function reload(){items=await getAll();await Promise.all(items.map(i=>url(i.cover)));loaded=true;render()}
+
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+
+function artHTML(it){
+  const c=it.cover&&urls.get(it.cover);
+  if(it.kind==='book'){
+    if(c)return `<img src="${esc(c)}" alt="">`;
+    return `<div class="gen" style="background:${hue(it.title)}"><small>${esc(it.series||'')}</small><h3>${esc(it.title)}</h3><small>${esc(STAT[it.status]||'')}</small></div>`;
+  }
+  return (c?`<img src="${esc(c)}" alt="">`:`<div class="vin" style="--v:${hue(it.title)}"></div>`)+(it.audio?`<span class="pl" aria-hidden="true">${PLAY}</span>`:'');
+}
+
+function render(){
+  const list=items.filter(it=>(tab==='all'||it.kind===tab)&&(!q||[it.title,it.series,it.lyrics,it.prompt,it.tags,it.summary].join(' ').toLocaleLowerCase('tr').includes(q)))
+    .sort((a,b)=>(a.kind===b.kind?0:a.kind==='book'?-1:1)||(b.created||0)-(a.created||0));
+  const nb=items.filter(i=>i.kind==='book').length,ns=items.length-nb;
+  $('#sum').textContent=loaded?`${nb} kitap · ${ns} şarkı`:'Kitaplarım ve şarkılarım';
+  $('#grid').innerHTML=list.map(it=>`<button class="it ${it.kind==='book'?'b':'s'}" data-id="${esc(it.id)}"><div class="art">${artHTML(it)}${it.kind==='book'&&it.cover&&it.status!=='done'?`<span class="chip">${esc(STAT[it.status]||'')}</span>`:''}</div><div class="meta"><b>${esc(it.title)}</b><span>${esc(it.kind==='book'?(it.series||STAT[it.status]||'Kitap'):(it.year||'Şarkı'))}</span></div></button>`).join('');
+  const em=$('#empty');
+  if(!loaded)return;
+  em.style.display=list.length?'none':'block';
+  em.innerHTML=items.length?'<h2>Sonuç yok</h2><p>Aramayı ya da sekmeyi değiştir.</p>':'<h2>Raf boş</h2><p>İlk eserini “Yeni eser” ile ekle.</p>';
+}
+
+function open(html){$('#sh').innerHTML=html;$('#ov').classList.add('on');document.body.style.overflow='hidden'}
+function close(){$('#ov').classList.remove('on');document.body.style.overflow=''}
+
+function detail(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  const tags=(it.tags||'').split(',').map(t=>t.trim()).filter(Boolean);
+  const chips=[it.kind==='book'?STAT[it.status]:'Şarkı',it.series,it.year,...tags].filter(Boolean);
+  const sec=(h,v,copy)=>v?`<div class="sec"><div class="pr"><h4>${h}</h4>${copy?`<button class="btn" data-copy="${copy}">Kopyala</button>`:''}</div><div class="txt">${esc(v)}</div></div>`:'';
+  open(`<div class="shh"><h2>${esc(it.title)}</h2><button class="x" data-close aria-label="Kapat">×</button></div>
+  <div class="dt ${it.kind==='book'?'b':'s'}"><div class="art">${artHTML(it)}</div><div>
+   <div class="tags">${chips.map(c=>`<span class="tg">${esc(c)}</span>`).join('')}</div>
+   ${it.audio?`<button class="btn p" data-play="${esc(it.id)}">▶ Çal</button>`:it.kind==='song'?'<p class="cur">Ses dosyası henüz eklenmedi.</p>':''}
+   ${it.kind==='book'?sec('Özet',it.summary):''}
+  </div></div>
+  ${it.kind==='song'?sec('Sözler',it.lyrics,'lyrics')+sec('Prompt',it.prompt,'prompt'):''}
+  ${sec('Notlar',it.notes)}
+  <div class="acts"><button class="btn p" data-edit="${esc(it.id)}">Düzenle</button><button class="btn d" data-del="${esc(it.id)}">Sil</button></div>`);
+  $('#sh').dataset.id=id;
+}
+
+function form(it){
+  const e=it||{kind:tab==='song'?'song':'book',status:'writing'};
+  const v=k=>esc(e[k]||'');
+  open(`<div class="shh"><h2>${it?'Eseri düzenle':'Yeni eser'}</h2><button class="x" data-close aria-label="Kapat">×</button></div>
+  <form id="fm">
+   ${it?'':`<div class="kind" role="group" aria-label="Tür"><button type="button" data-k="book" aria-pressed="${e.kind==='book'}">Kitap</button><button type="button" data-k="song" aria-pressed="${e.kind==='song'}">Şarkı</button></div>`}
+   <label class="f">Başlık<input class="in" name="title" required value="${v('title')}"></label>
+   <div data-only="book">
+    <label class="f">Seri <small>(isteğe bağlı)</small><input class="in" name="series" value="${v('series')}" placeholder="Örn. Ömer Asaf'ın Maceraları 1"></label>
+    <label class="f">Durum<select class="in" name="status">${Object.entries(STAT).map(([k,t])=>`<option value="${k}"${e.status===k?' selected':''}>${t}</option>`).join('')}</select></label>
+    <label class="f">Özet<textarea class="in" name="summary">${v('summary')}</textarea></label>
+   </div>
+   <div data-only="song">
+    <label class="f">Ses dosyası <small>(MP3, WAV, M4A…)</small><input class="in" type="file" name="audio" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg"></label>
+    ${e.audio?'<div class="cur">Kayıtlı bir ses dosyası var; yenisini seçersen değişir.</div>':''}
+    <label class="f">Sözler<textarea class="in" name="lyrics" style="min-height:180px">${v('lyrics')}</textarea></label>
+    <label class="f">Prompt <small>(müzik üretiminde kullandığın)</small><textarea class="in" name="prompt">${v('prompt')}</textarea></label>
+    <label class="f">Yıl / tarih<input class="in" name="year" value="${v('year')}"></label>
+   </div>
+   <label class="f">Kapak görseli <small>(isteğe bağlı)</small><input class="in" type="file" name="cover" accept="image/*"></label>
+   ${e.cover?'<div class="cur">Kayıtlı bir kapak var; yenisini seçersen değişir.</div>':''}
+   <label class="f">Etiketler <small>(virgülle)</small><input class="in" name="tags" value="${v('tags')}" placeholder="çocuk, macera, ninni"></label>
+   <label class="f">Notlar<textarea class="in" name="notes">${v('notes')}</textarea></label>
+   <div class="msg" id="msg"></div>
+   <div class="acts"><button class="btn p" type="submit" id="save">Kaydet</button><button class="btn" type="button" data-close>Vazgeç</button></div>
+  </form>`);
+  const fm=$('#fm');fm.dataset.kind=e.kind;fm.dataset.id=it?it.id:'';
+  showKind(fm);
+}
+function showKind(fm){for(const d of fm.querySelectorAll('[data-only]'))d.style.display=d.dataset.only===fm.dataset.kind?'':'none'}
+
+async function coverBlob(file){
+  try{
+    const bm=await createImageBitmap(file);const m=1400,s=Math.min(1,m/Math.max(bm.width,bm.height));
+    const c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.88));
+  }catch{return file}
+}
+
+async function save(fm){
+  const fd=new FormData(fm),kind=fm.dataset.kind,old=items.find(i=>i.id===fm.dataset.id);
+  const btn=$('#save');btn.disabled=true;$('#msg').textContent='Kaydediliyor…';
+  try{
+    const rec={...(old||{}),kind,title:fd.get('title').trim(),tags:fd.get('tags')||'',notes:fd.get('notes')||'',updated:Date.now()};
+    if(kind==='book')Object.assign(rec,{series:fd.get('series')||'',status:fd.get('status'),summary:fd.get('summary')||''});
+    else Object.assign(rec,{lyrics:fd.get('lyrics')||'',prompt:fd.get('prompt')||'',year:fd.get('year')||''});
+    const cf=fd.get('cover'),af=fd.get('audio'),drop=[];
+    if(cf&&cf.size){const id=uid();await putFile(id,await coverBlob(cf));if(old&&old.cover)drop.push(old.cover);rec.cover=id}
+    if(kind==='song'&&af&&af.size){const id=uid();await putFile(id,af);if(old&&old.audio)drop.push(old.audio);rec.audio=id}
+    rec.id=old?old.id:uid();rec.created=rec.created||Date.now();
+    await putItem(rec);
+    for(const d of drop)await delFile(d).catch(()=>{});
+    await reload();close();toast('Kaydedildi');
+  }catch(e){btn.disabled=false;$('#msg').textContent='Kaydedilemedi: '+(e&&e.name==='QuotaExceededError'?'telefonda yer kalmadı.':(e&&e.message||'bilinmeyen hata'))}
+}
+
+function confirmDel(id){
+  const it=items.find(i=>i.id===id);
+  open(`<div class="shh"><h2>Silinsin mi?</h2><button class="x" data-close aria-label="Kapat">×</button></div><p>“${esc(it.title)}” ve dosyaları bu telefondan kalıcı olarak silinecek.</p><div class="acts"><button class="btn d" data-delok="${esc(id)}">Evet, sil</button><button class="btn" data-close>Vazgeç</button></div>`);
+}
+async function del(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  try{await delItem(id);for(const a of [it.cover,it.audio])if(a)await delFile(a).catch(()=>{});await reload();close();toast('Silindi')}catch{toast('Silinemedi')}
+}
+
+async function play(id){
+  const it=items.find(i=>i.id===id);if(!it||!it.audio)return;
+  const a=$('#aud');a.src=await url(it.audio);$('#ptitle').textContent=it.title;$('#player').classList.add('on');
+  a.play().catch(()=>{});
+  if('mediaSession' in navigator){const art=it.cover&&urls.get(it.cover);navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:'Eserlerim',artwork:art?[{src:art}]:[]})}
+}
+
+/* --- Yedek: tek dosyaya dışa aktar / geri yükle --- */
+const toB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function backup(){
+  const m=$('#bmsg');m.textContent='Yedek hazırlanıyor…';
+  try{
+    const files={};
+    for(const it of items)for(const k of ['cover','audio'])if(it[k]){const b=await getFile(it[k]);if(b)files[it[k]]=await toB64(b)}
+    const out=new Blob([JSON.stringify({app:'eserlerim',v:1,date:new Date().toLocaleDateString('tr-TR'),items,files})],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(out);
+    const d=new Date();a.download=`eserlerim-yedek-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    m.textContent='Yedek dosyası indirildi. Dosyalar uygulamasında ya da Drive’da sakla.';
+  }catch(e){m.textContent='Yedek alınamadı: '+(e.message||e)}
+}
+async function restore(file){
+  const m=$('#bmsg');m.textContent='Geri yükleniyor…';
+  try{
+    const data=JSON.parse(await file.text());if(data.app!=='eserlerim')throw new Error('Bu bir Eserlerim yedeği değil.');
+    for(const [id,du] of Object.entries(data.files||{}))await putFile(id,await (await fetch(du)).blob());
+    for(const it of data.items||[])await putItem(it);
+    await reload();m.textContent=`${(data.items||[]).length} eser geri yüklendi.`;
+  }catch(e){m.textContent='Geri yüklenemedi: '+(e.message||e)}
+}
+async function bakSheet(){
+  let est='';
+  try{const e=await navigator.storage.estimate();est=`Kullanılan alan: ${(e.usage/1048576).toFixed(1)} MB`}catch{}
+  let per=false;try{per=await navigator.storage.persisted()}catch{}
+  open(`<div class="shh"><h2>Yedek</h2><button class="x" data-close aria-label="Kapat">×</button></div>
+  <p>Eserlerin yalnızca bu telefonda duruyor. Telefon değişirse ya da tarayıcı verisi silinirse kaybolmasın diye ara ara yedek al.</p>
+  <p class="cur">${esc(est)}${per?' · Kalıcı depolama açık':''}</p>
+  <div class="acts"><button class="btn p" id="doBak">Yedeği indir</button><label class="btn" style="display:inline-flex;align-items:center;cursor:pointer">Yedekten geri yükle<input type="file" id="resIn" accept="application/json,.json" hidden></label></div>
+  <div class="msg" id="bmsg"></div>`);
+  $('#resIn').addEventListener('change',ev=>{const f=ev.target.files[0];if(f)restore(f)});
+}
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');
+  if(ev.target.id==='ov'){close();return}
+  if(!t)return;
+  if(t.dataset.t){tab=t.dataset.t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b===t));render()}
+  else if(t.classList.contains('it'))detail(t.dataset.id);
+  else if('close' in t.dataset)close();
+  else if(t.dataset.play)play(t.dataset.play);
+  else if(t.dataset.edit)form(items.find(i=>i.id===t.dataset.edit));
+  else if(t.dataset.del)confirmDel(t.dataset.del);
+  else if(t.dataset.delok)del(t.dataset.delok);
+  else if(t.dataset.k){const fm=$('#fm');fm.dataset.kind=t.dataset.k;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));showKind(fm)}
+  else if(t.dataset.copy){const it=items.find(i=>i.id===$('#sh').dataset.id);navigator.clipboard.writeText(it[t.dataset.copy]||'').then(()=>toast('Kopyalandı'),()=>toast('Kopyalanamadı'))}
+  else if(t.id==='addBtn')form(null);
+  else if(t.id==='bakBtn')bakSheet();
+  else if(t.id==='doBak')backup();
+  else if(t.id==='pclose'){$('#aud').pause();$('#player').classList.remove('on')}
+});
+document.addEventListener('submit',ev=>{ev.preventDefault();if(ev.target.id==='fm')save(ev.target)});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
+$('#q').addEventListener('input',ev=>{q=ev.target.value.trim().toLocaleLowerCase('tr');render()});
+
+render();
+reload().catch(()=>{$('#empty').innerHTML='<h2>Depo açılamadı</h2><p>Gizli sekmede değilsen uygulamayı yeniden aç.</p>'});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
