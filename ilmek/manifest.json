@@ -1,12 +1,12 @@
 {
-  "name": "Eserlerim",
-  "short_name": "Eserlerim",
+  "name": "İlmek",
+  "short_name": "İlmek",
   "description": "Kitaplarım ve şarkılarım için kişisel galeri",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#2643c9",
-  "theme_color": "#2643c9",
+  "background_color": "#1a1b1e",
+  "theme_color": "#1a1b1e",
   "lang": "tr",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasarım taslağı</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Grafit zemin, ipe asılı 3B eserler, kaydırınca ipte kayan boncuk */
+:root{--g0:#101113;--g1:#1a1b1e;--g2:#26282c;--g3:#3a3d42;--t:#e9e9ea;--m:#8d9097;--rope:#b9bcc2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#2d2f34 0%,var(--g1) 45%,var(--g0) 100%) fixed;color:var(--t);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:400;margin:0;line-height:1.05;letter-spacing:-.01em}
+.app{max-width:440px;margin:0 auto;position:relative;padding:0 20px 140px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+header{padding:44px 0 10px;position:relative;z-index:2}
+header small{color:var(--m)}
+header h1{font-size:46px;margin-top:4px}
+.seg{display:flex;gap:6px;margin-top:18px;padding:4px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 -1px 0 rgba(0,0,0,.4)}
+.seg b{flex:1;text-align:center;padding:10px 0;border-radius:12px;font-weight:500;color:var(--m);font-size:14px}
+.seg b.on{color:var(--t);background:linear-gradient(180deg,#3a3d43,#2a2c30);box-shadow:0 6px 14px -6px #000,inset 0 1px 0 rgba(255,255,255,.12)}
+
+/* ip */
+#rope{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none}
+.stops{position:relative;z-index:1;padding-top:30px}
+.stop{display:flex;align-items:flex-start;gap:18px;height:330px;position:relative}
+.cap{padding-top:40px}
+.stop:not(.r) .cap{padding-left:10px}.stop.r .cap{padding-right:10px}
+.stop.r{flex-direction:row-reverse;text-align:right}
+.obj{flex:0 0 150px;height:220px;perspective:900px;display:grid;place-items:center;position:relative}
+.cap{flex:1}
+.cap small{color:var(--m);font-size:12px;letter-spacing:.02em}
+.cap h2{font-size:24px;margin:4px 0 6px}
+.cap p{margin:0;color:var(--m);font-size:13px}
+.pill{display:inline-block;margin-top:8px;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+/* mandal (ipe tutturan klips) */
+.clip{position:absolute;top:-4px;left:50%;width:14px;height:30px;margin-left:-7px;border-radius:4px;background:linear-gradient(90deg,#55585e,#a3a6ac 45%,#5b5e64);box-shadow:0 4px 6px rgba(0,0,0,.6);z-index:3}
+
+/* 3B kitap */
+.book{width:120px;height:178px;position:relative;transform-style:preserve-3d;transform:rotateY(-30deg) rotateX(4deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.stop.r .book{transform:rotateY(30deg) rotateX(4deg)}
+.stop.in .book{transform:rotateY(-14deg) rotateX(2deg)}
+.stop.r.in .book{transform:rotateY(14deg) rotateX(2deg)}
+.book>*{position:absolute;backface-visibility:hidden}
+.front{inset:0;border-radius:2px 6px 6px 2px;padding:16px 12px 14px 18px;display:flex;flex-direction:column;justify-content:space-between;transform:translateZ(12px);box-shadow:inset 4px 0 6px -2px rgba(0,0,0,.5),inset -1px 0 0 rgba(255,255,255,.15)}
+.front::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 38%,transparent 70%,rgba(0,0,0,.25))}
+.front h3{font-family:Fraunces,serif;font-weight:600;font-size:17px;line-height:1.1;margin:0}
+.front small{font-size:10px;opacity:.75;letter-spacing:.04em}
+.spine{width:24px;height:100%;left:0;transform:rotateY(-90deg) translateZ(12px);transform-origin:left;filter:brightness(.6)}
+.pages{width:22px;height:96%;top:2%;right:0;transform:rotateY(90deg) translateZ(-10px);transform-origin:right;background:repeating-linear-gradient(90deg,#e9e5dc 0 1px,#cfcac0 1px 2px)}
+.shadow{position:absolute;bottom:4px;left:50%;width:130px;height:22px;margin-left:-65px;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);filter:blur(4px)}
+.b1 .front,.b1 .spine{background:linear-gradient(160deg,#4c5157,#2b2e33)}
+.b2 .front,.b2 .spine{background:linear-gradient(160deg,#6a6e75,#3c4046)}
+
+/* 3B plak: kılıf + yarı çıkmış plak */
+.vinyl{width:150px;height:150px;position:relative;transform:rotateY(18deg) rotateX(6deg);transform-style:preserve-3d;transition:transform .6s}
+.stop.r .vinyl{transform:rotateY(-18deg) rotateX(6deg)}
+.disc{position:absolute;width:140px;height:140px;top:5px;left:5px;border-radius:50%;
+ background:radial-gradient(circle,#c9ccd1 0 13%,#111 13.5% 15%,transparent 15.5%),repeating-radial-gradient(circle,#0c0c0d 0 1.2px,#1c1d1f 1.6px 2.6px),#111;
+ box-shadow:0 10px 20px -6px #000;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 10%,rgba(255,255,255,.16) 15%,transparent 22% 55%,rgba(255,255,255,.1) 62%,transparent 70%)}
+.stop.in .disc{transform:translateX(26px) rotate(140deg)}
+.stop.r.in .disc{transform:translateX(-26px) rotate(-140deg)}
+.sleeve{position:absolute;inset:0;border-radius:4px;transform:translateZ(4px);background:linear-gradient(145deg,#5b5f66,#2a2d31);box-shadow:0 16px 26px -10px #000,inset 0 1px 0 rgba(255,255,255,.18);display:flex;align-items:end;padding:12px;font:600 13px Inter}
+.sleeve::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,rgba(255,255,255,.18),transparent 40%)}
+.sleeve.alt{background:linear-gradient(145deg,#8b8f96,#45494f)}
+
+/* ipte kayan boncuk = "sen buradasın" */
+#bead{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;z-index:0;pointer-events:none;
+ background:radial-gradient(circle at 35% 30%,#fff,#c7cad0 30%,#5f6268 75%,#2c2e32);box-shadow:0 6px 12px rgba(0,0,0,.7),0 0 0 6px rgba(255,255,255,.05)}
+
+/* alt çalar: buzlu cam */
+.player{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(400px,calc(100% - 24px));z-index:5;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:22px;
+ background:rgba(38,40,44,.72);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 40px -12px #000,inset 0 1px 0 rgba(255,255,255,.1)}
+.mini{width:44px;height:44px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c0d 0 1px,#1f2023 1.5px 2.5px);box-shadow:inset 0 0 0 15px transparent;position:relative;animation:spin 6s linear infinite}
+.mini::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#c9ccd1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.player div{flex:1}.player b{display:block;font-size:14px}.player span{font-size:12px;color:var(--m)}
+.bar{height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px}.bar i{display:block;width:38%;height:100%;border-radius:3px;background:var(--rope)}
+.play{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#f2f2f3,#b8bbc1);box-shadow:0 6px 12px -4px #000}
+.add{position:fixed;right:max(16px,calc(50% - 204px));bottom:92px;z-index:5;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:28px;color:#111;background:linear-gradient(180deg,#f4f4f5,#a9adb3);box-shadow:0 14px 24px -8px #000,inset 0 1px 0 #fff}
+.note{color:var(--m);font-size:12px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <svg id="rope" aria-hidden="true"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#6e7178"/><stop offset=".5" stop-color="#c3c6cc"/><stop offset="1" stop-color="#6e7178"/></linearGradient></defs>
+    <path id="rs" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="7" transform="translate(3,6)"/>
+    <path id="rp" fill="none" stroke="url(#rg)" stroke-width="5" stroke-linecap="round"/>
+    <path id="rt" fill="none" stroke="#2a2c30" stroke-width="5" stroke-dasharray="1.5 4" stroke-linecap="round" opacity=".8"/>
+  </svg>
+  <div id="bead"></div>
+
+  <header>
+    <small>Kitaplarım ve şarkılarım</small>
+    <h1>İlmek</h1>
+    <div class="seg"><b class="on">Hepsi</b><b>Kitaplar</b><b>Şarkılar</b></div>
+    <div class="note">Taslak · şarkılar ve ikinci kitabın görünümü örnektir</div>
+  </header>
+
+  <div class="stops" id="stops">
+    <div class="stop"><div class="obj"><span class="clip"></span><div class="book b1"><div class="front"><small>ÖMER ASAF'IN MACERALARI · 1</small><h3>Kayseri Taşı'nın Gizemi</h3><small>Tamamlandı</small></div><div class="spine"></div><div class="pages"></div></div><span class="shadow"></span></div>
+      <div class="cap"><small>KİTAP</small><h2>Kayseri Taşı'nın Gizemi</h2><p>Ömer Asaf'ın Maceraları, 1. kitap</p><span class="pill">Tamamlandı</span></div></div>
+    <div class="stop r"><div class="obj"><span class="clip"></span><div class="vinyl"><div class="disc"></div><div class="sleeve">Gece Yolu</div></div><span class="shadow"></span></div>
+      <div class="cap"><small>ŞARKI · 3:42</small><h2>Gece Yolu</h2><p>Söz · prompt · ses</p><span class="pill">▶ Çal</span></div></div>
+    <div class="stop"><div class="obj"><span class="clip"></span><div class="book b2"><div class="front"><small>ÖMER ASAF'IN MACERALARI · 2</small><h3>Altın Kütüphane</h3><small>Planlanıyor</small></div><div class="spine"></div><div class="pages"></div></div><span class="shadow"></span></div>
+      <div class="cap"><small>KİTAP</small><h2>Altın Kütüphane</h2><p>Hitit ve Selçuklu zamanlarında</p><span class="pill">Planlanıyor</span></div></div>
+    <div class="stop r"><div class="obj"><span class="clip"></span><div class="vinyl"><div class="disc"></div><div class="sleeve alt">Taş Sokak</div></div><span class="shadow"></span></div>
+      <div class="cap"><small>ŞARKI · 2:58</small><h2>Taş Sokak</h2><p>Söz · prompt · ses</p><span class="pill">▶ Çal</span></div></div>
+  </div>
+</div>
+
+<div class="add" aria-hidden="true">+</div>
+<div class="player"><span class="mini"></span><div><b>Gece Yolu</b><span>İlmek · 1:24 / 3:42</span><div class="bar"><i></i></div></div><span class="play"><svg width="14" height="16" viewBox="0 0 14 16"><rect x="1" width="4" height="16" rx="1" fill="#111"/><rect x="9" width="4" height="16" rx="1" fill="#111"/></svg></span></div>
+
+<script>
+{
+const app=document.getElementById('app'),stops=[...document.querySelectorAll('.stop')];
+const rp=document.getElementById('rp'),rs=document.getElementById('rs'),rt=document.getElementById('rt'),bead=document.getElementById('bead');
+let L=0;
+function draw(){
+  const W=app.clientWidth,top=document.getElementById('stops').offsetTop;
+  const pts=stops.map(s=>{const o=s.querySelector('.obj');const x=o.offsetLeft+o.offsetWidth/2,y=top+s.offsetTop+o.offsetTop;return{x,y,b:y+o.offsetHeight-30}});
+  let d=`M ${W*.5} 0`,px=W*.5,py=0;
+  for(const p of pts){const my=(py+p.y)/2;d+=` C ${px} ${my+30}, ${p.x} ${my-30}, ${p.x} ${p.y+6} L ${p.x} ${p.b}`;px=p.x;py=p.b}
+  d+=` C ${px} ${py+90}, ${W*.5} ${py+60}, ${W*.5} ${app.scrollHeight}`;
+  for(const e of [rp,rs,rt])e.setAttribute('d',d);
+  L=rp.getTotalLength();move();
+}
+function move(){
+  const r=app.getBoundingClientRect(),target=innerHeight*.45-r.top;
+  let lo=0,hi=L;for(let i=0;i<22;i++){const m=(lo+hi)/2;rp.getPointAtLength(m).y<target?lo=m:hi=m}
+  const p=rp.getPointAtLength(lo);bead.style.left=p.x+'px';bead.style.top=p.y+'px';
+  for(const s of stops){const b=s.getBoundingClientRect();s.classList.toggle('in',b.top<innerHeight*.62&&b.bottom>innerHeight*.28)}
+}
+addEventListener('scroll',move,{passive:true});
+const ro=new ResizeObserver(draw);ro.observe(app);
+}
+</script>
+</body>
+</html>
