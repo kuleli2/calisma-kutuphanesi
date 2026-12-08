@@ -32,18 +32,18 @@ p.l{color:var(--mut);margin:0 0 24px;max-width:640px}
 </head>
 <body>
 <h1>Listem · ikon taslakları</h1>
-<p class="l">Siyah zemin, mercan ve gri file: dört taslak. Her birini büyük boyutta, küçük boyutlarda (bilgisayardaki görev çubuğu ve sekme ikonu bu kadar küçülür) ve telefonun ana ekranında görebilirsin. Beğendiğinin harfini yazman yeterli; karışık istek de olur, örneğin “E ama ağ daha seyrek”.</p>
+<p class="l">Siyah zemin, yalnızca gri file: dört taslak. Her birini büyük boyutta, küçük boyutlarda (bilgisayardaki görev çubuğu ve sekme ikonu bu kadar küçülür) ve telefonun ana ekranında görebilirsin. Beğendiğinin harfini yazman yeterli; karışık istek de olur, örneğin “J ama ağ daha seyrek”.</p>
 <div class="grid" id="g"></div>
 
 <script>
 const BODY='M184 206 C108 290 132 414 256 418 C380 414 404 290 328 206 Z';
 function bag(o){
-  const id=o.id,s=o.stroke,lw=o.lw,sp=o.sp;
+  const id=o.id,s=o.metal?`url(#sv${o.id})`:o.stroke,lw=o.lw,sp=o.sp;
   let mesh='';
   for(let x=-520;x<=1040;x+=sp){mesh+=`<path d="M${x} 0L${x+512} 512M${x} 0L${x-512} 512"/>`}
   const bg=o.bg==='coral'
     ?`<defs><linearGradient id="bg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a70"/><stop offset="1" stop-color="#c8432a"/></linearGradient></defs><rect width="512" height="512" rx="114" fill="url(#bg${id})"/>`
-    :`<defs><linearGradient id="bg${id}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#22272c"/><stop offset="1" stop-color="#0d0f11"/></linearGradient><radialGradient id="am${id}" cx="1" cy="0" r="1"><stop offset="0" stop-color="#ff8066" stop-opacity=".3"/><stop offset=".6" stop-color="#ff8066" stop-opacity="0"/></radialGradient><filter id="gl${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="114" fill="url(#bg${id})"/>${o.amb?`<rect width="512" height="512" rx="114" fill="url(#am${id})"/>`:""}${o.line?`<rect x="120" y="452" width="272" height="5" rx="2.5" fill="#ffb4a2" filter="url(#gl${id})"/>`:""}`;
+    :`<defs><linearGradient id="bg${id}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#22272c"/><stop offset="1" stop-color="#0d0f11"/></linearGradient><linearGradient id="sv${id}" x1="0" y1="96" x2="0" y2="440" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#f2f4f6"/><stop offset=".55" stop-color="#b4bac1"/><stop offset=".9" stop-color="#6f767e"/></linearGradient><radialGradient id="am${id}" cx="1" cy="0" r="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".12"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/></radialGradient><filter id="gl${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="114" fill="url(#bg${id})"/>${o.amb?`<rect width="512" height="512" rx="114" fill="url(#am${id})"/>`:""}${o.line?`<rect x="120" y="452" width="272" height="5" rx="2.5" fill="#d6dade" filter="url(#gl${id})"/>`:""}`;
   const items=o.items?`
     <g transform="translate(206 236) rotate(-18)"><rect x="-26" y="-150" width="52" height="250" rx="26" fill="#f4c886"/><path d="M-12 -112l22 -14M-12 -72l22 -14M-12 -32l22 -14" stroke="#c98a3a" stroke-width="9" stroke-linecap="round"/></g>
     <g transform="translate(318 230) rotate(16)"><path d="M0 -150 C-26 -110 -22 -60 -8 0 L8 0 C22 -60 26 -110 0 -150Z" fill="#5fb36a"/><path d="M-22 -120 C-40 -90 -30 -40 -10 0" stroke="#3f8f4b" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="-14" y="-10" width="28" height="110" rx="12" fill="#eaf3dc"/></g>
@@ -61,12 +61,12 @@ function bag(o){
     <path d="M176 206 H336" stroke="${o.rc||s}" stroke-width="${lw*1.3}"/>
   </g></g></svg>`;
 }
-const CO='#ff7a5c',GR='#b4bac1';
+const GA='#d4d8dc',GK='#7d848b';
 const V=[
-  ['E','Mercan file, gri ağ','Siyah zemin. Filenin kenarı ve sapları mercan, içindeki ağ gümüş gri. En dengeli olanı.',{bg:'dark',stroke:CO,mc:GR,lw:20,sp:60,dy:18}],
-  ['F','Gri file, mercan sap','Siyah zemin. Filenin gövdesi gri, sapları ve ağzı mercan; göz önce saplara gidiyor.',{bg:'dark',stroke:GR,hc:CO,rc:CO,lw:20,sp:60,dy:18}],
-  ['G','Kalın, küçükte net','E ile aynı renkler, daha kalın çizgi ve seyrek ağ. Bilgisayarın görev çubuğunda en net okunan.',{bg:'dark',stroke:CO,mc:GR,lw:28,sp:78,dy:18}],
-  ['H','Işıklı panel','E\'nin renkleri; üstüne mercan parıltı ve alta ambiyans ışığı. Uygulamanın gösterge kartına en yakın.',{bg:'dark',stroke:CO,mc:GR,lw:20,sp:60,dy:6,glow:true,amb:true,line:true}],
+  ['I','Tek gri','Siyah zemin, filenin tamamı açık gümüş gri. En sade ve en sakin olanı.',{bg:'dark',stroke:GA,lw:20,sp:60,dy:18}],
+  ['J','İki ton gri','Kenar ve saplar açık gri, içindeki ağ koyu gri. Derinlik veriyor, yine sade.',{bg:'dark',stroke:GA,mc:GK,lw:20,sp:60,dy:18}],
+  ['K','Kalın, küçükte net','J ile aynı tonlar; kalın çizgi, seyrek ağ. Bilgisayarın görev çubuğunda en net okunan.',{bg:'dark',stroke:GA,mc:GK,lw:28,sp:78,dy:18}],
+  ['L','Metal','Gümüş, yukarıdan aşağı parlaktan koyuya geçen metal görünüm; hafif parıltı ve alta ince ışık çizgisi.',{bg:'dark',metal:true,lw:20,sp:60,dy:6,glow:true,amb:true,line:true}],
 ];
 document.getElementById('g').innerHTML=V.map(([k,t,d,o],n)=>{
   const mk=sfx=>bag({...o,id:k+sfx});
