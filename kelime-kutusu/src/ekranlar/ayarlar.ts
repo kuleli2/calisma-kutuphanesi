@@ -3,6 +3,7 @@ import { ayarlariOku, ayarlariYaz, ilerlemeyiSifirla, yedekAl, yedekYukle } from
 import type { Ayarlar } from '../veri/tipler';
 import { bildir, kac, type Ekran } from '../ui';
 import { Kutucuk, KUTUCUK_RENKLERI, renkUygula } from '../karakter';
+import { modSeciciBagla, modSeciciHtml } from './calisma-modu';
 
 export const ayarlarEkrani: Ekran = async (kok) => {
   let a = await ayarlariOku();
@@ -22,9 +23,8 @@ export const ayarlarEkrani: Ekran = async (kok) => {
       </div>
     </section>
     <section class="ayar-kart">
-      <h2>🌍 Hangi dilleri öğreniyorum?</h2>
-      <label class="anahtar"><input type="checkbox" name="en" ${a.diller.en ? 'checked' : ''}><span class="kaydirici"></span>🇬🇧 İngilizce</label>
-      <label class="anahtar"><input type="checkbox" name="de" ${a.diller.de ? 'checked' : ''}><span class="kaydirici"></span>🇩🇪 Almanca</label>
+      <h2>🎯 Dil ve seviye</h2>
+      <div class="mod-alan">${modSeciciHtml(a)}</div>
     </section>
     <section class="ayar-kart">
       <h2>🔊 Ses</h2>
@@ -88,15 +88,7 @@ export const ayarlarEkrani: Ekran = async (kok) => {
   sesKontrol();
   setTimeout(sesKontrol, 800);
 
-  for (const dil of ['en', 'de'] as const) {
-    const kutu = kok.querySelector<HTMLInputElement>(`input[name=${dil}]`)!;
-    kutu.addEventListener('change', async () => {
-      const diller = { ...a.diller, [dil]: kutu.checked };
-      if (!diller.en && !diller.de) { kutu.checked = true; bildir('En az bir dil açık kalmalı 🙂'); return; }
-      await kaydet({ ...a, diller });
-      sesKontrol();
-    });
-  }
+  modSeciciBagla(kok.querySelector<HTMLElement>('.mod-alan')!, a, (y) => { a = { ...a, diller: y.diller, seviyeler: y.seviyeler }; sesKontrol(); });
   kok.querySelector<HTMLInputElement>('input[name=ses]')!.addEventListener('change', (e) => kaydet({ ...a, ses: (e.target as HTMLInputElement).checked }));
   kok.querySelector<HTMLInputElement>('input[name=hiz]')!.addEventListener('change', async (e) => { await kaydet({ ...a, sesHizi: Number((e.target as HTMLInputElement).value) }); hizYaz(); });
   kok.querySelector<HTMLInputElement>('input[name=hiz]')!.addEventListener('input', (e) => { a = { ...a, sesHizi: Number((e.target as HTMLInputElement).value) }; hizYaz(); });

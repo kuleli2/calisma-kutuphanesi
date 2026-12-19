@@ -1,0 +1,462 @@
+# Biçim: İngilizce|Türkçe|Almanca|artikel (der/die/das/–)|emoji (isteğe bağlı)
+# "## Ünite adı|emoji" yeni bir ünite başlatır. Satır başındaki tek # açıklamadır.
+## Selamlaşma ve Temel İfadeler|👋
+hello|merhaba|Hallo|–|👋
+goodbye|hoşça kal|Tschüss|–|👋
+good morning|günaydın|Guten Morgen|–|🌅
+good evening|iyi akşamlar|Guten Abend|–|🌆
+good night|iyi geceler|Gute Nacht|–|🌙
+please|lütfen|bitte|–|🙏
+thank you|teşekkür ederim|danke|–|🙏
+yes|evet|ja|–|✅
+no|hayır|nein|–|❌
+sorry|özür dilerim|Entschuldigung|–|🙇
+welcome|hoş geldin|willkommen|–|🤗
+How are you?|Nasılsın?|Wie geht's?|–|🙂
+see you later|sonra görüşürüz|bis später|–|👋
+of course|tabii ki|natürlich|–|👌
+maybe|belki|vielleicht|–|🤔
+## Kişisel Bilgiler|🪪
+name|isim|Name|der|📛
+first name|ad|Vorname|der|📛
+surname|soyadı|Nachname|der|📛
+age|yaş|Alter|das|🎂
+birthday|doğum günü|Geburtstag|der|🎂
+address|adres|Adresse|die|🏠
+telephone|telefon|Telefon|das|☎️
+mobile phone|cep telefonu|Handy|das|📱
+number|numara|Nummer|die|🔢
+email|e-posta|E-Mail|die|📧
+country|ülke|Land|das|🗺️
+city|şehir|Stadt|die|🏙️
+language|dil|Sprache|die|🗣️
+man|adam|Mann|der|👨
+woman|kadın|Frau|die|👩
+child|çocuk|Kind|das|🧒
+boy|erkek çocuk|Junge|der|👦
+girl|kız çocuk|Mädchen|das|👧
+person|kişi|Person|die|🧑
+people|insanlar|Leute|die|👥
+Turkey|Türkiye|Türkei|die|🇹🇷
+Germany|Almanya|Deutschland|–|🇩🇪
+England|İngiltere|England|–|🇬🇧
+Turkish|Türkçe|Türkisch|–|🇹🇷
+German|Almanca|Deutsch|–|🇩🇪
+English|İngilizce|Englisch|–|🇬🇧
+married|evli|verheiratet|–|💍
+single|bekâr|ledig|–|🧍
+## Aile ve İnsanlar|👪
+husband|koca|Ehemann|der|🤵
+wife|eş (kadın)|Ehefrau|die|👰
+grandma|nine|Oma|die|👵
+grandpa|dede|Opa|der|👴
+mum|anne (anneciğim)|Mama|die|👩
+dad|baba (babacığım)|Papa|der|👨
+neighbour|komşu|Nachbar|der|🏘️
+guest|misafir|Gast|der|🧳
+girlfriend / friend (f)|kız arkadaş|Freundin|die|👭
+## Ev ve Eşyalar|🛋️
+flat|daire|Wohnung|die|🏢
+floor|kat|Stock|der|🏢
+balcony|balkon|Balkon|der|🌇
+cupboard|dolap|Schrank|der|🗄️
+shelf|raf|Regal|das|📚
+carpet|halı|Teppich|der|🧶
+picture|resim|Bild|das|🖼️
+television|televizyon|Fernseher|der|📺
+radio|radyo|Radio|das|📻
+oven|fırın|Ofen|der|🔥
+cooker|ocak|Herd|der|🍳
+washing machine|çamaşır makinesi|Waschmaschine|die|🧺
+shower|duş|Dusche|die|🚿
+garage|garaj|Garage|die|🚗
+lift|asansör|Aufzug|der|🛗
+light (lamp)|ışık|Licht|das|💡
+furniture|mobilya|Möbel|die|🛋️
+glass|bardak|Glas|das|🥛
+cup|fincan|Tasse|die|☕
+plate|tabak|Teller|der|🍽️
+knife|bıçak|Messer|das|🔪
+fork|çatal|Gabel|die|🍴
+spoon|kaşık|Löffel|der|🥄
+bottle|şişe|Flasche|die|🍾
+towel|havlu|Handtuch|das|🧻
+## Yiyecek ve İçecek|🍎
+food|yemek|Essen|das|🍽️
+drink|içecek|Getränk|das|🥤
+breakfast|kahvaltı|Frühstück|das|🍳
+lunch|öğle yemeği|Mittagessen|das|🍝
+dinner|akşam yemeği|Abendessen|das|🍲
+coffee|kahve|Kaffee|der|☕
+beer|bira|Bier|das|🍺
+wine|şarap|Wein|der|🍷
+lemonade|limonata|Limonade|die|🍋
+butter|tereyağı|Butter|die|🧈
+sugar|şeker|Zucker|der|🍬
+salt|tuz|Salz|das|🧂
+pepper|biber (baharat)|Pfeffer|der|🌶️
+oil|yağ|Öl|das|🫒
+sausage|sosis|Wurst|die|🌭
+chicken (meat)|tavuk eti|Hähnchen|das|🍗
+fish (food)|balık (yemek)|Fischgericht|das|🐟
+vegetables|sebze|Gemüse|das|🥦
+fruit|meyve|Obst|das|🍇
+salad|salata|Salat|der|🥗
+pasta|makarna|Nudeln|die|🍝
+pizza|pizza|Pizza|die|🍕
+bread roll|küçük ekmek|Brötchen|das|🥖
+jam|reçel|Marmelade|die|🍯
+honey|bal|Honig|der|🍯
+chocolate|çikolata|Schokolade|die|🍫
+lemon|limon|Zitrone|die|🍋
+pear|armut|Birne|die|🍐
+grapes|üzüm|Weintrauben|die|🍇
+cucumber|salatalık|Gurke|die|🥒
+onion|soğan|Zwiebel|die|🧅
+yoghurt|yoğurt|Joghurt|der|🥣
+restaurant|restoran|Restaurant|das|🍴
+café|kafe|Café|das|☕
+menu|menü|Speisekarte|die|📋
+hungry|aç|hungrig|–|😋
+thirsty|susamış|durstig|–|🥤
+delicious|lezzetli|lecker|–|😋
+## Giysiler|👕
+clothes|giysiler|Kleidung|die|👕
+T-shirt|tişört|T-Shirt|das|👕
+shirt|gömlek|Hemd|das|👔
+trousers|pantolon|Hose|die|👖
+jeans|kot pantolon|Jeans|die|👖
+dress|elbise|Kleid|das|👗
+skirt|etek|Rock|der|👗
+jacket|ceket|Jacke|die|🧥
+coat|palto|Mantel|der|🧥
+pullover|kazak|Pullover|der|🧶
+shoe|ayakkabı|Schuh|der|👟
+boot|bot|Stiefel|der|🥾
+sock|çorap|Socke|die|🧦
+hat|şapka|Hut|der|🎩
+cap|kep|Mütze|die|🧢
+scarf|atkı|Schal|der|🧣
+glove|eldiven|Handschuh|der|🧤
+glasses|gözlük|Brille|die|👓
+bag|çanta|Tasche|die|👜
+watch|kol saati|Armbanduhr|die|⌚
+## Şehir ve Yerler|🏙️
+street|sokak|Straße|die|🛣️
+square|meydan|Platz|der|⛲
+park|park|Park|der|🌳
+shop|dükkân|Geschäft|das|🏪
+supermarket|süpermarket|Supermarkt|der|🛒
+bakery|fırın (ekmekçi)|Bäckerei|die|🥐
+market|pazar|Markt|der|🧺
+bank|banka|Bank|die|🏦
+post office|postane|Post|die|📮
+hospital|hastane|Krankenhaus|das|🏥
+pharmacy|eczane|Apotheke|die|💊
+hotel|otel|Hotel|das|🏨
+museum|müze|Museum|das|🏛️
+cinema|sinema|Kino|das|🎬
+theatre|tiyatro|Theater|das|🎭
+library|kütüphane|Bibliothek|die|📚
+church|kilise|Kirche|die|⛪
+mosque|cami|Moschee|die|🕌
+station|istasyon|Bahnhof|der|🚉
+airport|havalimanı|Flughafen|der|🛫
+bridge|köprü|Brücke|die|🌉
+village|köy|Dorf|das|🏡
+centre|merkez|Zentrum|das|🎯
+zoo|hayvanat bahçesi|Zoo|der|🦁
+swimming pool|yüzme havuzu|Schwimmbad|das|🏊
+playground|oyun parkı|Spielplatz|der|🛝
+building|bina|Gebäude|das|🏢
+police|polis|Polizei|die|🚓
+## Ulaşım|🚌
+car|araba|Auto|das|🚗
+bus|otobüs|Bus|der|🚌
+train|tren|Zug|der|🚆
+underground|metro|U-Bahn|die|🚇
+tram|tramvay|Straßenbahn|die|🚋
+taxi|taksi|Taxi|das|🚕
+bicycle|bisiklet|Fahrrad|das|🚲
+plane|uçak|Flugzeug|das|✈️
+ship|gemi|Schiff|das|🚢
+boat|kayık|Boot|das|⛵
+motorbike|motosiklet|Motorrad|das|🏍️
+ticket|bilet|Fahrkarte|die|🎫
+stop|durak|Haltestelle|die|🚏
+platform|peron|Gleis|das|🚉
+journey|yolculuk|Reise|die|🧳
+suitcase|bavul|Koffer|der|🧳
+map (city)|şehir haritası|Stadtplan|der|🗺️
+left|sol|links|–|⬅️
+right|sağ|rechts|–|➡️
+straight on|düz, dosdoğru|geradeaus|–|⬆️
+here|burada|hier|–|📍
+there|orada|dort|–|👉
+near|yakın|nah|–|📍
+far|uzak|weit|–|🔭
+## Zaman|⏰
+time|zaman, saat|Zeit|die|⏰
+hour|saat (süre)|Stunde|die|⏳
+minute|dakika|Minute|die|⏱️
+second|saniye|Sekunde|die|⏱️
+day|gün|Tag|der|📅
+week|hafta|Woche|die|🗓️
+month|ay|Monat|der|🗓️
+year|yıl|Jahr|das|📆
+weekend|hafta sonu|Wochenende|das|🎉
+morning|sabah|Morgen|der|🌅
+noon|öğle|Mittag|der|🕛
+afternoon|öğleden sonra|Nachmittag|der|🌤️
+evening|akşam|Abend|der|🌆
+night|gece|Nacht|die|🌙
+today|bugün|heute|–|📅
+tomorrow|yarın|morgen|–|➡️
+yesterday|dün|gestern|–|⬅️
+now|şimdi|jetzt|–|⏰
+always|her zaman|immer|–|♾️
+often|sık sık|oft|–|🔁
+sometimes|bazen|manchmal|–|🔀
+never|asla|nie|–|🚫
+early|erken|früh|–|🐓
+late|geç|spät|–|🌙
+spring|ilkbahar|Frühling|der|🌷
+summer|yaz|Sommer|der|☀️
+autumn|sonbahar|Herbst|der|🍂
+winter|kış|Winter|der|❄️
+holiday|tatil|Urlaub|der|🏖️
+## Hava Durumu|🌦️
+weather|hava durumu|Wetter|das|🌦️
+sun|güneş|Sonne|die|☀️
+rain|yağmur|Regen|der|🌧️
+snow|kar|Schnee|der|❄️
+wind|rüzgâr|Wind|der|💨
+cloud|bulut|Wolke|die|☁️
+sky|gökyüzü|Himmel|der|🌌
+warm|ılık, sıcak|warm|–|🌡️
+hot|çok sıcak|heiß|–|🔥
+cold|soğuk|kalt|–|🥶
+sunny|güneşli|sonnig|–|☀️
+## Meslekler|👷
+job|iş, meslek|Beruf|der|💼
+work|çalışma, iş|Arbeit|die|🛠️
+doctor|doktor|Arzt|der|🧑‍⚕️
+nurse|hemşire|Krankenpfleger|der|🧑‍⚕️
+cook (person)|aşçı|Koch|der|🧑‍🍳
+driver|şoför|Fahrer|der|🚗
+police officer|polis memuru|Polizist|der|👮
+engineer|mühendis|Ingenieur|der|👷
+salesperson|satıcı|Verkäufer|der|🧑‍💼
+waiter|garson|Kellner|der|🍽️
+farmer|çiftçi|Bauer|der|🧑‍🌾
+student (university)|üniversite öğrencisi|Student|der|🎓
+boss|patron|Chef|der|👔
+office|ofis|Büro|das|🏢
+company|şirket|Firma|die|🏢
+## Alışveriş|🛍️
+money|para|Geld|das|💰
+euro|avro|Euro|der|💶
+price|fiyat|Preis|der|🏷️
+cash desk|kasa|Kasse|die|🧾
+receipt|fiş|Kassenbon|der|🧾
+shopping|alışveriş|Einkauf|der|🛍️
+kilo|kilo|Kilo|das|⚖️
+litre|litre|Liter|der|🧴
+piece|parça, tane|Stück|das|🧩
+present|hediye|Geschenk|das|🎁
+cheap|ucuz|billig|–|🪙
+expensive|pahalı|teuer|–|💎
+open|açık|offen|–|🔓
+closed|kapalı|geschlossen|–|🔒
+## Vücut ve Sağlık|🩺
+body|vücut|Körper|der|🧍
+belly|karın|Bauch|der|🤰
+back|sırt|Rücken|der|🔙
+neck|boyun|Hals|der|🦒
+health|sağlık|Gesundheit|die|💪
+ill|hasta|krank|–|🤒
+healthy|sağlıklı|gesund|–|💪
+pain|ağrı|Schmerz|der|🤕
+headache|baş ağrısı|Kopfschmerzen|die|🤕
+cold (illness)|soğuk algınlığı|Erkältung|die|🤧
+fever|ateş (hastalık)|Fieber|das|🌡️
+medicine|ilaç|Medikament|das|💊
+tired|yorgun|müde|–|🥱
+## Okul ve Öğrenme|🏫
+class|sınıf|Klasse|die|🧑‍🤝‍🧑
+lesson|ders|Unterricht|der|📚
+exercise|alıştırma|Übung|die|✍️
+test|sınav|Prüfung|die|📝
+question|soru|Frage|die|❓
+answer|cevap|Antwort|die|💬
+word|kelime|Wort|das|🔤
+sentence|cümle|Satz|der|📝
+letter (alphabet)|harf|Buchstabe|der|🔤
+page|sayfa|Seite|die|📄
+paper|kâğıt|Papier|das|📄
+course|kurs|Kurs|der|🎓
+mistake|hata|Fehler|der|❌
+correct|doğru|richtig|–|✅
+wrong|yanlış|falsch|–|❌
+## Temel Fiiller|🏃
+be|olmak|sein|–|✨
+have|sahip olmak|haben|–|🤲
+go|gitmek|gehen|–|🚶
+come|gelmek|kommen|–|👋
+do / make|yapmak|machen|–|🛠️
+eat|yemek yemek|essen|–|🍽️
+drink (v)|içmek|trinken|–|🥤
+sleep|uyumak|schlafen|–|😴
+write|yazmak|schreiben|–|✍️
+listen|dinlemek|hören|–|👂
+see|görmek|sehen|–|👀
+speak|konuşmak|sprechen|–|🗣️
+say|söylemek|sagen|–|💬
+ask|sormak|fragen|–|❓
+answer (v)|cevap vermek|antworten|–|💬
+learn|öğrenmek|lernen|–|📖
+live|yaşamak, oturmak|wohnen|–|🏠
+work (v)|çalışmak|arbeiten|–|💼
+buy|satın almak|kaufen|–|🛒
+pay|ödemek|bezahlen|–|💳
+give|vermek|geben|–|🤲
+take|almak|nehmen|–|✋
+find|bulmak|finden|–|🔍
+look for|aramak|suchen|–|🔎
+open (v)|açmak|öffnen|–|🔓
+close (v)|kapatmak|schließen|–|🔒
+begin|başlamak|beginnen|–|▶️
+stop / end|bitirmek|aufhören|–|⏹️
+wait|beklemek|warten|–|⏳
+help|yardım etmek|helfen|–|🆘
+know|bilmek|wissen|–|🧠
+understand|anlamak|verstehen|–|💡
+like|sevmek, hoşlanmak|mögen|–|❤️
+love|sevmek (aşk)|lieben|–|💕
+want|istemek|wollen|–|🙋
+can|-ebilmek|können|–|💪
+must|zorunda olmak|müssen|–|❗
+drive|araba sürmek|fahren|–|🚗
+fly|uçmak|fliegen|–|✈️
+travel|seyahat etmek|reisen|–|🧳
+visit|ziyaret etmek|besuchen|–|🏠
+meet|buluşmak|treffen|–|🤝
+call|aramak (telefonla)|anrufen|–|📞
+stand|ayakta durmak|stehen|–|🧍
+sit|oturmak|sitzen|–|🪑
+lie|uzanmak|liegen|–|🛌
+wash|yıkamak|waschen|–|🧼
+clean|temizlemek|putzen|–|🧹
+bring|getirmek|bringen|–|📦
+show|göstermek|zeigen|–|👉
+think|düşünmek|denken|–|💭
+believe|inanmak|glauben|–|🙏
+need|ihtiyaç duymak|brauchen|–|🙏
+get up|kalkmak|aufstehen|–|⏰
+shop (v)|alışveriş yapmak|einkaufen|–|🛍️
+watch TV|televizyon izlemek|fernsehen|–|📺
+laugh|gülmek|lachen|–|😂
+cry|ağlamak|weinen|–|😢
+## Temel Sıfatlar|📏
+big|büyük|groß|–|🐘
+small|küçük|klein|–|🐭
+new|yeni|neu|–|🆕
+old|eski, yaşlı|alt|–|👴
+young|genç|jung|–|🧒
+good|iyi|gut|–|👍
+bad|kötü|schlecht|–|👎
+nice|hoş, güzel|schön|–|🌸
+long|uzun|lang|–|📏
+short|kısa|kurz|–|📐
+fast|hızlı|schnell|–|🐇
+slow|yavaş|langsam|–|🐢
+happy|mutlu|glücklich|–|😀
+sad|üzgün|traurig|–|😢
+easy / light|kolay, hafif|leicht|–|😌
+difficult / heavy|zor, ağır|schwer|–|😓
+full|dolu|voll|–|🫙
+empty|boş|leer|–|🫙
+clean (adj)|temiz|sauber|–|✨
+dirty|kirli|schmutzig|–|💩
+friendly|cana yakın|freundlich|–|😊
+funny|komik|lustig|–|🤣
+quiet|sessiz|leise|–|🤫
+loud|gürültülü|laut|–|📢
+beautiful|güzel|hübsch|–|💐
+interesting|ilginç|interessant|–|🤩
+boring|sıkıcı|langweilig|–|🥱
+important|önemli|wichtig|–|❗
+free (no cost)|ücretsiz|kostenlos|–|🆓
+## Soru ve Küçük Kelimeler|❓
+what|ne|was|–|❓
+who|kim|wer|–|❓
+where|nerede|wo|–|❓
+when|ne zaman|wann|–|❓
+why|neden|warum|–|❓
+how|nasıl|wie|–|❓
+how much|ne kadar|wie viel|–|❓
+which|hangi|welcher|–|❓
+and|ve|und|–|➕
+or|veya|oder|–|🔀
+but|ama|aber|–|↔️
+with|ile|mit|–|🤝
+without|-sız|ohne|–|🚫
+very|çok|sehr|–|💯
+too / also|de, da|auch|–|➕
+only|sadece|nur|–|☝️
+again|tekrar|wieder|–|🔁
+all|hepsi|alle|–|👥
+nothing|hiçbir şey|nichts|–|🚫
+something|bir şey|etwas|–|🎁
+## Sayılar ve Miktarlar|🔢
+zero|sıfır|null|–|0️⃣
+thirty|otuz|dreißig|–|30
+forty|kırk|vierzig|–|40
+fifty|elli|fünfzig|–|50
+sixty|altmış|sechzig|–|60
+seventy|yetmiş|siebzig|–|70
+eighty|seksen|achtzig|–|80
+ninety|doksan|neunzig|–|90
+hundred|yüz|hundert|–|💯
+thousand|bin|tausend|–|1000
+first|birinci|erste|–|🥇
+second (adj)|ikinci|zweite|–|🥈
+third|üçüncü|dritte|–|🥉
+half|yarım|halb|–|🌗
+much|çok (miktar)|viel|–|➕
+little|az|wenig|–|➖
+## Boş Zaman ve Spor|🎈
+free time|boş zaman|Freizeit|die|🎈
+sport|spor|Sport|der|🏅
+game|oyun|Spiel|das|🎲
+ball|top|Ball|der|⚽
+music|müzik|Musik|die|🎵
+song|şarkı|Lied|das|🎶
+film|film|Film|der|🎬
+photo|fotoğraf|Foto|das|📷
+party|parti|Party|die|🥳
+hobby|hobi|Hobby|das|🎨
+newspaper|gazete|Zeitung|die|📰
+magazine|dergi|Zeitschrift|die|📰
+internet|internet|Internet|das|🌐
+team|takım|Mannschaft|die|👥
+go for a walk|yürüyüşe çıkmak|spazieren gehen|–|🚶
+hike|doğa yürüyüşü yapmak|wandern|–|🥾
+celebrate|kutlamak|feiern|–|🎉
+## Doğa|🌳
+nature|doğa|Natur|die|🌿
+sea|deniz|Meer|das|🌊
+lake|göl|See|der|🏞️
+river|nehir|Fluss|der|🏞️
+mountain|dağ|Berg|der|⛰️
+forest|orman|Wald|der|🌲
+tree|ağaç|Baum|der|🌳
+flower|çiçek|Blume|die|🌸
+beach|plaj|Strand|der|🏖️
+island|ada|Insel|die|🏝️
+animal|hayvan|Tier|das|🐾
+pig|domuz|Schwein|das|🐷
+world|dünya|Welt|die|🌍
+air|hava (soluduğumuz)|Luft|die|💨
+star|yıldız|Stern|der|⭐
+moon|ay (gökyüzündeki)|Mond|der|🌙

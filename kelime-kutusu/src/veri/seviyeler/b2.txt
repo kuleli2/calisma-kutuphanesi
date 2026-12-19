@@ -1,0 +1,655 @@
+# Biçim: İngilizce|Türkçe|Almanca|artikel (der/die/das/–)|emoji (isteğe bağlı)
+## Ekonomi|📈
+economy|ekonomi|Wirtschaft|die|📈
+market economy|piyasa ekonomisi|Marktwirtschaft|die
+growth|büyüme|Wachstum|das|📈
+recession|durgunluk|Rezession|die|📉
+crisis|kriz|Krise|die|⚠️
+inflation|enflasyon|Inflation|die|🎈
+unemployment|işsizlik|Arbeitslosigkeit|die
+labour market|iş piyasası|Arbeitsmarkt|der
+wage|ücret|Lohn|der|💶
+profit|kâr|Gewinn|der|💰
+loss|zarar|Verlust|der|📉
+turnover|ciro|Umsatz|der
+investment|yatırım|Investition|die|📈
+investor|yatırımcı|Anleger|der
+share|hisse senedi|Aktie|die|📊
+stock exchange|borsa|Börse|die|📊
+currency|para birimi|Währung|die|💱
+exchange rate|döviz kuru|Wechselkurs|der|💱
+export|ihracat|Export|der|🚢
+import|ithalat|Import|der|📦
+demand (market)|talep (piyasa)|Marktnachfrage|die
+company (corporation)|anonim şirket|Konzern|der|🏢
+enterprise|işletme|Unternehmen|das|🏢
+entrepreneur|girişimci|Unternehmer|der|🧑‍💼
+founder|kurucu|Gründer|der
+branch (office)|şube|Filiale|die
+headquarters|genel merkez|Hauptsitz|der
+competitor|rakip|Konkurrent|der
+merger|birleşme|Fusion|die
+bankruptcy|iflas|Insolvenz|die
+subsidy|sübvansiyon|Subvention|die
+globalisation|küreselleşme|Globalisierung|die|🌍
+prosperity|refah|Wohlstand|der
+supply chain|tedarik zinciri|Lieferkette|die|🔗
+expenditure|harcama|Ausgabe|die
+revenue|gelir (kurum)|Einnahme|die
+balance (account)|bakiye|Kontostand|der
+mortgage|ipotek|Hypothek|die|🏠
+asset|varlık|Vermögen|das|💎
+found (a company)|kurmak (şirket)|gründen|–
+invest (money)|para yatırmak|anlegen|–
+fluctuate|dalgalanmak|schwanken|–|📊
+economical|tutumlu, ekonomik|sparsam|–|🐷
+economic|ekonomik (iktisadi)|wirtschaftlich|–|📈
+financial|mali|finanziell|–|💰
+profitable|kârlı|rentabel|–|💰
+## Çalışma Dünyası|🏢
+workforce|iş gücü|Arbeitskräfte|die
+skilled worker|kalifiye işçi|Fachkraft|die
+expert|uzman|Experte|der|🧑‍🏫
+executive|üst düzey yönetici|Führungskraft|die
+leadership|liderlik|Führung|die
+responsibility|sorumluluk|Verantwortung|die
+promotion|terfi|Beförderung|die|📈
+further training|ileri eğitim|Weiterbildung|die|🎓
+work-life balance|iş-yaşam dengesi|Work-Life-Balance|die|⚖️
+home office|evden çalışma|Homeoffice|das|🏠
+trade union|sendika|Gewerkschaft|die
+works council|işçi temsilciler kurulu|Betriebsrat|der
+probation period|deneme süresi|Probezeit|die
+part-time|yarı zamanlı|Teilzeit|die
+full-time|tam zamanlı|Vollzeit|die
+job advertisement|iş ilanı|Stellenanzeige|die|📰
+vacancy|açık pozisyon|Stelle|die
+requirement|gereklilik|Anforderung|die
+workload|iş yükü|Arbeitsbelastung|die
+burnout|tükenmişlik|Burnout|das|🔥
+efficiency|verimlilik|Effizienz|die
+productivity|üretkenlik|Produktivität|die
+cooperation|iş birliği|Zusammenarbeit|die|🤝
+negotiation|müzakere|Verhandlung|die
+compromise|uzlaşma|Kompromiss|der|🤝
+appointment (job)|atama|Ernennung|die
+delegate|görev devretmek|delegieren|–
+promote (job)|terfi ettirmek|befördern|–
+cooperate|iş birliği yapmak|kooperieren|–
+coordinate|koordine etmek|koordinieren|–
+implement|uygulamaya koymak|umsetzen|–
+evaluate|değerlendirmek|bewerten|–
+qualified|nitelikli|qualifiziert|–
+competent|yetkin|kompetent|–
+ambitious|hırslı|ehrgeizig|–
+motivated|motive|motiviert|–
+reliable (dependable)|sağlam, güvenilir|verlässlich|–
+## Siyaset ve Toplum|🏛️
+constitution|anayasa|Verfassung|die|📜
+government (federal)|federal hükûmet|Bundesregierung|die
+chancellor|şansölye|Kanzler|der
+opposition|muhalefet|Opposition|die
+coalition|koalisyon|Koalition|die
+candidate|aday|Kandidat|der
+campaign|kampanya|Kampagne|die
+reform|reform|Reform|die
+law (bill)|yasa tasarısı|Gesetzentwurf|der
+authority (power)|yetki|Befugnis|die
+administration|yönetim, idare|Verwaltung|die
+bureaucracy|bürokrasi|Bürokratie|die
+human rights|insan hakları|Menschenrechte|die
+justice|adalet|Gerechtigkeit|die|⚖️
+injustice|adaletsizlik|Ungerechtigkeit|die
+welfare state|sosyal devlet|Sozialstaat|der
+social security|sosyal güvenlik|Sozialversicherung|die
+poverty line|yoksulluk sınırı|Armutsgrenze|die
+refugee|mülteci|Flüchtling|der
+asylum|sığınma|Asyl|das
+migration|göç|Migration|die
+emigration|dışarıya göç|Auswanderung|die
+tolerance|hoşgörü|Toleranz|die
+racism|ırkçılık|Rassismus|der
+gender equality|toplumsal cinsiyet eşitliği|Gleichstellung|die
+volunteer|gönüllü|Ehrenamtliche|der
+voluntary work|gönüllü çalışma|Ehrenamt|das
+initiative|girişim|Initiative|die
+public (the)|kamuoyu|Öffentlichkeit|die
+interest group|çıkar grubu|Interessengruppe|die
+corruption|yolsuzluk|Korruption|die
+scandal|skandal|Skandal|der
+crisis management|kriz yönetimi|Krisenmanagement|das
+treaty|antlaşma|Abkommen|das
+alliance|ittifak|Bündnis|das
+conflict (armed)|silahlı çatışma|bewaffneter Konflikt|der
+soldier|asker|Soldat|der
+army|ordu|Armee|die
+weapon|silah|Waffe|die
+terrorism|terörizm|Terrorismus|der
+negotiate (politics)|müzakere etmek (siyaset)|aushandeln|–
+abolish|kaldırmak (yasa)|abschaffen|–
+introduce (law)|yürürlüğe koymak|einführen|–
+demand (v)|talep etmek|fordern|–
+represent|temsil etmek|vertreten|–
+emigrate|göç etmek (dışarı)|auswandern|–
+immigrate|göç etmek (içeri)|einwandern|–
+integrate|uyum sağlamak|integrieren|–
+democratic|demokratik|demokratisch|–
+conservative|muhafazakâr|konservativ|–
+liberal|liberal|liberal|–
+radical|radikal|radikal|–
+controversial|tartışmalı|umstritten|–
+fair (just)|hakkaniyetli|fair|–
+## Bilim ve Teknoloji|🔬
+research project|araştırma projesi|Forschungsprojekt|das|🔬
+study (research)|çalışma (bilimsel)|Studie|die|📑
+hypothesis|hipotez|Hypothese|die
+analysis|analiz|Analyse|die|📊
+evaluation|değerlendirme|Auswertung|die
+statistics|istatistik|Statistik|die|📊
+survey|anket|Umfrage|die|📋
+sample|örneklem|Stichprobe|die
+laboratory|laboratuvar|Labor|das|🧪
+microscope|mikroskop|Mikroskop|das|🔬
+telescope|teleskop|Teleskop|das|🔭
+cell|hücre|Zelle|die|🦠
+gene|gen|Gen|das|🧬
+molecule|molekül|Molekül|das
+atom|atom|Atom|das|⚛️
+substance|madde|Substanz|die
+element|element|Element|das
+oxygen|oksijen|Sauerstoff|der
+carbon dioxide|karbondioksit|Kohlendioxid|das
+gravity|yer çekimi|Schwerkraft|die
+radiation|radyasyon|Strahlung|die|☢️
+satellite|uydu|Satellit|der|🛰️
+rocket|roket|Rakete|die|🚀
+space travel|uzay yolculuğu|Raumfahrt|die|🚀
+astronaut|astronot|Astronaut|der|🧑‍🚀
+universe|evren|Universum|das|🌌
+innovation|yenilik|Innovation|die|💡
+patent|patent|Patent|das
+algorithm|algoritma|Algorithmus|der
+digitalisation|dijitalleşme|Digitalisierung|die|💻
+automation|otomasyon|Automatisierung|die|🤖
+data protection|veri koruma|Datenschutz|der|🔐
+cybercrime|siber suç|Cyberkriminalität|die
+virtual reality|sanal gerçeklik|virtuelle Realität|die|🥽
+search engine|arama motoru|Suchmaschine|die|🔍
+storage|depolama|Speicher|der|💾
+interface|arayüz|Schnittstelle|die
+update|güncelleme|Aktualisierung|die|🔄
+security gap|güvenlik açığı|Sicherheitslücke|die
+analyse|analiz etmek|analysieren|–
+measure|ölçmek|messen|–|📏
+estimate costs|maliyet hesaplamak|kalkulieren|–
+examine (study)|incelemek|erforschen|–
+prove (demonstrate)|ortaya koymak|nachweisen|–
+automate|otomatikleştirmek|automatisieren|–
+encrypt|şifrelemek|verschlüsseln|–|🔐
+update (v)|güncellemek|aktualisieren|–|🔄
+technical|teknik|technisch|–
+precise|kesin, hassas|präzise|–
+empirical|deneysel|empirisch|–
+theoretical|kuramsal|theoretisch|–
+## Tıp ve Psikoloji|🧠
+psychology|psikoloji|Psychologie|die|🧠
+psychologist|psikolog|Psychologe|der
+therapy|terapi|Therapie|die
+therapist|terapist|Therapeut|der
+mental health|ruh sağlığı|psychische Gesundheit|die
+depression|depresyon|Depression|die
+anxiety disorder|kaygı bozukluğu|Angststörung|die
+addiction|bağımlılık|Sucht|die
+self-confidence|özgüven|Selbstbewusstsein|das|💪
+self-esteem|öz saygı|Selbstwertgefühl|das
+personality|kişilik|Persönlichkeit|die
+consciousness|bilinç|Bewusstsein|das
+emotion|duygu (yoğun)|Emotion|die
+motivation|motivasyon|Motivation|die
+perception|algı|Wahrnehmung|die|👁️
+behaviour pattern|davranış kalıbı|Verhaltensmuster|das
+trauma|travma|Trauma|das
+diagnosis|teşhis|Diagnose|die|🩺
+prevention|önleme|Vorbeugung|die
+vaccination|aşı|Impfung|die|💉
+immune system|bağışıklık sistemi|Immunsystem|das
+disease (chronic)|kronik hastalık|chronische Krankheit|die
+pain killer|ağrı kesici|Schmerzmittel|das|💊
+surgery (operation)|cerrahi|Chirurgie|die
+surgeon|cerrah|Chirurg|der
+intensive care|yoğun bakım|Intensivstation|die
+blood pressure|tansiyon|Blutdruck|der|🩸
+circulation|dolaşım|Kreislauf|der
+digestion|sindirim|Verdauung|die
+muscle|kas|Muskel|der|💪
+bone (skeleton)|iskelet|Skelett|das|🦴
+nerve|sinir|Nerv|der
+organ|organ|Organ|das
+disability|engellilik|Behinderung|die
+care (nursing)|bakım (hasta)|Pflege|die
+diagnose|teşhis koymak|diagnostizieren|–
+vaccinate|aşılamak|impfen|–|💉
+heal|iyileştirmek|heilen|–
+prevent (illness)|önlemek (hastalık)|vorbeugen|–
+suffer from|-den muzdarip olmak|leiden an|–
+cope|başa çıkmak|bewältigen|–
+overcome|üstesinden gelmek|überwinden|–
+psychological|ruhsal|psychisch|–
+chronic|kronik|chronisch|–
+contagious|bulaşıcı|ansteckend|–|🦠
+harmful|zararlı|schädlich|–
+beneficial (health)|sağlığa yararlı|gesundheitsfördernd|–
+## Eğitim ve Dil|🎓
+education system|eğitim sistemi|Bildungssystem|das|🏫
+curriculum|müfredat|Lehrplan|der|📚
+compulsory schooling|zorunlu eğitim|Schulpflicht|die
+equal opportunities|fırsat eşitliği|Chancengleichheit|die
+lifelong learning|hayat boyu öğrenme|lebenslanges Lernen|das
+learning success|öğrenme başarısı|Lernerfolg|der
+performance (achievement)|performans|Leistung|die|📈
+pressure to perform|başarı baskısı|Leistungsdruck|der
+talent|yetenek|Begabung|die|⭐
+gifted|yetenekli|begabt|–
+thesis|tez|Abschlussarbeit|die|📘
+academic|akademik|akademisch|–|🎓
+specialist literature|alan yazını|Fachliteratur|die|📚
+reference (citation)|alıntı|Zitat|das|❝
+bibliography|kaynakça|Literaturverzeichnis|das
+expression|deyim, ifade|Ausdruck|der|💬
+idiom|deyim|Redewendung|die
+proverb|atasözü|Sprichwort|das|📜
+synonym|eş anlamlı|Synonym|das
+abbreviation|kısaltma|Abkürzung|die
+spelling|yazım|Rechtschreibung|die|✍️
+punctuation|noktalama|Zeichensetzung|die
+chapter|bölüm (kitap)|Kapitel|das|📖
+literal|kelimesi kelimesine|wörtlich|–
+figurative|mecazi|bildlich|–
+eloquent|güzel konuşan|redegewandt|–
+formulate|ifade etmek (yazarak)|formulieren|–
+cite|alıntı yapmak|zitieren|–
+argue (reason)|savunmak (fikir)|argumentieren|–
+## Medya ve Kamuoyu|📰
+public opinion|kamuoyu|öffentliche Meinung|die
+journalism|gazetecilik|Journalismus|der|📰
+editorial office|yazı işleri|Redaktion|die
+editor|editör|Redakteur|der
+correspondent|muhabir|Korrespondent|der
+interview (press)|röportaj|Interview|das|🎙️
+commentary|yorum|Kommentar|der|💬
+press release|basın bülteni|Pressemitteilung|die
+censorship|sansür|Zensur|die|🚫
+freedom of the press|basın özgürlüğü|Pressefreiheit|die
+fake news|yalan haber|Falschmeldung|die
+influencer|fenomen|Influencer|der|📱
+follower|takipçi|Follower|der
+viewer rating|reyting|Einschaltquote|die|📊
+manipulation|manipülasyon|Manipulation|die
+propaganda|propaganda|Propaganda|die
+source (news)|haber kaynağı|Nachrichtenquelle|die
+report (v, media)|haber yapmak|melden|–|📢
+broadcast (v)|yayınlamak|senden|–|📡
+manipulate|manipüle etmek|manipulieren|–
+censor|sansürlemek|zensieren|–
+objective|tarafsız|objektiv|–
+subjective|öznel|subjektiv|–
+reliable (source)|güvenilir (kaynak)|seriös|–
+sensational|sansasyonel|reißerisch|–
+## Hukuk ve Düzen|⚖️
+legislation|yasama|Gesetzgebung|die|📜
+fundamental right|temel hak|Grundrecht|das
+lawsuit|dava|Klage|die
+plaintiff|davacı|Kläger|der
+defendant|sanık|Angeklagte|der
+defence lawyer|savunma avukatı|Verteidiger|der
+prosecutor|savcı|Staatsanwalt|der
+judgement|karar (mahkeme)|Urteil|das|⚖️
+verdict (guilty)|mahkumiyet|Verurteilung|die
+acquittal|beraat|Freispruch|der
+sentence (prison)|hapis cezası|Haftstrafe|die
+appeal (legal)|itiraz, temyiz|Berufung|die
+contract violation|sözleşme ihlali|Vertragsbruch|der
+liability|sorumluluk (hukuki)|Haftung|die
+property (ownership)|mülkiyet|Eigentum|das|🏠
+owner|sahip, mal sahibi|Eigentümer|der
+fraud|dolandırıcılık|Betrug|der
+bribery|rüşvet|Bestechung|die|💰
+offence|suç (hafif)|Straftat|die
+suspect|şüpheli|Verdächtige|der
+investigation|soruşturma|Ermittlung|die|🔍
+arrest|tutuklama|Festnahme|die|🚓
+prohibition|yasak|Verbot|das|🚫
+permission (official)|izin (resmi)|Genehmigung|die
+regulation|düzenleme, yönetmelik|Vorschrift|die
+sue|dava açmak|verklagen|–
+sentence (v)|mahkum etmek|verurteilen|–
+investigate|soruşturmak|ermitteln|–
+violate|ihlal etmek|verstoßen|–
+## Çevre ve İklim|🌍
+global warming|küresel ısınma|Erderwärmung|die|🔥
+greenhouse effect|sera etkisi|Treibhauseffekt|der
+emission|emisyon|Emission|die|🏭
+fossil fuel|fosil yakıt|fossiler Brennstoff|der
+renewable energy|yenilenebilir enerji|erneuerbare Energie|die|☀️
+sustainability|sürdürülebilirlik|Nachhaltigkeit|die|♻️
+biodiversity|biyolojik çeşitlilik|Artenvielfalt|die|🦋
+extinction|nesil tükenmesi|Aussterben|das
+ecosystem|ekosistem|Ökosystem|das|🌿
+deforestation|ormansızlaşma|Abholzung|die|🪓
+natural disaster|doğal afet|Naturkatastrophe|die
+plastic waste|plastik atık|Plastikmüll|der
+fine dust|ince toz|Feinstaub|der
+climate protection|iklim koruma|Klimaschutz|der
+footprint|ayak izi (karbon)|Fußabdruck|der|👣
+endangered|nesli tehlikede|bedroht|–
+reduce|azaltmak|reduzieren|–
+die out|nesli tükenmek|aussterben|–
+## Kültür ve Sanat|🎭
+culture (high)|yüksek kültür|Hochkultur|die
+heritage|miras (kültürel)|Erbe|das|🏛️
+identity|kimlik|Identität|die|🪪
+masterpiece|başyapıt|Meisterwerk|das|🖼️
+work of art|sanat eseri|Kunstwerk|das|🖼️
+performance (stage)|gösteri|Aufführung|die|🎭
+premiere|gala, ilk gösterim|Premiere|die|🎬
+critic|eleştirmen|Kritiker|der
+review (critique)|eleştiri yazısı|Rezension|die
+plot|olay örgüsü|Handlung|die
+character (in a story)|karakter (öykü)|Figur|die
+narrator|anlatıcı|Erzähler|der
+genre|tür (sanat)|Gattung|die
+creativity|yaratıcılık|Kreativität|die|💡
+inspiration|ilham|Inspiration|die|✨
+imagination|hayal gücü|Fantasie|die|🌈
+aesthetic|estetik|ästhetisch|–
+classical|klasik|klassisch|–|🎻
+contemporary|çağdaş|zeitgenössisch|–
+abstract|soyut|abstrakt|–
+realistic|gerçekçi|realistisch|–
+traditional|geleneksel|traditionell|–
+religious|dindar, dini|religiös|–
+interpret|yorumlamak|interpretieren|–
+exhibit (v)|sergilemek|ausstellen|–
+## Soyut Kavramlar|💭
+aspect|yön, açı|Aspekt|der
+perspective|bakış açısı|Perspektive|die|👁️
+attitude|tutum|Einstellung|die
+approach (method)|yaklaşım|Ansatz|der
+assumption|varsayım|Annahme|die
+conclusion|sonuç (çıkarım)|Schlussfolgerung|die
+criterion|ölçüt|Kriterium|das
+dimension|boyut|Dimension|die
+distinction|ayrım|Unterscheidung|die
+emphasis|vurgu|Betonung|die
+essence|öz|Kern|der
+factor|etken|Faktor|der
+framework|çerçeve|Rahmen|der|🖼️
+interaction|etkileşim|Wechselwirkung|die
+motive|güdü|Motiv|das
+obstacle|engel|Hindernis|das|🚧
+phenomenon|olgu|Phänomen|das
+potential|potansiyel|Potenzial|das
+strategy|strateji|Strategie|die|♟️
+tendency|eğilim|Tendenz|die|📈
+uncertainty|belirsizlik|Unsicherheit|die|❓
+willingness|istekli olma|Bereitschaft|die
+dignity|onur, haysiyet|Würde|die
+failure|başarısızlık|Misserfolg|der
+## B2 Fiilleri|🏃
+accomplish|başarmak|vollbringen|–
+acknowledge|kabul etmek, tanımak|anerkennen|–
+adapt|uyarlamak|anpassen|–
+adjust|ayarlamak|regulieren|–
+allocate|tahsis etmek|zuteilen|–
+alter|değiştirmek|verändern|–
+anticipate|önceden görmek|vorhersehen|–
+assess|değerlendirmek|beurteilen|–
+assign|görevlendirmek|zuweisen|–
+assure|temin etmek|versichern|–
+attribute|atfetmek|zuschreiben|–
+cease|sona ermek|enden|–
+challenge|meydan okumak|herausfordern|–
+clarify|açıklığa kavuşturmak|klären|–
+collapse|çökmek|zusammenbrechen|–
+commit (crime)|suç işlemek|begehen|–
+compensate|telafi etmek|ausgleichen|–
+compile|derlemek|zusammenstellen|–
+comply|uymak|einhalten|–
+conceal|gizlemek|verbergen|–
+condemn|kınamak|verdammen|–
+confront|yüzleşmek|konfrontieren|–
+consist of|oluşmak|bestehen aus|–
+constitute|oluşturmak|darstellen|–
+consult|danışmak|konsultieren|–
+contribute|katkıda bulunmak|beitragen|–
+convert|dönüştürmek|umwandeln|–
+cultivate|yetiştirmek|anbauen|–
+dedicate|adamak|widmen|–
+deduce|çıkarmak (sonuç)|ableiten|–
+define|tanımlamak|definieren|–
+deny|inkar etmek|leugnen|–
+derive|türetmek|herleiten|–
+detect|tespit etmek|aufspüren|–
+determine|belirlemek|bestimmen|–
+deteriorate|kötüleşmek|sich verschlechtern|–
+devote|vakfetmek|sich widmen|–
+diminish|azalmak|sich verringern|–
+disappoint|hayal kırıklığına uğratmak|enttäuschen|–
+discourage|cesaretini kırmak|entmutigen|–
+dispose of|elden çıkarmak|entsorgen|–
+distinguish|ayırt etmek|unterscheiden|–
+distribute|dağıtmak|verteilen|–
+dominate|hakim olmak|dominieren|–
+eliminate|ortadan kaldırmak|beseitigen|–
+emerge|ortaya çıkmak|auftauchen|–
+enable|olanak sağlamak|ermöglichen|–
+encounter|karşılaşmak|begegnen|–
+enforce|uygulamak (zorla)|durchsetzen|–
+enhance|geliştirmek|steigern|–
+ensure|sağlamak, garanti etmek|sicherstellen|–
+estimate|tahmin etmek|einschätzen|–
+evolve|evrimleşmek|sich entwickeln|–
+exaggerate|abartmak|übertreiben|–
+exceed|aşmak|überschreiten|–
+exclude|hariç tutmak|ausschließen|–
+expand|genişlemek|ausdehnen|–
+exploit|sömürmek|ausbeuten|–
+expose|açığa çıkarmak|aufdecken|–
+facilitate|kolaylaştırmak|erleichtern|–
+foresee|öngörmek|voraussehen|–
+generate|üretmek|erzeugen|–
+grant|vermek (izin)|gewähren|–
+hesitate|tereddüt etmek|zögern|–
+highlight|öne çıkarmak|hervorheben|–
+hinder|engellemek|behindern|–
+identify|tanımlamak, belirlemek|identifizieren|–
+ignore|görmezden gelmek|ignorieren|–
+illustrate|örneklemek|veranschaulichen|–
+imply|ima etmek|andeuten|–
+impose|dayatmak|auferlegen|–
+indicate|işaret etmek|hinweisen|–
+inherit|miras almak|erben|–
+initiate|başlatmak|einleiten|–
+inspire|ilham vermek|inspirieren|–
+interfere|karışmak|sich einmischen|–
+maintain|sürdürmek|aufrechterhalten|–
+modify|değiştirmek (biraz)|abändern|–
+monitor|izlemek, denetlemek|überwachen|–
+motivate|motive etmek|motivieren|–
+neglect|ihmal etmek|vernachlässigen|–
+oblige|zorunlu kılmak|verpflichten|–
+obtain|elde etmek|erlangen|–
+occupy|işgal etmek|besetzen|–
+occur|meydana gelmek|vorkommen|–
+outline|ana hatlarını çizmek|skizzieren|–
+overlook|gözden kaçırmak|übersehen|–
+perceive|algılamak|wahrnehmen|–
+precede|önce gelmek|vorausgehen|–
+predict|tahmin etmek (gelecek)|vorhersagen|–
+prevail|galip gelmek|sich durchsetzen|–
+proceed|devam etmek|fortfahren|–
+prohibit|yasaklamak (resmi)|untersagen|–
+promote|desteklemek, tanıtmak|fördern|–
+pursue|peşinden gitmek|verfolgen|–
+quote|alıntılamak|anführen|–
+reassure|içini rahatlatmak|beruhigen|–
+refer to|atıfta bulunmak|sich beziehen auf|–
+reflect|yansıtmak|widerspiegeln|–
+reinforce|pekiştirmek|verstärken|–
+relieve|rahatlatmak|entlasten|–
+reproach|sitem etmek|vorwerfen|–
+require|gerektirmek|erfordern|–
+resist|direnmek|widerstehen|–
+resolve|çözmek (sorun)|beheben|–
+restore|onarmak, eski haline getirmek|wiederherstellen|–
+restrict|kısıtlamak|einschränken|–
+retain|korumak, tutmak|beibehalten|–
+reveal|ortaya koymak|enthüllen|–
+seize|ele geçirmek|ergreifen|–
+specify|belirtmek (ayrıntılı)|angeben|–
+stimulate|canlandırmak|anregen|–
+strengthen|güçlendirmek|stärken|–
+submit|sunmak (belge)|einreichen|–
+supervise|denetlemek|beaufsichtigen|–
+suppress|bastırmak|unterdrücken|–
+surrender|teslim olmak|kapitulieren|–
+suspect (v)|şüphelenmek|verdächtigen|–
+tolerate|hoş görmek|tolerieren|–
+transform|dönüştürmek (tamamen)|verwandeln|–
+undergo|geçirmek (süreç)|sich unterziehen|–
+undermine|baltalamak|untergraben|–
+undertake|üstlenmek|unternehmen|–
+utilize|faydalanmak|nutzen|–
+withdraw|geri çekmek|zurückziehen|–
+## B2 Sıfatları|🎨
+adequate|yeterli|angemessen|–
+ambiguous|belirsiz, iki anlamlı|zweideutig|–
+appropriate|uygun|passend|–
+arbitrary|keyfi|willkürlich|–
+balanced|dengeli|ausgewogen|–|⚖️
+beneficial|yararlı|vorteilhaft|–
+biased|taraflı|voreingenommen|–
+brief|kısa (süre)|knapp|–
+capable|becerikli|fähig|–
+coherent|tutarlı|schlüssig|–
+committed|kendini adamış|engagiert|–
+compatible|uyumlu|vereinbar|–
+complex|karmaşık|komplex|–
+comprehensive|kapsamlı|umfassend|–
+concise|özlü|prägnant|–
+considerable|hatırı sayılır|beträchtlich|–
+consistent|tutarlı (davranış)|konsequent|–
+constant|sürekli|ständig|–
+conventional|alışılmış|herkömmlich|–
+crucial|çok önemli|entscheidend|–
+decisive|kararlı|entschlossen|–
+deliberate|kasıtlı|absichtlich|–
+dependent|bağımlı|abhängig|–
+desperate|çaresiz|verzweifelt|–
+diverse|çeşitli|vielfältig|–
+dramatic|çarpıcı|dramatisch|–
+elaborate|ayrıntılı|ausführlich|–
+eligible|hak sahibi|berechtigt|–
+enormous|devasa|enorm|–
+essential|temel, şart|wesentlich|–
+evident|açık, belli|offenkundig|–
+excessive|aşırı|übermäßig|–
+explicit|açık (söylenmiş)|ausdrücklich|–
+extensive|geniş çaplı|umfangreich|–
+exhausted|bitkin|erschöpft|–|😩
+feasible|uygulanabilir|machbar|–
+fragile|kırılgan|zerbrechlich|–
+fundamental|temel|grundlegend|–
+gradual|aşamalı|schrittweise|–
+hostile|düşmanca|feindselig|–
+ideal|ideal|ideal|–
+immense|uçsuz bucaksız|gewaltig|–
+implicit|örtük|stillschweigend|–
+inadequate|yetersiz|unzureichend|–
+incredible|inanılmaz|unglaublich|–
+inevitable|kaçınılmaz|unvermeidlich|–
+inferior|aşağı, düşük|minderwertig|–
+innovative|yenilikçi|innovativ|–|💡
+intense|yoğun|intensiv|–
+irrelevant|ilgisiz|unerheblich|–
+liable|sorumlu (hukuken)|haftbar|–
+logical|mantıklı|logisch|–
+mature|olgun|reif|–
+moderate|ılımlı|gemäßigt|–
+modest|alçakgönüllü|bescheiden|–
+mutual|karşılıklı|gegenseitig|–|🤝
+naive|saf|naiv|–
+negligible|önemsiz|vernachlässigbar|–
+neutral|tarafsız|neutral|–
+optimistic|iyimser|optimistisch|–|😊
+pessimistic|kötümser|pessimistisch|–
+plausible|akla yatkın|plausibel|–
+predictable|öngörülebilir|vorhersehbar|–
+preliminary|ön, hazırlık|vorläufig|–
+primary|birincil|vorrangig|–
+profound|derin|tiefgreifend|–
+prominent|önde gelen|prominent|–
+rational|akılcı|rational|–
+relevant|ilgili, önemli|relevant|–
+reluctant|isteksiz|widerwillig|–
+remarkable|dikkate değer|bemerkenswert|–
+rigid|katı|starr|–
+robust|sağlam|robust|–
+sceptical|kuşkucu|skeptisch|–|🤨
+self-confident|kendine güvenen|selbstbewusst|–
+severe|şiddetli|schwerwiegend|–
+significant|önemli, anlamlı|bedeutend|–
+sincere|içten|aufrichtig|–
+sophisticated|gelişmiş, incelikli|anspruchsvoll|–
+spontaneous|kendiliğinden|spontan|–
+stable|istikrarlı|stabil|–
+straightforward|dolaysız|unkompliziert|–
+subsequent|sonraki|nachfolgend|–
+substantial|esaslı|erheblich|–
+subtle|ince, belli belirsiz|subtil|–
+sufficient|yeterli (miktar)|ausreichend|–
+superficial|yüzeysel|oberflächlich|–
+superior|üstün|überlegen|–
+thorough|titiz|gründlich|–
+tremendous|muazzam|ungeheuer|–
+trivial|önemsiz, sıradan|belanglos|–
+unique|eşsiz|einzigartig|–|💎
+universal|evrensel|universell|–
+urgent|acil|dringend|–|⏰
+vague|bulanık|vage|–
+vital|hayati|lebenswichtig|–
+vulnerable|savunmasız|verletzlich|–
+willing|istekli|bereit|–
+worthwhile|değer, zahmete değer|lohnend|–
+## Zarflar ve Bağlaçlar|🔗
+accordingly|buna göre|dementsprechend|–
+admittedly|kabul etmek gerekirse|zugegebenermaßen|–
+albeit|-e rağmen (ama)|wenn auch|–
+consequently|sonuç olarak|folglich|–
+conversely|tersine|umgekehrt|–
+definitely|kesinlikle|definitiv|–
+eventually|sonunda|schließlich|–
+evidently|açıkça|offenbar|–
+in contrast|buna karşılık|im Gegensatz dazu|–
+in particular|özellikle|insbesondere|–
+indeed|gerçekten|tatsächlich|–
+largely|büyük ölçüde|weitgehend|–
+likewise|aynı şekilde|ebenso|–
+merely|sadece, yalnızca|lediglich|–
+moreover|üstelik|zudem|–
+namely|yani, şöyle ki|nämlich|–
+nevertheless|yine de|dennoch|–
+nonetheless|buna rağmen|trotzdem|–
+partly|kısmen|teilweise|–
+regardless|ne olursa olsun|unabhängig davon|–
+relatively|nispeten|relativ|–
+seemingly|görünürde|scheinbar|–
+simultaneously|aynı anda|gleichzeitig|–
+subsequently|ardından|anschließend|–
+thereby|böylece|dadurch|–
+thus|dolayısıyla|somit|–
+ultimately|nihayetinde|letztlich|–
+whereas|oysa|wohingegen|–
+whereby|ki bununla|wodurch|–
+in the long run|uzun vadede|langfristig|–
+in the short term|kısa vadede|kurzfristig|–

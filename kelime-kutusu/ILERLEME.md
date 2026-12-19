@@ -140,3 +140,22 @@ cevaplanmamış kartlar kutuya döner (bir sonraki sallamada yine gelir).
 Okyanus, Şeker Pembe, Orman, Ateş, Altın, Buz, Gökkuşağı. Seçim kaydedilir (yedeğe de girer),
 Kutu ekranında hemen uygulanır. Renkler `src/karakter.ts` → `KUTUCUK_RENKLERI` içinde; yeni renk
 eklemek için oraya bir satır eklemek yeterli.
+
+## Ek — Dil seçimi ve A1–B2 seviyeleri ✅
+**İstek:** İngilizce ve/veya Almanca'yı tek başına çalışabilmek; A1, A2, B1, B2 seviyelerinden bir ya da
+birkaçını seçip kelime sayısını artırmak.
+**Yapıldı:**
+- Yeni kelime listeleri `src/veri/seviyeler/*.txt`: A1 ≈ 627 (başlangıç paketleri dahil), A2 581, B1 991,
+  B2 640 → toplam ≈ 2.840 kelime, konulara göre ünitelere ayrılmış ("A2 · Ulaşım" gibi). Sayılar Goethe/CEFR
+  kelime listelerinin büyüklüğüne yakın tutuldu (B2 resmî listelerden biraz küçük; istenirse eklenebilir).
+  Almanca artikeller Wiktionary isim verisiyle (german-nouns, yalnızca kontrol için, uygulamaya konmadı)
+  tek tek karşılaştırıldı; tekrar eden kelimeler ayıklandı.
+- "🎯 Ne çalışıyorum?" seçici: Kutu ekranındaki üst düğmeden ve Ayarlar'dan. Sadece İngilizce / sadece
+  Almanca / ikisi birden; seviyeler çoklu seçim (varsayılan A1).
+- **Her dilin ilerlemesi ayrı** (`Kelime.iz.en`, `Kelime.iz.de`): İngilizce çalışırken Almanca kutusu değişmez.
+  "İkisi birden"de cevap iki dile de işlenir, gösterilen kutu zayıf olan dilinki. Eski kayıtlar otomatik
+  olarak iki dile de kopyalanmış sayılır (veritabanı sürümü değişmedi, yedekler uyumlu).
+- Defterim'de seviye çipleri (Hepsi, A1–B2, ✍️ Benim); oyunlar ve serbest oyun seçili seviye/dile göre.
+- Kendi eklenen kelimeler seviyeden bağımsız, her zaman çalışılır. Yeni kart sırası: kendi kelimeler → paketler → A1 → … → B2.
+**Test:** `npm test` (43 test; seviye listeleri ve dil başına ilerleme testleri eklendi). Kutu ekranında
+🎯 düğmesi → "Sadece Almanca" + A2 → Salla: kartların arkasında yalnızca Almanca görünür.

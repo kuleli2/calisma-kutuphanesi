@@ -1,0 +1,1018 @@
+# Biçim: İngilizce|Türkçe|Almanca|artikel (der/die/das/–)|emoji (isteğe bağlı)
+## İş ve Kariyer|💼
+career|kariyer|Karriere|die|📈
+profession (trade)|zanaat|Handwerk|das|🔨
+apprenticeship|çıraklık|Ausbildung|die|🧑‍🔧
+trainee|stajyer|Praktikant|der|🧑‍💼
+internship|staj|Praktikum|das|🧑‍💼
+employer|işveren|Arbeitgeber|der|🏢
+employee (worker)|işçi, çalışan|Arbeitnehmer|der|👷
+department|departman|Abteilung|die|🏢
+head of department|bölüm şefi|Abteilungsleiter|der|👔
+team leader|ekip lideri|Teamleiter|der|👥
+contract|sözleşme|Vertrag|der|📝
+working hours|çalışma saatleri|Arbeitszeit|die|🕘
+overtime|fazla mesai|Überstunden|die|⏰
+shift|vardiya|Schicht|die|🔄
+income|gelir|Einkommen|das|💶
+tax|vergi|Steuer|die|🧾
+insurance|sigorta|Versicherung|die|🛡️
+pension|emekli maaşı|Rente|die|👵
+pensioner|emekli|Rentner|der|👴
+holiday entitlement|izin hakkı|Urlaubsanspruch|der|🏖️
+sick note|hastalık raporu|Krankmeldung|die|🤒
+notice (dismissal)|işten çıkarma bildirimi|Kündigung|die|📄
+CV|özgeçmiş|Lebenslauf|der|📄
+qualification|nitelik|Qualifikation|die|🎓
+skill|beceri|Fähigkeit|die|🛠️
+experience|deneyim|Erfahrung|die|📈
+task|görev|Aufgabe|die|📋
+project|proje|Projekt|das|📁
+success|başarı|Erfolg|der|🏆
+goal (aim)|hedef|Ziel|das|🎯
+deadline|son teslim tarihi|Frist|die|⏳
+agreement|anlaşma|Vereinbarung|die|🤝
+conference|konferans|Konferenz|die|🎤
+presentation|sunum|Präsentation|die|📊
+report|rapor|Bericht|der|📑
+document|belge|Dokument|das|📄
+file (folder)|dosya|Akte|die|🗂️
+industry|sanayi|Industrie|die|🏭
+trade|ticaret|Handel|der|🤝
+production|üretim|Produktion|die|🏭
+product|ürün|Produkt|das|📦
+quality|kalite|Qualität|die|⭐
+service|hizmet|Dienstleistung|die|🛎️
+competition (business)|rekabet|Konkurrenz|die|🏁
+self-employed|serbest çalışan|selbstständig|–|🧑‍💼
+responsible|sorumlu|verantwortlich|–|🧭
+successful|başarılı|erfolgreich|–|🏆
+professional|profesyonel|beruflich|–|💼
+hire|işe almak|einstellen|–|🤝
+dismiss|işten çıkarmak|entlassen|–|🚪
+resign|istifa etmek|kündigen|–|📄
+manage|yönetmek|leiten|–|👔
+organise|düzenlemek|organisieren|–|🗂️
+achieve|başarmak|erreichen|–|🏆
+complete|tamamlamak|erledigen|–|✅
+negotiate|pazarlık etmek|verhandeln|–|🤝
+## Para ve Banka|🏦
+account|hesap|Konto|das|🏦
+bank card|banka kartı|Bankkarte|die|💳
+transfer|havale|Überweisung|die|💸
+cash machine|bankamatik|Geldautomat|der|🏧
+cash|nakit|Bargeld|das|💵
+loan|kredi, borç|Kredit|der|💰
+debt|borç|Schulden|die|📉
+interest|faiz|Zinsen|die|📈
+costs|masraflar|Kosten|die|🧾
+bill|fatura|Rechnung|die|🧾
+fee|ücret|Gebühr|die|🪙
+discount|indirim|Rabatt|der|🏷️
+budget|bütçe|Budget|das|📊
+wealth|zenginlik|Reichtum|der|💎
+poverty|yoksulluk|Armut|die|🥣
+rich|zengin|reich|–|🤑
+poor|yoksul|arm|–|🥣
+withdraw (money)|para çekmek|abheben|–|🏧
+transfer (v)|havale etmek|überweisen|–|💸
+owe|borçlu olmak|schulden|–|📉
+invest|yatırım yapmak|investieren|–|📈
+## Resmî İşler|🏛️
+authority (office)|resmî daire|Behörde|die|🏛️
+registration office|nüfus müdürlüğü|Einwohnermeldeamt|das|🏛️
+application form|başvuru formu|Antrag|der|📝
+certificate|belge, sertifika|Bescheinigung|die|📜
+permission|izin|Erlaubnis|die|✅
+residence permit|oturma izni|Aufenthaltserlaubnis|die|🪪
+citizenship|vatandaşlık|Staatsbürgerschaft|die|🪪
+date of birth|doğum tarihi|Geburtsdatum|das|🎂
+place of birth|doğum yeri|Geburtsort|der|📍
+marital status|medeni hâl|Familienstand|der|💍
+nationality|uyruk|Nationalität|die|🌍
+signature (v)|imzalamak|unterschreiben|–|✍️
+fill in|doldurmak (form)|ausfüllen|–|📝
+register|kayıt olmak|sich anmelden|–|🗂️
+deregister|kaydı sildirmek|sich abmelden|–|🗂️
+apply for|başvuruda bulunmak|beantragen|–|📨
+extend|uzatmak|verlängern|–|➕
+valid|geçerli|gültig|–|✅
+## Hukuk ve Güvenlik|⚖️
+law|yasa|Gesetz|das|⚖️
+right (legal)|hak|Recht|das|⚖️
+duty|görev, yükümlülük|Pflicht|die|📋
+court|mahkeme|Gericht|das|🏛️
+judge|yargıç|Richter|der|👨‍⚖️
+crime|suç|Verbrechen|das|🚨
+criminal|suçlu|Verbrecher|der|🦹
+thief|hırsız|Dieb|der|🦹
+theft|hırsızlık|Diebstahl|der|👜
+victim|kurban|Opfer|das|🆘
+witness|tanık|Zeuge|der|👀
+evidence|kanıt|Beweis|der|🔍
+punishment|ceza|Strafe|die|⛓️
+fine (penalty)|para cezası|Bußgeld|das|💶
+prison|hapishane|Gefängnis|das|⛓️
+security|güvenlik|Sicherheit|die|🛡️
+control|kontrol|Kontrolle|die|🔍
+steal|çalmak|stehlen|–|🦹
+punish|cezalandırmak|bestrafen|–|⛓️
+report (to police)|ihbar etmek|anzeigen|–|🚓
+guilty|suçlu (adj)|schuldig|–|⚖️
+innocent|masum|unschuldig|–|😇
+illegal|yasa dışı|illegal|–|🚫
+legal|yasal|legal|–|✅
+## Toplum ve Siyaset|🗳️
+politics|siyaset|Politik|die|🗳️
+politician|politikacı|Politiker|der|🧑‍💼
+party (political)|siyasi parti|Partei|die|🗳️
+election|seçim|Wahl|die|🗳️
+vote|oy|Stimme|die|🗳️
+democracy|demokrasi|Demokratie|die|🏛️
+state|devlet|Staat|der|🏛️
+citizen|vatandaş|Bürger|der|🧑
+president|cumhurbaşkanı|Präsident|der|🎖️
+minister|bakan|Minister|der|👔
+parliament|meclis|Parlament|das|🏛️
+capital|başkent|Hauptstadt|die|🏙️
+population|nüfus|Bevölkerung|die|👥
+community|topluluk|Gemeinschaft|die|🤝
+freedom|özgürlük|Freiheit|die|🕊️
+equality|eşitlik|Gleichberechtigung|die|⚖️
+religion|din|Religion|die|🙏
+culture|kültür|Kultur|die|🎭
+tradition|gelenek|Tradition|die|🏮
+custom|âdet|Brauch|der|🎎
+generation|kuşak|Generation|die|👪
+youth|gençlik|Jugend|die|🧑
+adult|yetişkin|Erwachsene|der|🧑
+teenager|ergen|Jugendliche|der|🧑
+immigrant|göçmen|Einwanderer|der|🧳
+integration|uyum|Integration|die|🤝
+discrimination|ayrımcılık|Diskriminierung|die|🚫
+prejudice|ön yargı|Vorurteil|das|🙄
+demonstration|gösteri|Demonstration|die|📢
+strike|grev|Streik|der|✊
+majority|çoğunluk|Mehrheit|die|👥
+minority|azınlık|Minderheit|die|👤
+vote (v)|oy vermek|wählen|–|🗳️
+govern|yönetmek (devlet)|regieren|–|🏛️
+protest|protesto etmek|protestieren|–|📢
+support|desteklemek|unterstützen|–|🤝
+political|siyasi|politisch|–|🗳️
+social|sosyal|sozial|–|🤝
+international|uluslararası|international|–|🌍
+foreign|yabancı|fremd|–|🌍
+## Çevre ve Enerji|♻️
+environmental protection|çevre koruma|Umweltschutz|der|🌱
+pollution|kirlilik|Verschmutzung|die|🏭
+waste|atık|Abfall|der|🗑️
+recycling|geri dönüşüm|Recycling|das|♻️
+climate change|iklim değişikliği|Klimawandel|der|🌡️
+solar energy|güneş enerjisi|Sonnenenergie|die|☀️
+wind power|rüzgâr enerjisi|Windkraft|die|🌬️
+nuclear power|nükleer enerji|Atomkraft|die|☢️
+coal|kömür|Kohle|die|⚫
+gas|gaz|Gas|das|🔥
+petrol|benzin|Benzin|das|⛽
+exhaust fumes|egzoz gazı|Abgase|die|💨
+resource|kaynak|Rohstoff|der|⛏️
+nature reserve|doğa koruma alanı|Naturschutzgebiet|das|🏞️
+species|tür|Art|die|🦋
+flood|sel|Hochwasser|das|🌊
+drought|kuraklık|Dürre|die|🏜️
+earthquake|deprem|Erdbeben|das|🌋
+volcano|yanardağ|Vulkan|der|🌋
+disaster|felaket|Katastrophe|die|💥
+consumption|tüketim|Verbrauch|der|📉
+save (energy)|tasarruf etmek|einsparen|–|💡
+pollute|kirletmek|verschmutzen|–|🏭
+separate (rubbish)|ayırmak (çöp)|trennen|–|♻️
+consume|tüketmek|verbrauchen|–|📉
+environmentally friendly|çevre dostu|umweltfreundlich|–|🌱
+sustainable|sürdürülebilir|nachhaltig|–|♻️
+## Sağlık ve Beslenme|🩺
+nutrition|beslenme|Ernährung|die|🥗
+diet|diyet|Diät|die|🥗
+vitamin|vitamin|Vitamin|das|🍊
+fat (food)|yağ (besin)|Fett|das|🧈
+protein|protein|Eiweiß|das|🥚
+calorie|kalori|Kalorie|die|🔥
+symptom|belirti|Symptom|das|🤒
+treatment|tedavi|Behandlung|die|🩺
+operation|ameliyat|Operation|die|🏥
+examination|muayene|Untersuchung|die|🩺
+specialist|uzman doktor|Facharzt|der|🧑‍⚕️
+health insurance|sağlık sigortası|Krankenversicherung|die|🛡️
+side effect|yan etki|Nebenwirkung|die|⚠️
+pill|hap|Pille|die|💊
+drops|damla|Tropfen|die|💧
+ointment|merhem|Salbe|die|🧴
+injection|iğne|Spritze|die|💉
+bandage|sargı|Verband|der|🩹
+heart attack|kalp krizi|Herzinfarkt|der|❤️
+cancer|kanser|Krebs|der|🎗️
+infection|enfeksiyon|Infektion|die|🦠
+virus|virüs|Virus|das|🦠
+stress|stres|Stress|der|😫
+sleep (n)|uyku|Schlaf|der|😴
+fitness|fitness|Fitness|die|🏋️
+weight loss|kilo verme|Abnehmen|das|⚖️
+smoking|sigara içme|Rauchen|das|🚭
+cigarette|sigara|Zigarette|die|🚬
+alcohol|alkol|Alkohol|der|🍷
+lose weight|kilo vermek|abnehmen|–|⚖️
+gain weight|kilo almak|zunehmen|–|⚖️
+smoke|sigara içmek|rauchen|–|🚬
+breathe|nefes almak|atmen|–|🌬️
+recover|iyileşmek|sich erholen|–|🌤️
+treat|tedavi etmek|behandeln|–|🩺
+examine|muayene etmek|untersuchen|–|🩺
+bleed|kanamak|bluten|–|🩸
+vegetarian|vejetaryen|vegetarisch|–|🥦
+pregnant|hamile|schwanger|–|🤰
+## Eğitim ve Bilim|🔬
+school leaving exam|lise bitirme sınavı|Abitur|das|🎓
+degree (university)|diploma|Abschluss|der|🎓
+diploma|diploma|Diplom|das|📜
+subject of study|bölüm, dal|Studienfach|das|📚
+lecture|üniversite dersi|Vorlesung|die|🧑‍🏫
+professor|profesör|Professor|der|🧑‍🏫
+term|dönem|Semester|das|🗓️
+scholarship|burs|Stipendium|das|🎓
+knowledge|bilgi, birikim|Wissen|das|🧠
+science|bilim|Wissenschaft|die|🔬
+research|araştırma|Forschung|die|🔬
+scientist|bilim insanı|Wissenschaftler|der|🧑‍🔬
+experiment|deney|Experiment|das|⚗️
+theory|kuram|Theorie|die|📘
+result|sonuç|Resultat|das|📊
+discovery|keşif|Entdeckung|die|🔭
+invention|icat|Erfindung|die|💡
+technology|teknoloji|Technik|die|⚙️
+development|gelişme|Entwicklung|die|📈
+progress|ilerleme|Fortschritt|der|📈
+intelligence|zekâ|Intelligenz|die|🧠
+memory|hafıza|Gedächtnis|das|🧠
+attention|dikkat|Aufmerksamkeit|die|👀
+mathematics problem|matematik problemi|Rechenaufgabe|die|➗
+grammar|dil bilgisi|Grammatik|die|📘
+vocabulary|kelime hazinesi|Wortschatz|der|🔤
+pronunciation|telaffuz|Aussprache|die|🗣️
+dictionary entry|sözlük maddesi|Eintrag|der|📖
+summary|özet|Zusammenfassung|die|📝
+essay|kompozisyon|Aufsatz|der|📝
+discover|keşfetmek|entdecken|–|🔭
+invent|icat etmek|erfinden|–|💡
+research (v)|araştırmak|forschen|–|🔬
+study (at university)|okumak (üniversitede)|studieren|–|🎓
+prove|kanıtlamak|beweisen|–|✅
+develop|geliştirmek|entwickeln|–|📈
+improve|iyileştirmek|verbessern|–|📈
+concentrate|odaklanmak|sich konzentrieren|–|🎯
+scientific|bilimsel|wissenschaftlich|–|🔬
+## Medya ve Teknoloji|💻
+media|medya|Medien|die|📡
+press|basın|Presse|die|📰
+article|makale|Artikel|der|📰
+headline|manşet|Schlagzeile|die|📰
+report (media)|haber yazısı|Reportage|die|🎙️
+broadcast|yayın|Übertragung|die|📡
+channel|kanal|Sender|der|📺
+series|dizi|Serie|die|📺
+documentary|belgesel|Dokumentation|die|🎥
+audience|seyirci|Publikum|das|👥
+user|kullanıcı|Benutzer|der|🧑‍💻
+device|cihaz|Gerät|das|📱
+software|yazılım|Software|die|💾
+program (computer)|bilgisayar programı|Programm|das|💻
+data|veri|Daten|die|📊
+file (computer)|dosya (bilgisayar)|Datei|die|📁
+folder|klasör|Ordner|der|📁
+link|bağlantı|Link|der|🔗
+network|ağ|Netzwerk|das|🌐
+social media|sosyal medya|soziale Medien|die|📱
+battery|pil|Batterie|die|🔋
+cable|kablo|Kabel|das|🔌
+loudspeaker|hoparlör|Lautsprecher|der|🔊
+headphones|kulaklık|Kopfhörer|der|🎧
+robot|robot|Roboter|der|🤖
+artificial intelligence|yapay zekâ|künstliche Intelligenz|die|🤖
+save (data)|kaydetmek|speichern|–|💾
+delete|silmek|löschen|–|🗑️
+install|yüklemek|installieren|–|⬇️
+upload|yüklemek (internete)|hochladen|–|⬆️
+log in|oturum açmak|sich einloggen|–|🔐
+click|tıklamak|klicken|–|🖱️
+publish|yayımlamak|veröffentlichen|–|📢
+inform|bilgilendirmek|informieren|–|ℹ️
+online|çevrim içi|online|–|🌐
+digital|dijital|digital|–|💻
+## Konut ve Mahalle|🏘️
+landlady|ev sahibi (kadın)|Vermieterin|die|🧑‍💼
+tenant|kiracı|Mieter|der|🧑
+deposit|depozito|Kaution|die|💶
+service charges|aidat, yan giderler|Nebenkosten|die|🧾
+detached house|müstakil ev|Einfamilienhaus|das|🏡
+terrace|teras|Terrasse|die|🌇
+garden fence|bahçe çiti|Gartenzaun|der|🪵
+staircase|merdiven boşluğu|Treppenhaus|das|🪜
+caretaker|kapıcı|Hausmeister|der|🧹
+neighbourhood (area)|çevre, civar|Nachbarschaft|die|🏘️
+furnished|eşyalı|möbliert|–|🛋️
+spacious|ferah|geräumig|–|🏠
+central|merkezi|zentral|–|🎯
+quiet (area)|sakin (bölge)|ruhig gelegen|–|🌳
+renovate|yenilemek|renovieren|–|🛠️
+furnish|döşemek|einrichten|–|🛋️
+## İlişkiler ve Duygular|💗
+relationship|ilişki|Beziehung|die|💑
+trust|güven|Vertrauen|das|🤝
+respect|saygı|Respekt|der|🙇
+argument|tartışma, kavga|Streit|der|💢
+apology|özür|Entschuldigung|die|🙇
+divorce|boşanma|Scheidung|die|💔
+engagement|nişan|Verlobung|die|💍
+sense of humour|mizah anlayışı|Humor|der|😄
+disappointment|hayal kırıklığı|Enttäuschung|die|😞
+worry|endişe|Sorge|die|😟
+loneliness|yalnızlık|Einsamkeit|die|😔
+jealousy|kıskançlık|Eifersucht|die|😒
+gratitude|minnettarlık|Dankbarkeit|die|🙏
+patience|sabır|Geduld|die|⏳
+courage|cesaret|Mut|der|🦁
+shame|utanç|Scham|die|🙈
+mood|ruh hâli|Laune|die|🎭
+argue|tartışmak|streiten|–|💢
+apologise|özür dilemek|sich entschuldigen|–|🙇
+trust (v)|güvenmek|vertrauen|–|🤝
+forgive|affetmek|verzeihen|–|🕊️
+get married|evlenmek|heiraten|–|💒
+separate|ayrılmak|sich trennen|–|💔
+worry (v)|endişelenmek|sich Sorgen machen|–|😟
+get to know|tanımak|kennenlernen|–|🤝
+disappointed|hayal kırıklığına uğramış|enttäuscht|–|😞
+grateful|minnettar|dankbar|–|🙏
+embarrassing|utandırıcı|peinlich|–|😳
+## Kültür ve Sanat|🎨
+literature|edebiyat|Literatur|die|📚
+novel|roman|Roman|der|📕
+poem|şiir|Gedicht|das|📜
+author|yazar|Autor|der|✍️
+poet|şair|Dichter|der|🪶
+stage|sahne|Bühne|die|🎭
+performance|gösteri|Vorstellung|die|🎭
+opera|opera|Oper|die|🎶
+orchestra|orkestra|Orchester|das|🎻
+sculpture|heykel|Skulptur|die|🗿
+architecture|mimari|Architektur|die|🏛️
+photography|fotoğrafçılık|Fotografie|die|📷
+director|yönetmen|Regisseur|der|🎬
+role|rol|Rolle|die|🎭
+applause|alkış|Beifall|der|👏
+paint (v)|boya ile resim yapmak|anmalen|–|🖌️
+perform|sahnelemek|aufführen|–|🎭
+clap|alkışlamak|klatschen|–|👏
+artistic|sanatsal|künstlerisch|–|🎨
+## Seyahat ve Trafik|🚗
+driving licence|ehliyet|Führerschein|der|🪪
+driving school|sürücü kursu|Fahrschule|die|🚗
+speed|hız|Geschwindigkeit|die|🏎️
+speed limit|hız sınırı|Tempolimit|das|🚫
+seat belt|emniyet kemeri|Sicherheitsgurt|der|🪢
+tyre|lastik|Reifen|der|🛞
+engine|motor|Motor|der|⚙️
+brake|fren|Bremse|die|🛑
+breakdown|arıza|Panne|die|🔧
+repair shop|tamirhane|Werkstatt|die|🔧
+traffic sign|trafik işareti|Verkehrsschild|das|⚠️
+diversion|yol değişikliği|Umleitung|die|↩️
+lane|şerit|Fahrspur|die|🛣️
+pedestrian|yaya|Fußgänger|der|🚶
+cyclist|bisikletli|Radfahrer|der|🚴
+passenger|yolcu|Fahrgast|der|🧑
+connection|bağlantı (sefer)|Verbindung|die|🔗
+return ticket|gidiş-dönüş bileti|Rückfahrkarte|die|🎫
+season ticket|abonman kartı|Monatskarte|die|🎫
+boarding pass|biniş kartı|Bordkarte|die|🎫
+customs|gümrük|Zoll|der|🛃
+cruise|gemi turu|Kreuzfahrt|die|🛳️
+accommodation|konaklama|Unterkunft|die|🏨
+youth hostel|gençlik hosteli|Jugendherberge|die|🛏️
+travel agency|seyahat acentesi|Reisebüro|das|🧳
+destination|varış yeri|Reiseziel|das|📍
+overtake|sollamak|überholen|–|🏎️
+brake (v)|fren yapmak|bremsen|–|🛑
+refuel|yakıt almak|tanken|–|⛽
+cancel|iptal etmek|absagen|–|❌
+reserve|ayırtmak|reservieren|–|📖
+explore|keşfetmek (gezerek)|erkunden|–|🧭
+## Spor ve Boş Zaman|🏅
+athlete|sporcu|Sportler|der|🏃
+coach|antrenör|Trainer|der|🧑‍🏫
+training|antrenman|Training|das|🏋️
+stadium|stadyum|Stadion|das|🏟️
+gym|spor salonu|Fitnessstudio|das|🏋️
+championship|şampiyona|Meisterschaft|die|🏆
+medal|madalya|Medaille|die|🏅
+record|rekor|Rekord|der|📈
+referee|hakem|Schiedsrichter|der|🧑‍⚖️
+fan|taraftar|Fan|der|📣
+leisure activity|boş zaman etkinliği|Freizeitaktivität|die|🎈
+board game|kutu oyunu|Brettspiel|das|🎲
+puzzle|yapboz|Puzzle|das|🧩
+crafts|el işi|Basteln|das|✂️
+gardening|bahçecilik|Gartenarbeit|die|🌻
+mountain climbing|dağcılık|Bergsteigen|das|🧗
+sailing|yelken|Segeln|das|⛵
+cycling tour|bisiklet turu|Radtour|die|🚴
+take part|katılmak|teilnehmen|–|🙋
+relax|rahatlamak|sich entspannen|–|😌
+enjoy|keyfini çıkarmak|genießen|–|😊
+do handicrafts|el işi yapmak|basteln|–|✂️
+## B1 Fiilleri|⚙️
+accept|kabul etmek|akzeptieren|–|👍
+add|eklemek|hinzufügen|–|➕
+admit|itiraf etmek|zugeben|–|🙋
+advise|tavsiye etmek|raten|–|💡
+affect|etkilemek|beeinflussen|–|🌀
+announce|duyurmak|ankündigen|–|📢
+appear|görünmek|erscheinen|–|👀
+avoid|kaçınmak|vermeiden|–|🙅
+bear (endure)|katlanmak|ertragen|–|😣
+belong|ait olmak|gehören|–|🏷️
+blame|suçlamak|beschuldigen|–|👉
+burn|yanmak, yakmak|brennen|–|🔥
+calculate|hesaplamak|berechnen|–|🧮
+care for|bakmak, ilgilenmek|pflegen|–|🤲
+check|kontrol etmek|überprüfen|–|✔️
+choose|seçmek|aussuchen|–|☝️
+pick up (someone)|almak (birini)|abholen|–|🚗
+compare|karşılaştırmak|vergleichen|–|⚖️
+complain|şikâyet etmek|sich beschweren|–|😤
+consider|göz önünde bulundurmak|berücksichtigen|–|🤔
+contain|içermek|enthalten|–|📦
+continue|devam etmek|fortsetzen|–|⏩
+convince|ikna etmek|überzeugen|–|🤝
+create|yaratmak|schaffen|–|✨
+criticise|eleştirmek|kritisieren|–|🗯️
+deal with|uğraşmak|sich beschäftigen|–|🧩
+defend|savunmak|verteidigen|–|🛡️
+deliver|teslim etmek|liefern|–|🚚
+depend|bağlı olmak|abhängen|–|🔗
+describe|tanımlamak|beschreiben|–|📝
+destroy|yok etmek|zerstören|–|💥
+disturb|rahatsız etmek|stören|–|😖
+divide|bölmek|teilen|–|➗
+doubt|şüphe etmek|zweifeln|–|🤨
+dream (v)|rüya görmek|träumen|–|💭
+encourage|cesaretlendirmek|ermutigen|–|💪
+escape|kaçmak|fliehen|–|🏃
+exist|var olmak|existieren|–|🌍
+expect|beklemek (umut)|erwarten|–|🔮
+experience (v)|yaşamak, tecrübe etmek|erleben|–|🎢
+express|ifade etmek|ausdrücken|–|💬
+fit|uymak|passen|–|🧩
+follow|takip etmek|folgen|–|👣
+force|zorlamak|zwingen|–|💪
+greet|selamlamak|grüßen|–|👋
+guess|tahmin etmek|schätzen|–|🤔
+hide|saklamak|verstecken|–|🙈
+hold|tutmak|halten|–|✊
+imagine|hayal etmek|sich vorstellen|–|💭
+improve oneself|kendini geliştirmek|sich verbessern|–|📈
+increase|artmak|steigen|–|📈
+decrease|azalmak|sinken|–|📉
+shape (influence)|şekillendirmek|prägen|–|🌀
+inform oneself|bilgi edinmek|sich informieren|–|ℹ️
+insist|ısrar etmek|bestehen auf|–|☝️
+intend|niyet etmek|vorhaben|–|🎯
+interrupt|sözünü kesmek|unterbrechen|–|✋
+introduce|tanıştırmak|vorstellen|–|🤝
+entertain (guests)|ağırlamak|bewirten|–|🍽️
+join|katılmak (gruba)|beitreten|–|➕
+keep|saklamak, tutmak|behalten|–|🗃️
+kill|öldürmek|töten|–|☠️
+knock|kapıyı çalmak|klopfen|–|🚪
+lead|liderlik etmek|führen|–|🧭
+lie (tell lies)|yalan söylemek|lügen|–|🤥
+look after|bakmak (çocuğa)|aufpassen|–|👀
+mean|anlamına gelmek|bedeuten|–|💡
+mention|bahsetmek|erwähnen|–|💬
+mix|karıştırmak|mischen|–|🥣
+notice|fark etmek|bemerken|–|👀
+observe|gözlemlemek|beobachten|–|🔭
+offer (v)|teklif etmek|anbieten|–|🤲
+own (v)|sahip olmak (mülk)|besitzen|–|🏠
+paint (a wall)|boyamak|streichen|–|🖌️
+persuade|ikna etmek (birini)|überreden|–|🗣️
+pick|toplamak (meyve)|pflücken|–|🍒
+point|göstermek (parmakla)|deuten|–|👉
+prefer|tercih etmek|bevorzugen|–|👍
+press (v)|bastırmak|pressen|–|👇
+prevent|önlemek|verhindern|–|🛑
+produce|üretmek|herstellen|–|🏭
+pronounce|telaffuz etmek|aussprechen|–|🗣️
+protect oneself|kendini korumak|sich schützen|–|🛡️
+publish (book)|basmak (kitap)|herausgeben|–|📚
+quarrel|atışmak|sich zanken|–|💢
+react|tepki vermek|reagieren|–|⚡
+realise|farkına varmak|merken|–|💡
+receive|almak (teslim)|erhalten|–|📨
+recognise|tanımak (görünce)|erkennen|–|👀
+recommend|önermek|empfehlen|–|👍
+refuse|reddetmek|ablehnen|–|🙅
+reject|geri çevirmek|zurückweisen|–|❌
+rely on|güvenmek (birine)|sich verlassen|–|🤝
+remind|hatırlatmak|erinnern|–|🔔
+replace|yerine koymak|ersetzen|–|🔁
+reply|yanıtlamak|erwidern|–|💬
+report (v)|bildirmek|berichten|–|📢
+rescue|kurtarmak|retten|–|🛟
+ride|binmek (at)|reiten|–|🏇
+ring (bell)|çalmak (zil)|klingeln|–|🔔
+rise|yükselmek|aufsteigen|–|⬆️
+rule (v)|hükmetmek|herrschen|–|👑
+recover (salvage)|kurtarıp çıkarmak|bergen|–|🛟
+search|araştırmak, aramak|durchsuchen|–|🔍
+seem|gibi görünmek|scheinen|–|🤔
+serve|servis etmek|servieren|–|🍽️
+shine|parlamak|leuchten|–|✨
+shout|bağırmak|schreien|–|📢
+sign up|kaydolmak|sich eintragen|–|📝
+sink (v)|batmak|untergehen|–|🌊
+solve|çözmek|lösen|–|🧩
+spread|yaymak|verbreiten|–|📡
+succeed|başarılı olmak|gelingen|–|🏆
+suffer|acı çekmek|leiden|–|😣
+suggest|önermek (fikir)|vorschlagen|–|💡
+supply|tedarik etmek|versorgen|–|📦
+suppose|varsaymak|annehmen|–|🤔
+surprise (v)|şaşırtmak|überraschen|–|🎉
+switch|değiştirmek (kanal)|umschalten|–|🔀
+tear|yırtmak|reißen|–|📄
+thank|teşekkür etmek|sich bedanken|–|🙏
+threaten|tehdit etmek|drohen|–|⚠️
+touch|dokunmak|berühren|–|👆
+train (v)|eğitmek|ausbilden|–|🧑‍🏫
+entrust|emanet etmek|anvertrauen|–|🤝
+turn on (light)|yakmak (ışık)|anmachen|–|💡
+turn off (light)|söndürmek (ışık)|ausmachen|–|🌑
+vote for|seçmek (oyla)|abstimmen|–|🗳️
+warn|uyarmak|warnen|–|⚠️
+waste (v)|israf etmek|verschwenden|–|🗑️
+weigh|tartmak|wiegen|–|⚖️
+whisper|fısıldamak|flüstern|–|🤫
+wonder|merak etmek|sich fragen|–|🤔
+take care of|ilgilenmek|sich kümmern|–|😟
+## B1 Sıfatları|🧩
+absolute|mutlak|absolut|–|💯
+active|aktif|aktiv|–|🏃
+actually|aslında|eigentlich|–|🎯
+additional|ek, ilave|zusätzlich|–|➕
+average|ortalama|durchschnittlich|–|📊
+awake|uyanık|wach|–|👀
+aware|farkında|bewusst|–|💡
+blind|kör|blind|–|🦯
+deaf|sağır|taub|–|🦻
+careful|dikkatli|vorsichtig|–|⚠️
+certain|emin|gewiss|–|✔️
+cheerful|neşeli|fröhlich|–|😄
+common|ortak, yaygın|gemeinsam|–|🤝
+complete (adj)|tam, eksiksiz|vollständig|–|✅
+complicated|karmaşık|kompliziert|–|🌀
+correct (precise)|kusursuz|korrekt|–|✔️
+creative|yaratıcı|kreativ|–|🎨
+cruel|zalim|grausam|–|😈
+current|güncel|aktuell|–|🗞️
+dear|sevgili|lieb|–|💌
+direct|doğrudan|direkt|–|➡️
+efficient|verimli|effizient|–|⚙️
+electric|elektrikli|elektrisch|–|⚡
+equivalent|eşdeğer|gleichwertig|–|⚖️
+excellent|mükemmel|ausgezeichnet|–|🌟
+excited|heyecanlı|aufgeregt|–|🤩
+exciting|heyecan verici|spannend|–|🎢
+extreme|aşırı|extrem|–|🔥
+fair|adil|gerecht|–|⚖️
+familiar|tanıdık|vertraut|–|🤝
+fashionable|moda, şık|modisch|–|👗
+fit (healthy)|formda|fit|–|💪
+flexible|esnek|flexibel|–|🤸
+foolish|ahmakça|töricht|–|🙃
+frequent|sık|häufig|–|🔁
+general|genel|allgemein|–|🌐
+gentle|yumuşak huylu|sanft|–|🕊️
+glad|memnun, sevinçli|froh|–|😊
+helpful|yardımsever|hilfsbereit|–|🤝
+hopeful|umutlu|hoffnungsvoll|–|🌈
+human|insani|menschlich|–|🧑
+independent|bağımsız|unabhängig|–|🕊️
+individual|bireysel|individuell|–|🧍
+kind-hearted|iyi kalpli|gutherzig|–|💗
+legal (allowed)|izin verilmiş|erlaubt|–|✅
+likely|muhtemel|wahrscheinlich|–|🎲
+luckily|neyse ki|glücklicherweise|–|🍀
+main|ana|hauptsächlich|–|⭐
+mental|zihinsel|geistig|–|🧠
+missing|eksik, kayıp|fehlend|–|❓
+negative|olumsuz|negativ|–|➖
+positive|olumlu|positiv|–|➕
+obvious|açık, belli|offensichtlich|–|👀
+original|orijinal|originell|–|✨
+personal|kişisel|persönlich|–|🙋
+physical|fiziksel|körperlich|–|💪
+pleasant|hoş|angenehm|–|😊
+practical|pratik|praktisch|–|🛠️
+previous|önceki|vorherig|–|⏮️
+regular|düzenli|regelmäßig|–|🔁
+relaxed|rahat, gevşemiş|entspannt|–|😌
+reliable|güvenilir|zuverlässig|–|🤝
+rare|nadir|selten|–|💎
+reasonable|mantıklı|vernünftig|–|🧠
+rough|pürüzlü, kaba|rau|–|🪨
+sensitive|hassas|empfindlich|–|🌸
+similar|benzer|ähnlich|–|🟰
+smooth|pürüzsüz|glatt|–|🪞
+special|özel|besonders|–|⭐
+well done (result)|iyi olmuş|gelungen|–|🏆
+sudden|ani|plötzlich|–|⚡
+suitable|uygun|geeignet|–|👍
+sweet (cute)|tatlı (sevimli)|niedlich|–|🥰
+typical|tipik|typisch|–|📌
+unknown|bilinmeyen|unbekannt|–|❓
+useful|faydalı|nützlich|–|🛠️
+useless|faydasız|nutzlos|–|🗑️
+violent|şiddetli|gewalttätig|–|👊
+visible|görünür|sichtbar|–|👀
+wise|bilge|weise|–|🦉
+worried|endişeli|besorgt|–|😟
+## Soyut Kavramlar|💭
+advantage|avantaj|Vorteil|der|👍
+disadvantage|dezavantaj|Nachteil|der|👎
+aim|amaç|Zweck|der|🎯
+attempt|deneme, girişim|Versuch|der|🧪
+behaviour|davranış|Verhalten|das|🧑
+belief|inanç|Glaube|der|🙏
+cause|neden, sebep|Ursache|die|❔
+consequence|sonuç, netice|Folge|die|➡️
+chance|şans, fırsat|Chance|die|🍀
+choice|seçim, tercih|Auswahl|die|☝️
+condition|şart, durum|Bedingung|die|📋
+conflict|çatışma|Konflikt|der|⚔️
+contact|iletişim, temas|Kontakt|der|📞
+content|içerik|Inhalt|der|📦
+decision|karar|Entscheidung|die|⚖️
+demand|talep|Nachfrage|die|📈
+difference|fark|Unterschied|der|🔀
+difficulty|zorluk|Schwierigkeit|die|😓
+doubt (n)|şüphe|Zweifel|der|🤨
+effect|etki|Wirkung|die|🌀
+effort|çaba|Mühe|die|💪
+event|olay, etkinlik|Ereignis|das|🎪
+exception|istisna|Ausnahme|die|☝️
+expectation|beklenti|Erwartung|die|🔮
+explanation|açıklama|Erklärung|die|💬
+fact|gerçek, olgu|Tatsache|die|✔️
+fault|kusur, suç|Schuld|die|👉
+form (shape)|biçim|Form|die|🔷
+goal setting|hedef belirleme|Zielsetzung|die|🎯
+habit|alışkanlık|Gewohnheit|die|🔁
+impression|izlenim|Eindruck|der|👀
+influence (n)|etki, nüfuz|Einfluss|der|🌀
+intention|niyet|Absicht|die|🎯
+interest (hobby)|ilgi|Interesse|das|🤩
+lack|eksiklik|Mangel|der|➖
+level|seviye|Niveau|das|📶
+limit value|sınır değer|Grenzwert|der|🚧
+matter|mesele|Angelegenheit|die|📂
+method|yöntem|Methode|die|🛠️
+mind|zihin, akıl|Verstand|der|🧠
+error (misconception)|yanılgı|Irrtum|der|❌
+necessity|gereklilik|Notwendigkeit|die|❗
+need (n)|ihtiyaç|Bedarf|der|🙏
+opinion|görüş|Meinung|die|💬
+opportunity|fırsat|Gelegenheit|die|🚪
+order (tidiness)|düzen|Ordnung|die|🗂️
+pleasure|zevk|Vergnügen|das|😄
+point of view|bakış açısı|Standpunkt|der|👁️
+power|güç, iktidar|Macht|die|👑
+pressure|baskı|Druck|der|🗜️
+principle|ilke|Prinzip|das|📏
+priority|öncelik|Vorrang|der|🥇
+proof|ispat|Nachweis|der|📄
+purpose|maksat|Sinn|der|🎯
+quantity|miktar|Menge|die|⚖️
+range|yelpaze, çeşit|Vielfalt|die|🌈
+reality|gerçeklik|Wirklichkeit|die|🌍
+relation|bağlantı, ilişki|Zusammenhang|der|🔗
+request|rica|Bitte|die|🙏
+risk|risk|Risiko|das|⚠️
+role model|rol model|Vorbild|das|⭐
+safety|emniyet|Schutz|der|🛡️
+situation|durum|Situation|die|📍
+solution|çözüm|Lösung|die|🧩
+source|kaynak (bilgi)|Quelle|die|📚
+statement|ifade, açıklama|Aussage|die|💬
+structure|yapı|Struktur|die|🏗️
+subject (topic)|konu|Thema|das|🗂️
+suggestion|öneri|Vorschlag|der|💡
+system|sistem|System|das|⚙️
+truth|gerçek, doğruluk|Wahrheit|die|✔️
+value|değer|Wert|der|💎
+view (sight)|manzara|Aussicht|die|🏞️
+violence|şiddet|Gewalt|die|👊
+warning|uyarı|Warnung|die|⚠️
+wisdom|bilgelik|Weisheit|die|🦉
+## Zarflar ve Bağlaçlar|🔗
+although|-e rağmen|obwohl|–|🔗
+however|ancak|jedoch|–|🔗
+therefore|bu nedenle|daher|–|➡️
+otherwise|aksi takdirde|sonst|–|🔀
+instead|yerine|stattdessen|–|🔁
+whether|-ip -mediği|ob|–|❓
+by (doing)|-erek|indem|–|⏸️
+as soon as|-ir -mez|sobald|–|⚡
+unless|-medikçe|außer wenn|–|🚫
+so that|-sın diye|damit|–|🎯
+in order to|için, amacıyla|um zu|–|🎯
+both … and|hem … hem|sowohl … als auch|–|➕
+either … or|ya … ya da|entweder … oder|–|🔀
+neither … nor|ne … ne de|weder … noch|–|🚫
+actually (really)|gerçekten|wirklich|–|✔️
+apparently|görünüşe göre|anscheinend|–|👀
+approximately|yaklaşık|ungefähr|–|〰️
+certainly|kesinlikle|sicherlich|–|✔️
+completely|tamamen|völlig|–|💯
+above all|her şeyden önce|vor allem|–|⭐
+finally|sonunda|endlich|–|🏁
+fortunately|neyse ki (iyi ki)|zum Glück|–|🍀
+unfortunately|maalesef|leider|–|😞
+hardly|neredeyse hiç|kaum|–|🤏
+immediately|hemen|sofort|–|⚡
+in the meantime|bu arada|inzwischen|–|⏳
+mostly|çoğunlukla|meistens|–|📊
+nearly|hemen hemen|beinahe|–|〰️
+probably|muhtemelen|vermutlich|–|🎲
+quite|oldukça|ziemlich|–|➕
+rather|daha çok|eher|–|⚖️
+recently|son zamanlarda|neulich|–|🕐
+gradually|yavaş yavaş|allmählich|–|🐢
+suddenly|aniden|auf einmal|–|⚡
+usually|genellikle|normalerweise|–|🔁
+at least|en azından|wenigstens|–|☝️
+at the moment|şu anda|momentan|–|⏰
+in any case|her hâlükârda|jedenfalls|–|✔️
+anyway|zaten, nasılsa|sowieso|–|🤷
+afterwards|ardından|danach|–|⏭️
+beforehand|önceden|vorher|–|⏮️
+meanwhile|bu sırada|währenddessen|–|⏸️
+nowadays|günümüzde|heutzutage|–|📱
+in addition|ayrıca|außerdem|–|➕
+for example|örneğin|zum Beispiel|–|📌
+on the other hand|öte yandan|andererseits|–|↔️
+of course (naturally)|elbette|selbstverständlich|–|👌
+## Günlük Yaşam ve Ev İşleri|🧺
+housework|ev işi|Hausarbeit|die|🧹
+laundry|çamaşır|Wäsche|die|🧺
+iron|ütü|Bügeleisen|das|👕
+vacuum cleaner|elektrik süpürgesi|Staubsauger|der|🧹
+broom|süpürge|Besen|der|🧹
+bucket|kova|Eimer|der|🪣
+dust|toz|Staub|der|💨
+soap|sabun|Seife|die|🧼
+shampoo|şampuan|Shampoo|das|🧴
+toothbrush|diş fırçası|Zahnbürste|die|🪥
+toothpaste|diş macunu|Zahnpasta|die|🪥
+comb|tarak|Kamm|der|💇
+hairdryer|saç kurutma makinesi|Föhn|der|💨
+razor|tıraş makinesi|Rasierer|der|🪒
+mirror (small)|el aynası|Handspiegel|der|🪞
+make-up|makyaj|Schminke|die|💄
+perfume|parfüm|Parfüm|das|🌸
+tool|alet|Werkzeug|das|🧰
+hammer|çekiç|Hammer|der|🔨
+nail|çivi|Nagel|der|📌
+screw|vida|Schraube|die|🔩
+ladder|el merdiveni|Leiter|die|🪜
+lamp shade|abajur|Lampenschirm|der|💡
+light bulb|ampul|Glühbirne|die|💡
+candle holder|şamdan|Kerzenständer|der|🕯️
+alarm clock|çalar saat|Wecker|der|⏰
+routine|rutin|Alltag|der|🔁
+iron (v)|ütülemek|bügeln|–|👕
+hoover|süpürmek (elektrikli)|staubsaugen|–|🧹
+sweep|süpürmek|fegen|–|🧹
+wipe|silmek (bezle)|wischen|–|🧽
+do the washing-up|bulaşık yıkamak|abwaschen|–|🍽️
+water (plants)|sulamak|gießen|–|🪴
+feed|beslemek|füttern|–|🐕
+get dressed|giyinmek|sich anziehen|–|👕
+get undressed|soyunmak|sich ausziehen|–|👕
+shave|tıraş olmak|sich rasieren|–|🪒
+brush one's teeth|dişlerini fırçalamak|Zähne putzen|–|🪥
+wake up|uyanmak|aufwachen|–|⏰
+fall asleep|uykuya dalmak|einschlafen|–|😴
+## Doğa ve Hayvanlar|🦔
+landscape|manzara, peyzaj|Landschaft|die|🏞️
+environment (surroundings)|çevre (etraf)|Umgebung|die|🌳
+season|mevsim|Jahreszeit|die|🍂
+sunrise|gün doğumu|Sonnenaufgang|der|🌅
+sunset|gün batımı|Sonnenuntergang|der|🌇
+lightning|şimşek|Blitz|der|⚡
+thunder|gök gürültüsü|Donner|der|⛈️
+heat|sıcaklık (hava)|Hitze|die|🥵
+frost|don, ayaz|Frost|der|🥶
+wave|dalga|Welle|die|🌊
+cave|mağara|Höhle|die|🕳️
+rock|kaya|Felsen|der|🪨
+jungle|orman (tropikal)|Dschungel|der|🌴
+planet|gezegen|Planet|der|🪐
+space (universe)|uzay|Weltall|das|🌌
+root|kök|Wurzel|die|🌱
+branch|dal|Ast|der|🌿
+seed|tohum|Samen|der|🌰
+blossom|çiçek (ağaç)|Blüte|die|🌸
+hedgehog|kirpi|Igel|der|🦔
+bat|yarasa|Fledermaus|die|🦇
+pigeon|güvercin|Taube|die|🕊️
+crow|karga|Krähe|die|🐦‍⬛
+swan|kuğu|Schwan|der|🦢
+parrot|papağan|Papagei|der|🦜
+hamster|hamster|Hamster|der|🐹
+camel|deve|Kamel|das|🐫
+zebra|zebra|Zebra|das|🦓
+kangaroo|kanguru|Känguru|das|🦘
+octopus|ahtapot|Tintenfisch|der|🐙
+ant|karınca|Ameise|die|🐜
+fly (insect)|sinek|Fliege|die|🪰
+mosquito|sivrisinek|Mücke|die|🦟
+worm|solucan|Wurm|der|🪱
+feather|tüy|Feder|die|🪶
+wing|kanat|Flügel|der|🪽
+tail|kuyruk|Schwanz|der|🐒
+nest|yuva|Nest|das|🪺
+pet|evcil hayvan|Haustier|das|🐕
+farm|çiftlik|Bauernhof|der|🚜
+## Tüketim ve Alışveriş|🛒
+consumer|tüketici|Verbraucher|der|🛒
+brand|marka|Marke|die|🏷️
+quality seal|kalite damgası|Gütesiegel|das|✅
+guarantee|garanti|Garantie|die|🛡️
+complaint|şikâyet|Reklamation|die|📣
+refund|para iadesi|Erstattung|die|💸
+exchange|değişim (ürün)|Umtausch|der|🔄
+delivery|teslimat|Lieferung|die|🚚
+order (n)|sipariş|Bestellung|die|🧾
+online shop|internet mağazası|Onlineshop|der|🛍️
+second-hand|ikinci el|gebraucht|–|♻️
+flea market|bit pazarı|Flohmarkt|der|🧺
+sale|indirim sezonu|Schlussverkauf|der|🏷️
+advertising brochure|reklam broşürü|Prospekt|der|📰
+instructions|kullanma kılavuzu|Gebrauchsanweisung|die|📘
+exchange (v)|değiştirmek (ürün)|umtauschen|–|🔄
+complain (product)|şikâyette bulunmak|reklamieren|–|📣
+compare prices|fiyat karşılaştırmak|Preise vergleichen|–|⚖️
+afford|gücü yetmek (almaya)|sich leisten|–|💰
+on offer|indirimde|im Angebot|–|🏷️
+sold out|tükendi|ausverkauft|–|🚫
+## Yemek Kültürü|🍽️
+ingredient|malzeme|Zutat|die|🧺
+portion|porsiyon|Portion|die|🍽️
+starter|başlangıç yemeği|Vorspeise|die|🥗
+main course|ana yemek|Hauptgericht|das|🍛
+side dish|garnitür|Beilage|die|🍚
+tip|bahşiş|Trinkgeld|das|🪙
+taste (n)|tat|Geschmack|der|👅
+appetite|iştah|Appetit|der|😋
+spice|baharat|Gewürz|das|🌶️
+herb|ot (mutfak)|Kraut|das|🌿
+vinegar|sirke|Essig|der|🧴
+cereal|tahıl gevreği|Müsli|das|🥣
+pancake|krep|Pfannkuchen|der|🥞
+cake (layered)|yaş pasta|Torte|die|🎂
+roast|kızartma (et)|Braten|der|🍖
+grill|ızgara|Grill|der|🔥
+peel|soymak|schälen|–|🍌
+stir|karıştırmak (kaşıkla)|umrühren|–|🥄
+boil|kaynatmak|aufkochen|–|♨️
+grill (v)|ızgara yapmak|grillen|–|🔥
+season (v)|baharatlamak|würzen|–|🌶️
+## Giyim ve Moda|👗
+fashion|moda|Mode|die|👗
+style|tarz|Stil|der|🕶️
+material|kumaş, malzeme|Stoff|der|🧵
+cotton|pamuk|Baumwolle|die|☁️
+wool|yün|Wolle|die|🧶
+leather|deri (malzeme)|Leder|das|👞
+silk|ipek|Seide|die|🧣
+pattern|desen|Muster|das|🔷
+sleeve|kol (giysi)|Ärmel|der|👕
+collar|yaka|Kragen|der|👔
+zip|fermuar|Reißverschluss|der|🤐
+suit|takım elbise|Anzug|der|🤵
+tie|kravat|Krawatte|die|👔
+blouse|bluz|Bluse|die|👚
+underwear|iç çamaşırı|Unterwäsche|die|🩲
+trainers|spor ayakkabı|Turnschuhe|die|👟
+heel|topuk|Absatz|der|👠
+jewellery|takı|Schmuck|der|💍
+handbag|el çantası|Handtasche|die|👜
+tight|dar (giysi)|eng anliegend|–|👖
+loose|bol|weit geschnitten|–|👚
+striped|çizgili|gestreift|–|🦓
+checked|kareli|kariert|–|🏁
+elegant|şık|elegant|–|🎩
+sew|dikmek|nähen|–|🪡
+knit|örmek|stricken|–|🧶
+## İletişim ve İfadeler|🗣️
+communication|iletişim|Kommunikation|die|📡
+discussion|tartışma (fikir)|Diskussion|die|💬
+argument (reason)|argüman|Argument|das|☝️
+advice|tavsiye|Rat|der|💡
+compliment|iltifat|Kompliment|das|🌹
+criticism|eleştiri|Kritik|die|🗯️
+excuse|bahane|Ausrede|die|🙄
+greeting|selam, tebrik|Gruß|der|👋
+joke|şaka|Witz|der|😂
+rumour|söylenti|Gerücht|das|🤫
+promise (n)|söz, vaat|Versprechen|das|🤞
+threat|tehdit|Drohung|die|⚠️
+misunderstanding|yanlış anlama|Missverständnis|das|🤷
+agreement (consent)|onay|Zustimmung|die|👍
+contradiction|çelişki|Widerspruch|der|⚡
+speech|konuşma (nutuk)|Rede|die|🎤
+dialect|lehçe|Dialekt|der|🗣️
+mother tongue|ana dil|Muttersprache|die|🗣️
+foreign language|yabancı dil|Fremdsprache|die|🌍
+interpreter|tercüman|Dolmetscher|der|🎧
+address (speak to)|hitap etmek|ansprechen|–|🗣️
+convey|iletmek|vermitteln|–|📨
+claim|iddia etmek|behaupten|–|☝️
+confirm|doğrulamak|bestätigen|–|✅
+contradict|itiraz etmek|widersprechen|–|✋
+emphasise|vurgulamak|betonen|–|❗
+joke (v)|şaka yapmak|scherzen|–|😜
+justify|gerekçelendirmek|begründen|–|☝️
+mean (intend)|kastetmek|meinen|–|💭
+pass on|iletmek (mesaj)|ausrichten|–|📨
+summarise|özetlemek|zusammenfassen|–|📝
+ask for|rica etmek|bitten|–|🙏
+call (name)|adlandırmak|nennen|–|📛
+reply (letter)|yazıyla cevap vermek|beantworten|–|✉️
+understandable|anlaşılır|verständlich|–|💡
+clear|net, açık|deutlich|–|🔍
+fluent|akıcı|fließend|–|🌊
+## Zaman ve Olaylar|🗓️
+date|tarih (gün)|Datum|das|📅
+period|dönem, süre|Zeitraum|der|⏳
+century|yüzyıl|Jahrhundert|das|🏛️
+decade|on yıl|Jahrzehnt|das|📆
+prehistoric times|tarih öncesi|Vorzeit|die|🏺
+present (time)|şimdiki zaman|Gegenwart|die|⏰
+childhood|çocukluk|Kindheit|die|🧸
+age (era)|çağ|Zeitalter|das|🏺
+anniversary|yıl dönümü|Jahrestag|der|🎂
+birth|doğum|Geburt|die|👶
+funeral|cenaze|Beerdigung|die|⚱️
+ceremony|tören|Zeremonie|die|🎎
+course of events|süreç|Verlauf|der|📈
+occasion|vesile, fırsat|Anlass|der|🎉
+duration|süre|Dauer|die|⏱️
+take place|gerçekleşmek|stattfinden|–|📍
+last (v)|sürmek|dauern|–|⏳
+postpone|ertelemek|verschieben|–|⏭️
+be late|geç kalmak|sich verspäten|–|⏰
+in time|zamanında|rechtzeitig|–|⏰
+daily|günlük|täglich|–|📅
+weekly|haftalık|wöchentlich|–|🗓️
+monthly|aylık|monatlich|–|🗓️
+yearly|yıllık|jährlich|–|📆
+temporary|geçici|vorübergehend|–|⏳
+permanent|kalıcı|dauerhaft|–|♾️
+## Ülkeler ve Dünya|🌍
+continent|kıta|Kontinent|der|🌍
+Europe|Avrupa|Europa|–|🇪🇺
+Asia|Asya|Asien|–|🌏
+Africa|Afrika|Afrika|–|🌍
+America|Amerika|Amerika|–|🌎
+France|Fransa|Frankreich|–|🇫🇷
+Italy|İtalya|Italien|–|🇮🇹
+Spain|İspanya|Spanien|–|🇪🇸
+Greece|Yunanistan|Griechenland|–|🇬🇷
+Austria|Avusturya|Österreich|–|🇦🇹
+Switzerland|İsviçre|Schweiz|die|🇨🇭
+Netherlands|Hollanda|Niederlande|die|🇳🇱
+USA|ABD|USA|die|🇺🇸
+Russia|Rusya|Russland|–|🇷🇺
+China|Çin|China|–|🇨🇳
+Japan|Japonya|Japan|–|🇯🇵
+French (language)|Fransızca|Französisch|–|🇫🇷
+Italian (language)|İtalyanca|Italienisch|–|🇮🇹
+Spanish (language)|İspanyolca|Spanisch|–|🇪🇸
+Arabic|Arapça|Arabisch|–|🌍
+European|Avrupalı|europäisch|–|🇪🇺
+ocean|okyanus|Ozean|der|🌊
+equator|ekvator|Äquator|der|🌐
+region|bölge|Region|die|🗺️
+area|alan|Gebiet|das|🗺️

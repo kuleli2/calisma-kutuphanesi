@@ -1,8 +1,9 @@
-import { dilUygun } from '../calisma';
+import { calismaKelimeleri } from '../calisma';
 import { oku } from '../ses';
 import { efekt } from '../efekt';
 import { rozetKontrol } from '../rozet-kontrol';
-import { ayarlariOku, degerOku, degerYaz, gunArtir, tumKelimeler, uniteler } from '../veri/db';
+import { ayarlariOku, degerOku, degerYaz, gunArtir, uniteler } from '../veri/db';
+import { UNITE_SIMGELERI } from '../veri/seviyeler';
 import { UNITE_SIMGE } from '../veri/paketler';
 import type { Ayarlar, Kelime } from '../veri/tipler';
 import { almancaHtml, azHareket, bildir, kac, karistir, konfeti, titret, type Ekran } from '../ui';
@@ -20,7 +21,9 @@ const seslendir = (k: Kelime, dil: Dil) => oku(dil === 'de' ? almancaOkunus(k) :
 
 /** Oyun için kelime havuzu: seçili ünite; önce görülmüş kelimeler, azsa hepsi. */
 async function havuz(unite: string, ayar: Ayarlar, kosul: (k: Kelime) => boolean, en_az: number): Promise<Kelime[]> {
-  const hepsi = (await tumKelimeler()).filter((k) => dilUygun(k, ayar.diller) && (!unite || k.unite === unite) && kosul(k));
+  const tum = (await calismaKelimeleri(ayar)).filter(kosul);
+  // Seçili ünite artık seçili seviyelerde değilse hepsinden oyna
+  const hepsi = unite && tum.some((k) => k.unite === unite) ? tum.filter((k) => k.unite === unite) : tum;
   const gorulen = hepsi.filter((k) => k.sonTekrar);
   return karistir(gorulen.length >= en_az ? gorulen : hepsi);
 }
@@ -72,14 +75,15 @@ export const oyunlarEkrani: Ekran = async (kok) => {
 };
 
 async function menu(kok: HTMLElement, ayar: Ayarlar, unite: string) {
-  const u = await uniteler();
+  const varolan = new Set((await calismaKelimeleri(ayar)).map((k) => k.unite));
+  const u = (await uniteler()).filter((x) => varolan.has(x));
   const enIyi = await degerOku('enIyiArtikel', 0);
   kok.innerHTML = `
     <h1 class="baslik">🎮 Oyunlar</h1>
     <label class="unite-sec">Hangi ünite?
       <select>
         <option value="">📚 Hepsi karışık</option>
-        ${u.map((x) => `<option value="${kac(x)}" ${x === unite ? 'selected' : ''}>${UNITE_SIMGE[x] ?? '⭐'} ${kac(x)}</option>`).join('')}
+        ${u.map((x) => `<option value="${kac(x)}" ${x === unite ? 'selected' : ''}>${UNITE_SIMGE[x] ?? UNITE_SIMGELERI[x] ?? '⭐'} ${kac(x)}</option>`).join('')}
       </select>
     </label>
     <div class="oyun-menu">

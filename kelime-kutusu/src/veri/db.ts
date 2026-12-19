@@ -1,7 +1,8 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import { bugun } from '../leitner';
 import { PAKETLER } from './paketler';
-import { VARSAYILAN_AYARLAR, type Ayarlar, type GunKaydi, type Kelime } from './tipler';
+import { SEVIYE_KELIMELERI } from './seviyeler';
+import { SEVIYELER, VARSAYILAN_AYARLAR, type Ayarlar, type GunKaydi, type Kelime } from './tipler';
 
 interface Sema extends DBSchema {
   kelimeler: { key: string; value: Kelime; indexes: { unite: string } };
@@ -31,17 +32,21 @@ export async function vtKapat() {
 }
 
 /** Yeni bir kelime kaydı oluşturur (bugün tekrar edilecek, kutu 1). */
-export function yeniKelime(alanlar: Pick<Kelime, 'tr' | 'en' | 'de' | 'deArtikel' | 'emoji' | 'unite'> & { id?: string; ozel?: boolean }): Kelime {
+export function yeniKelime(alanlar: Pick<Kelime, 'tr' | 'en' | 'de' | 'deArtikel' | 'emoji' | 'unite'> & { id?: string; ozel?: boolean; seviye?: Kelime['seviye'] }): Kelime {
   return {
     id: alanlar.id ?? `k-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
     tr: alanlar.tr.trim(), en: alanlar.en.trim(), de: alanlar.de.trim(),
     deArtikel: alanlar.deArtikel, emoji: alanlar.emoji || '📝', unite: alanlar.unite.trim() || 'Benim Kelimelerim',
     kutu: 1, sonTekrar: null, sonrakiTekrar: bugun(), dogru: 0, yanlis: 0,
     ...(alanlar.ozel ? { ozel: true } : {}),
+    ...(alanlar.seviye ? { seviye: alanlar.seviye } : {}),
   };
 }
 
-/** Hazır paketlerde olup henüz yüklenmemiş kelimeleri ekler. Silinen paket kelimeleri geri gelmez. */
+/**
+ * Hazır paketlerde ve seviye listelerinde olup henüz yüklenmemiş kelimeleri ekler.
+ * Silinen hazır kelimeler geri gelmez.
+ */
 async function paketleriYukle(db: IDBPDatabase<Sema>) {
   const yuklenen = new Set(((await db.get('ayarlar', 'yuklenenPaketler')) as string[] | undefined) ?? []);
   const tx = db.transaction(['kelimeler', 'ayarlar'], 'readwrite');
@@ -52,8 +57,14 @@ async function paketleriYukle(db: IDBPDatabase<Sema>) {
       if (yuklenen.has(id)) return;
       yuklenen.add(id);
       degisti = true;
-      tx.objectStore('kelimeler').put(yeniKelime({ id, tr, en, de, deArtikel, emoji, unite: p.unite }));
+      tx.objectStore('kelimeler').put(yeniKelime({ id, tr, en, de, deArtikel, emoji, unite: p.unite, seviye: 'A1' }));
     });
+  }
+  for (const k of SEVIYE_KELIMELERI) {
+    if (yuklenen.has(k.id)) continue;
+    yuklenen.add(k.id);
+    degisti = true;
+    tx.objectStore('kelimeler').put(yeniKelime(k));
   }
   if (degisti) tx.objectStore('ayarlar').put([...yuklenen], 'yuklenenPaketler');
   await tx.done;
@@ -77,14 +88,15 @@ export async function kelimeSil(id: string) {
 }
 
 export async function uniteler(): Promise<string[]> {
-  const sirali = PAKETLER.map((p) => p.unite);
+  const sirali = [...new Set([...PAKETLER.map((p) => p.unite), ...SEVIYE_KELIMELERI.map((k) => k.unite)])];
   const hepsi = new Set((await tumKelimeler()).map((k) => k.unite));
   return [...sirali.filter((u) => hepsi.has(u)), ...[...hepsi].filter((u) => !sirali.includes(u)).sort((a, b) => a.localeCompare(b, 'tr'))];
 }
 
 export async function ayarlariOku(): Promise<Ayarlar> {
   const kayit = ((await (await vt()).get('ayarlar', 'ayarlar')) ?? {}) as Partial<Ayarlar>;
-  return { ...VARSAYILAN_AYARLAR, ...kayit, diller: { ...VARSAYILAN_AYARLAR.diller, ...kayit.diller } };
+  const seviyeler = (kayit.seviyeler ?? []).filter((x) => SEVIYELER.includes(x));
+  return { ...VARSAYILAN_AYARLAR, ...kayit, diller: { ...VARSAYILAN_AYARLAR.diller, ...kayit.diller }, seviyeler: seviyeler.length ? seviyeler : VARSAYILAN_AYARLAR.seviyeler };
 }
 export async function ayarlariYaz(a: Ayarlar) {
   await (await vt()).put('ayarlar', a, 'ayarlar');
@@ -175,7 +187,7 @@ export async function ilerlemeyiSifirla() {
   const kelimeler = await db.getAll('kelimeler');
   const tx = db.transaction(['kelimeler', 'gunler', 'ayarlar'], 'readwrite');
   await Promise.all([
-    ...kelimeler.map((k) => tx.objectStore('kelimeler').put({ ...k, kutu: 1, sonTekrar: null, sonrakiTekrar: bugun(), dogru: 0, yanlis: 0 })),
+    ...kelimeler.map(({ iz: _iz, ...k }) => tx.objectStore('kelimeler').put({ ...k, kutu: 1, sonTekrar: null, sonrakiTekrar: bugun(), dogru: 0, yanlis: 0 })),
     tx.objectStore('gunler').clear(),
     tx.objectStore('ayarlar').delete('kazanilanRozetler'),
     tx.objectStore('ayarlar').delete('enIyiArtikel'),

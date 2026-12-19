@@ -1,10 +1,11 @@
 import { kazanildi, ozetCikar, ROZETLER, type Ozet } from './istatistik';
-import { degerOku, degerYaz, tumGunler, tumKelimeler } from './veri/db';
+import { gorunum } from './leitner';
+import { ayarlariOku, degerOku, degerYaz, tumGunler, tumKelimeler } from './veri/db';
 import { bildir, konfeti } from './ui';
 
 export async function ozetGetir(): Promise<Ozet> {
-  const [k, g, rekor] = await Promise.all([tumKelimeler(), tumGunler(), degerOku('enIyiArtikel', 0)]);
-  return ozetCikar(k, g, rekor);
+  const [k, g, rekor, ayar] = await Promise.all([tumKelimeler(), tumGunler(), degerOku('enIyiArtikel', 0), ayarlariOku()]);
+  return ozetCikar(k.map((x) => gorunum(x, ayar.diller)), g, rekor);
 }
 
 /** Yeni kazanılan rozetleri kaydeder ve kutlar. */

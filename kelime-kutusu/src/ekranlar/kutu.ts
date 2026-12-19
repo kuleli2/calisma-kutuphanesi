@@ -1,7 +1,8 @@
 import Matter from 'matter-js';
-import { bugununKartlari, cevapKaydet, dilUygun } from '../calisma';
+import { bugununKartlari, calismaKelimeleri, cevapKaydet } from '../calisma';
 import { hareketiDinle, hareketIzniIste, hareketIzniVar, hareketVar, izinGerekli } from '../hareket';
-import { ayarlariOku, gunArtir, tumKelimeler } from '../veri/db';
+import { ayarlariOku, gunArtir } from '../veri/db';
+import { modOzeti, modPenceresi } from './calisma-modu';
 import type { Kelime } from '../veri/tipler';
 import { azHareket, bildir, kac, karistir, konfeti, titret, type Ekran } from '../ui';
 import { kartAc } from './kart';
@@ -32,6 +33,7 @@ export const kutuEkrani: Ekran = async (kok) => {
   kok.innerHTML = `
     <div class="kutu-ust">
       <h1 class="baslik">Kelime Kutusu</h1>
+      <button class="mod-cip" aria-label="Dil ve seviye seç"></button>
       <span class="kalan-rozet" aria-live="polite"></span>
     </div>
     <div class="sahne">
@@ -55,6 +57,12 @@ export const kutuEkrani: Ekran = async (kok) => {
   const sallaDugme = kok.querySelector<HTMLButtonElement>('.salla-dugme')!;
   const izinDugme = kok.querySelector<HTMLButtonElement>('.izin-dugme')!;
   const serbestDugme = kok.querySelector<HTMLButtonElement>('.serbest-dugme')!;
+  const modCip = kok.querySelector<HTMLButtonElement>('.mod-cip')!;
+  modCip.textContent = `🎯 ${modOzeti(await ayarlariOku())}`;
+  modCip.onclick = async () => {
+    // Seçim değişince ekranı baştan kur (kartlar yeni dil/seviyeye göre gelsin)
+    if (await modPenceresi()) window.dispatchEvent(new HashChangeEvent('hashchange'));
+  };
 
   const engine = Engine.create({ enableSleeping: false });
   engine.gravity.y = 1;
@@ -292,8 +300,7 @@ export const kutuEkrani: Ekran = async (kok) => {
       let liste: Kelime[];
       const sahnedekiler = new Set(kartlar.map((c) => c.k.id));
       if (serbest) {
-        const ayar = await ayarlariOku();
-        const hepsi = (await tumKelimeler()).filter((k) => dilUygun(k, ayar.diller) && !sahnedekiler.has(k.id));
+        const hepsi = (await calismaKelimeleri()).filter((k) => !sahnedekiler.has(k.id));
         const gorulen = hepsi.filter((k) => k.sonTekrar);
         liste = karistir(gorulen.length >= 3 ? gorulen : hepsi);
       } else {

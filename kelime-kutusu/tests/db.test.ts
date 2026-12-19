@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PAKETLER } from '../src/veri/paketler';
+import { SEVIYE_KELIMELERI } from '../src/veri/seviyeler';
 import { ayarlariOku, gunArtir, gunGetir, kelimeKaydet, kelimeSil, tumKelimeler, uniteler, vtKapat, yeniKelime } from '../src/veri/db';
 
 beforeEach(async () => {
@@ -12,8 +13,9 @@ describe('veritabanı', () => {
   it('hazır paketleri ilk açılışta yükler', async () => {
     const hepsi = await tumKelimeler();
     const toplam = PAKETLER.reduce((t, p) => t + p.kelimeler.length, 0);
-    expect(hepsi.length).toBe(toplam);
-    expect(hepsi.find((k) => k.id === 'hayvan-2')).toMatchObject({ en: 'dog', de: 'Hund', deArtikel: 'der', kutu: 1, sonTekrar: null });
+    expect(hepsi.length).toBe(toplam + SEVIYE_KELIMELERI.length);
+    expect(hepsi.find((k) => k.id === 'hayvan-2')).toMatchObject({ en: 'dog', de: 'Hund', deArtikel: 'der', kutu: 1, sonTekrar: null, seviye: 'A1' });
+    expect(hepsi.filter((k) => k.seviye === 'B2').length).toBeGreaterThan(500);
     expect((await uniteler())[0]).toBe('Renkler');
   });
   it('silinen paket kelimesi tekrar açılışta geri gelmez', async () => {

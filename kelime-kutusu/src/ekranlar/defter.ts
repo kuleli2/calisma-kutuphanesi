@@ -1,6 +1,9 @@
 import { ayarlariOku, tumKelimeler, uniteler } from '../veri/db';
 import { UNITE_SIMGE } from '../veri/paketler';
-import type { Kelime } from '../veri/tipler';
+import { UNITE_SIMGELERI } from '../veri/seviyeler';
+import { SEVIYELER, type Kelime } from '../veri/tipler';
+import { gorunum } from '../leitner';
+import { seviyesi } from '../calisma';
 import { almancaHtml, kac, sadelestir, type Ekran } from '../ui';
 import { kelimeFormu } from './kelime-formu';
 import { kartAc } from './kart';
@@ -9,6 +12,9 @@ export const defterEkrani: Ekran = async (kok) => {
   const ayar = await ayarlariOku();
   let kelimeler: Kelime[] = [];
   let secili = sessionStorage.getItem('defterUnite') ?? '';
+  // Seviye filtresi: '' = hepsi, 'ozel' = kendi kelimelerim
+  let sev = sessionStorage.getItem('defterSeviye') ?? ayar.seviyeler[0];
+  const sevUygun = (k: Kelime) => !sev || (sev === 'ozel' ? !seviyesi(k) : seviyesi(k) === sev);
 
   kok.innerHTML = `
     <div class="ust-satir">
@@ -17,6 +23,9 @@ export const defterEkrani: Ekran = async (kok) => {
     </div>
     <div class="arac-satir">
       <input type="search" class="ara" placeholder="🔍 Kelime ara…" aria-label="Kelime ara" autocomplete="off">
+    </div>
+    <div class="seviye-cipleri" role="group" aria-label="Seviye filtresi">
+      ${[['', '📚 Hepsi'], ...SEVIYELER.map((x) => [x, x]), ['ozel', '✍️ Benim']].map(([d, ad]) => `<button class="cip" data-s="${d}" aria-pressed="${d === sev}">${ad}</button>`).join('')}
     </div>
     <div class="unite-cipleri" role="group" aria-label="Ünite filtresi"></div>
     <p class="sayac"></p>
@@ -28,11 +37,12 @@ export const defterEkrani: Ekran = async (kok) => {
   const sayac = kok.querySelector<HTMLElement>('.sayac')!;
 
   async function yukle() {
-    kelimeler = await tumKelimeler();
-    const u = await uniteler();
+    kelimeler = (await tumKelimeler()).filter((k) => (ayar.diller.en && k.en) || (ayar.diller.de && k.de)).map((k) => gorunum(k, ayar.diller));
+    const varolan = new Set(kelimeler.filter(sevUygun).map((k) => k.unite));
+    const u = (await uniteler()).filter((x) => varolan.has(x));
     if (secili && !u.includes(secili)) secili = '';
     cipler.innerHTML = ['', ...u]
-      .map((x) => `<button class="cip" data-u="${kac(x)}" aria-pressed="${x === secili}">${x ? `${UNITE_SIMGE[x] ?? '⭐'} ${kac(x)}` : '📚 Hepsi'}</button>`)
+      .map((x) => `<button class="cip" data-u="${kac(x)}" aria-pressed="${x === secili}">${x ? `${UNITE_SIMGE[x] ?? UNITE_SIMGELERI[x] ?? '⭐'} ${kac(x)}` : '📚 Hepsi'}</button>`)
       .join('');
     ciz();
   }
@@ -41,7 +51,7 @@ export const defterEkrani: Ekran = async (kok) => {
     const q = sadelestir(ara.value);
     const sira = new Map([...cipler.querySelectorAll<HTMLButtonElement>(".cip")].map((b, i) => [b.dataset.u!, i] as const));
     const gorunen = kelimeler
-      .filter((k) => !secili || k.unite === secili)
+      .filter((k) => sevUygun(k) && (!secili || k.unite === secili))
       .filter((k) => !q || [k.tr, k.en, k.de].some((s) => sadelestir(s).includes(q)))
       .sort((a, b) => (sira.get(a.unite) ?? 99) - (sira.get(b.unite) ?? 99) || a.id.localeCompare(b.id, 'tr', { numeric: true }));
     sayac.textContent = gorunen.length ? `${gorunen.length} kelime` : '';
@@ -59,6 +69,14 @@ export const defterEkrani: Ekran = async (kok) => {
   }
 
   ara.addEventListener('input', ciz);
+  kok.querySelector<HTMLElement>('.seviye-cipleri')!.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.cip');
+    if (!b) return;
+    sev = b.dataset.s!;
+    sessionStorage.setItem('defterSeviye', sev);
+    kok.querySelectorAll('.seviye-cipleri .cip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    await yukle();
+  });
   cipler.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.cip');
     if (!b) return;
