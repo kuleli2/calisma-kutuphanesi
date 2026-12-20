@@ -19,6 +19,7 @@ Hatırlatma, not, sayaç, liste ve iş/ev rutinleri. Ortadaki ışığa dokunup 
 - **Şablonlar**: MTV (Ocak/Temmuz son gün), emlak vergisi (Mayıs/Kasım son gün), araç muayenesi, bakım, sigorta, doktor, evlilik yıl dönümü,
   doğum günü, ilaç, kira/fatura; iş rutinleri (hafta başı planı, gün sonu, haftalık rapor, ay sonu, çeyrek dönem).
 - **Rutinler**: maddeli kontrol listesi; işaretler her tekrarda sıfırlanır.
+- **Geri sayım**: belirli bir tarihe kaç gün/saat kaldığını canlı gösterir ("yılbaşına geri sayım", "tatile kadar geri sayım 15 temmuz"); istenirse 1 gün / 1 hafta / 1 ay önce haber verir.
 - **Notlar, listeler, sayaçlar**, ana ekran **widget**'ı (sıradaki iş + mikrofon), **iki tema** (Altın / Gotik).
 - **Yedek**: Ayarlar → Dışa aktar (dosyayı Drive'a ya da kendine gönder) / Geri yükle.
 

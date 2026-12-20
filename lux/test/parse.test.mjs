@@ -1,5 +1,5 @@
 // Çalıştır: node lux/test/parse.test.mjs
-import { parse } from '../www/js/parse.js';
+import { parseCountdown, parse } from '../www/js/parse.js';
 import { nextOccurrence, nextAlert, formatRule } from '../www/js/rules.js';
 
 const NOW = new Date(2026, 11, 22, 14, 0, 0).getTime(); // Salı 22 Aralık 2026, 14:00
@@ -54,6 +54,13 @@ eq('liste 2', parse('eczaneye vitamin ekle', NOW), { kind: 'list', list: 'Eczane
 eq('not al komutu', parse('not al kombi servisi salı gelecek', NOW), { kind: 'note', title: 'Kombi servisi salı gelecek' });
 eq('lux not et', parse('Lux, not et: şifre kutusu mavi', NOW).kind, 'note');
 eq('not modu', parse('yarın 9da dişçi', NOW, 'note').kind, 'note');
+
+// geri sayım
+eq('geri sayım yılbaşı', [parseCountdown('yılbaşına geri sayım', NOW).title, ds(parseCountdown('yılbaşına geri sayım', NOW).at)], ['Yılbaşı', ds(D(2027, 1, 1, 0, 0))]);
+eq('geri sayım tatil', [parseCountdown('tatile kadar geri sayım 15 temmuz', NOW).title, ds(parseCountdown('tatile kadar geri sayım 15 temmuz', NOW).at)], ['Tatil', ds(D(2027, 7, 15, 0, 0))]);
+eq('geri sayım saatli', ds(parseCountdown('düğün 12.06.2027 saat 14 geri sayım', NOW).at), ds(D(2027, 6, 12, 14, 0)));
+eq('geri sayım tarihsiz', parseCountdown('geri sayım', NOW), null);
+eq('aralığa', ds(parse('31 aralığa kadar ödeme', NOW, 'reminder').rule.at), ds(D(2026, 12, 31, 9, 0)));
 
 // kurallar
 eq('haftalık sonraki', ds(nextOccurrence({ type: 'weekly', days: [7], h: 18, m: 30 }, NOW)), ds(D(2026, 12, 27, 18, 30)));

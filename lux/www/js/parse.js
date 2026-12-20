@@ -139,8 +139,8 @@ export function parse(raw, now = Date.now(), mode = 'auto') {
   }
 
   // ---- Tarih
-  if ((m = take(st, new RegExp(`(\\d{1,2})\\s+(${AY.join('|')})(?:'?[dt][ae]|'?[ıiuü]n?|'?y?[ae]|'?nda|'?nde)?(?:\\s+(\\d{4}))?`)))) {
-    date = { d: +m[1], mo: AY.indexOf(m[2]), y: m[3] ? +m[3] : null };
+  if ((m = take(st, new RegExp(`(\\d{1,2})\\s+(${AY.join('|')}|aralığ)(?:'?[dt][ae]|'?[ıiuü]n?|'?y?[ae]|'?nda|'?nde)?(?:\\s+(?:kadar|dek))?(?:\\s+(\\d{4}))?`)))) {
+    date = { d: +m[1], mo: m[2] === 'aralığ' ? 11 : AY.indexOf(m[2]), y: m[3] ? +m[3] : null };
   } else if ((m = take(st, /(\d{1,2})[./](\d{1,2})[./](\d{2,4})/))) {
     let y = +m[3]; if (y < 100) y += 2000;
     date = { d: +m[1], mo: +m[2] - 1, y };
@@ -236,4 +236,24 @@ export function parse(raw, now = Date.now(), mode = 'auto') {
     t = new Date(y, mo, d, H, M, 0, 0).getTime();
   }
   return { kind: 'reminder', title, rule: { type: 'once', at: t } };
+}
+
+// ---- Geri sayım: "yılbaşına geri sayım", "tatile kadar geri sayım 15 temmuz", "düğün 12.06.2027 saat 14 geri sayım"
+// Dönen: { title, at } ya da null (tarih bulunamadı). Saat söylenmediyse gün başı (00:00) alınır.
+export function parseCountdown(raw, now = Date.now()) {
+  const txt = normalize(raw).replace(/^(?:lux|lüks|luks|lüx)[,.]?\s*/, '');
+  const clean = txt.replace(/geri say[ıi]m(?:ı)?|sayac[ıi]|sayaç|başlat|kur|kaç gün kald[ıi]|ne zaman/g, ' ').replace(/\s+/g, ' ').trim();
+  const n = new Date(now);
+  if (/yılbaşı/.test(clean)) {
+    return { title: 'Yılbaşı', at: new Date(n.getFullYear() + 1, 0, 1, 0, 0).getTime() };
+  }
+  const r = parse(clean, now, 'reminder');
+  if (!r.rule || r.rule.type !== 'once') return null;
+  let at = r.rule.at;
+  const explicitTime = /\d{1,2}[:.]\d{2}|saat|sabah|öğle|akşam|gece|ikindi|buçuk|\d+'?\s*[dt][ae](?![\wçğıöşü])|\d+(?:'?[ıiuü]|'?y?[ae])(?:\s|$)/.test(clean.replace(/\d{1,2}\s+(?:ocak|şubat|mart|nisan|mayıs|haziran|temmuz|ağustos|eylül|ekim|kasım|aralı[kğ])\S*/g, ' ').replace(/\d{1,2}\.\d{1,2}\.\d{2,4}/g, ' '));
+  if (!explicitTime) { const d = new Date(at); at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0).getTime(); if (at <= now) return null; }
+  let title = (r.title || '').trim();
+  const m = title.match(/^(.+?)(?:'?y?[ae])\s+(?:kadar|dek)$/i); // "tatile kadar" → "Tatil"
+  title = (m ? m[1] : title.replace(/(?:^|\s)(?:kadar|dek)(?=\s|$)/gi, ' ')).replace(/\s+/g, ' ').trim();
+  return { title: title ? title.charAt(0).toLocaleUpperCase('tr-TR') + title.slice(1) : 'Geri sayım', at };
 }

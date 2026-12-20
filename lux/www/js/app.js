@@ -1,5 +1,5 @@
 // Lux — arayüz. Tek dosya, çerçevesiz; ekranlar şablon metinlerle çizilir.
-import { parse } from './parse.js';
+import { parse, parseCountdown } from './parse.js';
 import { nextOccurrence, nextAlert, formatWhen, formatRule, formatOffset, hm, AYLAR, GUNLER } from './rules.js';
 import { load, save, uid, entries, importJSON } from './store.js';
 import { native, voice, isNative } from './native.js';
@@ -17,6 +17,9 @@ const dateStr = (t) => { const d = new Date(t); return `${d.getFullYear()}-${pad
 const timeStr = (t) => { const d = new Date(t); return hm(d.getHours(), d.getMinutes()); };
 const dayStart = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
 const lower = (s) => String(s || '').toLocaleLowerCase('tr-TR');
+const cdParts = (ms) => { const sec = Math.max(0, Math.floor(ms / 1000)); return { d: Math.floor(sec / 86400), rest: dur(sec % 86400).padStart(5, '0') }; };
+const cdText = (ms) => { if (ms <= 0) return 'Geldi'; const { d, rest } = cdParts(ms); return d ? `${d} gün ${rest}` : rest; };
+const fullDate = (t) => { const d = new Date(t); return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()} · ${GUNLER[(d.getDay() + 6) % 7]} ${hm(d.getHours(), d.getMinutes())}`; };
 const dur = (sec) => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`; };
 
 function commit() {
@@ -36,6 +39,7 @@ const I = {
   repeat: '<svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>',
   check: '<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
   timer: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+  hourglass: '<svg viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 5 10 5 10 10S7 17 7 22M17 2c0 5-10 5-10 10s10 5 10 10"/></svg>',
   spark: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
 };
@@ -188,6 +192,12 @@ function homeView() {
   const timers = state.timers.filter((t) => t.end > now - 60000);
   const timersHtml = timers.length ? `<div class="section"><h2>Sayaçlar</h2></div><div class="card rows" style="padding:4px 16px">${timers.map((t) => timerRow(t, now)).join('')}</div>` : '';
 
+  const cds = state.countdowns.slice().sort((x, y) => x.at - y.at);
+  const cdHtml = cds.length ? `<div class="section"><h2>Geri sayımlar</h2></div><div class="card rows" style="padding:4px 16px">${cds.map((c) =>
+    `<div class="row ${c.at <= now ? 'past' : ''}" data-act="openCountdown" data-id="${c.id}" role="button"><span class="ic">${I.hourglass}</span>
+      <span class="bd"><span class="tt">${esc(c.title)}</span><span class="sb">${esc(shortWhen(c.at, now))}</span></span>
+      <span class="rt" style="text-align:right;line-height:1.15"><span data-cdd="${c.id}">${c.at > now ? cdParts(c.at - now).d : 'Geldi'}</span><span data-cdu="${c.id}" style="font-size:12px"> ${c.at > now ? 'gün' : ''}</span><br><small data-cdr="${c.id}" style="font-size:12px;color:var(--muted)">${c.at > now ? cdParts(c.at - now).rest : ''}</small></span></div>`).join('')}</div>` : '';
+
   const a = dayStart(now), b = a + DAY - 1;
   const today = [];
   for (const it of state.items) {
@@ -204,7 +214,7 @@ function homeView() {
     itemRow(it, t, now).replace(/<span class="rt">[^<]*<\/span>/, `<span class="rt" style="font-size:13px">${esc(shortWhen(t, now))}</span>`)).join('')}</div>` : '';
 
   return top(greeting(), todayLabel(), '', `<button class="icon-btn" data-act="tab" data-tab="settings" aria-label="Ayarlar">${I.gear}</button>`) +
-    `<main>${next}${quick}${timersHtml}<div class="section"><h2>Bugün</h2></div>${todayHtml}${soonHtml}</main>`;
+    `<main>${next}${quick}${timersHtml}${cdHtml}<div class="section"><h2>Bugün</h2></div>${todayHtml}${soonHtml}</main>`;
 }
 
 function planView() {
@@ -275,7 +285,7 @@ function settingsView() {
     <div class="section"><h2>Söyleyebileceklerin</h2></div>
     <div class="card" style="padding:14px 18px;font-size:14px;line-height:1.9;color:var(--muted)">
       “yarın sabah 9'da dişçi”<br>“her pazartesi 10'da toplantı”<br>“her ayın 15'i kira”<br>“her yıl 31 temmuz MTV”<br>
-      “her gün 9 ile 21 arası 2 saatte bir su iç”<br>“20 dakika sonra fırını kapat”<br>“çay için 5 dakika sayaç”<br>“markete süt ve ekmek ekle”<br>“not al: kombi servisi 0212…”
+      “her gün 9 ile 21 arası 2 saatte bir su iç”<br>“20 dakika sonra fırını kapat”<br>“çay için 5 dakika sayaç”<br>“tatile kadar geri sayım 15 temmuz”<br>“markete süt ve ekmek ekle”<br>“not al: kombi servisi 0212…”
     </div>
     <p class="hint" style="text-align:center;margin:22px 0 0">Lux ${esc(native.version())} · İnternet ve ücretli servis kullanmaz.</p>
   </main>`;
@@ -416,9 +426,34 @@ function listSheet(l) {
     <div class="btns">${done.length ? '<button class="btn ghost" data-act="clearDone">İşaretlileri sil</button>' : ''}<button class="btn danger" data-act="deleteList">Listeyi sil</button></div>`;
 }
 
+function countdownForm(s) {
+  return `<h3 class="serif">${s.id ? 'Geri sayımı düzenle' : 'Sayaç'}</h3>
+    ${s.id ? '' : `<div class="seg" style="margin:0 0 14px"><button data-act="tMode" data-v="dur">Süre</button><button class="on" data-act="tMode" data-v="date">Tarihe kadar</button></div>`}
+    <div class="field"><label>Ne için</label><input class="inp" data-f="title" value="${esc(s.title)}" placeholder="Tatil, düğün, sınav…" autocomplete="off"></div>
+    <div class="two"><div class="field"><label>Tarih</label><input class="inp" type="date" data-f="date" value="${esc(s.date)}"></div><div class="field"><label>Saat</label><input class="inp" type="time" data-f="time" value="${esc(s.time)}"></div></div>
+    <div class="field"><span class="lbl">Haber ver</span>${chips([[0, 'Geldiğinde'], [1440, '1 gün önce'], [10080, '1 hafta önce'], [43200, '1 ay önce']], (v) => s.alerts.includes(Number(v)), 'cAlert')}</div>
+    ${s.err ? `<p class="hint" style="color:var(--danger)">${esc(s.err)}</p>` : ''}
+    <div class="btns"><button class="btn" data-act="saveCountdown">${s.id ? 'Kaydet' : 'Geri sayımı başlat'}</button></div>`;
+}
+
+function countdownSheet(c) {
+  const { d, rest } = cdParts(c.at - Date.now());
+  const past = c.at <= Date.now();
+  return `<h3 class="serif">${esc(c.title)}</h3>
+    <div style="text-align:center;margin:6px 0 18px">
+      <div class="serif" style="font-size:84px;line-height:1" data-cdd="${c.id}">${past ? 'Geldi' : d}</div>
+      <div class="muted" style="font-size:15px;margin-top:2px" data-cdu="${c.id}">${past ? '' : 'gün'}</div>
+      <div style="font-size:26px;margin-top:10px;font-variant-numeric:tabular-nums;color:var(--accent)" data-cdr="${c.id}">${past ? '' : rest}</div>
+      <div class="muted" style="margin-top:10px;font-size:14px">${esc(fullDate(c.at))}</div></div>
+    <div class="btns"><button class="btn ghost" data-act="editCountdown">Düzenle</button><button class="btn danger" data-act="deleteCountdown">Sil</button></div>
+    <div class="btns"><button class="btn" data-act="closeSheet">Kapat</button></div>`;
+}
+
 function timerSheet(s) {
+  if (s.mode === 'date') return countdownForm(s);
   const presets = [[1, '1 dk'], [3, '3 dk'], [5, '5 dk'], [10, '10 dk'], [15, '15 dk'], [20, '20 dk'], [25, '25 dk'], [30, '30 dk'], [45, '45 dk'], [60, '1 saat']];
   return `<h3 class="serif">Sayaç</h3>
+    <div class="seg" style="margin:0 0 14px"><button class="on" data-act="tMode" data-v="dur">Süre</button><button data-act="tMode" data-v="date">Tarihe kadar</button></div>
     <div class="field"><label>Ad</label><input class="inp" data-f="title" value="${esc(s.title)}" placeholder="Çay, fırın, mola…" autocomplete="off"></div>
     <div class="field"><span class="lbl">Süre</span>${chips(presets, (v) => Number(v) === Number(s.min), 'tPreset')}</div>
     <div class="field"><label>Ya da dakika yaz</label><input class="inp" type="number" inputmode="decimal" min="0.1" step="any" data-f="min" value="${esc(s.min)}"></div>
@@ -448,6 +483,7 @@ function sheetHtml() {
     case 'note': return noteSheet(s);
     case 'list': { const l = state.lists.find((x) => x.id === s.id); return l ? listSheet(l) : ''; }
     case 'timer': return timerSheet(s);
+    case 'countdown': { const c = state.countdowns.find((x) => x.id === s.id); return c ? countdownSheet(c) : ''; }
     case 'runningTimer': { const tm = state.timers.find((x) => x.id === s.id); return tm ? runningTimerSheet(tm) : ''; }
     case 'templates': return templatesSheet();
   }
@@ -523,6 +559,16 @@ function findList(name) {
 }
 
 function handleText(text, mode) {
+  if ((mode === 'auto' || mode === 'timer') && /geri say[ıi]m|kaç gün kald/i.test(text) && !/\d+\s*(?:dk|dakika|saniye|sn|saat)/i.test(text)) {
+    const cd = parseCountdown(text, Date.now());
+    if (!cd) { openSheet({ type: 'timer', mode: 'date', title: '', date: dateStr(Date.now() + 7 * DAY), time: '00:00', alerts: [0], err: 'Tarihi anlayamadım; aşağıdan seç.' }); return; }
+    const c = { id: 'cd:' + uid(), title: cd.title, at: cd.at, alerts: [0], created: Date.now() };
+    state.countdowns.push(c); commit(); rerender();
+    toast({ k: 'Geri sayım başladı', v: c.title, s: fullDate(c.at),
+      edit: () => act.editCountdown(null, null, c),
+      undo: () => { state.countdowns = state.countdowns.filter((x) => x !== c); commit(); rerender(); } }, 6000);
+    return;
+  }
   const r = parse(text, Date.now(), mode);
   if (r.kind === 'note') {
     const n = { id: uid(), text: r.title || text, created: Date.now(), updated: Date.now() };
@@ -740,6 +786,36 @@ const act = {
     toast({ k: 'Liste silindi', v: l.name, undo: () => { state.lists.splice(idx, 0, l); commit(); rerender(); } });
   },
 
+  tMode: (el) => {
+    const s = ui.sheet; s.mode = el.dataset.v; s.err = '';
+    if (s.mode === 'date') { if (!s.date) s.date = dateStr(Date.now() + 7 * DAY); if (!s.time) s.time = '00:00'; if (!s.alerts) s.alerts = [0]; }
+    renderLayer();
+  },
+  cAlert: (el) => { const s = ui.sheet, v = Number(el.dataset.v); s.alerts = s.alerts.includes(v) ? s.alerts.filter((x) => x !== v) : [...s.alerts, v].sort((a, b) => a - b); renderLayer(); },
+  saveCountdown: () => {
+    const s = ui.sheet;
+    if (!s.date) { s.err = 'Tarih seç.'; renderLayer(); return; }
+    const [y, mo, da] = s.date.split('-').map(Number); const [h, m] = (s.time || '00:00').split(':').map(Number);
+    const at = new Date(y, mo - 1, da, h, m).getTime();
+    if (at <= Date.now()) { s.err = 'Bu tarih geçmiş. İleri bir tarih seç.'; renderLayer(); return; }
+    const title = (s.title || '').trim() || 'Geri sayım';
+    let c = s.id && state.countdowns.find((x) => x.id === s.id);
+    if (c) Object.assign(c, { title, at, alerts: s.alerts.length ? s.alerts : [0] });
+    else { c = { id: 'cd:' + uid(), title, at, alerts: s.alerts.length ? s.alerts : [0], created: Date.now() }; state.countdowns.push(c); }
+    commit(); closeSheet(); rerender();
+    toast({ k: 'Geri sayım', v: title, s: `${cdText(at - Date.now()).replace(/ \d.*$/, '')} kaldı · ${fullDate(at)}` }, 4000);
+  },
+  openCountdown: (el) => openSheet({ type: 'countdown', id: el.dataset.id }),
+  editCountdown: (el, e, given) => {
+    const c = given || state.countdowns.find((x) => x.id === ui.sheet.id); if (!c) return;
+    openSheet({ type: 'timer', mode: 'date', id: c.id, title: c.title, date: dateStr(c.at), time: timeStr(c.at), alerts: (c.alerts || [0]).slice() });
+  },
+  deleteCountdown: () => {
+    const c = state.countdowns.find((x) => x.id === ui.sheet.id); if (!c) return;
+    const idx = state.countdowns.indexOf(c);
+    state.countdowns.splice(idx, 1); native.remove(c.id); commit(); closeSheet(); rerender();
+    toast({ k: 'Silindi', v: c.title, undo: () => { state.countdowns.splice(idx, 0, c); commit(); rerender(); } });
+  },
   tPreset: (el) => { ui.sheet.min = Number(el.dataset.v); renderLayer(); },
   startTimer: () => {
     const s = ui.sheet; const min = parseFloat(String(s.min).replace(',', '.'));
@@ -877,6 +953,14 @@ function tick() {
     const left = (tm.end - now) / 1000;
     document.querySelectorAll(`[data-remain="${tm.id}"]`).forEach((el) => { el.textContent = left > 0 ? dur(left) : 'Bitti'; });
     document.querySelectorAll(`[data-prog="${tm.id}"]`).forEach((el) => { el.style.width = `${(Math.min(1, Math.max(0, 1 - left / tm.seconds)) * 100).toFixed(1)}%`; });
+  }
+  for (const c of state.countdowns) {
+    const left = c.at - now;
+    document.querySelectorAll(`[data-cd="${c.id}"]`).forEach((el) => { el.textContent = cdText(left); });
+    const { d, rest } = cdParts(left);
+    document.querySelectorAll(`[data-cdd="${c.id}"]`).forEach((el) => { el.textContent = left > 0 ? d : 'Geldi'; });
+    document.querySelectorAll(`[data-cdu="${c.id}"]`).forEach((el) => { el.textContent = left > 0 ? (el.tagName === 'SPAN' && el.closest('.row') ? ' gün' : 'gün') : ''; });
+    document.querySelectorAll(`[data-cdr="${c.id}"]`).forEach((el) => { el.textContent = left > 0 ? rest : ''; });
   }
   if (!isNative && !ui.alarm) {
     const all = [...entries(state, lastTick), ...webSnoozes];

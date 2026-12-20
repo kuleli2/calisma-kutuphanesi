@@ -9,7 +9,7 @@ export function uid() {
 }
 
 function blank() {
-  return { v: 1, theme: 'altin', items: [], timers: [], notes: [], lists: [{ id: 'alisveris', name: 'Alışveriş', items: [] }], created: Date.now() };
+  return { v: 1, theme: 'altin', items: [], timers: [], countdowns: [], notes: [], lists: [{ id: 'alisveris', name: 'Alışveriş', items: [] }], created: Date.now() };
 }
 
 function clean(s) {
@@ -19,6 +19,7 @@ function clean(s) {
     ...b, ...s,
     items: Array.isArray(s.items) ? s.items : [],
     timers: Array.isArray(s.timers) ? s.timers : [],
+    countdowns: Array.isArray(s.countdowns) ? s.countdowns : [],
     notes: Array.isArray(s.notes) ? s.notes : [],
     lists: Array.isArray(s.lists) ? s.lists : [],
   };
@@ -57,6 +58,9 @@ export function entries(state, now = Date.now()) {
   }
   for (const t of state.timers) {
     if (t.end > now && !t.pausedLeft) out.push({ id: t.id, title: t.title, kind: 'timer', rule: { type: 'once', at: t.end }, alerts: [0] });
+  }
+  for (const c of state.countdowns) {
+    if (c.at > now) out.push({ id: c.id, title: c.title, body: 'Geri sayım bitti', kind: 'countdown', rule: { type: 'once', at: c.at }, alerts: c.alerts && c.alerts.length ? c.alerts : [0] });
   }
   return out;
 }
