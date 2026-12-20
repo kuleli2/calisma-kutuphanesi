@@ -1,0 +1,62 @@
+# Lux: her gönderimde Android APK'sını derler.
+# main dalındaysa "lux-latest" sürümüne Lux.apk olarak koyar; telefondan oradan indirilir.
+name: Lux APK
+
+on:
+  push:
+    paths:
+      - 'lux/**'
+      - '.github/workflows/lux-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lux-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cümle çözümleyici testleri
+        run: node lux/test/parse.test.mjs
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: APK derle
+        working-directory: lux/android
+        env:
+          LUX_BUILD: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Lux.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lux-apk
+          path: Lux.apk
+
+      - name: Sürüm sayfasına koy (yalnız main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete lux-latest --yes --cleanup-tag || true
+          gh release create lux-latest Lux.apk \
+            --title "Lux (son sürüm #${{ github.run_number }})" \
+            --notes "Telefondan Lux.apk dosyasını indirip kur. Kurulum adımları: lux/README.md" \
+            --target "${{ github.sha }}" --latest=false

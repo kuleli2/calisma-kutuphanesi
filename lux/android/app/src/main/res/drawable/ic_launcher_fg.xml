@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- yumuşak hale -->
+    <path android:fillColor="#22E8C27A" android:pathData="M54,54m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0"/>
+    <path android:fillColor="#44E8C27A" android:pathData="M54,54m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0"/>
+    <!-- dört kollu ışık -->
+    <path android:fillColor="#FFFFF4D6" android:pathData="M54,30 L57.2,50.8 L78,54 L57.2,57.2 L54,78 L50.8,57.2 L30,54 L50.8,50.8 Z"/>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,54m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0"/>
+    <!-- küçük yıldızlar -->
+    <path android:fillColor="#AAF5E9C8" android:pathData="M36,36m-1.2,0a1.2,1.2 0,1 1,2.4 0a1.2,1.2 0,1 1,-2.4 0"/>
+    <path android:fillColor="#AAF5E9C8" android:pathData="M73,40m-1,0a1,1 0,1 1,2 0a1,1 0,1 1,-2 0"/>
+    <path android:fillColor="#AAF5E9C8" android:pathData="M70,73m-1.3,0a1.3,1.3 0,1 1,2.6 0a1.3,1.3 0,1 1,-2.6 0"/>
+</vector>
