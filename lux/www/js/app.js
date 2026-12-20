@@ -147,6 +147,9 @@ function itemIcon(it) {
   return I.bell;
 }
 
+// Sola kaydırarak silinebilen satır sarmalayıcısı
+const sw = (kind, id, html) => `<div class="swipe" data-sw="${kind}" data-sid="${esc(id)}"><span class="swipe-bg" aria-hidden="true">Sil</span>${html}</div>`;
+
 function itemRow(it, t, now) {
   const once = it.rule && it.rule.type === 'once';
   const past = t != null && t < now;
@@ -157,18 +160,18 @@ function itemRow(it, t, now) {
   const lead = once
     ? `<span class="chk ${it.doneAt ? 'on' : ''}" data-act="toggleDone" data-id="${it.id}" role="checkbox" aria-checked="${!!it.doneAt}" aria-label="Tamamlandı"></span>`
     : `<span class="ic">${itemIcon(it)}</span>`;
-  return `<div class="row ${past ? 'past' : ''} ${it.doneAt ? 'done' : ''}" data-act="openItem" data-id="${it.id}" role="button" tabindex="0">
+  return sw('item', it.id, `<div class="row ${past ? 'past' : ''} ${it.doneAt ? 'done' : ''}" data-act="openItem" data-id="${it.id}" role="button" tabindex="0">
     ${lead}<span class="bd"><span class="tt">${esc(it.title)}</span><span class="sb">${esc(sub)}</span></span>
-    <span class="rt">${t != null ? esc(timeStr(t)) : ''}</span></div>`;
+    <span class="rt">${t != null ? esc(timeStr(t)) : ''}</span></div>`);
 }
 
 function timerRow(tm, now) {
   const left = (tm.end - now) / 1000;
   const p = Math.min(1, Math.max(0, 1 - left / tm.seconds));
-  return `<div class="row" data-act="openTimer" data-id="${tm.id}" role="button">
+  return sw('timer', tm.id, `<div class="row" data-act="openTimer" data-id="${tm.id}" role="button">
     <span class="ic">${I.timer}</span>
     <span class="bd"><span class="tt">${esc(tm.title)}</span><span class="progress"><i data-prog="${tm.id}" style="width:${(p * 100).toFixed(1)}%"></i></span></span>
-    <span class="rt" data-remain="${tm.id}">${left > 0 ? dur(left) : 'Bitti'}</span></div>`;
+    <span class="rt" data-remain="${tm.id}">${left > 0 ? dur(left) : 'Bitti'}</span></div>`);
 }
 
 function homeView() {
@@ -194,9 +197,9 @@ function homeView() {
 
   const cds = state.countdowns.slice().sort((x, y) => x.at - y.at);
   const cdHtml = cds.length ? `<div class="section"><h2>Geri sayımlar</h2></div><div class="card rows" style="padding:4px 16px">${cds.map((c) =>
-    `<div class="row ${c.at <= now ? 'past' : ''}" data-act="openCountdown" data-id="${c.id}" role="button"><span class="ic">${I.hourglass}</span>
+    sw('cd', c.id, `<div class="row ${c.at <= now ? 'past' : ''}" data-act="openCountdown" data-id="${c.id}" role="button"><span class="ic">${I.hourglass}</span>
       <span class="bd"><span class="tt">${esc(c.title)}</span><span class="sb">${esc(shortWhen(c.at, now))}</span></span>
-      <span class="rt" style="text-align:right;line-height:1.15"><span data-cdd="${c.id}">${c.at > now ? cdParts(c.at - now).d : 'Geldi'}</span><span data-cdu="${c.id}" style="font-size:12px"> ${c.at > now ? 'gün' : ''}</span><br><small data-cdr="${c.id}" style="font-size:12px;color:var(--muted)">${c.at > now ? cdParts(c.at - now).rest : ''}</small></span></div>`).join('')}</div>` : '';
+      <span class="rt" style="text-align:right;line-height:1.15"><span data-cdd="${c.id}">${c.at > now ? cdParts(c.at - now).d : 'Geldi'}</span><span data-cdu="${c.id}" style="font-size:12px"> ${c.at > now ? 'gün' : ''}</span><br><small data-cdr="${c.id}" style="font-size:12px;color:var(--muted)">${c.at > now ? cdParts(c.at - now).rest : ''}</small></span></div>`)).join('')}</div>` : '';
 
   const a = dayStart(now), b = a + DAY - 1;
   const today = [];
@@ -236,7 +239,7 @@ function notesHtml() {
   const q = lower(ui.q).trim();
   const ns = state.notes.filter((n) => !q || lower(n.text).includes(q)).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated);
   if (!ns.length) return `<div class="card empty"><span class="serif">${q ? 'Bulunamadı.' : 'Not yok.'}</span>${q ? '' : 'Mikrofona “not al …” de ya da Hızlı “Not” düğmesine bas.'}</div>`;
-  return ns.map((n) => `<button class="note" data-act="openNote" data-id="${n.id}"><p>${esc(n.text)}</p><small>${n.pinned ? '★ ' : ''}${esc(formatWhen(n.updated))}</small></button>`).join('');
+  return ns.map((n) => sw('note', n.id, `<button class="note" data-act="openNote" data-id="${n.id}"><p>${esc(n.text)}</p><small>${n.pinned ? '★ ' : ''}${esc(formatWhen(n.updated))}</small></button>`)).join('');
 }
 function notesView() {
   return top('Notlar', `${state.notes.length} not`, '', `<button class="icon-btn" data-act="newNote" aria-label="Yeni not">${I.plus}</button>`) +
@@ -419,7 +422,7 @@ function noteSheet(s) {
 
 function listSheet(l) {
   const open = l.items.filter((i) => !i.done), done = l.items.filter((i) => i.done);
-  const r = (i) => `<div class="row ${i.done ? 'done' : ''}" data-act="toggleListItem" data-i="${i.id}" role="checkbox" aria-checked="${!!i.done}"><span class="chk ${i.done ? 'on' : ''}"></span><span class="bd"><span class="tt">${esc(i.t)}</span></span></div>`;
+  const r = (i) => sw('li', i.id, `<div class="row ${i.done ? 'done' : ''}" data-act="toggleListItem" data-i="${i.id}" role="checkbox" aria-checked="${!!i.done}"><span class="chk ${i.done ? 'on' : ''}"></span><span class="bd"><span class="tt">${esc(i.t)}</span></span></div>`);
   return `<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input class="inp serif" data-f="name" value="${esc(l.name)}" style="font-size:26px;height:54px;background:transparent;border-color:transparent;padding:0"></div>
     <div style="display:flex;gap:8px;margin-bottom:12px"><input class="inp" id="newItem" placeholder="Ekle (virgülle birden çok)" autocomplete="off" enterkeyhint="done"><button class="btn" data-act="addListItem" style="height:50px">Ekle</button></div>
     <div class="card rows" style="padding:4px 16px;margin-bottom:12px">${open.map(r).join('') || '<div class="empty" style="padding:14px">Hepsi tamam.</div>'}${done.map(r).join('')}</div>
@@ -878,7 +881,76 @@ function setTheme(t) {
   sky && sky.refresh();
 }
 
+// ---------------------------------------------------------------- sola kaydırıp silme
+function swipeDelete(kind, id) {
+  if (kind === 'item') {
+    const it = state.items.find((x) => x.id === id); if (!it) return;
+    const idx = state.items.indexOf(it);
+    state.items.splice(idx, 1); native.remove(it.id); native.remove('snooze:' + it.id); commit(); rerender();
+    toast({ k: 'Silindi', v: it.title, undo: () => { state.items.splice(idx, 0, it); commit(); rerender(); } });
+  } else if (kind === 'cd') {
+    const c = state.countdowns.find((x) => x.id === id); if (!c) return;
+    const idx = state.countdowns.indexOf(c);
+    state.countdowns.splice(idx, 1); native.remove(c.id); commit(); rerender();
+    toast({ k: 'Silindi', v: c.title, undo: () => { state.countdowns.splice(idx, 0, c); commit(); rerender(); } });
+  } else if (kind === 'timer') {
+    const tm = state.timers.find((x) => x.id === id); if (!tm) return;
+    stopTimer(id);
+    toast({ k: 'Sayaç durduruldu', v: tm.title, undo: () => { if (tm.end > Date.now()) { state.timers.push(tm); commit(); rerender(); } } });
+  } else if (kind === 'note') {
+    const n = state.notes.find((x) => x.id === id); if (!n) return;
+    state.notes = state.notes.filter((x) => x !== n); commit(); rerender();
+    toast({ k: 'Not silindi', v: n.text.slice(0, 40), undo: () => { state.notes.unshift(n); commit(); rerender(); } });
+  } else if (kind === 'li') {
+    const l = ui.sheet && state.lists.find((x) => x.id === ui.sheet.id); if (!l) return;
+    const idx = l.items.findIndex((x) => x.id === id); if (idx < 0) return;
+    const [i] = l.items.splice(idx, 1); commit(); renderLayer(); rerender();
+    toast({ k: 'Silindi', v: i.t, undo: () => { l.items.splice(idx, 0, i); commit(); renderLayer(); rerender(); } }, 3500);
+  }
+}
+
+let drag = null, swallowClick = false;
+document.addEventListener('pointerdown', (e) => {
+  const w = e.target.closest('.swipe'); if (!w || e.button > 0) return;
+  drag = { w, x: e.clientX, y: e.clientY, dx: 0, on: false, id: e.pointerId };
+});
+document.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.on) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; } // dikey kaydırma
+    if (dx < -10 && Math.abs(dx) > Math.abs(dy) * 1.3) { drag.on = true; drag.w.classList.add('dragging'); try { drag.w.setPointerCapture(e.pointerId); } catch {} }
+    else return;
+  }
+  drag.dx = Math.min(0, dx);
+  const W = drag.w.offsetWidth;
+  drag.w.firstElementChild.nextElementSibling.style.transform = `translateX(${drag.dx}px)`;
+  drag.w.classList.toggle('armed', -drag.dx > W * 0.35);
+});
+function endDrag(e) {
+  if (!drag || (e && e.pointerId !== drag.id)) return;
+  const d = drag; drag = null;
+  if (!d.on) return;
+  swallowClick = true; setTimeout(() => { swallowClick = false; }, 50);
+  const row = d.w.firstElementChild.nextElementSibling;
+  const W = d.w.offsetWidth;
+  d.w.classList.remove('dragging');
+  if (-d.dx > W * 0.35) {
+    native.vibrate(15);
+    row.style.transform = `translateX(${-W}px)`;
+    d.w.style.maxHeight = d.w.offsetHeight + 'px'; void d.w.offsetHeight;
+    d.w.classList.add('gone');
+    setTimeout(() => swipeDelete(d.w.dataset.sw, d.w.dataset.sid), 220);
+  } else {
+    row.style.transform = '';
+    d.w.classList.remove('armed');
+  }
+}
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+
 document.addEventListener('click', (e) => {
+  if (swallowClick) { e.preventDefault(); e.stopPropagation(); return; }
   const el = e.target.closest('[data-act]'); if (!el) return;
   const fn = act[el.dataset.act]; if (!fn) return;
   e.preventDefault();

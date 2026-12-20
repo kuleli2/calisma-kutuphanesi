@@ -176,3 +176,16 @@ input[type="date"].inp, input[type="time"].inp { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* sola kaydırıp silme */
+.swipe { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); touch-action: pan-y; }
+.swipe:last-child { border-bottom: 0; }
+.swipe > .row { border-bottom: 0; position: relative; z-index: 1; background: var(--card); transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+.sheet .swipe > .row { background: var(--card); }
+.swipe.dragging > .row, .swipe.dragging > .note { transition: none; }
+.swipe-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 22px; background: color-mix(in srgb, var(--danger) 30%, var(--card)); color: var(--danger); font-size: 14px; font-weight: 600; letter-spacing: .04em; opacity: 0; transition: background .15s, color .15s; }
+.swipe.dragging .swipe-bg, .swipe.armed .swipe-bg, .swipe.gone .swipe-bg { opacity: 1; }
+.swipe.armed .swipe-bg { background: var(--danger); color: #fff; }
+.swipe.gone { max-height: 0 !important; transition: max-height .2s ease .12s; }
+#noteList .swipe { border: 0; border-radius: 20px; margin-bottom: 10px; }
+#noteList .swipe > .note { margin-bottom: 0; position: relative; z-index: 1; transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
