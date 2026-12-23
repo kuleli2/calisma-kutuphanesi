@@ -5,10 +5,13 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 
 | Oyun | Ne yapıyorsun |
 |---|---|
-| **Metrodan Kaçış** | Sırtında laptop çantası olan adam metro tünelinde koşuyor, dev patates Paris kovalıyor. Çerez topla, Ankara metrosunda durak durak ilerle. |
+| **Metrodan Kaçış** | İki bölüm. **1. Bölüm:** sırtında laptop çantası olan adam Ankara metrosunda koşuyor, dev patates Paris kovalıyor; Kızılay'da perondaki metroya atlayıp kaçarsın. **2. Bölüm:** Kayseri'de Erciyes Dağı'na yokuş yukarı tırmanırsın, bu sefer dev pastırma **Çemen Paşa** kovalıyor; zirveye (3.917 m) varınca oyun kazanılır. |
 | **Dağınık** | Çocuk önde evi dağıtıyor, baba arkadan topluyor. Eşyayı sürükleyip doğru sepete at: OYUNCAK, ÇANTA (kitap/defter/kalem), GİYSİ. |
 
 ## Metrodan Kaçış nasıl oynanır
+Menüde oyun kartının altındaki çiplerle istediğin bölümden başlarsın: **1 · Ankara Metrosu** veya **2 · Erciyes Dağı**
+(karta başka bir yerden dokunursan 1. bölüm başlar). Kilit yok.
+
 - **Ekrana dokun** (ya da `Boşluk` / `↑`): zıpla. Havada ikinci zıplama **yok**.
 - **Parmağını aşağı kaydır** (ya da `↓` / `S`): yere yatıp kay. Havadayken kaydırırsan hızla iner, yere değince kayarsın.
 - **Zıplanacaklar:** bavul, turnike, ıslak zemin levhası ve **karşıdan yürüyen yolcular**.
@@ -30,13 +33,34 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
   Açık havada tavan olmadığı için eğilme engelleri **güvercin sürüsü** (beyaz, yeşil boyunlu, kolay görünür) ve **kopup sarkan elektrik teli** olur;
   turnike yerine trafik konisi, ıslak zemin levhası yerine yuvarlanan bozkır otu çıkar.
 
+## 2. Bölüm: Erciyes Dağı
+- **1. bölümün sonu:** 11. durak **Kızılay**'da peronda kapıları açık bir metro bekler. Kapıya gelince içeri atlarsın (+500),
+  kapılar kapanır, Paris trenin önüne vurur ("Dur! Aç kapıyı!"), tren kalkar, sen pencereden el sallarsın; ekran kararır
+  ve skorun korunarak 2. bölüm başlar.
+- **Dünya yokuş yukarı eğik** çizilir (gök ve uzaktaki Erciyes düz kalır); tırmandıkça Erciyes büyür, Kayseri ovası aşağıda kalır.
+  Sol üstte yükseklik: 2.150 m'den 3.917 m'ye. Koşucunun başında ponponlu bere, boynunda atkı, ağzından buhar çıkar.
+- **Kovalayan: Çemen Paşa** — çemen kabuklu, yağ damarlı dev pastırma dilimi; kocaman Kayseri bıyığı, tepesinde asma ipi.
+  Belli bir ilerlemeden sonra arkadan **at nalı Kayseri sucuğu** yuvarlar ("Al sucuk!"). Yakalayınca "Yakaladım gari!".
+- **Zıplanacaklar:** karlı kaya, kardan adam, slalom bayrakları, iki kaya, **yokuş aşağı hızla gelen kayakçılar**.
+- **Eğilinecekler:** telesiyej koltuğu, alçaktan geçen **yamaç paraşütçüsü**, siyah **dağ kargaları**, buz sarkıtlı kaya çıkıntısı.
+- **Ratrak:** trenin yerine karşıdan ratrak (kar düzleme aracı) iner; zamanında zıplarsan üstüne çıkarsın, çarparsan biter.
+- **Tipi:** ampul patlaması yerine ara sıra tipi çıkar, birkaç saniye her yer beyaza bürünür, yalnızca koşucunun çevresi görünür.
+- **Dinlenme noktaları** (istasyon yerine): Tekir Kapı, Hisarcık Kapı, Hacılar Kapı, Develi Kapı, Tekir Yaylası, Kartal Yuvası,
+  Buzul Vadisi, Zirve Kampı. Kütük dağ evleri, uydurma Kayseri afişleri (mantı, sucuk ekmek, salep...), bekleyen kayakçılar.
+  Yer adlarının bir kısmı ve yükseklikler oyun için uydurulmuştur.
+- **Zirve:** Türk bayraklı taş yığını ve "ERCİYES 3.917 m" tabelası. Koşucu sevinçten zıplar, konfeti yağar; Çemen Paşa
+  "Pöf... pöf..." diye yetişir, ayağı kayar, sırtüstü yokuş aşağı kayıp gider (+1000). Oyun "kazandın" ekranıyla biter.
+- 1. bölümden başlayıp 2. bölümde kaybedersen bitiş ekranında **"2. Bölümden Başla"** düğmesi çıkar.
+- 2. bölüm daha zor başlar (`TUNE.lv2Head`): zorluk ve olay eşikleri bölüm içindeki ilerlemeye (`prog()`) bakar.
+
 ## Sesler
 Hiç ses dosyası yok; müzik ve efektler `src/core/audio.ts` içinde Web Audio ile kodda üretilir (internetsiz çalışır).
-- **Kovalamaca müziği:** 8-bit, La minör (Am–F–G–E). Oyun hızlandıkça ve Paris yaklaştıkça tempo artar, davul sıklaşır.
+- **Kovalamaca müziği:** 8-bit, La minör (Am–F–G–E). 2. bölümde Re Hicaz makamında Anadolu havası. Oyun hızlandıkça ve Paris yaklaştıkça tempo artar, davul sıklaşır.
 - **Paris yaklaşınca:** kalp atışı ve homurtu; yakalayınca "Ham!".
 - **Efektler:** zıplama, kayma, iniş, çerez (art arda toplayınca sesi incelir), engel, yolcu, durak zili (ding-dong-ding),
   tren kornası ve gürültüsü, çatıya iniş, trene çarpma, güvercin kanadı, su sıçraması,
-  ampul patlaması, patates yuvarlanması, Paris'in kahkahası, tren freni, rekor ve kaybetme sesleri. Dağınık'ta doğru/yanlış sepet ve katlama sesi.
+  ampul patlaması, patates yuvarlanması, Paris'in kahkahası, tren freni, metro kapısı ve kalkış, tipi rüzgârı, ratrak,
+  kayakçı vınlaması, zirve fanfarı, Çemen Paşa'nın kayışı, rekor ve kaybetme sesleri. Dağınık'ta doğru/yanlış sepet ve katlama sesi.
 - Sağ üstteki **🔊** düğmesi sesi açar/kapatır (tercih `mok_sound` anahtarında saklanır). Mola ekranında ve uygulamadan çıkınca ses susar.
 - Tarayıcılar sesi ancak ilk dokunuştan sonra açar; bu yüzden yükleme ekranı sessizdir.
 
@@ -57,7 +81,12 @@ Zorluk sayıları `src/games/cerez-kacisi/game.ts` içindeki `TUNE` tablosunda. 
 | Ortalama oyuncu (%12) | ~1,5 dk | ~2.800 | 2,5 dk |
 
 Önceki sürümde (çift zıplamalı) 25.000 puan geçilebiliyordu; bu ayarla oraya ancak neredeyse kusursuz uzun bir oyunla
-varılır. Patatesler `potScore`/`pot0`/`pot1`, karanlık `darkScore` ile ayarlanır. Dikkat: Paris'in baskısı (`p1`) çok hassas; 12'den 14'e çıkınca hatasız bot bile 2 dakikada yakalanıyor.
+varılır.
+
+Bölüm sonlarına ulaşma (bot, 852×393): hatasız bot Kızılay'a ~2:55'te, zirveye 2. bölümden başlayınca ~1:50'de,
+1. bölümden başlayınca ~4:55'te varır. İyi oyuncu botu (%5 hata) 1. bölümü 20'de ~6, 2. bölümü 20'de ~5 kez bitirir.
+
+Patatesler `potScore`/`pot0`/`pot1`, karanlık `darkScore` ile ayarlanır. Dikkat: Paris'in baskısı (`p1`) çok hassas; 12'den 14'e çıkınca hatasız bot bile 2 dakikada yakalanıyor.
 
 ## Dağınık nasıl oynanır
 - **Sürükle-bırak:** Eşyaya dokun, odanın altındaki doğru kaba sürükle (oyuncak sandığı, okul çantası, çamaşır sepeti). Eşya parmağının biraz üstünde durur, böylece parmağın onu kapatmaz.

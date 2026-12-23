@@ -268,6 +268,51 @@ export const sfx = {
         noise(1.0, 0.3, "bandpass", 3200, { to: 2400, q: 8 });
         tone(1800, 0.9, "sawtooth", 0.03, { to: 1500 });
     } },
+    // 2. bölüm (Erciyes) ve bölüm geçişleri
+    doors() {
+        if (!live())
+            return;
+        tone(988, 0.18, "sine", 0.18);
+        tone(784, 0.3, "sine", 0.18, { delay: 0.2 });
+        noise(0.55, 0.3, "bandpass", 2600, { to: 900, q: 0.7, delay: 0.35 });
+        noise(0.1, 0.25, "lowpass", 400, { delay: 0.9 });
+    },
+    depart() {
+        if (!live())
+            return;
+        tone(110, 1.6, "sawtooth", 0.05, { to: 330, attack: 0.3 });
+        noise(1.8, 0.3, "lowpass", 120, { to: 700, attack: 0.5 });
+    },
+    wind() {
+        if (!live())
+            return;
+        noise(2.6, 0.4, "bandpass", 500, { to: 1400, q: 2.5, attack: 0.4 });
+        noise(2.2, 0.25, "bandpass", 1100, { to: 450, q: 3, attack: 0.6, delay: 0.3 });
+    },
+    engine() {
+        if (!live())
+            return;
+        for (const d of [0, 0.5])
+            for (const f of [147, 175])
+                tone(f, 0.4, "sawtooth", 0.08, { delay: d, attack: 0.03 });
+        noise(2.8, 0.35, "lowpass", 70, { to: 200, attack: 1.2 });
+        for (let i = 0; i < 10; i++)
+            noise(0.05, 0.08, "bandpass", 300, { delay: 1 + i * 0.16, q: 2 });
+    },
+    swish() { if (live())
+        noise(0.35, 0.22, "highpass", 2500, { to: 6000, attack: 0.08 }); }, // kayakçı
+    fanfare() {
+        if (!live())
+            return;
+        [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i > 4 ? 0.5 : 0.18, "square", 0.1, { delay: i * 0.13 }));
+        [262, 330, 392].forEach((f) => tone(f, 1.2, "triangle", 0.12, { delay: 0.65 }));
+    },
+    slip() {
+        if (!live())
+            return;
+        tone(1400, 1.1, "sine", 0.12, { to: 200 });
+        noise(1.2, 0.25, "highpass", 2000, { to: 800, attack: 0.1 });
+    },
     // Dağınık için
     good() { if (live()) {
         tone(660, 0.08, "triangle", 0.22);
@@ -293,6 +338,21 @@ const LEAD_B = [
     [76, 0, 80, 0, 83, 0, 80, 0],
 ];
 const ROOT = [45, 41, 43, 40];
+// 2. bölüm: Re Hicaz (Kayseri / Anadolu havası) — Re Mi♭ Fa♯ Sol La Si♭ Do
+const LEAD2 = [
+    [62, 63, 66, 67, 69, 67, 66, 63],
+    [67, 69, 70, 69, 67, 66, 63, 62],
+    [72, 70, 69, 67, 69, 70, 72, 74],
+    [74, 72, 70, 69, 67, 66, 63, 62],
+];
+const LEAD2_B = [
+    [74, 0, 74, 72, 70, 0, 69, 0],
+    [70, 0, 70, 69, 67, 0, 66, 0],
+    [72, 0, 72, 70, 69, 67, 66, 63],
+    [66, 0, 69, 0, 74, 0, 62, 0],
+];
+const ROOT2 = [38, 43, 36, 38];
+let song = 0;
 let musicOn = false, timer = 0, step = 0, nextT = 0, bpm = 132, intensity = 0;
 function scheduleStep(s, t) {
     const bar = Math.floor(s / 16) % 4, pos = s % 16, loop = Math.floor(s / 64);
@@ -301,12 +361,12 @@ function scheduleStep(s, t) {
     const d = Math.max(0, t - ac.currentTime);
     // Bas: sekizlik, kök + oktav
     if (pos % 2 === 0) {
-        const n = ROOT[bar] + (pos % 4 === 2 ? 12 : 0);
+        const n = (song === 1 ? ROOT2 : ROOT)[bar] + (pos % 4 === 2 ? 12 : 0);
         tone(mtof(n), sixteenth * 1.8, "triangle", 0.5, { delay: d, bus: mb });
     }
     // Melodi: sekizlik; her ikinci turda B melodisi
     if (pos % 2 === 0) {
-        const mel = (loop % 2 === 1 ? LEAD_B : LEAD)[bar][pos / 2];
+        const mel = song === 1 ? (loop % 2 === 1 ? LEAD2_B : LEAD2)[bar][pos / 2] : (loop % 2 === 1 ? LEAD_B : LEAD)[bar][pos / 2];
         if (mel)
             tone(mtof(mel + (intensity > 0.75 ? 12 : 0)), sixteenth * 1.6, "square", 0.12, { delay: d, bus: mb });
     }
@@ -340,8 +400,10 @@ function pump() {
     }
 }
 export const music = {
-    start() {
+    /** variant: 0 metro (La minör), 1 Erciyes (Re Hicaz) */
+    start(variant = 0) {
         ensure();
+        song = variant;
         if (!ac)
             return;
         musicOn = true;
@@ -368,4 +430,4 @@ export const music = {
     },
 };
 /** Yalnızca testler için: ses bağlamının durumu ve müzik çalıyor mu. */
-export function debugState() { return { state: ac ? ac.state : "yok", muted, musicOn, bpm: Math.round(bpm), step }; }
+export function debugState() { return { state: ac ? ac.state : "yok", muted, musicOn, bpm: Math.round(bpm), step, song }; }
