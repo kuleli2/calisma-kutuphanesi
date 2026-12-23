@@ -12,6 +12,7 @@ Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kö
 - `ilmek/` — "İlmek": kullanıcının kitapları ve şarkıları için kişisel galeri PWA'sı (düz HTML, derleme yok). Gri-siyah, ipe asılı 3B eserler; onaylı tasarım `ilmek/tasarim/taslak.html`, görünümü koru. Veriler telefonda IndexedDB'de. Ayrıntılar README'de.
 - `yapyap/` — "YapYap": dağınık yapı parçalarının fotoğrafından parça tanıyan, model öneren ve 3D adım adım montaj gösteren aile PWA'sı (düz HTML, Three.js). Kendi `CLAUDE.md` (talimat + devir notu) var; çalışırken önce onu oku.
 - `lux/` — "Lux": Android kişisel asistan (hatırlatma, not, sayaç, liste, rutin; sesli komut). Kotlin WebView kabuğu (`android/`) + düz HTML arayüz (`www/`). APK'yı `.github/workflows/lux-android.yml` derleyip "lux-latest" sürümüne koyar. Tekrar kuralı `www/js/rules.js` ile `Schedule.kt`'de aynı tutulmalı. Ayrıntılar README'de.
+- `ingilizce/` — "Karot İngilizce": A1-A2 İngilizce çalışma kitabının uygulaması (düz HTML PWA). İçerik `kaynak/kitap.md` + `araclar/cevaplar.mjs`; değişince `node araclar/uret.mjs` çalıştır. Kişisel bilgi koyma. Ayrıntılar README'de.
 - `metrodan-kacis/` — Metrodan Kaçış'ın ilk tek oyunluk sürümü; artık `pattis/` içinde, bu klasör yedek.
 - Gelişim Dünyası bu depoda değil: ayrı depo `kuleli2/gelisimdunyas-` (main'e gönderim canlı siteyi günceller).
 
