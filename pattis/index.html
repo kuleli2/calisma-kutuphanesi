@@ -86,8 +86,9 @@
       background: #2f3852; color: #fff; font-weight: 900; font-size: 15px;
     }
     .cip.kilitli { opacity: .5; }
-    #bolumler { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-    .cip.bolum { padding: 0 10px; font-size: 14px; }
+    #bolumler { display: flex; gap: 6px; margin-top: 6px; overflow-x: auto; -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+    #bolumler::-webkit-scrollbar { display: none; }
+    .cip.bolum { padding: 0 10px; font-size: 14px; flex: 0 0 auto; white-space: nowrap; }
 
     #btn-mola {
       position: fixed; z-index: 2;
@@ -140,9 +141,13 @@
         <div class="alt"></div>
         <div class="alt-satir"><span class="rekor">Rekor: <b>0</b></span><span class="oyna">Oyna ▶</span></div>
         <div id="bolumler">
-          <button class="cip bolum" data-bolum="1">1 · Ankara Metrosu 🚇</button>
-          <button class="cip bolum" data-bolum="2">2 · Erciyes Dağı ⛰</button>
+          <button class="cip bolum" data-bolum="1">1 · Metro 🚇</button>
+          <button class="cip bolum" data-bolum="2">2 · Erciyes ⛰</button>
           <button class="cip bolum" data-bolum="3">3 · Karadeniz 🌊</button>
+          <button class="cip bolum" data-bolum="4">4 · İstanbul ⚓</button>
+          <button class="cip bolum" data-bolum="5">5 · Kapadokya 🎈</button>
+          <button class="cip bolum" data-bolum="6">6 · Antep–Urfa 🌶</button>
+          <button class="cip bolum" data-bolum="7">7 · Final: Ankara 🏠</button>
         </div>
       </div>
       <div id="kart-dagit-topla" class="oyun-kart" role="button" tabindex="0">

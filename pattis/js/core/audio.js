@@ -347,6 +347,55 @@ export const sfx = {
         }
         noise(2.6, 0.3, "lowpass", 90, { to: 240, attack: 1.2 });
     },
+    // 4–7. bölümler
+    tram() {
+        if (!live())
+            return;
+        for (let i = 0; i < 2; i++) {
+            tone(1568, 0.5, "triangle", 0.12, { delay: i * 0.22 });
+            tone(2093, 0.4, "sine", 0.05, { delay: i * 0.22 });
+        }
+        noise(2.4, 0.25, "lowpass", 160, { to: 400, attack: 1 });
+    },
+    ferry() {
+        if (!live())
+            return;
+        tone(110, 1.2, "sawtooth", 0.09, { attack: 0.1 });
+        tone(165, 1.2, "sawtooth", 0.06, { attack: 0.1 });
+    },
+    burner() {
+        if (!live())
+            return;
+        noise(0.9, 0.35, "bandpass", 900, { attack: 0.05, q: 0.6 });
+    },
+    crack() {
+        if (!live())
+            return;
+        noise(0.08, 0.6, "highpass", 2500);
+        for (let i = 0; i < 5; i++)
+            tone(1800 + Math.random() * 1600, 0.06, "triangle", 0.08, { delay: 0.05 + i * 0.045 });
+    },
+    heat() {
+        if (!live())
+            return;
+        tone(440, 2.2, "sine", 0.05, { to: 470, attack: 0.6 });
+        tone(660, 2.2, "sine", 0.03, { to: 620, attack: 0.8 });
+    },
+    bus() {
+        if (!live())
+            return;
+        tone(311, 0.25, "square", 0.08);
+        tone(370, 0.25, "square", 0.06);
+        tone(311, 0.5, "square", 0.08, { delay: 0.32 });
+        tone(370, 0.5, "square", 0.06, { delay: 0.32 });
+        noise(2.6, 0.3, "lowpass", 110, { to: 260, attack: 1.2 });
+    },
+    door() {
+        if (!live())
+            return;
+        tone(90, 0.25, "sine", 0.9, { to: 40 });
+        noise(0.12, 0.5, "lowpass", 700);
+    },
     // Dağınık için
     good() { if (live()) {
         tone(660, 0.08, "triangle", 0.22);
@@ -394,6 +443,59 @@ const LEAD3 = [
     [72, 71, 69, 71, 72, 71, 69, 67, 69, 71, 72, 71, 69, 0, 69, 0],
 ];
 const ROOT3 = [45, 43, 41, 45];
+// 4. bölüm İstanbul: Re minör, eski İstanbul şarkısı tadında (akordeon gibi)
+const LEAD4 = [
+    [62, 65, 69, 68, 69, 0, 65, 62],
+    [70, 69, 67, 65, 64, 0, 61, 0],
+    [62, 64, 65, 67, 69, 70, 72, 70],
+    [69, 67, 65, 64, 62, 0, 62, 0],
+];
+const LEAD4_B = [
+    [74, 0, 72, 70, 69, 0, 70, 72],
+    [70, 0, 69, 67, 65, 0, 64, 0],
+    [65, 67, 69, 70, 72, 74, 76, 77],
+    [76, 74, 73, 71, 73, 0, 74, 0],
+];
+const ROOT4 = [38, 43, 41, 45];
+// 5. bölüm Kapadokya: La Uşşak, darbuka eşliğinde
+const LEAD5 = [
+    [69, 0, 70, 72, 74, 72, 70, 69],
+    [67, 69, 70, 69, 67, 65, 67, 0],
+    [72, 74, 76, 74, 72, 70, 72, 74],
+    [70, 69, 67, 69, 70, 0, 69, 0],
+];
+const LEAD5_B = [
+    [76, 0, 74, 72, 74, 0, 72, 70],
+    [72, 0, 70, 69, 70, 0, 69, 67],
+    [69, 70, 72, 74, 76, 77, 76, 74],
+    [72, 70, 69, 70, 69, 0, 69, 0],
+];
+const ROOT5 = [45, 43, 48, 45];
+// 6. bölüm Antep–Urfa: Mi Hicaz, zurna gibi tiz, davullu halay havası
+const LEAD6 = [
+    [76, 77, 80, 81, 80, 77, 76, 0, 76, 77, 80, 81, 83, 81, 80, 0],
+    [81, 83, 84, 83, 81, 80, 77, 0, 80, 81, 80, 77, 76, 77, 76, 0],
+    [76, 77, 80, 81, 83, 84, 86, 0, 84, 83, 81, 80, 81, 80, 77, 0],
+    [80, 77, 76, 77, 80, 81, 80, 0, 77, 76, 74, 76, 76, 0, 76, 0],
+];
+const ROOT6 = [40, 45, 40, 40];
+// Final (Ankara): ilk bölümün ezgisi, daha hızlı ve coşkulu
+const LEAD7_B = [
+    [81, 0, 81, 79, 77, 0, 76, 0],
+    [77, 0, 77, 76, 74, 0, 72, 0],
+    [79, 0, 79, 77, 76, 74, 72, 71],
+    [76, 0, 80, 0, 83, 0, 88, 0],
+];
+// drum: 0 düz, 1 darbuka (düm-tek), 2 davul (halay), 3 coşkulu
+const SONGS = [
+    { a: LEAD, b: LEAD_B, root: ROOT, wave: "square", vol: 0.12, bpm: 132, drum: 0 },
+    { a: LEAD2, b: LEAD2_B, root: ROOT2, wave: "square", vol: 0.12, bpm: 132, drum: 0 },
+    { a: LEAD3, root: ROOT3, sixteen: true, wave: "sawtooth", vol: 0.07, bpm: 144, drum: 0 },
+    { a: LEAD4, b: LEAD4_B, root: ROOT4, wave: "triangle", vol: 0.22, bpm: 126, drum: 0 },
+    { a: LEAD5, b: LEAD5_B, root: ROOT5, wave: "square", vol: 0.09, bpm: 124, drum: 1 },
+    { a: LEAD6, root: ROOT6, sixteen: true, wave: "sawtooth", vol: 0.065, bpm: 140, drum: 2 },
+    { a: LEAD, b: LEAD7_B, root: ROOT, wave: "square", vol: 0.12, bpm: 146, drum: 3 },
+];
 let song = 0;
 let musicOn = false, timer = 0, step = 0, nextT = 0, bpm = 132, intensity = 0;
 function scheduleStep(s, t) {
@@ -401,29 +503,51 @@ function scheduleStep(s, t) {
     const sixteenth = 60 / bpm / 4;
     const mb = musicBus;
     const d = Math.max(0, t - ac.currentTime);
+    const S = SONGS[song] || SONGS[0];
     // Bas: sekizlik, kök + oktav
     if (pos % 2 === 0) {
-        const n = (song === 2 ? ROOT3 : song === 1 ? ROOT2 : ROOT)[bar] + (pos % 4 === 2 ? 12 : 0);
+        const n = S.root[bar] + (pos % 4 === 2 ? 12 : 0);
         tone(mtof(n), sixteenth * 1.8, "triangle", 0.5, { delay: d, bus: mb });
     }
-    // Melodi: sekizlik; her ikinci turda B melodisi
-    if (song === 2) {
-        const mel = LEAD3[bar][pos];
+    // Melodi: sekizlik (ya da onaltılık); her ikinci turda B melodisi
+    const up = intensity > 0.75 ? 12 : 0;
+    if (S.sixteen) {
+        const mel = S.a[bar][pos];
         if (mel)
-            tone(mtof(mel + (intensity > 0.75 ? 12 : 0)), sixteenth * 0.95, "sawtooth", 0.07, { delay: d, bus: mb });
+            tone(mtof(mel + up), sixteenth * 0.95, S.wave, S.vol, { delay: d, bus: mb });
     }
     else if (pos % 2 === 0) {
-        const mel = song === 1 ? (loop % 2 === 1 ? LEAD2_B : LEAD2)[bar][pos / 2] : (loop % 2 === 1 ? LEAD_B : LEAD)[bar][pos / 2];
+        const mel = (loop % 2 === 1 && S.b ? S.b : S.a)[bar][pos / 2];
         if (mel)
-            tone(mtof(mel + (intensity > 0.75 ? 12 : 0)), sixteenth * 1.6, "square", 0.12, { delay: d, bus: mb });
+            tone(mtof(mel + up), sixteenth * 1.6, S.wave, S.vol, { delay: d, bus: mb });
     }
-    // Davul: kick 1 ve 3, trampet 2 ve 4, hi-hat sekizlik (gerginlikte onaltılık)
-    if (pos === 0 || pos === 8 || (intensity > 0.5 && pos === 10))
-        tone(130, 0.14, "sine", 0.8, { to: 45, delay: d, bus: mb });
-    if (pos === 4 || pos === 12)
-        noise(0.12, 0.45, "bandpass", 1800, { delay: d, bus: mb, q: 0.8 });
-    if (pos % 2 === 0 || intensity > 0.45)
-        noise(0.04, pos % 2 === 0 ? 0.22 : 0.12, "highpass", 7000, { delay: d, bus: mb });
+    if (S.drum === 1) {
+        // darbuka: düm . tek tek düm . tek .
+        if (pos === 0 || pos === 8)
+            tone(110, 0.16, "sine", 0.8, { to: 55, delay: d, bus: mb });
+        if (pos === 4 || pos === 6 || pos === 12 || (intensity > 0.5 && pos === 14))
+            noise(0.05, 0.4, "bandpass", 3200, { delay: d, bus: mb, q: 2 });
+        if (pos % 2 === 1 && intensity > 0.4)
+            noise(0.03, 0.12, "highpass", 6000, { delay: d, bus: mb });
+    }
+    else if (S.drum === 2) {
+        // davul: güm güm . güm, tokmak + çubuk
+        if (pos === 0 || pos === 4 || pos === 10 || (intensity > 0.5 && pos === 14))
+            tone(95, 0.2, "sine", 0.95, { to: 40, delay: d, bus: mb });
+        if (pos === 6 || pos === 12)
+            noise(0.05, 0.4, "bandpass", 2400, { delay: d, bus: mb, q: 1.5 });
+        if (pos % 2 === 0)
+            noise(0.03, 0.12, "highpass", 7000, { delay: d, bus: mb });
+    }
+    else {
+        // Davul: kick 1 ve 3, trampet 2 ve 4, hi-hat sekizlik (gerginlikte onaltılık)
+        if (pos === 0 || pos === 8 || ((intensity > 0.5 || S.drum === 3) && pos === 10))
+            tone(130, 0.14, "sine", 0.8, { to: 45, delay: d, bus: mb });
+        if (pos === 4 || pos === 12 || (S.drum === 3 && pos === 14))
+            noise(0.12, 0.45, "bandpass", 1800, { delay: d, bus: mb, q: 0.8 });
+        if (pos % 2 === 0 || intensity > 0.45 || S.drum === 3)
+            noise(0.04, pos % 2 === 0 ? 0.22 : 0.12, "highpass", 7000, { delay: d, bus: mb });
+    }
     // Paris yakınsa kalp atışı (çift vuruş)
     if (intensity > 0.5 && (pos === 0 || pos === 8)) {
         const v = 0.4 + intensity * 0.5;
@@ -447,7 +571,7 @@ function pump() {
     }
 }
 export const music = {
-    /** variant: 0 metro (La minör), 1 Erciyes (Re Hicaz), 2 Karadeniz (horon) */
+    /** variant: 0 metro, 1 Erciyes, 2 Karadeniz, 3 İstanbul, 4 Kapadokya, 5 Antep–Urfa, 6 Ankara finali */
     start(variant = 0) {
         ensure();
         song = variant;
@@ -471,7 +595,7 @@ export const music = {
     /** speed01: oyunun hızı (0–1), danger: Paris yakınlığı (0–1) */
     set(speed01, danger) {
         intensity = danger;
-        bpm = (song === 2 ? 144 : 132) + speed01 * 22 + danger * 12; // horon biraz daha hızlı
+        bpm = (SONGS[song] || SONGS[0]).bpm + speed01 * 22 + danger * 12;
         if (ac)
             musicFilter.frequency.setTargetAtTime(1800 + danger * 3500, ac.currentTime, 0.2);
     },

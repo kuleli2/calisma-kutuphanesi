@@ -5,11 +5,11 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 
 | Oyun | Ne yapıyorsun |
 |---|---|
-| **Metrodan Kaçış** | Üç bölüm. **1. Bölüm:** sırtında laptop çantası olan adam Ankara metrosunda koşuyor, dev patates Paris kovalıyor; Kızılay'da perondaki metroya atlayıp kaçarsın. **2. Bölüm:** Kayseri'de Erciyes Dağı'na yokuş yukarı tırmanırsın, bu sefer dev pastırma **Çemen Paşa** kovalıyor; zirveye (3.917 m) varınca yamaç paraşütüyle uçarsın. **3. Bölüm:** Karadeniz'de çay bahçelerinin arasından denize koşarsın, dev hamsi **Hamsi Reis** kovalıyor; denize varınca oyun kazanılır. |
+| **Metrodan Kaçış** | Yedi bölüm. **1. Bölüm:** sırtında laptop çantası olan adam Ankara metrosunda koşuyor, dev patates Paris kovalıyor; Kızılay'da perondaki metroya atlayıp kaçarsın. **2. Bölüm:** Kayseri'de Erciyes Dağı'na yokuş yukarı tırmanırsın, bu sefer dev pastırma **Çemen Paşa** kovalıyor; zirveye (3.917 m) varınca yamaç paraşütüyle uçarsın. **3. Bölüm:** Karadeniz'de çay bahçelerinin arasından denize koşarsın, dev hamsi **Hamsi Reis** kovalıyor; balıkçı kayığıyla İstanbul'a geçersin. **4. İstanbul** (Simit Ağa), **5. Kapadokya** (Testi Paşa), **6. Antep–Urfa** (Lahmacun Efendi) ve **7. Final: Ankara** (hepsi birden) bölümleriyle eve dönersin. |
 | **Dağınık** | Çocuk önde evi dağıtıyor, baba arkadan topluyor. Eşyayı sürükleyip doğru sepete at: OYUNCAK, ÇANTA (kitap/defter/kalem), GİYSİ. |
 
 ## Metrodan Kaçış nasıl oynanır
-Menüde oyun kartının altındaki çiplerle istediğin bölümden başlarsın: **1 · Ankara Metrosu**, **2 · Erciyes Dağı** veya **3 · Karadeniz**
+Menüde oyun kartının altındaki çiplerle istediğin bölümden başlarsın: **1 · Ankara Metrosu**, **2 · Erciyes**, **3 · Karadeniz**, **4 · İstanbul**, **5 · Kapadokya**, **6 · Antep–Urfa** veya **7 · Final: Ankara** (çipler yana kaydırılır)
 (karta başka bir yerden dokunursan 1. bölüm başlar). Kilit yok.
 
 - **Ekrana dokun** (ya da `Boşluk` / `↑`): zıpla. Havada ikinci zıplama **yok**.
@@ -68,8 +68,36 @@ Menüde oyun kartının altındaki çiplerle istediğin bölümden başlarsın: 
   Taş-ahşap Karadeniz evleri, kahverengi turizm tabelası, semaverli çay ocağı, kasketli amcalar, yazmalı teyzeler;
   uydurma afişler (Rize çayı, hamsi tava, kuymak, mısır ekmeği, Anzer balı, kemençe kursu).
 - **Sahil (son):** kumsal, "KARADENİZ" tabelası ve balıkçı kayığı. Hamsi Reis "Deniz! Deniz!" diye yetişir, koşucunun üstünden
-  denize atlar ("Denuze döneyrum!"), kayığın ağına düşer ("Rast geldi!") (+1000). Oyun "kazandın" ekranıyla biter.
+  denize atlar ("Denuze döneyrum!"), kayığın ağına düşer ("Rast geldi!") (+1000). Koşucu kayığa atlar, skor korunarak 4. bölüm başlar.
 - Önceki bölümden gelip 3. bölümde kaybedersen **"3. Bölümden Başla"** düğmesi çıkar. 3. bölüm en zor başlar (`TUNE.lv3Head`).
+
+## 4. Bölüm: İstanbul
+- **Kovalayan: Simit Ağa** — fesli, bıyıklı, yuvarlanan dev simit. Sahil yolu, Boğaz köprüsü, cami silueti.
+- **Zıplanacaklar:** simit tezgâhı, sırtında yükle hamal, kedi, balık kovası, iskele boşluğu. **Eğilinecekler:** çamaşır ipi, martı sürüsü, fener dizisi.
+- **Nostaljik tramvay** (Tünel–Taksim) karşıdan gelir; üstüne çıkılır. **Lodos:** karanlık yerine kâğıt ve yaprak uçuran rüzgâr, seni biraz geri iter.
+- **Duraklar:** Sarıyer, Bebek, Ortaköy, Kadıköy İskelesi, Üsküdar, Eminönü, Karaköy, İstiklal Caddesi. **Son:** Galata Kulesi; martılar Simit Ağa'yı kapıp götürür.
+
+## 5. Bölüm: Kapadokya
+- **Kovalayan: Testi Paşa** — buharı tüten dev testi kebabı çömleği. Dünya hafif yokuş, peri bacaları, gökyüzünde balonlar.
+- **Zıplanacaklar:** çömlek, peri bacası taşları, ATV'ler (hızlı gelir). **Eğilinecekler:** alçalan balon sepeti, güvercinler.
+- **Balon sepetleri** tren yerine gelir; üstlerine çıkılır. **Yeraltı şehri:** karanlıkta duvarlarda meşaleler.
+- **Son:** balon kalkış alanı; sepete atlarsın, balon yükselir, Testi Paşa peşinden zıplar, düşüp kırılır ("Çat!").
+
+## 6. Bölüm: Antep–Urfa
+- **Kovalayan: Lahmacun Efendi** — limonlu, dönen dev lahmacun; fıstık ve isot fırlatır.
+- **Zıplanacaklar:** bakır kazanlar, fıstık çuvalları, deve, satıcılar. **Eğilinecekler:** bakır sarkıtlar, güvercinler.
+- **Fıstık traktörü** tren yerine gelir. **Serap:** karanlık yerine sıcak hava dalgası, görüş bulanır.
+- **Duraklar:** Gaziantep Kalesi, Bakırcılar Çarşısı, Zeugma, Halfeti, Birecik, Balıklıgöl, Harran, Urfa Çarşısı.
+  **Son:** Göbeklitepe; Lahmacun Efendi taş sütuna çarpıp dürüm olur.
+
+## 7. Bölüm: Final, Ankara
+- **Hepsi birden** kovalar: Paris önde, arkasında Simit Ağa, Testi Paşa, Lahmacun Efendi, Hamsi Reis ve Çemen Paşa.
+  Fırlatılanlar karışık (simit, hamsi, fıstık…). Otobüs tren yerine gelir; karanlıkta elektrik kesilir.
+- **Duraklar:** Ulus, Hamamönü, Kızılay Meydanı, Kuğulu Park, Tunalı Hilmi, Atakule, Ayrancı, Evin Sokağı.
+- **Son:** eve girip kapıyı kaparsın, kovalayanların hepsi kapıda sıkışır (+1000, final bonusu +2000). Oyun "kazandın" ekranıyla biter.
+
+Her bölümün metinleri ve ayarları `game.ts` içindeki `LV` tablosundadır; her bölümün kendi müziği vardır (İstanbul Re minör,
+Kapadokya darbukalı Uşşak, Urfa davul-zurna Hicaz, final hızlı ana tema).
 
 ## Sesler
 Hiç ses dosyası yok; müzik ve efektler `src/core/audio.ts` içinde Web Audio ile kodda üretilir (internetsiz çalışır).
@@ -102,7 +130,7 @@ Zorluk sayıları `src/games/cerez-kacisi/game.ts` içindeki `TUNE` tablosunda. 
 varılır.
 
 Bölüm sonlarına ulaşma (bot, 852×393): hatasız bot Kızılay'a ~2:55'te, zirveye 2. bölümden başlayınca ~1:50'de,
-1. bölümden başlayınca ~4:55'te varır. İyi oyuncu botu (%5 hata) 1. bölümü 20'de ~6, 2. bölümü 20'de ~5 kez bitirir. 3. bölüm: hatasız bot 10'da 9 kez ~1:50'de denize varır, iyi oyuncu botu 20'de ~8 kez.
+1. bölümden başlayınca ~4:55'te varır. İyi oyuncu botu (%5 hata) 1. bölümü 20'de ~6, 2. bölümü 20'de ~5 kez bitirir. 3. bölüm: hatasız bot 10'da 9 kez ~1:50'de denize varır, iyi oyuncu botu 20'de ~8 kez. 4–7. bölümler: hatasız bot 8'de ~7 kez ~1:50'de sona varır, iyi oyuncu botu 12'de 1–3 kez.
 
 Patatesler `potScore`/`pot0`/`pot1`, karanlık `darkScore` ile ayarlanır. Dikkat: Paris'in baskısı (`p1`) çok hassas; 12'den 14'e çıkınca hatasız bot bile 2 dakikada yakalanıyor.
 

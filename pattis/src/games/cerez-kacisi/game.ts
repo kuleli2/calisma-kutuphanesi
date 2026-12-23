@@ -49,12 +49,12 @@ function endGame(): void {
   state = "GAMEOVER";
   const lv = g.level;
   const win = g.win >= 0;
-  const title = win ? (lv === 3 ? "Karadeniz'e vardın, kazandın!" : "Erciyes'in zirvesindesin!")
-    : g.crash ? ["", "Trene çarptın!", "Ratraka çarptın!", "Çay kamyonuna çarptın!"][lv]
-    : CHASER[lv] + " seni yakaladı!";
-  const detail = win ? (lv === 3 ? "Hamsi Reis balıkçı ağına düştü. Sahil bonusu +1000" : "Çemen Paşa yokuştan kayıp gitti. Zirve bonusu +1000")
+  const title = win ? "Eve vardın! Büyük kaçış tamam!"
+    : g.crash ? LV[lv].crash
+    : lv === LAST_LEVEL ? "Hepsi birden seni yakaladı!" : CHASER[lv] + " seni yakaladı!";
+  const detail = win ? "Bütün kovalayanlar kapıda sıkıştı. Final bonusu +" + TUNE.finalBonus
     : lv === 2 ? "Son geçilen yer: " + g.lastStation + " · " + fmtM(altM()) + " m"
-    : lv === 3 ? "Son geçilen yer: " + g.lastStation
+    : lv >= 3 ? "Son geçilen yer: " + g.lastStation
     : "Son geçilen durak: " + g.lastStation;
   music.stop();
   if (!win && g.score <= getBest()) sfx.sad();
@@ -127,10 +127,88 @@ const KARADENIZ: Durak[] = [
   { ad: "Zigana", hat: "Trabzon" },
   { ad: "Sürmene", hat: "Trabzon" },
 ];
-const CHASER = ["", "Paris", "Çemen Paşa", "Hamsi Reis"];
+// 4. bölüm: İstanbul. Boğaz kıyısından Galata Kulesi'ne.
+const ISTANBUL: Durak[] = [
+  { ad: "Sarıyer", hat: "Boğaz" },
+  { ad: "Bebek", hat: "Boğaz" },
+  { ad: "Ortaköy", hat: "Boğaz" },
+  { ad: "Kadıköy İskelesi", hat: "Vapur" },
+  { ad: "Üsküdar", hat: "Vapur" },
+  { ad: "Eminönü", hat: "Tarihi Yarımada" },
+  { ad: "Karaköy", hat: "Beyoğlu" },
+  { ad: "İstiklal Caddesi", hat: "Beyoğlu" },
+];
+// 5. bölüm: Kapadokya. Peri bacaları, yeraltı şehri; sonunda balon.
+const KAPADOKYA: Durak[] = [
+  { ad: "Nevşehir", hat: "Kapadokya" },
+  { ad: "Derinkuyu Yeraltı Şehri", hat: "Kapadokya" },
+  { ad: "Mustafapaşa", hat: "Kapadokya" },
+  { ad: "Ürgüp", hat: "Kapadokya" },
+  { ad: "Avanos", hat: "Çömlekçiler" },
+  { ad: "Paşabağ", hat: "Peri Bacaları" },
+  { ad: "Uçhisar Kalesi", hat: "Kapadokya" },
+  { ad: "Göreme", hat: "Açık Hava Müzesi" },
+];
+// 6. bölüm: Gaziantep'ten Şanlıurfa'ya; sonunda Göbeklitepe.
+const GUNEYDOGU: Durak[] = [
+  { ad: "Gaziantep Kalesi", hat: "Gaziantep" },
+  { ad: "Bakırcılar Çarşısı", hat: "Gaziantep" },
+  { ad: "Zeugma Müzesi", hat: "Gaziantep" },
+  { ad: "Halfeti", hat: "Şanlıurfa" },
+  { ad: "Birecik", hat: "Şanlıurfa" },
+  { ad: "Balıklıgöl", hat: "Şanlıurfa" },
+  { ad: "Harran", hat: "Şanlıurfa" },
+  { ad: "Urfa Çarşısı", hat: "Şanlıurfa" },
+];
+// 7. bölüm (final): Ankara sokakları, eve dönüş.
+const ANKARA: Durak[] = [
+  { ad: "Ulus", hat: "Ankara" },
+  { ad: "Hamamönü", hat: "Ankara" },
+  { ad: "Kızılay Meydanı", hat: "Ankara" },
+  { ad: "Kuğulu Park", hat: "Ankara" },
+  { ad: "Tunalı Hilmi", hat: "Ankara" },
+  { ad: "Atakule", hat: "Ankara" },
+  { ad: "Ayrancı", hat: "Ankara" },
+  { ad: "Evin Sokağı", hat: "Son düzlük" },
+];
+const LAST_LEVEL = 7;
+interface LevelDef {
+  ad: string; yer: string; renk: string; chaser: string; stops: Durak[]; slope: number; head: number; icon: string;
+  intro: string;            // bölüm başı bandının alt yazısı
+  fadeSub: string;          // geçiş ekranındaki alt yazı
+  leave: string;            // bu bölüm bitip sonrakine geçerken üstteki yazı
+  endName: string;          // bölüm sonu yeri ("Son düzlük!" bandında)
+  crash: string; warn: string; warnSub: string; caught: string; pant: string;
+  darkWord: string;
+}
+const LV: LevelDef[] = [
+  null as unknown as LevelDef,
+  { ad: "Ankara Metrosu", yer: "Ankara", renk: "#d8423a", chaser: "Paris", stops: DURAKLAR, slope: 0, head: 0, icon: "🚇",
+    intro: "", fadeSub: "", leave: "Metroya bindin, Paris peronda kaldı!", endName: "Kızılay",
+    crash: "Trene çarptın!", warn: "TREN GELİYOR!", warnSub: "Zamanında zıpla, çatısına çık!", caught: "Yakaladım!", pant: "", darkWord: "Ampul patladı!" },
+  { ad: "Erciyes Dağı", yer: "Kayseri · Erciyes Dağı", renk: "#e8433a", chaser: "Çemen Paşa", stops: ERCIYES, slope: 0.1, head: 1000, icon: "⛰",
+    intro: "Çemen Paşa peşinde: zirveye koş!", fadeSub: "Yokuş yukarı zirveye koş — Çemen Paşa peşinde!", leave: "Yamaç paraşütüyle Karadeniz'e uçuyorsun!", endName: "Erciyes Zirvesi · 3.917 m",
+    crash: "Ratraka çarptın!", warn: "RATRAK GELİYOR!", warnSub: "Zamanında zıpla, üstüne çık!", caught: "Yakaladım gari!", pant: "Pöf... pöf...", darkWord: "Tipi!" },
+  { ad: "Karadeniz", yer: "Rize · Karadeniz", renk: "#2e9e5b", chaser: "Hamsi Reis", stops: KARADENIZ, slope: -0.07, head: 1500, icon: "🍃",
+    intro: "Hamsi Reis peşinde: denize koş!", fadeSub: "Çay bahçelerinden denize koş — Hamsi Reis peşinde!", leave: "Balıkçı kayığıyla Boğaz'dan İstanbul'a!", endName: "Karadeniz sahili",
+    crash: "Çay kamyonuna çarptın!", warn: "KAMYON GELİYOR!", warnSub: "Zamanında zıpla, çuvalların üstüne çık!", caught: "Uy da, yakaladum!", pant: "Deniz! Deniz!", darkWord: "Sis bastı!" },
+  { ad: "İstanbul", yer: "İstanbul · Boğaz", renk: "#c0392b", chaser: "Simit Ağa", stops: ISTANBUL, slope: 0, head: 1500, icon: "⚓",
+    intro: "Simit Ağa peşinde: Galata'ya koş!", fadeSub: "Boğaz'dan Galata Kulesi'ne koş — Simit Ağa peşinde!", leave: "Gece otobüsüyle Kapadokya'ya!", endName: "Galata Kulesi",
+    crash: "Tramvaya çarptın!", warn: "TRAMVAY GELİYOR!", warnSub: "Zamanında zıpla, çatısına çık!", caught: "Yakaladım, susamlı!", pant: "Simiiit!", darkWord: "Lodos!" },
+  { ad: "Kapadokya", yer: "Nevşehir · Kapadokya", renk: "#d9822b", chaser: "Testi Paşa", stops: KAPADOKYA, slope: 0.04, head: 1500, icon: "🎈",
+    intro: "Testi Paşa peşinde: balona koş!", fadeSub: "Peri bacalarının arasından balona koş — Testi Paşa peşinde!", leave: "Balonla güneydoğuya süzülüyorsun!", endName: "Balon kalkış alanı",
+    crash: "Balon sepetine çarptın!", warn: "BALONLAR İNİYOR!", warnSub: "Zamanında zıpla, sepetlerin üstüne çık!", caught: "Fokur fokur, yakaladım!", pant: "Dur, ben de geleyim!", darkWord: "Yeraltı şehri!" },
+  { ad: "Antep–Urfa", yer: "Gaziantep · Şanlıurfa", renk: "#8e44ad", chaser: "Lahmacun Efendi", stops: GUNEYDOGU, slope: 0, head: 1500, icon: "🌶",
+    intro: "Lahmacun Efendi peşinde: Göbeklitepe'ye koş!", fadeSub: "Çarşılardan Göbeklitepe'ye koş — Lahmacun Efendi peşinde!", leave: "Lahmacun Efendi dürüm oldu! Eve, Ankara'ya...", endName: "Göbeklitepe",
+    crash: "Fıstık traktörüne çarptın!", warn: "TRAKTÖR GELİYOR!", warnSub: "Zamanında zıpla, çuvalların üstüne çık!", caught: "Yakaladım, acılı olsun!", pant: "Dur bakalım!", darkWord: "Serap!" },
+  { ad: "Ankara Finali", yer: "Ankara · Eve dönüş", renk: "#1d6fb8", chaser: "Hepsi birden", stops: ANKARA, slope: 0, head: 1500, icon: "🏠",
+    intro: "Hepsi peşinde: eve koş!", fadeSub: "Final: bütün kovalayanlar peşinde, eve koş!", leave: "", endName: "Ev, tatlı ev",
+    crash: "Otobüse çarptın!", warn: "OTOBÜS GELİYOR!", warnSub: "Zamanında zıpla, çatısına çık!", caught: "Hep beraber yakaladık!", pant: "Kaçamazsın!", darkWord: "Elektrik kesildi!" },
+];
+const CHASER = LV.map((l) => (l ? l.chaser : ""));
 /** Dünyanın eğimi: 2. bölüm yokuş yukarı, 3. bölüm denize doğru yokuş aşağı (radyan) */
-function slopeA(): number { return g.level === 2 ? 0.1 : g.level === 3 ? -0.07 : 0; }
-function stops(): Durak[] { return g.level === 2 ? ERCIYES : g.level === 3 ? KARADENIZ : DURAKLAR; }
+function slopeA(): number { return LV[g.level].slope; }
+function stops(): Durak[] { return LV[g.level].stops; }
 /** 3. bölümde denize ne kadar yaklaşıldı (0–1) */
 function sea01(): number { return g.win >= 0 ? 1 : Math.min(1, g.distance / (8 * (STATION_EVERY + STATION_LEN + viewW + 100))); }
 function fmtM(m: number): string { return String(Math.round(m)).replace(/\B(?=(\d{3})+$)/, "."); }
@@ -141,8 +219,7 @@ function altM(): number {
   return g.legFrom + (g.legTo - g.legFrom) * Math.max(0, Math.min(1, (g.distance - g.legStart) / g.legLen));
 }
 function hatRengi(hat: string): string {
-  if (g.level === 2) return "#e8433a";
-  if (g.level === 3) return "#2e9e5b";
+  if (g.level >= 2) return LV[g.level].renk;
   if (hat.indexOf("M2") === 0) return "#2f8fe0";
   if (hat.indexOf("M3") === 0) return "#3fb06a";
   return "#d8423a"; // M1
@@ -185,7 +262,7 @@ export const TUNE = {
   darkScore: 700,          // bu skordan sonra tünelde ara sıra ampul patlar, kısa süre karanlık olur (2. bölümde tipi)
   lv2Head: 1000,           // 2. bölüm bu kadar "ilerlemiş" sayılır: daha zor başlar
   lv3Head: 1500,           // 3. bölüm daha da zor başlar
-  lv1Bonus: 500, summitBonus: 1000,
+  lv1Bonus: 500, summitBonus: 1000, finalBonus: 2000,
 };
 
 // Engel türleri: 0 bavul, 1 turnike, 2 ıslak zemin, 3 iki bavul (zıpla)
@@ -241,8 +318,7 @@ function resetGame(lvl = 1, keep = false): void {
   g.train = null; g.nextTrainAt = TUNE.trainFirst; g.trains = 0;
   const L = stops();
   g.lastStation = L[0].ad;
-  if (lvl === 2) setBanner("2. Bölüm · Erciyes Dağı", "Çemen Paşa peşinde: zirveye koş!", "#e8433a", 3);
-  else if (lvl === 3) setBanner("3. Bölüm · Karadeniz", "Hamsi Reis peşinde: denize koş!", "#2e9e5b", 3);
+  if (lvl >= 2) setBanner(lvl + ". Bölüm · " + LV[lvl].ad, LV[lvl].intro, LV[lvl].renk, 3);
   else setBanner(L[0].ad + "'dan hareket", "Sonraki durak: " + L[1].ad, hatRengi(L[0].hat), 2.4);
   g.bonus = keepScore; g.cookies = keepCookies; g.score = keepScore; g.lvStart = keepScore;
   g.endTrain = null; g.board = -1; g.win = -1; g.slip = -1; g.fade = keep ? 1 : 0; g.said = "";
@@ -260,7 +336,7 @@ function setBanner(text: string, sub: string, color: string, life: number) {
 }
 
 /** Bölüm içindeki ilerleme (zorluk ve olayların eşiği buna bakar) */
-function prog(): number { return g.score - g.lvStart + (g.level === 2 ? TUNE.lv2Head : g.level === 3 ? TUNE.lv3Head : 0); }
+function prog(): number { return g.score - g.lvStart + (g.level === 2 ? TUNE.lv2Head : g.level === 3 ? TUNE.lv3Head : LV[g.level].head); }
 function difficulty(): number { return Math.min(1, prog() / TUNE.dScore); }
 function rand(a: number, b: number): number { return a + Math.random() * (b - a); }
 function canAct(): boolean {
@@ -405,11 +481,18 @@ function update(dt: number): void {
     const was = g.dark;
     g.dark += dt;
     if (was < 1.9 && g.dark >= 1.9 && g.level === 1) sfx.lightsOn();
+    if (g.level === 4 && g.dark < 2.2) g.gap -= 5 * dt; // lodos koşucuyu geri iter
     if (g.dark > 2.4) g.dark = -1;
   } else if (prog() >= TUNE.darkScore && !g.station && !g.train && !g.endTrain && !g.summit && g.distance < g.summitAt - 1500
     && (g.level >= 2 || (!outdoorAt(runnerX) && !outdoorAt(viewW)))) {
     g.darkNext -= dt;
-    if (g.darkNext <= 0 && g.level === 3) {
+    if (g.darkNext <= 0 && g.level >= 4) {
+      g.dark = 0;
+      g.darkNext = 20 + Math.random() * 14;
+      haptic.station();
+      if (g.level === 4) sfx.wind(); else if (g.level === 5) sfx.bulb(); else if (g.level === 6) sfx.heat(); else sfx.bulb();
+      addPopup(runnerX + 60, groundY - 150, LV[g.level].darkWord, g.level === 6 ? "#ffd27a" : "#ffffff");
+    } else if (g.darkNext <= 0 && g.level === 3) {
       // Karadeniz sisi: çisenti ile birlikte her yer griye bürünür
       g.dark = 0;
       g.darkNext = 20 + Math.random() * 14;
@@ -441,6 +524,7 @@ function update(dt: number): void {
       o.vx = -(g.speed + POT_V);
       g.obstacles.push(o);
       if (g.level === 3) sfx.flop(); else sfx.roll();
+      if (g.level === LAST_LEVEL) o.seed = Math.floor(Math.random() * 6); // finalde her biri kendi şeyini atar
       g.throwNext = rand(TUNE.pot0 - TUNE.pot1 * d, TUNE.pot0 - TUNE.pot1 * d + 4);
     }
   } else if (prog() >= TUNE.potScore && !g.train && !g.endTrain && !g.summit && g.distance < g.summitAt - 1200) {
@@ -511,7 +595,11 @@ function update(dt: number): void {
       g.gap -= TUNE.h0 + TUNE.h1 * d;
       g.shake = 0.3;
       if (o.kind === 6) haptic.bump(); else haptic.hit();
-      if (g.level === 3) {
+      if (g.level >= 4) {
+        if (o.kind === 6) sfx.bump(); else if (g.level === 4 && o.kind === 3) sfx.splash(); else if (g.level === 5 && (o.kind === 0 || o.kind === 2)) sfx.crack(); else sfx.hit();
+        burst(runnerX + 10, footY - 40, 10, { colors: g.level === 4 && o.kind === 3 ? ["#8fd3ff", "#cfeaff", "#5aa9e6"] : ["#ffe15a", "#fff"], speed: 180, up: 0.8, kind: o.kind === 3 && g.level === 4 ? 0 : 1, life: 0.6, grav: 500 });
+        addPopup(runnerX, footY - 80, (HIT_WORDS[g.level] || {})[o.kind] || "Ah!", "#ff8a65");
+      } else if (g.level === 3) {
         if (o.kind === 6 || o.kind === 3) sfx.bump(); else sfx.hit();
         const leafy = o.kind === 0 || o.kind === 1;
         burst(runnerX + 10, footY - 40, 10, { colors: leafy ? ["#5fae4a", "#3c8a34", "#ffe15a"] : ["#ffe15a", "#fff"], speed: 180, up: 0.8, kind: leafy ? 3 : 1, life: 0.6, grav: 500 });
@@ -604,13 +692,13 @@ function update(dt: number): void {
           g.stationIdx = next;
           setBanner("Sonraki: " + L[next].hat, L[next].ad, "#e8433a", 2.2);
         }
-      } else if (g.level === 3) {
+      } else if (g.level >= 3) {
         if (next >= L.length) {
           g.stationIdx = -1;
-          setBanner("Son düzlük!", "Karadeniz sahili", "#2e9e5b", 2.6);
+          setBanner("Son düzlük!", LV[g.level].endName, LV[g.level].renk, 2.6);
         } else {
           g.stationIdx = next;
-          setBanner("Sonraki · " + L[next].hat, L[next].ad, "#2e9e5b", 2.2);
+          setBanner("Sonraki · " + L[next].hat, L[next].ad, LV[g.level].renk, 2.2);
         }
       } else {
         if (next < 0 || next >= L.length) {
@@ -654,6 +742,12 @@ function update(dt: number): void {
   }
 }
 
+const HIT_WORDS: Record<number, Record<number, string>> = {
+  4: { 0: "Balıklar!", 1: "Simitler!", 2: "Kestane!", 3: "Hoop, denize!", 4: "Çamaşır!", 5: "Martı!", 6: "Pardon hamal abi!", 7: "Fenerler!", 10: "Simit!" },
+  5: { 0: "Çat!", 1: "Kaya!", 2: "Çömlekler!", 3: "Taşlar!", 4: "Sepet!", 5: "Güvercin!", 6: "ATV!", 7: "Kemer!", 10: "Çömlek!" },
+  6: { 0: "İsot!", 1: "Bakır!", 2: "Tepsi!", 3: "Kilim!", 4: "Tencereler!", 5: "Güvercin!", 6: "Pardon!", 7: "Halı!", 10: "Fıstık!" },
+  7: { 0: "Miyav!", 1: "Duba!", 2: "Gevrek!", 3: "Çukur!", 4: "Bayraklar!", 5: "Kuğu!", 6: "Pardon!", 7: "Pankart!", 10: "Aaa!" },
+};
 // ---------- Bölüm sonları ----------
 const DOOR_X = 135; // ön vagonun ilk kapısının ortası (trenin burnundan)
 const BOARD_GAP = 112; // binişte Paris'in durduğu mesafe: trenin burnunun önü
@@ -695,7 +789,9 @@ function startWin(): void {
   g.obstacles = [];
   g.bonus += TUNE.summitBonus;
   g.score = Math.floor(g.distance / 30) + g.bonus;
-  addPopup(runnerX, groundY - 130, (g.level === 3 ? "Sahil! +" : "Zirve! +") + TUNE.summitBonus, "#7cf29a");
+  const last = g.level === LAST_LEVEL;
+  if (last) { g.bonus += TUNE.finalBonus - TUNE.summitBonus; g.score = Math.floor(g.distance / 30) + g.bonus; }
+  addPopup(runnerX, groundY - 130, (["", "", "Zirve! +", "Sahil! +", "Galata! +", "Balon! +", "Göbeklitepe! +", "Evdesin! +"][g.level]) + (last ? TUNE.finalBonus : TUNE.summitBonus), "#7cf29a");
   music.stop();
   sfx.fanfare(); haptic.station();
 }
@@ -704,6 +800,7 @@ function updateWin(dt: number): void {
   g.win += dt;
   const t = g.win;
   if (g.level === 3) { updateSeaWin(dt, prev); return; }
+  if (g.level >= 4) { updateLevelWin(dt, prev); return; }
   // Koşucu sevinçten zıplar; sonra yamaç paraşütüyle Karadeniz'e uçar
   if (t < 3.0) {
     g.vy -= GRAVITY * 0.8 * dt; g.runY += g.vy * dt;
@@ -736,7 +833,7 @@ function glideX(): number { const k = Math.max(0, g.win - 3.0); return 60 * k + 
 function updateSeaWin(dt: number, prev: number): void {
   const t = g.win;
   // önce sevinir, Hamsi Reis atlarken bakar, ağa düşünce yine zıplar
-  const celebrate = (t > 0.3 && t < 1.3) || (g.slip >= LEAP_T + 1.2 && t < 5.6);
+  const celebrate = (t > 0.3 && t < 1.3) || (g.slip >= LEAP_T + 1.2 && t < 4.3);
   g.vy -= GRAVITY * 0.8 * dt; g.runY += g.vy * dt;
   if (g.runY <= 0) { g.runY = 0; g.vy = celebrate ? 520 : 0; }
   if (t < 1.3 && Math.random() < 0.35) {
@@ -762,9 +859,87 @@ function updateSeaWin(dt: number, prev: number): void {
   for (const p of g.popups) { p.life -= dt; p.y -= 40 * dt; }
   g.popups = g.popups.filter((p) => p.life > 0);
   updateParts(dt, 0);
-  if (t >= 6.2) endGame();
+  // sonra balıkçı kayığına atlar: İstanbul'a!
+  if (prev < 4.6 && t >= 4.6) sfx.jump();
+  if (prev < 5.2 && t >= 5.2) sfx.ferry();
+  if (t > 5.4) g.fade = Math.min(1, (t - 5.4) / 0.6);
+  if (t >= 6.3) { resetGame(4, true); music.start(3); }
+}
+/** 3. bölüm sonunda kayığın güvertesi (eğik dünyada) */
+function boatDeck(): [number, number] {
+  const x = (g.summit ? g.summit.x : runnerX + 60) + 300;
+  return [x - 34, groundY + 24 + Math.sin(g.time * 2) * 3 - 26];
 }
 const LEAP_T = 1.1;
+const CONFETTI = ["#e8433a", "#ffe15a", "#2f8fe0", "#7cf29a", "#ffffff"];
+function confetti(): void {
+  burst(runnerX + rand(-60, 200), groundY - rand(150, 230), 6, { colors: CONFETTI, speed: 120, up: 0.2, kind: 3, life: 1.4, grav: 260 });
+}
+/** Bölüm sonu yer işaretinin x'i (dünya durmuş halde) */
+function endX(): number { return g.summit ? g.summit.x : runnerX + 60; }
+/**
+ * 4–7. bölüm sonları. t = g.win, s = g.slip (kovalayanın son gösterisi 1.4 sn'de başlar).
+ * 4: martılar Simit Ağa'yı kapıp götürür · 5: koşucu balona biner, Testi Paşa atlar, düşer, çömleği kırılır
+ * 6: Lahmacun Efendi dikilitaşa çarpar, sarılıp dürüm olur · 7: koşucu eve girer, hepsi kapıda sıkışır
+ */
+function updateLevelWin(dt: number, prev: number): void {
+  const t = g.win, lv = g.level;
+  const hopping = lv === 5 || lv === 7 ? false : (t > 0.3 && t < 1.2) || (g.slip > 1.0 && t < 4.2);
+  g.vy -= GRAVITY * 0.8 * dt; g.runY += g.vy * dt;
+  if (g.runY <= 0) { g.runY = 0; g.vy = hopping ? 520 : 0; }
+  if (lv === 5) {
+    if (prev < 0.3 && t >= 0.3) sfx.jump();
+    if ((prev < 1.2 && t >= 1.2) || (prev < 2.6 && t >= 2.6)) sfx.burner();
+  }
+  if (lv === 7 && prev < 0.3 && t >= 0.3) sfx.jump();
+  if (lv === 7 && prev < 0.95 && t >= 0.95) sfx.door();
+  if (g.slip < 0) {
+    if (lv !== 7) g.gap = Math.max(70, g.gap - 160 * dt);
+    if (prev < 1.4 && t >= 1.4) {
+      g.slip = 0;
+      if (lv === 4) sfx.gull(); else sfx.jump();
+    }
+  } else {
+    const was = g.slip;
+    g.slip += dt;
+    const at = (x: number) => was < x && g.slip >= x;
+    if (lv === 4 && at(0.7)) { sfx.grab(); addPopup(endX() - 40, groundY - 200, "Martılar kaptı!", "#ffe15a"); }
+    if (lv === 5 && at(1.0)) {
+      sfx.crack(); g.shake = 0.35; haptic.bump();
+      const [x] = testiFall();
+      burst(x, groundY - 40, 22, { colors: ["#b5562a", "#d9822b", "#8a3a18"], speed: 260, up: 1, kind: 1, life: 0.9, grav: 800 });
+      addPopup(x, groundY - 150, "Çat!", "#ffe15a");
+    }
+    if (lv === 6 && at(0.8)) {
+      sfx.hit(); g.shake = 0.35; haptic.bump();
+      addPopup(endX() + 230, groundY - 210, "Dürüm oldu!", "#ffe15a");
+    }
+    if (lv === 7 && at(0.6)) {
+      sfx.door(); sfx.crash(); g.shake = 0.5; haptic.caught();
+      addPopup(endX() + 60, groundY - 220, "Hepsi kapıda sıkıştı!", "#ffe15a");
+    }
+    if (at(1.2)) sfx.fanfare();
+    if (g.slip > 1.0 && g.slip < 2.8 && Math.random() < 0.4) confetti();
+  }
+  if (t < 1.2 && Math.random() < 0.35) confetti();
+  for (const p of g.popups) { p.life -= dt; p.y -= 40 * dt; }
+  g.popups = g.popups.filter((p) => p.life > 0);
+  updateParts(dt, 0);
+  if (lv === LAST_LEVEL) { if (t >= 6.4) endGame(); return; }
+  if (t > 4.7) g.fade = Math.min(1, (t - 4.7) / 0.6);
+  if (t >= 5.6) { resetGame(lv + 1, true); music.start(lv); }
+}
+/** 5. bölüm sonu: balonun yükselişi (yerden yukarı, px) */
+function balloonRise(): number { const k = Math.max(0, g.win - 1.2); return 30 * k * k + 20 * k; }
+/** 5. bölüm sonu: Testi Paşa'nın sepete atlayıp düşüşü [x, ayakY, dönüş] */
+function testiFall(): [number, number, number] {
+  const s = Math.max(0, g.slip);
+  const x0 = runnerX - 18 - g.gap * Math.min(1, (runnerX - 90) / GAP_MAX) - 58;
+  const x1 = endX() + 60;
+  if (s < 0.55) { const k = s / 0.55; return [x0 + (x1 - x0) * k, groundY - Math.sin(Math.PI * 0.5 * k) * 150, 0]; }
+  const k = Math.min(1, (s - 0.55) / 0.45);
+  return [x1 + 20 * k, groundY - 150 * (1 - k * k), k * 1.6];
+}
 /** Hamsi Reis'in denize atlayışında konumu [x, ayakY, dönüş] */
 function leapPos(): [number, number, number] {
   const k = Math.min(1, Math.max(0, g.slip) / LEAP_T);
@@ -824,10 +999,26 @@ function makeGround(x: number, d: number): Obstacle {
   if (r < 0.82 || d < 0.15) return ob(x, 2, 30, 40); // ıslak zemin levhası
   return ob(x, 3, 72, 30);                        // iki bavul
 }
+// 4–7. bölümlerin eğilinecek engelleri: 4 ipte asılı şeyler, 5 kuşlar, 7 tepeden sarkan şey
+const LOWS: Record<number, [number, number, number, number][]> = {
+  4: [[4, 0.35, 60, 0], [5, 0.7, 60, 50], [7, 1, 56, 0]],      // çamaşır ipi, martılar, fener dizisi
+  5: [[4, 0.4, 56, 20], [5, 0.7, 60, 40], [7, 1, 64, 0]],      // alçalan balon sepeti, güvercinler, taş kemer
+  6: [[4, 0.35, 60, 0], [5, 0.7, 60, 40], [7, 1, 56, 0]],      // bakır tencereler, güvercinler, asılı kilim
+  7: [[4, 0.35, 60, 0], [5, 0.7, 64, 45], [7, 1, 60, 0]],      // bayrak ipi, kuğular, pankart
+};
 function makeLow(x: number): Obstacle {
   // h: alt kenarın raydan yüksekliği (ayakta çarpılır, kayarak altından geçilir)
   g.lowSeen++;
   if (g.lowSeen <= 2) g.duckHint = 2.2;
+  if (g.level >= 4) {
+    // [tür, olasılık eşiği, genişlik, kendi hızı]; kuşlar uçarak gelir
+    const r = Math.random();
+    const T = LOWS[g.level];
+    const [kind, , w, vx] = T.find((e) => r < e[1]) || T[T.length - 1];
+    const o = ob(x, kind, w, 42); o.vx = vx;
+    if (kind === 5) { if (g.level === 4) sfx.gull(); else sfx.flap(); }
+    return o;
+  }
   if (g.level === 3) {
     // Karadeniz: çay taşıyan vargel, martı sürüsü, arı sürüsü
     const r = Math.random();
@@ -855,7 +1046,10 @@ function spawnPed(x: number): void {
   const o = ob(x, 6, 22, 58);
   o.vx = g.level === 2 ? rand(95, 140) : rand(45, 85); // kayakçılar yokuş aşağı hızlı gelir
   if (g.level === 2) sfx.swish();
-  if (g.level === 3) o.vx = rand(40, 75); // sepetli çay toplayıcı teyze
+  if (g.level === 3 || g.level === 4 || g.level === 6) o.vx = rand(40, 75); // teyze, hamal, çaycı/deve
+  if (g.level === 5) { o.vx = rand(105, 145); o.w = 40; o.h = 50; sfx.swish(); } // ATV hızla gelir
+  if (g.level === 6 && Math.random() < 0.45) o.w = 44; // geniş olan deve
+  if (g.level === 7) o.vx = rand(60, 100); // işe yetişmeye çalışan memur
   o.seed = Math.floor(Math.random() * 1000);
   g.obstacles.push(o);
 }
@@ -914,8 +1108,7 @@ function spawnStation(): void {
   const idx = g.stationIdx;
   const durak = stops()[idx];
   g.station = { x: viewW + 20, len: STATION_LEN, idx, passed: false };
-  if (g.level === 2) setBanner(durak.ad, "İstasyon · " + durak.hat, "#e8433a", 2.6);
-  else if (g.level === 3) setBanner(durak.ad, "İstasyon · " + durak.hat, "#2e9e5b", 2.6);
+  if (g.level >= 2) setBanner(durak.ad, "İstasyon · " + durak.hat, LV[g.level].renk, 2.6);
   else if (idx === END1) {
     // Son durak: peronda kapıları açık bir metro bekliyor
     g.endTrain = { x: g.station.x + 640, v: 0, door: 1 };
@@ -936,7 +1129,7 @@ function spawnTrain(d: number): void {
   // Ekrana girmeden önce ~1,3 sn uyarı (far + "TREN!")
   const x = viewW + 40 + (g.speed + TRAIN_V) * 1.3;
   g.train = { x, len, cars, rode: false, color: g.level >= 2 ? "#e8433a" : hatRengi(stops()[g.stationIdx].hat) };
-  if (g.level === 3) sfx.truck(); else if (g.level === 2) sfx.engine(); else sfx.horn();
+  [sfx.horn, sfx.horn, sfx.engine, sfx.truck, sfx.tram, sfx.burner, sfx.engine, sfx.bus][g.level]();
   haptic.trainWarn();
   // Çatıda çerezler: üstüne çıkana ödül
   const n = cars * 3;
@@ -1052,7 +1245,7 @@ const ADS = [
   { title: "PÜRE DEĞİLİM", sub: "Bir patatesin anıları", bg: "#5b3f8c", fg: "#ffe08a", icon: 6 },
 ];
 function drawPoster(x: number, y: number, w: number, h: number, i: number): void {
-  const list = g.level === 3 ? ADS3 : g.level === 2 ? ADS2 : ADS;
+  const list = [ADS, ADS, ADS2, ADS3, ADS4, ADS5, ADS6, ADS7][g.level];
   const ad = list[i % list.length];
   rrect(x - 5, y - 5, w + 10, h + 10, 5); fillOut("#3a3f4b", 2.5);
   ctx.fillStyle = ad.bg; ctx.fillRect(x, y, w, h);
@@ -1062,6 +1255,7 @@ function drawPoster(x: number, y: number, w: number, h: number, i: number): void
   fitText(ad.sub, w - 8, 10, "700");
   ctx.fillText(ad.sub, x + w / 2, y + h - 10);
   const cx = x + w / 2, cy = y + h / 2 + 2;
+  if (ad.icon >= 17) { drawPosterIcon4(ad.icon, cx, cy); return; }
   if (ad.icon >= 11) { drawPosterIcon3(ad.icon, cx, cy); return; }
   switch (ad.icon) {
     case 0: // kızartma kutusu
@@ -1534,6 +1728,7 @@ function drawObstacle(o: Obstacle): void {
   ctx.globalAlpha = o.hit ? 0.45 : 1;
   if (g.level === 2 && drawSnowObstacle(o)) { ctx.globalAlpha = 1; return; }
   if (g.level === 3 && drawTeaObstacle(o)) { ctx.globalAlpha = 1; return; }
+  if (g.level >= 4 && [drawIstanbulObstacle, drawKapadokyaObstacle, drawGuneydoguObstacle, drawAnkaraObstacle][g.level - 4](o)) { ctx.globalAlpha = 1; return; }
   if (drawOutdoorObstacle(o)) { ctx.globalAlpha = 1; return; }
   if (o.kind === 0 || o.kind === 3) {
     const count = o.kind === 3 ? 2 : 1;
@@ -1990,7 +2185,7 @@ function drawParis(cx: number, footY: number, t: number, danger: number, mode = 
     circ(cx + 36, cy - ry - 18, 8.5); fillOut("#d9a85a", 2.5);
   } else drawParisArm(cx + rx - 10, cy + 6, 1.55 + arm * 0.6 - danger * 0.3);
   if (mode === 1) speech(cx + 92, cy - ry + 2, "Al sana!");
-  if (mode === 2) return; // yakalarken isim etiketi yerine konuşma balonu
+  if (mode === 2 || hideNames) return; // yakalarken isim etiketi yerine konuşma balonu
   // İsim etiketi
   font(14, "900");
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -2527,7 +2722,7 @@ function drawCemen(cx: number, footY: number, t: number, danger: number, mode = 
     circ(cx + 36, cy - h - 18, 8.5); fillOut("#b9462a", 2.5);
   } else drawCemenArm(cx + w - 8, cy + 18, 1.55 + arm * 0.6 - danger * 0.3);
   if (mode === 1) speech(cx + 92, cy - h + 2, "Al sucuk!");
-  if (mode === 2) return;
+  if (mode === 2 || hideNames) return;
   font(14, "900");
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   const ty = cy - h - 40;
@@ -2537,7 +2732,8 @@ function drawCemen(cx: number, footY: number, t: number, danger: number, mode = 
   ctx.fillText("Çemen Paşa", cx, ty + 1);
 }
 function drawChaser(cx: number, footY: number, t: number, danger: number, mode = 0): void {
-  if (g.level === 3) drawHamsi(cx, footY, t, danger, mode);
+  if (g.level >= 4) [drawSimit, drawTesti, drawLahmacun, drawCrowd][g.level - 4](cx, footY, t, danger, mode);
+  else if (g.level === 3) drawHamsi(cx, footY, t, danger, mode);
   else if (g.level === 2) drawCemen(cx, footY, t, danger, mode); else drawParis(cx, footY, t, danger, mode);
 }
 
@@ -3093,7 +3289,7 @@ function drawHamsi(cx: number, footY: number, t: number, danger: number, mode = 
     circ(cx + 36, top - 6, 8); fillOut("#8fb8cf", 2.2);
   } else drawHamsiFin(cx + w - 6, top + 96, 1.55 + arm * 0.6 - danger * 0.3);
   if (mode === 1) speech(cx + 92, top + 16, "Al hamsi!");
-  if (mode === 2) return;
+  if (mode === 2 || hideNames) return;
   font(14, "900");
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   // uzun gövdeli: isim üstte ekrana sığmayacağı için karnında kuşak gibi
@@ -3192,6 +3388,1342 @@ function drawParaWing(cx: number, footY: number): void {
   ctx.beginPath(); ctx.moveTo(cx - 74, wy + 14); ctx.quadraticCurveTo(cx, wy - 30, cx + 74, wy + 14); ctx.quadraticCurveTo(cx, wy - 10, cx - 74, wy + 14); ctx.closePath(); ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.stroke();
 }
 
+// =====================================================================
+// ---------- 4–7. bölümler için ortak çizim yardımcıları ----------
+// =====================================================================
+/** Basit çizgi film insan: hamal, memur, çaycı, turist, simitçi, gevrekçi... */
+function drawFolk(cx: number, footY: number, seed: number, walking: boolean, faceLeft: boolean, style: string): void {
+  const s = walking ? Math.sin(g.time * 9 + seed) : 0;
+  const skin = ["#e0ac69", "#c68642", "#f1c27d", "#8d5524"][seed % 4];
+  const shirt = style === "memur" ? "#3d4a5c" : style === "turist" ? ["#ff7a2a", "#2f8fe0", "#e85d75"][seed % 3] : style === "hamal" ? "#7a6a52" : ["#4a6fa5", "#7a4a2a", "#3e7d4f", "#8e44ad"][seed % 4];
+  ctx.save(); ctx.translate(cx, footY);
+  if (faceLeft) ctx.scale(-1, 1);
+  ctx.fillStyle = "rgba(0,0,0,0.2)"; ell(0, 0, 13, 3); ctx.fill();
+  const pants = style === "memur" ? "#2a3140" : style === "turist" ? "#d9c79a" : "#3d3d48";
+  limbO([[-3, -26], [-3 - s * 7, -3]], 5, pants); limbO([[3, -26], [3 + s * 7, -3]], 5, pants);
+  if (style === "hamal") {
+    // sırtta semer ve üst üste kutular
+    rrect(-26, -78, 22, 18, 2); fillOut("#c8955a", 2); rrect(-28, -60, 26, 22, 2); fillOut("#b07a44", 2);
+    ctx.fillStyle = "#8a6230"; ctx.fillRect(-26, -50, 22, 2);
+    rrect(-12, -50, 8, 26, 3); fillOut("#5a4a3a", 1.6);
+  }
+  rrect(-9, -50, 18, 26, 6); fillOut(shirt, 2.2);
+  if (style === "memur") { ctx.fillStyle = "#fff"; ctx.fillRect(-2, -50, 4, 12); ctx.fillStyle = "#c0392b"; ctx.fillRect(-1, -48, 2, 12); }
+  circ(1, -57, 7.5); fillOut(skin, 2);
+  ctx.fillStyle = OUT; circ(5, -58, 1.2); ctx.fill();
+  if (style === "memur" || style === "hamal") { ctx.fillStyle = "#2b1a14"; ctx.fillRect(2, -54, 7, 2); }
+  // saç / şapka
+  if (style === "turist") { ctx.beginPath(); ctx.ellipse(1, -62, 11, 4, 0, Math.PI, 0); ctx.closePath(); fillOut("#f4e3b0", 1.6); ctx.fillStyle = "#f4e3b0"; ctx.fillRect(-10, -63, 22, 2.5); }
+  else if (style === "simitci") { ell(1, -68, 14, 3.5); fillOut("#b07a44", 1.6); for (let i = -2; i <= 2; i++) { circ(1 + i * 5, -72, 3.2); ctx.strokeStyle = "#c8782f"; ctx.lineWidth = 2; ctx.stroke(); } }
+  else { ctx.beginPath(); ctx.arc(1, -59, 8, Math.PI * 1.05, Math.PI * 1.95); ctx.lineTo(8, -58); ctx.closePath(); ctx.fillStyle = ["#2b1a14", "#5a3a22", "#999", "#1c1c24"][seed % 4]; ctx.fill(); }
+  // kollar ve elde tutulanlar
+  if (style === "memur") { limbO([[3, -46], [8 + s * 4, -30]], 4, shirt); rrect(6 + s * 4, -32, 14, 11, 2); fillOut("#6b3e1f", 1.6); }
+  else if (style === "caycı" || style === "cayci") {
+    limbO([[3, -46], [12, -42], [14, -48]], 4, shirt);
+    ctx.strokeStyle = OUT; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(14, -48); ctx.lineTo(14, -68); ctx.stroke(); // askılı tepsi
+    ell(14, -50, 12, 2.5); fillOut("#d9a441", 1.4);
+    for (const bx of [8, 14, 20]) { rrect(bx - 2, -57, 4, 6, 1); fillOut("rgba(255,255,255,0.9)", 0.8); ctx.fillStyle = "#b5422a"; ctx.fillRect(bx - 1.4, -55, 2.8, 3.5); }
+  } else if (style === "turist") { limbO([[3, -46], [10, -48]], 4, shirt); rrect(8, -54, 10, 8, 2); fillOut("#2b2b33", 1.4); ctx.fillStyle = "#8fd3ff"; circ(17, -50, 2); ctx.fill(); }
+  else limbO([[3, -46], [9 - s * 5, -30]], 4, shirt);
+  ctx.restore();
+}
+/** Telden/ipten sarkan şeyler (eğilinecek): ip engelin üstünde, eşyalar alt kenara kadar iner */
+function drawHanging(o: Obstacle, n: number, item: (i: number, x: number, y: number) => void): void {
+  const bottom = groundY - o.h, ry = bottom - 34;
+  ctx.fillStyle = "#6b4a2a";
+  ctx.fillRect(o.x - 34, ry - 200, 5, 200); ctx.fillRect(o.x + o.w + 30, ry - 200, 5, 200);
+  ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(o.x - 32, ry - 6); ctx.quadraticCurveTo(o.x + o.w / 2, ry + 10, o.x + o.w + 32, ry - 6); ctx.stroke();
+  for (let i = 0; i < n; i++) {
+    const x = o.x + (i + 0.5) * (o.w / n);
+    item(i, x + Math.sin(g.time * 3 + i) * 1.5, ry + 2);
+  }
+}
+/** Kuş sürüsü: güvercin ya da kuğu */
+function drawFlock(o: Obstacle, swan: boolean): void {
+  const bottom = groundY - o.h;
+  for (let i = 0; i < (swan ? 4 : 7); i++) {
+    const px = o.x + 8 + hash(o.seed + i) * (o.w - 16), py = bottom - 12 - hash(o.seed + i * 3 + 1) * 120;
+    const fl = Math.sin(g.time * (swan ? 7 : 12) + i * 1.3);
+    ctx.save(); ctx.translate(px, py); ctx.scale(swan ? 1.6 : 1.3, swan ? 1.6 : 1.3);
+    const body = swan ? "#ffffff" : ["#8a93a6", "#a3abbd", "#6f7890"][i % 3];
+    ctx.beginPath(); ctx.moveTo(2, -1); ctx.quadraticCurveTo(8, -9 - 7 * fl, 16, -4 - 9 * fl); ctx.lineTo(5, 1); ctx.closePath(); fillOut(swan ? "#f0f0f0" : "#9aa3b5", 1.4);
+    ell(0, 0, 8, 4); fillOut(body, 1.8);
+    if (swan) {
+      limbO([[-6, -1], [-11, -5], [-15, -5]], 2.4, "#ffffff");
+      ctx.beginPath(); ctx.moveTo(-15, -6); ctx.lineTo(-20, -4.5); ctx.lineTo(-15, -3.5); ctx.closePath(); fillOut("#ff8a2a", 1);
+      ctx.fillStyle = OUT; circ(-14, -6, 0.9); ctx.fill();
+    } else {
+      circ(-7, -2.5, 3.6); fillOut(body, 1.6);
+      ctx.fillStyle = "#5fae8a"; ctx.fillRect(-6, 0, 3, 2);
+      ctx.fillStyle = "#e8a33a"; ctx.beginPath(); ctx.moveTo(-10, -3); ctx.lineTo(-13, -2); ctx.lineTo(-10, -1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = OUT; circ(-8, -3.4, 0.9); ctx.fill();
+    }
+    ctx.beginPath(); ctx.moveTo(-2, -1); ctx.quadraticCurveTo(-7, -8 - 6 * fl, -13, -3 - 8 * fl); ctx.lineTo(-3, 1); ctx.closePath(); fillOut(swan ? "#ffffff" : "#b8c0cf", 1.4);
+    ctx.restore();
+  }
+}
+/** Kovalayanların fırlattığı küçük şeyler: 0 patates 1 sucuk 2 hamsi 3 simit 4 çömlek 5 fıstık */
+function drawMini(type: number, cx: number, cy: number, rot: number): void {
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+  switch (type) {
+    case 0: ell(0, 0, 10, 8, 0.3); fillOut("#d9a85a", 2); ctx.fillStyle = "#9a6a30"; circ(-3, -2, 1.5); ctx.fill(); circ(4, 2, 1.3); ctx.fill(); break;
+    case 1: ctx.beginPath(); ctx.arc(0, 0, 9, Math.PI * 0.15, Math.PI * 1.85); ctx.strokeStyle = OUT; ctx.lineWidth = 8; ctx.stroke(); ctx.strokeStyle = "#a8322a"; ctx.lineWidth = 5; ctx.stroke(); break;
+    case 2: ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(0, -8, 11, 0); ctx.quadraticCurveTo(0, 6, -12, 0); fillOut("#cfe0ea", 1.8);
+      ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(16, -5); ctx.lineTo(16, 5); ctx.closePath(); fillOut("#6f9fbf", 1.4); ctx.fillStyle = OUT; circ(-7, -1, 1.3); ctx.fill(); break;
+    case 3: circ(0, 0, 10); ctx.strokeStyle = OUT; ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = "#c8782f"; ctx.lineWidth = 6; ctx.stroke();
+      ctx.fillStyle = "#f6e7b8"; for (let i = 0; i < 8; i++) { const a = i * 0.8; ctx.fillRect(Math.cos(a) * 10 - 1, Math.sin(a) * 10 - 0.6, 2, 1.2); } break;
+    case 4: ell(0, 2, 9, 8); fillOut("#b5562a", 2); rrect(-4, -11, 8, 6, 2); fillOut("#b5562a", 1.6); ctx.fillStyle = "#f4e3b0"; ell(0, -11, 4, 1.6); ctx.fill(); break;
+    default: ell(0, 0, 9, 7); fillOut("#e8d6a8", 2); ctx.beginPath(); ctx.moveTo(-6, -2); ctx.quadraticCurveTo(0, -7, 6, -2); ctx.quadraticCurveTo(0, 2, -6, -2); ctx.fillStyle = "#7cb342"; ctx.fill(); break;
+  }
+  ctx.restore();
+}
+/** Yerde yuvarlanan atılmış şey (tür 10) */
+function drawThrown(o: Obstacle, type: number): void {
+  const cx = o.x + o.w / 2;
+  ctx.fillStyle = "rgba(0,0,0,0.25)"; ell(cx, groundY, 10, 2.5); ctx.fill();
+  drawMini(type, cx, groundY - 10, g.time * -14);
+}
+let hideNames = false; // finalde arka sıradakilerin isim etiketleri gizlenir
+/** Ortak isim kuşağı (uzun kovalayanlarda gövdenin üstünde) */
+function nameTag(cx: number, ty: number, text: string): void {
+  if (hideNames) return;
+  font(14, "900"); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const w = ctx.measureText(text).width + 20;
+  ctx.fillStyle = "rgba(0,0,0,0.55)"; rrect(cx - w / 2, ty - 11, w, 22, 8); ctx.fill();
+  ctx.fillStyle = "#ffcf6e"; ctx.fillText(text, cx, ty + 1);
+}
+/** Basit gökyüzü (gündüz / gün batımı / gece) + bulutlar */
+function drawSimpleSky(P: { top: string; bot: string; cloud: string }, sunY = 60): void {
+  const sk = ctx.createLinearGradient(0, 0, 0, groundY);
+  sk.addColorStop(0, P.top); sk.addColorStop(1, P.bot);
+  ctx.fillStyle = sk; ctx.fillRect(-200, -200, viewW + 400, viewH + 400);
+  if (g.sky === 2) { ctx.fillStyle = "#fff"; for (let i = 0; i < 40; i++) ctx.fillRect(hash(i) * viewW, hash(i + 99) * (groundY - 160), 1.5, 1.5); }
+  ctx.fillStyle = g.sky === 2 ? "#f4f1dc" : g.sky === 1 ? "#ffb27a" : "rgba(255,250,220,0.9)";
+  circ(viewW * 0.8, g.sky === 1 ? groundY - 120 : sunY, g.sky === 2 ? 15 : 24); ctx.fill();
+  ctx.fillStyle = P.cloud;
+  const off = g.bgOff;
+  for (let i = -1; i < viewW / 260 + 2; i++) {
+    const idx = Math.floor((off * 0.03) / 260) + i;
+    const cx = i * 260 - ((off * 0.03) % 260) + hash(idx) * 80, cy = 30 + hash(idx + 7) * 60;
+    ell(cx, cy, 40, 11); ctx.fill(); ell(cx + 22, cy - 8, 24, 12); ctx.fill();
+  }
+}
+/** Kayan katman yardımcısı: her `gapW` birimde bir çizim çağırır */
+function every(off: number, par: number, gapW: number, fn: (x: number, i: number) => void): void {
+  const o = off * par, L = -viewW * 0.5, R = viewW * 1.5;
+  for (let i = Math.floor((o + L) / gapW); i <= Math.floor((o + R) / gapW); i++) fn(i * gapW - o, i);
+}
+
+// =====================================================================
+// ---------- 4. bölüm: İstanbul ----------
+// Boğaz kıyısı: deniz, karşı kıyıda kubbeler ve köprü, Arnavut kaldırımı
+// =====================================================================
+const ISKY = [
+  { top: "#5aa7e6", bot: "#d6ecfa", cloud: "rgba(255,255,255,0.85)", sea: "#2a6f9e", seaL: "#8fc6e8", shore: "#8b8fa8", dome: "#a3a7bd", ground: "#a7a39a", groundD: "#8c887f", wall: "#c9c2b2" },
+  { top: "#3d3d86", bot: "#f7a76c", cloud: "rgba(255,200,170,0.7)", sea: "#4d4f86", seaL: "#f7a76c", shore: "#5e4f73", dome: "#6e5c86", ground: "#9a8f8a", groundD: "#7e7470", wall: "#bfa89a" },
+  { top: "#0a1028", bot: "#26335c", cloud: "rgba(120,140,180,0.25)", sea: "#121f40", seaL: "#ffd678", shore: "#1c2238", dome: "#262c48", ground: "#4a4a52", groundD: "#3a3a42", wall: "#5a5a66" },
+];
+function drawIstanbulSky(): void {
+  const P = ISKY[g.sky];
+  drawSimpleSky(P);
+  const off = g.bgOff;
+  // karşı kıyı: tepeler, kubbeler, minareler
+  ctx.fillStyle = P.shore;
+  ctx.beginPath(); ctx.moveTo(-20, groundY - 70);
+  for (let x = -20; x <= viewW + 20; x += 12) ctx.lineTo(x, groundY - 92 - 16 * Math.sin((x + off * 0.02) * 0.008) - 8 * Math.sin((x + off * 0.02) * 0.03));
+  ctx.lineTo(viewW + 20, groundY - 70); ctx.closePath(); ctx.fill();
+  every(off, 0.02, 420, (x, i) => {
+    if (hash(i * 3) < 0.35) return;
+    const y = groundY - 100, c = P.dome;
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.arc(x, y, 26, Math.PI, 0); ctx.fill(); ctx.fillRect(x - 34, y, 68, 14);
+    ctx.beginPath(); ctx.arc(x - 30, y + 2, 12, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.arc(x + 30, y + 2, 12, Math.PI, 0); ctx.fill();
+    ctx.fillRect(x - 1.5, y - 34, 3, 9);
+    for (const mx of [x - 46, x + 46]) { ctx.fillRect(mx - 2.5, y - 56, 5, 70); ctx.beginPath(); ctx.moveTo(mx - 3, y - 56); ctx.lineTo(mx, y - 70); ctx.lineTo(mx + 3, y - 56); ctx.fill(); ctx.fillRect(mx - 4, y - 36, 8, 2); }
+  });
+  // Boğaz köprüsü
+  every(off, 0.04, 1500, (x) => {
+    const y = groundY - 66;
+    ctx.strokeStyle = g.sky === 2 ? "#ffd678" : "#b8bccf"; ctx.lineWidth = 1.3;
+    ctx.fillStyle = g.sky === 2 ? "#3a3f5c" : "#9aa0b8";
+    ctx.fillRect(x - 160, y - 70, 6, 70); ctx.fillRect(x + 160, y - 70, 6, 70);
+    ctx.fillRect(x - 320, y - 6, 640, 4);
+    ctx.beginPath(); ctx.moveTo(x - 320, y - 6); ctx.quadraticCurveTo(x - 240, y - 20, x - 157, y - 70);
+    ctx.quadraticCurveTo(x, y + 10, x + 163, y - 70); ctx.quadraticCurveTo(x + 240, y - 20, x + 320, y - 6); ctx.stroke();
+    ctx.beginPath(); for (let k = -140; k <= 140; k += 14) { const cy = y - 70 + 76 * (1 - (k / 160) ** 2) * 0.95; ctx.moveTo(x + k, cy); ctx.lineTo(x + k, y - 6); } ctx.stroke();
+  });
+  // deniz
+  const top = groundY - 70;
+  ctx.fillStyle = P.sea; ctx.fillRect(-20, top, viewW + 40, groundY - top);
+  ctx.strokeStyle = P.seaL; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.6; ctx.beginPath();
+  for (let i = 0; i < 16; i++) { const y = top + 4 + hash(i + 5) * (groundY - top - 26); const x = ((hash(i) * viewW - g.time * 10 - off * 0.1) % viewW + viewW) % viewW; ctx.moveTo(x, y); ctx.lineTo(x + 16, y); }
+  ctx.stroke(); ctx.globalAlpha = 1;
+  // vapurlar
+  every(off, 0.08, 900, (x, i) => {
+    const vx = x + ((g.time * 12 * (i % 2 ? 1 : -1)) % 300), y = top + 20 + (i % 2) * 14;
+    ctx.save(); ctx.translate(vx, y); ctx.scale(0.55, 0.55);
+    ctx.beginPath(); ctx.moveTo(-70, 0); ctx.lineTo(70, 0); ctx.lineTo(60, 16); ctx.lineTo(-60, 16); ctx.closePath(); fillOut("#f4f4f4", 2);
+    rrect(-50, -18, 100, 18, 2); fillOut("#ffffff", 2); ctx.fillStyle = "#2d4b6e"; for (let k = -42; k < 44; k += 12) ctx.fillRect(k, -13, 7, 7);
+    rrect(-6, -40, 14, 22, 2); fillOut("#f2c14e", 2); ctx.fillStyle = OUT; ctx.fillRect(-6, -40, 14, 5);
+    ctx.restore();
+  });
+}
+function drawIstanbulWorld(off: number): void {
+  const P = ISKY[g.sky];
+  // kıyı duvarı + korkuluk
+  const wy = groundY - 22;
+  ctx.fillStyle = P.wall; ctx.fillRect(-viewW, wy, viewW * 3, 22);
+  ctx.strokeStyle = "rgba(0,0,0,0.12)"; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = -((off * 0.95) % 40) - 40; x < viewW + 40; x += 40) { ctx.moveTo(x, wy); ctx.lineTo(x, groundY); }
+  ctx.moveTo(-20, wy + 11); ctx.lineTo(viewW + 20, wy + 11); ctx.stroke();
+  ctx.strokeStyle = g.sky === 2 ? "#5a5a66" : "#3a3f4b"; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(-20, wy - 18); ctx.lineTo(viewW + 20, wy - 18);
+  for (let x = -((off * 0.95) % 24) - 24; x < viewW + 24; x += 24) { ctx.moveTo(x, wy - 18); ctx.lineTo(x, wy); }
+  ctx.stroke();
+  // sokak lambaları ve ağaçlar
+  every(off, 0.95, 520, (x, i) => {
+    if (i % 2) {
+      ctx.fillStyle = "#3a3f4b"; ctx.fillRect(x - 2, groundY - 130, 4, 130);
+      ctx.beginPath(); ctx.moveTo(x, groundY - 130); ctx.quadraticCurveTo(x + 4, groundY - 142, x + 16, groundY - 138); ctx.strokeStyle = "#3a3f4b"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = g.sky === 2 ? "#ffe08a" : "#f4f1dc"; ell(x + 16, groundY - 134, 6, 5); fillOut(ctx.fillStyle as string, 1.5);
+      if (g.sky === 2) { ctx.fillStyle = "rgba(255,224,138,0.15)"; circ(x + 16, groundY - 130, 40); ctx.fill(); }
+    } else {
+      ctx.fillStyle = "#6b4a2a"; ctx.fillRect(x - 4, groundY - 90, 8, 90);
+      ctx.fillStyle = g.sky === 2 ? "#1f3a2a" : "#4f9e4c";
+      circ(x, groundY - 110, 30); ctx.fill(); circ(x - 22, groundY - 96, 20); ctx.fill(); circ(x + 22, groundY - 96, 20); ctx.fill();
+    }
+  });
+  // Arnavut kaldırımı
+  ctx.fillStyle = P.ground; ctx.fillRect(-viewW, groundY, viewW * 3, viewH + 200);
+  ctx.fillStyle = P.groundD;
+  const so = off % 30;
+  for (let r = 0; r < 4; r++) for (let x = -so - 30 + (r % 2) * 15; x < viewW + 30; x += 30) { rrect(x + 2, groundY + 3 + r * 11, 26, 8, 4); ctx.fill(); }
+}
+/** İskele binası: saatli, kubbeli; tabela, afişler, simitçi ve bekleyenler */
+function drawCheckpoint4(st: Station): void {
+  const x0 = st.x, x1 = st.x + st.len;
+  if (x1 < -200 || x0 > viewW + 200) return;
+  const durak = ISTANBUL[st.idx];
+  for (const hx of [x0 + 140, x0 + 920]) {
+    if (hx > viewW + 300 || hx + 420 < -200) continue;
+    const top = groundY - 170;
+    rrect(hx, top, 420, 170, 4); fillOut(g.sky === 2 ? "#5a5466" : "#f0e2c8", 2.5);
+    ctx.fillStyle = g.sky === 2 ? "#3a3444" : "#c0392b"; ctx.fillRect(hx, top + 34, 420, 10);
+    // çatı + kubbecikler
+    ctx.beginPath(); ctx.moveTo(hx - 16, top); ctx.lineTo(hx + 436, top); ctx.lineTo(hx + 410, top - 26); ctx.lineTo(hx + 10, top - 26); ctx.closePath(); fillOut("#8a4a2a", 2.5);
+    for (const dx of [70, 350]) { ctx.beginPath(); ctx.arc(hx + dx, top - 26, 22, Math.PI, 0); ctx.closePath(); fillOut("#6f8a9a", 2); ctx.fillStyle = OUT; ctx.fillRect(hx + dx - 1, top - 58, 2, 10); }
+    // saat kulesi
+    rrect(hx + 180, top - 80, 60, 60, 4); fillOut(g.sky === 2 ? "#5a5466" : "#f0e2c8", 2.2);
+    circ(hx + 210, top - 50, 20); fillOut("#ffffff", 2.2);
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(hx + 210, top - 50); ctx.lineTo(hx + 210, top - 64); ctx.moveTo(hx + 210, top - 50); ctx.lineTo(hx + 220, top - 46); ctx.stroke();
+    // kemerli kapılar
+    for (const dx of [20, 340]) { ctx.beginPath(); ctx.moveTo(hx + dx, groundY); ctx.lineTo(hx + dx, top + 90); ctx.arc(hx + dx + 30, top + 90, 30, Math.PI, 0); ctx.lineTo(hx + dx + 60, groundY); ctx.closePath(); fillOut(g.sky === 2 ? "#ffd678" : "#4a3a2a", 2.2); }
+    // tabela
+    rrect(hx + 110, top + 6, 200, 26, 4); fillOut("#1d3f80", 2);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText(durak.ad.toLocaleUpperCase("tr"), 186, 14, "900"); ctx.fillText(durak.ad.toLocaleUpperCase("tr"), hx + 210, top + 20);
+    drawPoster(hx + 130, top + 56, 74, 100, st.idx * 3 + (hx > x0 + 500 ? 1 : 0));
+    drawPoster(hx + 216, top + 56, 74, 100, st.idx * 3 + (hx > x0 + 500 ? 2 : 4));
+  }
+  // simitçi arabası
+  for (const cx of [x0 + 660, x0 + 1440]) {
+    if (cx < -100 || cx > viewW + 100) continue;
+    rrect(cx - 30, groundY - 62, 60, 40, 4); fillOut("#c0392b", 2.2);
+    rrect(cx - 26, groundY - 58, 52, 22, 2); fillOut("rgba(220,240,255,0.8)", 1.5);
+    for (let i = 0; i < 4; i++) { circ(cx - 18 + i * 12, groundY - 46, 5); ctx.strokeStyle = "#c8782f"; ctx.lineWidth = 3.5; ctx.stroke(); }
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText("SİMİT", 50, 10, "900"); ctx.fillText("SİMİT", cx, groundY - 28);
+    circ(cx - 18, groundY - 10, 10); fillOut("#2b2b33", 2); circ(cx + 18, groundY - 10, 10); fillOut("#2b2b33", 2);
+    drawFolk(cx + 44, groundY - 2, st.idx + 3, false, true, "simitci");
+  }
+  let k = 0;
+  for (let x = x0 + 330; x < x1 - 80; x += 360, k++) {
+    if (x < -30 || x > viewW + 30) continue;
+    if (k % 2) drawAmca(x, groundY - 2, st.idx * 7 + k, true); else drawFolk(x, groundY - 2, st.idx * 5 + k, false, false, "turist");
+  }
+}
+/** İstanbul engelleri */
+function drawIstanbulObstacle(o: Obstacle): boolean {
+  const x = o.x, base = groundY;
+  switch (o.kind) {
+    case 0: { // balık kasası (buzlu)
+      rrect(x, base - 26, 36, 26, 3); fillOut("#2f8fe0", 2.2);
+      ctx.fillStyle = "#1f6fb8"; ctx.fillRect(x + 4, base - 18, 28, 3); ctx.fillRect(x + 4, base - 10, 28, 3);
+      ctx.fillStyle = "#e9f4ff"; ell(x + 18, base - 27, 16, 4); ctx.fill();
+      for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(x + 9 + i * 9, base - 31); ctx.rotate(-0.5 + i * 0.4); ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(0, -4, 6, 0); ctx.quadraticCurveTo(0, 3, -6, 0); fillOut("#cfe0ea", 1.2); ctx.restore(); }
+      return true;
+    }
+    case 1: { // sehpa üstünde simit tablası
+      ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 2, base); ctx.lineTo(x + 12, base - 34); ctx.lineTo(x + 22, base); ctx.moveTo(x + 12, base); ctx.lineTo(x + 12, base - 34); ctx.stroke();
+      ell(x + 12, base - 38, 18, 5); fillOut("#b07a44", 2);
+      for (const [dx, dy] of [[-8, -42], [4, -42], [-2, -48], [10, -47]]) { circ(x + 12 + dx, base + dy, 5.5); ctx.strokeStyle = OUT; ctx.lineWidth = 5.5; ctx.stroke(); ctx.strokeStyle = "#c8782f"; ctx.lineWidth = 3.5; ctx.stroke(); }
+      return true;
+    }
+    case 2: { // kestane arabası
+      rrect(x - 2, base - 30, 34, 18, 3); fillOut("#d8423a", 2);
+      ctx.fillStyle = "#2b2b33"; ctx.fillRect(x + 2, base - 36, 26, 6);
+      ctx.fillStyle = "#7a3a1a"; for (let i = 0; i < 5; i++) { circ(x + 6 + i * 5, base - 37, 2.6); ctx.fill(); }
+      ctx.fillStyle = "#3a3a44"; ctx.fillRect(x + 24, base - 50, 4, 14);
+      const st = (g.time * 0.9) % 1; ctx.fillStyle = `rgba(255,255,255,${0.6 * (1 - st)})`; circ(x + 26, base - 54 - st * 16, 3 + st * 4); ctx.fill();
+      circ(x + 15, base - 8, 8); fillOut("#2b2b33", 2);
+      return true;
+    }
+    case 3: { // iskele aralığı: iki vapur arası deniz, atla!
+      const w = o.w;
+      ctx.fillStyle = "#2a6f9e"; ctx.fillRect(x, base - 2, w, 60);
+      ctx.strokeStyle = "rgba(255,255,255,0.8)"; ctx.lineWidth = 2; ctx.beginPath();
+      for (let i = 0; i < 3; i++) { const wy = base + 6 + i * 10, wo = Math.sin(g.time * 3 + i) * 4; ctx.moveTo(x + 6 + wo, wy); ctx.quadraticCurveTo(x + w / 2, wy - 5, x + w - 6 + wo, wy); } ctx.stroke();
+      // iki yanda vapur küpeştesi (beyaz) ve can simidi
+      for (const [ex, dir] of [[x - 26, -1], [x + w, 1]] as [number, number][]) {
+        rrect(ex, base - 30, 26, 34, 3); fillOut("#f4f4f4", 2);
+        ctx.fillStyle = "#c0392b"; ctx.fillRect(ex + 2, base - 4, 22, 4);
+        ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ex, base - 30); ctx.lineTo(ex + 26, base - 30); ctx.stroke();
+        if (dir > 0) { circ(ex + 13, base - 18, 7); ctx.strokeStyle = OUT; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = "#ff7a2a"; ctx.lineWidth = 4; ctx.stroke(); }
+      }
+      ctx.fillStyle = "#ffe15a"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; font(11, "900"); ctx.fillText("ATLA!", x + w / 2, base - 40);
+      return true;
+    }
+    case 4: drawHanging(o, 4, (i, hx, hy) => { // çamaşır ipi
+      const col = ["#e8433a", "#ffffff", "#2f8fe0", "#ffd23a"][(i + o.seed) % 4];
+      ctx.beginPath(); ctx.moveTo(hx - 10, hy); ctx.lineTo(hx + 10, hy); ctx.lineTo(hx + 8, hy + 30); ctx.lineTo(hx - 8, hy + 30); ctx.closePath(); fillOut(col, 1.6);
+      if (i % 2) { limbO([[hx - 9, hy + 2], [hx - 14, hy + 14]], 4, col); limbO([[hx + 9, hy + 2], [hx + 14, hy + 14]], 4, col); }
+      ctx.fillStyle = "#c8955a"; ctx.fillRect(hx - 6, hy - 3, 3, 6); ctx.fillRect(hx + 3, hy - 3, 3, 6);
+    }); return true;
+    case 5: return drawTeaObstacle(o); // martılar
+    case 7: drawHanging(o, 3, (i, hx, hy) => { // renkli cam fenerler
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, hy + 8); ctx.stroke();
+      const col = ["#e8433a", "#2f8fe0", "#2e9e5b", "#ffd23a"][(i + o.seed) % 4];
+      ell(hx, hy + 20, 10, 13); fillOut(col, 2);
+      ctx.fillStyle = "rgba(255,255,255,0.5)"; ell(hx - 3, hy + 16, 3, 6); ctx.fill();
+      ctx.fillStyle = "#d9a441"; ctx.fillRect(hx - 5, hy + 6, 10, 4); ctx.fillRect(hx - 2, hy + 33, 4, 4);
+      if (g.sky === 2) { ctx.fillStyle = "rgba(255,220,150,0.25)"; circ(hx, hy + 20, 22); ctx.fill(); }
+    }); return true;
+    case 6: drawFolk(x + o.w / 2, base, o.seed, true, true, "hamal"); return true;
+    case 10: drawThrown(o, 3); return true;
+  }
+  return false;
+}
+/** Nostaljik kırmızı tramvay (Tünel–Taksim) */
+function drawTram(tr: Train): void {
+  const top = groundY - TRAIN_ROOF, bot = groundY;
+  ctx.strokeStyle = "#5a5a66"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tr.x - 40, bot - 1); ctx.lineTo(tr.x + tr.len + 40, bot - 1); ctx.stroke();
+  for (let c = 0; c < tr.cars; c++) {
+    const x0 = tr.x + c * (CAR_LEN + 10);
+    if (x0 > viewW + 40 || x0 + CAR_LEN < -40) continue;
+    // tepe: pantograf
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0 + 120, top); ctx.lineTo(x0 + 150, top - 40); ctx.lineTo(x0 + 180, top); ctx.moveTo(x0 + 130, top - 40); ctx.lineTo(x0 + 170, top - 40); ctx.stroke();
+    rrect(x0 + 4, top, CAR_LEN - 8, bot - top - 16, 14); fillOut("#c0392b", 3);
+    ctx.fillStyle = "#f4e3b0"; ctx.fillRect(x0 + 6, top + 50, CAR_LEN - 12, 8);
+    rrect(x0 + 10, top - 4, CAR_LEN - 20, 8, 3); fillOut("#a8322a", 2);
+    for (let w = 0; w < 6; w++) { rrect(x0 + 22 + w * 44, top + 12, 34, 32, 4); fillOut(g.sky === 2 ? "#ffd678" : "#cfe8f6", 2); }
+    if (c === 0) {
+      rrect(x0 + 12, top + 62, 60, 12, 2); fillOut("#2b2233", 1.5);
+      ctx.fillStyle = "#ffd23a"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText("TÜNEL–TAKSİM", 56, 8, "900"); ctx.fillText("TÜNEL–TAKSİM", x0 + 42, top + 68.5);
+      circ(x0 + 10, top + 40, 5); fillOut(Math.floor(g.time * 8) % 2 ? "#fff7c2" : "#ffd23a", 2);
+    }
+    for (const wx of [x0 + 60, x0 + CAR_LEN - 60]) { circ(wx, bot - 10, 10); fillOut("#2b2b33", 2.2); }
+  }
+}
+/** Simit Ağa: tekerlek gibi yuvarlanan dev simit; fesli, bıyıklı */
+function drawSimit(cx: number, footY: number, t: number, danger: number, mode = 0): void {
+  const R = 82, r = 48, bob = mode === 2 ? 0 : Math.abs(Math.sin(t * 9)) * 5;
+  const cy = footY - R - bob, rot = mode === 2 ? 0 : -t * 7;
+  ctx.fillStyle = "rgba(0,0,0,0.28)"; ell(cx + 4, footY + 1, 56, 6); ctx.fill();
+  const arm = Math.sin(t * 10);
+  if (mode === 1) { limbO([[cx - R + 6, cy], [cx - R - 26, cy - 22]], 8, "#c8782f"); drawMini(3, cx - R - 30, cy - 30, 0); }
+  else if (mode === 2) { limbO([[cx - R + 12, cy - 40], [cx - 34, cy - R - 20]], 8, "#c8782f"); circ(cx - 34, cy - R - 20, 8); fillOut("#d9904a", 2); }
+  else limbO([[cx - R + 6, cy], [cx - R - 22, cy + 10 + arm * 14]], 8, "#c8782f");
+  // halka
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.arc(cx, cy, r, 0, Math.PI * 2, true);
+  ctx.fillStyle = "#c8782f"; ctx.fill("evenodd");
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.arc(cx, cy, r, 0, Math.PI * 2, true); ctx.clip("evenodd");
+  ctx.fillStyle = "#a85a20"; ell(cx - 20, cy + 30, R, R * 0.8); ctx.fill();
+  ctx.fillStyle = "#e09a52"; ell(cx + 10, cy - 50, 50, 16); ctx.fill();
+  // burgu çizgileri + susamlar (dönerek)
+  ctx.strokeStyle = "rgba(120,60,20,0.55)"; ctx.lineWidth = 3;
+  for (let i = 0; i < 14; i++) { const a = rot + i * (Math.PI * 2 / 14); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.quadraticCurveTo(cx + Math.cos(a + 0.25) * (R + r) / 2, cy + Math.sin(a + 0.25) * (R + r) / 2, cx + Math.cos(a + 0.1) * R, cy + Math.sin(a + 0.1) * R); ctx.stroke(); }
+  ctx.fillStyle = "#f6e7b8";
+  for (let i = 0; i < 46; i++) { const a = rot + hash(i) * Math.PI * 2, d = r + 4 + hash(i + 50) * (R - r - 8); ctx.save(); ctx.translate(cx + Math.cos(a) * d, cy + Math.sin(a) * d); ctx.rotate(a); ctx.fillRect(-2, -1, 4, 2); ctx.restore(); }
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.strokeStyle = OUT; ctx.lineWidth = 3.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  // yüz: üst halkanın üstünde
+  const ey = cy - 66, focus = 2 + danger * 2;
+  parisEyes = [cx - 14, cx + 18, ey];
+  if (mode === 2) { ctx.strokeStyle = OUT; ctx.lineWidth = 3.5; for (const ex of [cx - 14, cx + 18]) { ctx.beginPath(); ctx.arc(ex, ey + 4, 7, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); } }
+  else for (const ex of [cx - 14, cx + 18]) { circ(ex, ey, 9.5); fillOut("#fff", 2.2); ctx.fillStyle = OUT; circ(ex + focus, ey + 1, 4.6); ctx.fill(); ctx.fillStyle = "#fff"; circ(ex + focus + 1.6, ey - 1, 1.5); ctx.fill(); }
+  if (mode !== 2) { limbO([[cx - 24, ey - 12], [cx - 6, ey - 9]], 4, "#5a2a10"); limbO([[cx + 8, ey - 9], [cx + 28, ey - 13]], 4, "#5a2a10"); }
+  // bıyık + ağız (iç kenarda)
+  const open = mode === 2 ? 9 : 3 + danger * 7;
+  ell(cx + 4, cy - r + 2, 11, open); fillOut("#5a1a1a", 2);
+  ctx.beginPath(); ctx.moveTo(cx - 22, cy - 52); ctx.quadraticCurveTo(cx - 8, cy - 60, cx + 4, cy - 54); ctx.quadraticCurveTo(cx + 16, cy - 60, cx + 30, cy - 52);
+  ctx.quadraticCurveTo(cx + 18, cy - 50, cx + 4, cy - 50); ctx.quadraticCurveTo(cx - 10, cy - 50, cx - 22, cy - 52); fillOut("#1c1c24", 1.5);
+  // fes
+  ctx.beginPath(); ctx.moveTo(cx - 14, cy - R + 2); ctx.lineTo(cx - 10, cy - R - 24); ctx.lineTo(cx + 12, cy - R - 24); ctx.lineTo(cx + 16, cy - R + 2); ctx.closePath(); fillOut("#c0392b", 2.2);
+  limbO([[cx + 1, cy - R - 24], [cx + 14, cy - R - 18], [cx + 16 + Math.sin(t * 9) * 3, cy - R - 6]], 2, "#1c1c24");
+  // ön kol
+  if (mode === 2) { limbO([[cx + R - 12, cy - 40], [cx + 36, cy - R - 20]], 8, "#c8782f"); circ(cx + 36, cy - R - 20, 8); fillOut("#d9904a", 2); }
+  else limbO([[cx + R - 6, cy], [cx + R + 22, cy - 14 - arm * 12 - danger * 8]], 8, "#c8782f");
+  if (mode === 1) speech(cx + 90, cy - R - 10, "Al simit!");
+  if (mode !== 2) nameTag(cx, cy + R - 14, "Simit Ağa");
+}
+/** Galata Kulesi + martılar */
+function drawGalata(x: number): void {
+  if (x > viewW + 300) return;
+  const tx = x + 170, base = groundY;
+  ctx.fillStyle = "#9a9488"; ctx.fillRect(x - 10, base - 20, 360, 20);
+  rrect(tx - 40, base - 210, 80, 210, 4); fillOut(g.sky === 2 ? "#6a6070" : "#d6c7a8", 3);
+  ctx.strokeStyle = "rgba(0,0,0,0.15)"; ctx.lineWidth = 1.2; ctx.beginPath(); for (let y = base - 200; y < base; y += 14) { ctx.moveTo(tx - 40, y); ctx.lineTo(tx + 40, y); } ctx.stroke();
+  for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(tx - 7, base - 60 - k * 40); ctx.lineTo(tx - 7, base - 76 - k * 40); ctx.arc(tx, base - 76 - k * 40, 7, Math.PI, 0); ctx.lineTo(tx + 7, base - 60 - k * 40); ctx.closePath(); fillOut(g.sky === 2 ? "#ffd678" : "#4a3a2a", 1.6); }
+  rrect(tx - 50, base - 222, 100, 14, 3); fillOut("#8a7a62", 2.2);
+  ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.beginPath(); for (let k = -44; k <= 44; k += 8) { ctx.moveTo(tx + k, base - 222); ctx.lineTo(tx + k, base - 232); } ctx.moveTo(tx - 50, base - 232); ctx.lineTo(tx + 50, base - 232); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx - 44, base - 232); ctx.lineTo(tx, base - 300); ctx.lineTo(tx + 44, base - 232); ctx.closePath(); fillOut("#5f6f86", 3);
+  ctx.fillStyle = "#d9a441"; ctx.fillRect(tx - 1.5, base - 316, 3, 18);
+  // tabela
+  rrect(x + 250, base - 110, 100, 36, 5); fillOut("#1d3f80", 2.2);
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText("GALATA KULESİ", 92, 12, "900"); ctx.fillText("GALATA KULESİ", x + 300, base - 92);
+  ctx.fillStyle = "#6b4a2a"; ctx.fillRect(x + 296, base - 74, 7, 74);
+  // kulenin çevresinde dönen martılar
+  for (let i = 0; i < 4; i++) {
+    const a = g.time * 1.4 + i * 1.6, gx = tx + Math.cos(a) * 90, gy = base - 250 + Math.sin(a) * 26, fl = Math.sin(g.time * 10 + i);
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(gx - 10, gy - 4 * fl); ctx.quadraticCurveTo(gx - 4, gy - 6, gx, gy); ctx.quadraticCurveTo(gx + 4, gy - 6, gx + 10, gy - 4 * fl); ctx.stroke();
+  }
+}
+/** 4. bölüm sonu: martılar Simit Ağa'yı kaldırıp götürür */
+function drawSimitEnd(pcx: number): void {
+  const s = g.slip, lift = Math.max(0, s - 0.7);
+  const x = pcx + lift * 90, fy = groundY - lift * lift * 70 - lift * 40;
+  // martılar: önce dalarlar, sonra fesinin üstünde kanat çırparlar
+  for (let i = 0; i < 5; i++) {
+    const tx = x - 60 + i * 30, ty = fy - 190 - (i % 2) * 12;
+    const k = Math.min(1, s / 0.7);
+    const gx = tx + (1 - k) * (300 + i * 40), gy = ty - (1 - k) * 160;
+    const fl = Math.sin(g.time * 14 + i);
+    ctx.save(); ctx.translate(gx, gy); ctx.scale(1.4, 1.4);
+    ctx.beginPath(); ctx.moveTo(-2, -1); ctx.quadraticCurveTo(-8, -8 - 6 * fl, -16, -3 - 8 * fl); ctx.lineTo(-4, 1); ctx.closePath(); fillOut("#b8c2cc", 1.4);
+    ell(0, 0, 9, 4.5); fillOut("#ffffff", 1.8); circ(-8, -3, 3.6); fillOut("#ffffff", 1.6);
+    ctx.beginPath(); ctx.moveTo(-11, -3.4); ctx.lineTo(-16, -2); ctx.lineTo(-11, -1.4); ctx.closePath(); fillOut("#ffd23a", 1);
+    ctx.beginPath(); ctx.moveTo(2, -1); ctx.quadraticCurveTo(8, -9 - 6 * fl, 15, -4 - 8 * fl); ctx.lineTo(5, 1); ctx.closePath(); fillOut("#cfd8e0", 1.4);
+    ctx.restore();
+    if (s > 0.7) { ctx.strokeStyle = OUT; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(gx, gy + 6); ctx.lineTo(x - 20 + i * 10, fy - 150); ctx.stroke(); }
+  }
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(Math.sin(g.time * 6) * 0.15 * Math.min(1, lift)); drawSimit(0, 0, s > 0.7 ? 0 : g.time, 0.3, 0); ctx.restore();
+  if (s > 0.8 && s < 2.6) speech(Math.min(viewW - 100, x + 100), Math.max(40, fy - 210), "Bırakın beni!");
+}
+/** Lodos: savrulan yapraklar ve gazete parçaları, sarımsı toz */
+function drawLodos(): void {
+  const L = darkLevel();
+  if (L <= 0) return;
+  ctx.fillStyle = `rgba(200, 180, 130, ${0.22 * L})`; ctx.fillRect(-20, -20, viewW + 40, viewH + 40);
+  ctx.strokeStyle = `rgba(255,255,255,${0.5 * L})`; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i < 26; i++) { const x = ((hash(i) * (viewW + 200) - g.time * 900) % (viewW + 200) + viewW + 200) % (viewW + 200) - 100, y = hash(i + 30) * groundY; ctx.moveTo(x, y); ctx.lineTo(x + 40, y + 2); }
+  ctx.stroke();
+  for (let i = 0; i < 14; i++) {
+    const x = ((hash(i + 7) * (viewW + 200) - g.time * (600 + hash(i) * 300)) % (viewW + 200) + viewW + 200) % (viewW + 200) - 100, y = 40 + hash(i + 70) * (groundY - 40) + Math.sin(g.time * 5 + i) * 14;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(g.time * 6 + i); ctx.globalAlpha = L;
+    if (i % 3 === 0) { ctx.fillStyle = "#f4f1e6"; ctx.fillRect(-8, -6, 16, 12); ctx.fillStyle = "#888"; ctx.fillRect(-6, -3, 12, 1.5); ctx.fillRect(-6, 1, 9, 1.5); }
+    else { ctx.fillStyle = i % 2 ? "#e8a33a" : "#c0702a"; ell(0, 0, 6, 3); ctx.fill(); }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+// =====================================================================
+// ---------- 5. bölüm: Kapadokya ----------
+// Peri bacaları, kaya evler, gökyüzünde sıcak hava balonları
+// =====================================================================
+const KPSKY = [
+  { top: "#6fb3e8", bot: "#fde2b8", cloud: "rgba(255,255,255,0.7)", far: "#d8a77a", far2: "#c98c62", rock: "#ecd2a8", rockD: "#d4b080", cap: "#7a5a44", ground: "#dcc08e", groundD: "#c4a473", tree: "#7a9a4a" },
+  { top: "#4a3f8c", bot: "#ff9e6a", cloud: "rgba(255,190,160,0.65)", far: "#a86a62", far2: "#8e5a58", rock: "#f0b890", rockD: "#d09070", cap: "#5a3a3a", ground: "#d9a982", groundD: "#bd8c68", tree: "#5f7a40" },
+  { top: "#0a1028", bot: "#2a3060", cloud: "rgba(120,140,180,0.25)", far: "#2c2a40", far2: "#262438", rock: "#5a5266", rockD: "#48425a", cap: "#2a2434", ground: "#4a4452", groundD: "#3a3644", tree: "#22342a" },
+];
+const BALLOON_COLS = [["#e8433a", "#ffd23a"], ["#2f8fe0", "#ffffff"], ["#7cf29a", "#2e9e5b"], ["#ff7a2a", "#8e44ad"], ["#e85d75", "#ffe08a"]];
+/** Sıcak hava balonu (cx, cy: zarfın ortası) */
+function drawBalloon(cx: number, cy: number, r: number, ci: number, line = 2): void {
+  const [a, b] = BALLOON_COLS[ci % BALLOON_COLS.length];
+  const bTop = cy + r * 1.05;
+  ctx.strokeStyle = OUT; ctx.lineWidth = Math.max(0.8, line * 0.5);
+  ctx.beginPath(); ctx.moveTo(cx - r * 0.32, cy + r * 0.92); ctx.lineTo(cx - r * 0.16, bTop + r * 0.35); ctx.moveTo(cx + r * 0.32, cy + r * 0.92); ctx.lineTo(cx + r * 0.16, bTop + r * 0.35); ctx.stroke();
+  rrect(cx - r * 0.18, bTop + r * 0.32, r * 0.36, r * 0.26, r * 0.04); fillOut("#a8743a", line * 0.7);
+  const path = () => { ctx.beginPath(); ctx.moveTo(cx - r * 0.34, cy + r * 0.92); ctx.bezierCurveTo(cx - r * 1.25, cy + r * 0.2, cx - r * 1.0, cy - r * 1.05, cx, cy - r * 1.05); ctx.bezierCurveTo(cx + r * 1.0, cy - r * 1.05, cx + r * 1.25, cy + r * 0.2, cx + r * 0.34, cy + r * 0.92); ctx.closePath(); };
+  path(); ctx.fillStyle = a; ctx.fill();
+  ctx.save(); path(); ctx.clip();
+  ctx.fillStyle = b; for (let k = -2; k <= 2; k += 2) { ctx.beginPath(); ctx.ellipse(cx + k * r * 0.33, cy, r * 0.14, r * 1.2, 0, 0, Math.PI * 2); ctx.fill(); }
+  ctx.fillStyle = "rgba(255,255,255,0.25)"; ell(cx - r * 0.35, cy - r * 0.45, r * 0.2, r * 0.35, -0.3); ctx.fill();
+  ctx.restore();
+  path(); ctx.strokeStyle = OUT; ctx.lineWidth = line; ctx.stroke();
+}
+function drawKapadokyaSky(): void {
+  const P = KPSKY[g.sky];
+  drawSimpleSky(P);
+  const off = g.bgOff;
+  // gökte süzülen balonlar
+  for (let i = 0; i < 9; i++) {
+    const par = 0.015 + hash(i) * 0.03;
+    const x = ((hash(i + 3) * (viewW + 300) - off * par + g.time * 4) % (viewW + 300) + viewW + 300) % (viewW + 300) - 150;
+    const y = 30 + hash(i + 11) * 110 + Math.sin(g.time * 0.6 + i) * 5;
+    drawBalloon(x, y, 9 + hash(i + 20) * 14, i, 1.6);
+  }
+  // uzak plato
+  for (const [par, base, amp, col] of [[0.02, 120, 25, P.far], [0.05, 80, 30, P.far2]] as [number, number, number, string][]) {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-20, groundY);
+    const o = off * par;
+    for (let x = -20; x <= viewW + 20; x += 16) { const n = Math.sin((x + o) * 0.006) + 0.5 * Math.sin((x + o) * 0.021); ctx.lineTo(x, groundY - base - amp * Math.max(-0.3, Math.min(0.7, n))); }
+    ctx.lineTo(viewW + 20, groundY); ctx.closePath(); ctx.fill();
+  }
+}
+/** Peri bacası: koni gövde + koyu şapka taşı */
+function drawFairy(x: number, base: number, h: number, w: number, P: { rock: string; rockD: string; cap: string }): void {
+  ctx.beginPath(); ctx.moveTo(x - w, base); ctx.quadraticCurveTo(x - w * 0.5, base - h * 0.5, x - w * 0.28, base - h); ctx.lineTo(x + w * 0.28, base - h); ctx.quadraticCurveTo(x + w * 0.5, base - h * 0.5, x + w, base); ctx.closePath(); fillOut(P.rock, 2.2);
+  ctx.fillStyle = P.rockD; ctx.beginPath(); ctx.moveTo(x + w * 0.1, base - h * 0.95); ctx.quadraticCurveTo(x + w * 0.45, base - h * 0.5, x + w * 0.9, base); ctx.lineTo(x + w * 0.3, base); ctx.closePath(); ctx.fill();
+  ell(x, base - h - 4, w * 0.5, w * 0.24); fillOut(P.cap, 2);
+  if (h > 90) { ctx.fillStyle = OUT; ctx.beginPath(); ctx.arc(x - w * 0.1, base - h * 0.45, 5, Math.PI, 0); ctx.lineTo(x - w * 0.1 + 5, base - h * 0.45 + 9); ctx.lineTo(x - w * 0.1 - 5, base - h * 0.45 + 9); ctx.fill(); }
+}
+function drawKapadokyaWorld(off: number): void {
+  const P = KPSKY[g.sky];
+  every(off, 0.3, 170, (x, i) => { if (hash(i * 7) < 0.3) return; drawFairy(x + hash(i) * 60, groundY - 8, 70 + hash(i + 5) * 90, 22 + hash(i + 9) * 14, P); });
+  every(off, 0.6, 640, (x, i) => {
+    // oyma kaya ev
+    if (hash(i * 3 + 1) < 0.4) return;
+    ctx.beginPath(); ctx.moveTo(x - 90, groundY); ctx.quadraticCurveTo(x - 80, groundY - 130, x, groundY - 140); ctx.quadraticCurveTo(x + 80, groundY - 130, x + 90, groundY); ctx.closePath(); fillOut(P.rock, 2.5);
+    for (const [dx, dy] of [[-40, -70], [20, -96], [36, -50], [-10, -110]]) { ctx.beginPath(); ctx.moveTo(x + dx - 7, groundY + dy + 14); ctx.lineTo(x + dx - 7, groundY + dy); ctx.arc(x + dx, groundY + dy, 7, Math.PI, 0); ctx.lineTo(x + dx + 7, groundY + dy + 14); ctx.closePath(); ctx.fillStyle = g.sky === 2 ? "#ffd678" : "#4a3428"; ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(x - 12, groundY); ctx.lineTo(x - 12, groundY - 26); ctx.arc(x, groundY - 26, 12, Math.PI, 0); ctx.lineTo(x + 12, groundY); ctx.closePath(); fillOut("#6b4a2a", 2);
+  });
+  every(off, 0.9, 300, (x, i) => {
+    if (hash(i * 5) < 0.5) return;
+    ctx.fillStyle = "#6b4a2a"; ctx.fillRect(x - 3, groundY - 40, 6, 40);
+    ctx.fillStyle = P.tree; circ(x, groundY - 50, 20); ctx.fill(); circ(x - 14, groundY - 40, 13); ctx.fill(); circ(x + 14, groundY - 40, 13); ctx.fill();
+    ctx.fillStyle = "#ff9e3a"; for (let k = 0; k < 4; k++) { circ(x - 10 + hash(i + k) * 20, groundY - 56 + hash(i * 2 + k) * 18, 2.5); ctx.fill(); } // kayısı
+  });
+  ctx.fillStyle = P.ground; ctx.fillRect(-viewW, groundY, viewW * 3, viewH + 200);
+  ctx.fillStyle = P.groundD; ctx.fillRect(-viewW, groundY + 26, viewW * 3, viewH + 200);
+  const po = off % 90;
+  ctx.fillStyle = P.groundD; for (let x = -po - 90; x < viewW + 90; x += 90) { ell(x + 20, groundY + 9, 4, 2); ctx.fill(); ell(x + 60, groundY + 17, 6, 2.5); ctx.fill(); }
+}
+function drawCheckpoint5(st: Station): void {
+  const x0 = st.x, x1 = st.x + st.len;
+  if (x1 < -200 || x0 > viewW + 200) return;
+  const P = KPSKY[g.sky], durak = KAPADOKYA[st.idx];
+  for (const hx of [x0 + 150, x0 + 940]) {
+    if (hx > viewW + 300 || hx + 400 < -200) continue;
+    // büyük oyma kaya: kapılar, pencereler, ahşap balkon
+    ctx.beginPath(); ctx.moveTo(hx, groundY); ctx.lineTo(hx + 10, groundY - 150); ctx.quadraticCurveTo(hx + 200, groundY - 230, hx + 390, groundY - 150); ctx.lineTo(hx + 400, groundY); ctx.closePath(); fillOut(P.rock, 3);
+    ctx.fillStyle = P.rockD; ctx.beginPath(); ctx.moveTo(hx + 300, groundY); ctx.lineTo(hx + 330, groundY - 160); ctx.quadraticCurveTo(hx + 370, groundY - 160, hx + 390, groundY - 150); ctx.lineTo(hx + 400, groundY); ctx.closePath(); ctx.fill();
+    for (const [dx, dy, w] of [[40, -110, 26], [330, -110, 26], [60, -160, 18], [300, -160, 18]]) { ctx.beginPath(); ctx.moveTo(hx + dx, groundY + dy + 30); ctx.lineTo(hx + dx, groundY + dy); ctx.arc(hx + dx + w / 2, groundY + dy, w / 2, Math.PI, 0); ctx.lineTo(hx + dx + w, groundY + dy + 30); ctx.closePath(); fillOut(g.sky === 2 ? "#ffd678" : "#4a3428", 2); }
+    for (const dx of [40, 330]) { ctx.beginPath(); ctx.moveTo(hx + dx, groundY); ctx.lineTo(hx + dx, groundY - 50); ctx.arc(hx + dx + 15, groundY - 50, 15, Math.PI, 0); ctx.lineTo(hx + dx + 30, groundY); ctx.closePath(); fillOut("#6b4a2a", 2); }
+    // afiş panosu
+    rrect(hx + 120, groundY - 150, 166, 112, 6); fillOut("#8a5a32", 2.5);
+    drawPoster(hx + 128, groundY - 142, 72, 96, st.idx * 3 + (hx > x0 + 500 ? 1 : 0));
+    drawPoster(hx + 206, groundY - 142, 72, 96, st.idx * 3 + (hx > x0 + 500 ? 2 : 4));
+    ctx.fillStyle = "#6b4a2a"; ctx.fillRect(hx + 140, groundY - 38, 8, 38); ctx.fillRect(hx + 258, groundY - 38, 8, 38);
+  }
+  for (const sx of [x0 + 560, x0 + 1340]) {
+    if (sx > viewW + 120 || sx + 220 < -120) continue;
+    const sy = groundY - 178;
+    ctx.fillStyle = "#5a3a22"; ctx.fillRect(sx + 18, sy + 30, 8, 148); ctx.fillRect(sx + 194, sy + 30, 8, 148);
+    rrect(sx, sy, 220, 46, 6); ctx.fillStyle = "#6b3e1f"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    fitText(durak.ad, 196, 17); ctx.fillText(durak.ad, sx + 110, sy + 17);
+    fitText(durak.hat, 120, 11, "700"); ctx.fillText(durak.hat, sx + 110, sy + 35);
+  }
+  let k = 0;
+  for (let x = x0 + 330; x < x1 - 80; x += 380, k++) {
+    if (x < -30 || x > viewW + 30) continue;
+    if (k % 2) drawAmca(x, groundY - 2, st.idx * 7 + k, true); else drawFolk(x, groundY - 2, st.idx * 5 + k, false, false, "turist");
+  }
+}
+function drawPot(cx: number, base: number, s: number, col: string): void {
+  ctx.beginPath(); ctx.moveTo(cx - 6 * s, base - 22 * s); ctx.quadraticCurveTo(cx - 16 * s, base - 14 * s, cx - 8 * s, base); ctx.lineTo(cx + 8 * s, base); ctx.quadraticCurveTo(cx + 16 * s, base - 14 * s, cx + 6 * s, base - 22 * s); ctx.closePath(); fillOut(col, 1.8);
+  rrect(cx - 7 * s, base - 26 * s, 14 * s, 5 * s, 2); fillOut(col, 1.5);
+  ctx.strokeStyle = "rgba(255,255,255,0.4)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 9 * s, base - 12 * s); ctx.lineTo(cx + 9 * s, base - 12 * s); ctx.stroke();
+}
+function drawKapadokyaObstacle(o: Obstacle): boolean {
+  const x = o.x, base = groundY;
+  const P = KPSKY[g.sky];
+  switch (o.kind) {
+    case 0: { // kırık çömlek
+      ctx.beginPath(); ctx.moveTo(x + 4, base); ctx.quadraticCurveTo(x - 4, base - 22, x + 8, base - 26); ctx.lineTo(x + 13, base - 18); ctx.lineTo(x + 18, base - 27); ctx.lineTo(x + 23, base - 20); ctx.lineTo(x + 30, base - 26); ctx.quadraticCurveTo(x + 40, base - 20, x + 32, base); ctx.closePath(); fillOut("#b5562a", 2.2);
+      ctx.fillStyle = "#8a3a18"; ell(x + 19, base - 22, 9, 2.5); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x + 36, base); ctx.lineTo(x + 42, base - 7); ctx.lineTo(x + 46, base); ctx.closePath(); fillOut("#b5562a", 1.5);
+      return true;
+    }
+    case 1: drawFairy(x + 12, base, 48, 14, P); return true;
+    case 2: { // çömlekçi tezgahı
+      rrect(x - 4, base - 22, 38, 6, 2); fillOut("#8a5a32", 2);
+      ctx.fillStyle = "#6b4a2a"; ctx.fillRect(x, base - 16, 4, 16); ctx.fillRect(x + 26, base - 16, 4, 16);
+      drawPot(x + 6, base - 22, 0.6, "#c0703a"); drawPot(x + 22, base - 22, 0.75, "#a8562a");
+      return true;
+    }
+    case 3: { // iki tüf kaya
+      for (const [dx, w, h] of [[0, 34, 28], [38, 34, 24]]) { ctx.beginPath(); ctx.moveTo(x + dx, base); ctx.quadraticCurveTo(x + dx - 2, base - h, x + dx + w / 2, base - h); ctx.quadraticCurveTo(x + dx + w + 2, base - h, x + dx + w, base); ctx.closePath(); fillOut(P.rock, 2.2); ctx.fillStyle = P.rockD; ell(x + dx + w * 0.65, base - h * 0.4, w * 0.25, h * 0.3); ctx.fill(); }
+      return true;
+    }
+    case 6: { // ATV: hızla gelen dört tekerlekli
+      const cx = x + o.w / 2, b = Math.abs(Math.sin(g.time * 18)) * 2;
+      ctx.fillStyle = "rgba(0,0,0,0.2)"; ell(cx, base, 24, 3); ctx.fill();
+      ctx.save(); ctx.translate(0, -b);
+      circ(cx - 14, base - 9, 9); fillOut("#2b2b33", 2.2); circ(cx + 14, base - 9, 9); fillOut("#2b2b33", 2.2);
+      rrect(cx - 22, base - 26, 44, 12, 5); fillOut("#ff7a2a", 2.2);
+      rrect(cx - 4, base - 30, 16, 6, 3); fillOut("#2b2b33", 1.5);
+      ctx.restore();
+      // sürücü (sola bakar)
+      ctx.save(); ctx.translate(cx, base - 26 - b); ctx.scale(-1, 1);
+      limbO([[-2, -2], [-10, 6]], 5, "#3d3d48"); rrect(-8, -26, 16, 22, 6); fillOut("#2f8fe0", 2);
+      limbO([[2, -20], [14, -12]], 4, "#2f8fe0");
+      circ(1, -33, 8); fillOut("#ffd23a", 2); ctx.fillStyle = "#2d4b6e"; ctx.fillRect(2, -36, 8, 5);
+      ctx.restore();
+      if (Math.random() < 0.3) burst(cx + 24, base - 4, 1, { colors: ["rgba(200,170,120,0.7)"], speed: 50, up: 0.8, kind: 0, life: 0.5, grav: 80, vx: 80 });
+      return true;
+    }
+    case 4: { // alçaktan geçen balon sepeti (iplerle balona bağlı)
+      const bottom = base - o.h, cx = x + o.w / 2, sw = Math.sin(g.time * 1.6 + o.seed) * 2;
+      drawBalloon(cx + sw, bottom - 200, 70, o.seed, 2.5);
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 24 + sw, bottom - 130); ctx.lineTo(x + 2, bottom - 34); ctx.moveTo(cx + 24 + sw, bottom - 130); ctx.lineTo(x + o.w - 2, bottom - 34); ctx.stroke();
+      rrect(x, bottom - 34, o.w, 34, 5); fillOut("#a8743a", 2.5);
+      ctx.strokeStyle = "#7a5228"; ctx.lineWidth = 1.5; ctx.beginPath(); for (let k = 6; k < o.w; k += 7) { ctx.moveTo(x + k, bottom - 32); ctx.lineTo(x + k, bottom - 2); } ctx.stroke();
+      ctx.fillStyle = "#ffe15a"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; font(10, "900"); ctx.fillText("EĞİL!", cx, bottom - 17);
+      return true;
+    }
+    case 5: drawFlock(o, false); return true;
+    case 7: { // taş kemer: tepeden sarkan kaya
+      const bottom = base - o.h;
+      ctx.beginPath(); ctx.moveTo(x - 30, bottom - 260); ctx.lineTo(x - 26, bottom - 30); ctx.quadraticCurveTo(x - 10, bottom + 2, x + o.w / 2, bottom); ctx.quadraticCurveTo(x + o.w + 10, bottom + 2, x + o.w + 26, bottom - 30); ctx.lineTo(x + o.w + 30, bottom - 260); ctx.closePath(); fillOut(P.rock, 2.5);
+      ctx.fillStyle = P.rockD; ell(x + o.w * 0.7, bottom - 40, 18, 22); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + o.w / 2, bottom - 60, 14, Math.PI, 0); ctx.lineTo(x + o.w / 2 + 14, bottom - 44); ctx.lineTo(x + o.w / 2 - 14, bottom - 44); ctx.closePath(); ctx.fillStyle = "#4a3428"; ctx.fill();
+      return true;
+    }
+    case 10: drawThrown(o, 4); return true;
+  }
+  return false;
+}
+/** Yere yakın süzülen balon sepeti konvoyu: zıplayıp sepetlerin üstünden gidilir */
+function drawBalloonTrain(tr: Train): void {
+  const top = groundY - TRAIN_ROOF;
+  for (let c = 0; c < tr.cars; c++) {
+    const x0 = tr.x + c * (CAR_LEN + 10);
+    if (x0 > viewW + 200 || x0 + CAR_LEN < -200) continue;
+    const bob = Math.sin(g.time * 2 + c) * 2;
+    for (const k of [0, 1]) {
+      const bx = x0 + 10 + k * 145, cx = bx + 67;
+      drawBalloon(cx, top - 130 + bob, 74, c * 2 + k + 1, 2.5);
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 26, top - 52 + bob); ctx.lineTo(bx + 4, top); ctx.moveTo(cx + 26, top - 52 + bob); ctx.lineTo(bx + 130, top); ctx.stroke();
+      // brülör alevi
+      ctx.fillStyle = Math.floor(g.time * 12 + k) % 2 ? "#ffd23a" : "#ff7a2a"; ell(cx, top - 46 + bob, 5, 9); ctx.fill();
+      ctx.fillStyle = "rgba(0,0,0,0.18)"; ell(cx, groundY, 60, 5); ctx.fill();
+      rrect(bx, top, 134, 66, 6); fillOut("#a8743a", 3);
+      ctx.strokeStyle = "#7a5228"; ctx.lineWidth = 2; ctx.beginPath();
+      for (let y = top + 10; y < top + 64; y += 9) { ctx.moveTo(bx + 4, y); ctx.lineTo(bx + 130, y); }
+      ctx.stroke();
+      rrect(bx - 2, top - 3, 138, 8, 3); fillOut("#6b4a2a", 2);
+      if (k === 0 && c === 0) { drawFolk(bx + 30, top + 2, 2, false, true, "turist"); }
+    }
+  }
+}
+/** Testi Paşa: dev çömlek, ağzı hamurla kapalı, fokur fokur buhar */
+function testiBody(cx: number, cy: number): void {
+  ctx.beginPath();
+  ctx.moveTo(cx - 18, cy - 70);
+  ctx.bezierCurveTo(cx - 20, cy - 56, cx - 66, cy - 52, cx - 64, cy + 2);
+  ctx.bezierCurveTo(cx - 62, cy + 52, cx - 30, cy + 70, cx, cy + 70);
+  ctx.bezierCurveTo(cx + 30, cy + 70, cx + 62, cy + 52, cx + 64, cy + 2);
+  ctx.bezierCurveTo(cx + 66, cy - 52, cx + 20, cy - 56, cx + 18, cy - 70);
+  ctx.closePath();
+}
+function drawTesti(cx: number, footY: number, t: number, danger: number, mode = 0): void {
+  const bob = mode === 2 ? Math.abs(Math.sin(t * 14)) * 4 : Math.abs(Math.sin(t * 9)) * 7;
+  const cy = footY - 96 - bob;
+  ctx.fillStyle = "rgba(0,0,0,0.28)"; ell(cx + 4, footY + 1, 50, 6); ctx.fill();
+  const ls = mode === 2 ? 0 : Math.sin(t * 12) * 10;
+  limbO([[cx - 18, cy + 60], [cx - 18 + ls, footY - 5]], 9, "#8a3a18"); limbO([[cx + 18, cy + 60], [cx + 18 - ls, footY - 5]], 9, "#a8461e");
+  for (const fx of [cx - 12 + ls, cx + 24 - ls]) { ell(fx, footY - 4, 12, 5); fillOut("#5a2a10", 2); }
+  const arm = Math.sin(t * 10);
+  if (mode === 1) { limbO([[cx - 56, cy], [cx - 90, cy - 22]], 8, "#a8461e"); drawMini(4, cx - 94, cy - 32, 0.3); }
+  else if (mode === 2) { limbO([[cx - 50, cy - 20], [cx - 34, cy - 118]], 8, "#a8461e"); circ(cx - 34, cy - 118, 8); fillOut("#c0703a", 2); }
+  else limbO([[cx - 56, cy], [cx - 84, cy + 20 + arm * 12]], 8, "#a8461e");
+  // kulplar
+  ctx.strokeStyle = OUT; ctx.lineWidth = 11; ctx.beginPath(); ctx.arc(cx - 52, cy - 30, 16, Math.PI * 0.6, Math.PI * 1.5); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + 52, cy - 30, 16, Math.PI * 1.5, Math.PI * 0.4); ctx.stroke();
+  ctx.strokeStyle = "#b5562a"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx - 52, cy - 30, 16, Math.PI * 0.6, Math.PI * 1.5); ctx.stroke(); ctx.beginPath(); ctx.arc(cx + 52, cy - 30, 16, Math.PI * 1.5, Math.PI * 0.4); ctx.stroke();
+  testiBody(cx, cy); ctx.fillStyle = "#c0703a"; ctx.fill();
+  ctx.save(); testiBody(cx, cy); ctx.clip();
+  ctx.fillStyle = "#9a4a22"; ell(cx - 30, cy + 40, 60, 50); ctx.fill();
+  ctx.fillStyle = "#d9905a"; ell(cx + 16, cy - 24, 20, 34, 0.2); ctx.fill();
+  ctx.fillStyle = "rgba(40,20,10,0.45)"; ell(cx, cy + 78, 70, 22); ctx.fill(); // fırın isi
+  ctx.strokeStyle = "#f4e3b0"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - 70, cy + 30); ctx.lineTo(cx + 70, cy + 30); ctx.stroke();
+  ctx.restore();
+  testiBody(cx, cy); ctx.strokeStyle = OUT; ctx.lineWidth = 3.5; ctx.stroke();
+  // boyun ağzı: hamurla mühürlü
+  rrect(cx - 24, cy - 82, 48, 14, 5); fillOut("#c0703a", 2.5);
+  ctx.beginPath(); ctx.moveTo(cx - 22, cy - 82); ctx.quadraticCurveTo(cx, cy - 98, cx + 22, cy - 82); ctx.closePath(); fillOut("#f4e3b0", 2);
+  ctx.strokeStyle = "#9a4a22"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx - 6, cy - 90); ctx.lineTo(cx + 2, cy - 84); ctx.lineTo(cx + 8, cy - 92); ctx.stroke(); // çatlak
+  for (let i = 0; i < 3; i++) { const p = (t * 0.9 + i / 3) % 1; ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - p)})`; circ(cx - 6 + i * 8 + Math.sin(p * 6 + i) * 6, cy - 96 - p * 40, 4 + p * 8); ctx.fill(); }
+  // yüz
+  const ey = cy - 30, focus = 2 + danger * 2;
+  parisEyes = [cx - 6, cx + 26, ey];
+  if (mode === 2) { ctx.strokeStyle = OUT; ctx.lineWidth = 3.5; for (const ex of [cx - 6, cx + 26]) { ctx.beginPath(); ctx.arc(ex, ey + 4, 8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); } }
+  else for (const ex of [cx - 6, cx + 26]) { circ(ex, ey, 11); fillOut("#fff", 2.2); ctx.fillStyle = OUT; circ(ex + focus, ey + 1, 5.5); ctx.fill(); ctx.fillStyle = "#fff"; circ(ex + focus + 2, ey - 1.5, 1.8); ctx.fill(); }
+  if (mode !== 2) { limbO([[cx - 18, ey - 15], [cx + 2, ey - 11]], 4.5, "#3a1a08"); limbO([[cx + 16, ey - 11], [cx + 38, ey - 16]], 4.5, "#3a1a08"); }
+  const open = mode === 2 ? 11 : 4 + danger * 9;
+  ell(cx + 12, cy + 4, 14, open); fillOut("#5a1a1a", 2.2);
+  ctx.beginPath(); ctx.moveTo(cx - 14, cy - 8); ctx.quadraticCurveTo(cx, cy - 16, cx + 12, cy - 9); ctx.quadraticCurveTo(cx + 24, cy - 16, cx + 40, cy - 8); ctx.quadraticCurveTo(cx + 26, cy - 4, cx + 12, cy - 5); ctx.quadraticCurveTo(cx - 2, cy - 4, cx - 14, cy - 8); fillOut("#1c1c24", 1.5);
+  if (mode === 2) { limbO([[cx + 50, cy - 20], [cx + 36, cy - 118]], 8, "#c0703a"); circ(cx + 36, cy - 118, 8); fillOut("#c0703a", 2); }
+  else limbO([[cx + 56, cy], [cx + 84, cy - 12 - arm * 12 - danger * 8]], 8, "#c0703a");
+  if (mode === 1) speech(cx + 92, cy - 100, "Al çömlek!");
+  if (mode !== 2) nameTag(cx, cy + 50, "Testi Paşa");
+}
+/** Balon kalkış alanı: yerde şişirilmiş balon, yanında bayrak ve tabela */
+function drawBalloonField(x: number): void {
+  if (x > viewW + 400) return;
+  const bx = x + 60, bot = groundY - balloonRise();
+  ctx.fillStyle = "rgba(0,0,0,0.2)"; ell(bx + 50, groundY, 70 - Math.min(50, balloonRise() * 0.2), 6); ctx.fill();
+  drawBalloon(bx + 50, bot - 190, 92, 0, 3);
+  ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx + 18, bot - 96); ctx.lineTo(bx + 4, bot - 50); ctx.moveTo(bx + 82, bot - 96); ctx.lineTo(bx + 96, bot - 50); ctx.stroke();
+  ctx.fillStyle = Math.floor(g.time * 12) % 2 ? "#ffd23a" : "#ff7a2a"; ell(bx + 50, bot - 92, 7, g.win >= 1.2 && g.win < 2.2 ? 18 : 8); ctx.fill();
+  // tabela
+  const sx = x + 250;
+  ctx.fillStyle = "#6b4a2a"; ctx.fillRect(sx + 46, groundY - 90, 7, 90);
+  rrect(sx, groundY - 124, 100, 36, 5); fillOut("#6b3e1f", 2.5);
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText("BALON TURU", 90, 13, "900"); ctx.fillText("BALON TURU", sx + 50, groundY - 106);
+}
+/** Sepetin önü (koşucu içindeyken onun önüne çizilir) */
+function drawBalloonBasketFront(x: number): void {
+  const bx = x + 60, bot = groundY - balloonRise();
+  rrect(bx, bot - 50, 100, 50, 6); fillOut("#a8743a", 3);
+  ctx.strokeStyle = "#7a5228"; ctx.lineWidth = 2; ctx.beginPath(); for (let y = bot - 42; y < bot; y += 8) { ctx.moveTo(bx + 4, y); ctx.lineTo(bx + 96, y); } ctx.stroke();
+  rrect(bx - 2, bot - 53, 104, 7, 3); fillOut("#6b4a2a", 2);
+}
+/** Testi Paşa'nın kırık hali: alt yarısı yerde, parçalar etrafta */
+function drawBrokenTesti(x: number): void {
+  const base = groundY;
+  ctx.beginPath(); ctx.moveTo(x - 60, base - 40); ctx.bezierCurveTo(x - 62, base - 6, x - 30, base, x, base); ctx.bezierCurveTo(x + 30, base, x + 62, base - 6, x + 60, base - 40);
+  ctx.lineTo(x + 44, base - 52); ctx.lineTo(x + 30, base - 38); ctx.lineTo(x + 14, base - 58); ctx.lineTo(x, base - 42); ctx.lineTo(x - 18, base - 60); ctx.lineTo(x - 32, base - 40); ctx.lineTo(x - 46, base - 54); ctx.closePath(); fillOut("#c0703a", 3);
+  ctx.fillStyle = "#9a4a22"; ell(x, base - 44, 50, 6); ctx.fill();
+  // içinden taşan kebap: et, domates, biber
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = ["#7a3a1a", "#e8433a", "#2e9e5b"][i % 3]; circ(x - 40 + i * 16, base - 52 + (i % 2) * 4, 6); ctx.fill(); }
+  // yüz (sersem)
+  for (const ex of [x - 14, x + 16]) { ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ex - 5, base - 30); ctx.lineTo(ex + 5, base - 22); ctx.moveTo(ex + 5, base - 30); ctx.lineTo(ex - 5, base - 22); ctx.stroke(); }
+  ell(x, base - 12, 8, 4); fillOut("#5a1a1a", 1.8);
+  for (const [dx, dy, r] of [[-90, -6, 0.4], [80, -4, -0.6], [110, -8, 1.2], [-70, -16, 2.1]]) { ctx.save(); ctx.translate(x + dx, base + dy); ctx.rotate(r); ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(0, -8); ctx.lineTo(12, -2); ctx.lineTo(6, 4); ctx.closePath(); fillOut("#c0703a", 1.8); ctx.restore(); }
+  drawDizzy(x, base - 80);
+}
+/** Yeraltı şehri: taş tünel çerçevesi (karanlığın üstüne) */
+function drawUnderground(): void {
+  const L = darkLevel();
+  if (L <= 0) return;
+  ctx.globalAlpha = Math.min(1, L * 1.1);
+  ctx.fillStyle = "#3a2e28";
+  ctx.beginPath(); ctx.rect(-20, -20, viewW + 40, viewH + 40);
+  ctx.moveTo(viewW + 10, groundY + 30); ctx.lineTo(viewW + 10, 90); ctx.quadraticCurveTo(viewW / 2, -40, -10, 90); ctx.lineTo(-10, groundY + 30); ctx.closePath();
+  ctx.fill("evenodd");
+  ctx.strokeStyle = "#5a4a40"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-10, 90); ctx.quadraticCurveTo(viewW / 2, -40, viewW + 10, 90); ctx.stroke();
+  // duvardaki meşaleler
+  for (const mx of [80, viewW - 90]) { ctx.fillStyle = "#6b4a2a"; ctx.fillRect(mx - 2, 120, 4, 20); ctx.fillStyle = Math.floor(g.time * 10) % 2 ? "#ffd23a" : "#ff7a2a"; ell(mx, 114, 5, 9); ctx.fill(); ctx.fillStyle = "rgba(255,180,80,0.18)"; circ(mx, 116, 40); ctx.fill(); }
+  ctx.globalAlpha = 1;
+}
+// =====================================================================
+// ---------- 6. bölüm: Gaziantep – Şanlıurfa ----------
+// Sıcak ova, kale, fıstık bahçeleri, Harran kümbet evleri, taş çarşı kemerleri
+// =====================================================================
+const GSKY = [
+  { top: "#7cb8e0", bot: "#fbe7b5", cloud: "rgba(255,255,255,0.55)", far: "#d6b57e", far2: "#c4a06a", stone: "#e3c89a", stoneD: "#c9a874", tree: "#6f8f3a", ground: "#e0c58f", groundD: "#c9ab74" },
+  { top: "#5a3f86", bot: "#ffa95e", cloud: "rgba(255,190,150,0.6)", far: "#b9805a", far2: "#a06a4a", stone: "#e8b884", stoneD: "#c99464", tree: "#5a7a34", ground: "#ddb07e", groundD: "#c29462" },
+  { top: "#0a1028", bot: "#2c2c58", cloud: "rgba(120,140,180,0.25)", far: "#2e2a40", far2: "#28243a", stone: "#5e5670", stoneD: "#4a445e", tree: "#22342a", ground: "#4e4858", groundD: "#3e3a48" },
+];
+function drawGuneydoguSky(): void {
+  const P = GSKY[g.sky];
+  drawSimpleSky(P, 50);
+  const off = g.bgOff;
+  // ova tepeleri
+  ctx.fillStyle = P.far; ctx.beginPath(); ctx.moveTo(-20, groundY);
+  for (let x = -20; x <= viewW + 20; x += 16) ctx.lineTo(x, groundY - 70 - 20 * Math.sin((x + off * 0.02) * 0.007));
+  ctx.lineTo(viewW + 20, groundY); ctx.closePath(); ctx.fill();
+  // kale (höyük üstünde)
+  every(off, 0.03, 1300, (x) => {
+    ctx.fillStyle = P.far2;
+    ctx.beginPath(); ctx.moveTo(x - 120, groundY - 60); ctx.quadraticCurveTo(x, groundY - 150, x + 120, groundY - 60); ctx.closePath(); ctx.fill();
+    ctx.fillRect(x - 60, groundY - 150, 120, 30);
+    for (let k = -60; k < 60; k += 14) ctx.fillRect(x + k, groundY - 158, 8, 8);
+    for (const tx of [x - 66, x + 50]) { ctx.fillRect(tx, groundY - 170, 18, 50); for (let k = 0; k < 3; k++) ctx.fillRect(tx + k * 6, groundY - 176, 4, 6); }
+  });
+  // Harran kümbet evleri
+  every(off, 0.06, 900, (x, i) => {
+    if (hash(i) < 0.4) return;
+    ctx.fillStyle = P.far2;
+    for (let k = 0; k < 5; k++) { const hx = x + k * 26; ctx.beginPath(); ctx.moveTo(hx - 13, groundY - 60); ctx.quadraticCurveTo(hx - 12, groundY - 92, hx, groundY - 98); ctx.quadraticCurveTo(hx + 12, groundY - 92, hx + 13, groundY - 60); ctx.closePath(); ctx.fill(); }
+  });
+}
+function drawGuneydoguWorld(off: number): void {
+  const P = GSKY[g.sky];
+  // fıstık bahçesi sıraları
+  every(off, 0.35, 90, (x, i) => {
+    const y = groundY - 30 - (i % 2) * 8;
+    ctx.fillStyle = "#6b4a2a"; ctx.fillRect(x - 2, y - 10, 4, 12);
+    ctx.fillStyle = P.tree; circ(x, y - 18, 15); ctx.fill(); circ(x - 10, y - 10, 10); ctx.fill(); circ(x + 10, y - 10, 10); ctx.fill();
+    ctx.fillStyle = "#e85d75"; for (let k = 0; k < 3; k++) { circ(x - 8 + hash(i + k) * 16, y - 22 + hash(i * 3 + k) * 14, 1.8); ctx.fill(); }
+  });
+  // taş çarşı kemerleri
+  every(off, 0.75, 760, (x, i) => {
+    if (hash(i * 7) < 0.35) return;
+    const w = 300, top = groundY - 150;
+    ctx.fillStyle = P.stone; ctx.fillRect(x, top, w, 150);
+    ctx.strokeStyle = "rgba(0,0,0,0.12)"; ctx.lineWidth = 1; ctx.beginPath(); for (let y = top + 15; y < groundY; y += 15) { ctx.moveTo(x, y); ctx.lineTo(x + w, y); } ctx.stroke();
+    for (let k = 0; k < 3; k++) { const ax = x + 20 + k * 95; ctx.beginPath(); ctx.moveTo(ax, groundY); ctx.lineTo(ax, top + 70); ctx.quadraticCurveTo(ax + 35, top + 10, ax + 70, top + 70); ctx.lineTo(ax + 70, groundY); ctx.closePath(); ctx.fillStyle = g.sky === 2 ? "#ffd678" : "#5a3a22"; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.strokeRect(x, top, w, 150);
+    ctx.fillStyle = P.stoneD; ctx.fillRect(x - 6, top - 8, w + 12, 10);
+  });
+  ctx.fillStyle = P.ground; ctx.fillRect(-viewW, groundY, viewW * 3, viewH + 200);
+  ctx.fillStyle = P.groundD;
+  const so = off % 44;
+  for (let r = 0; r < 3; r++) for (let x = -so - 44 + (r % 2) * 22; x < viewW + 44; x += 44) { rrect(x + 2, groundY + 4 + r * 13, 40, 10, 3); ctx.fill(); }
+}
+function drawCheckpoint6(st: Station): void {
+  const x0 = st.x, x1 = st.x + st.len;
+  if (x1 < -200 || x0 > viewW + 200) return;
+  const P = GSKY[g.sky], durak = GUNEYDOGU[st.idx];
+  for (const hx of [x0 + 140, x0 + 930]) {
+    if (hx > viewW + 300 || hx + 420 < -200) continue;
+    const top = groundY - 180;
+    // kesme taş han: kemerli kapı, cumba, afişler
+    ctx.fillStyle = P.stone; ctx.fillRect(hx, top, 420, 180);
+    ctx.strokeStyle = "rgba(0,0,0,0.12)"; ctx.lineWidth = 1; ctx.beginPath();
+    for (let y = top + 14; y < groundY; y += 14) { ctx.moveTo(hx, y); ctx.lineTo(hx + 420, y); }
+    for (let r = 0; r < 13; r++) for (let x = hx + (r % 2) * 18; x < hx + 420; x += 36) { ctx.moveTo(x, top + r * 14); ctx.lineTo(x, top + r * 14 + 14); }
+    ctx.stroke();
+    ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.strokeRect(hx, top, 420, 180);
+    ctx.fillStyle = P.stoneD; ctx.fillRect(hx - 8, top - 10, 436, 12);
+    ctx.beginPath(); ctx.moveTo(hx + 170, groundY); ctx.lineTo(hx + 170, top + 80); ctx.quadraticCurveTo(hx + 210, top + 20, hx + 250, top + 80); ctx.lineTo(hx + 250, groundY); ctx.closePath(); fillOut("#6b3e1f", 2.5);
+    ctx.fillStyle = "#d9a441"; circ(hx + 236, groundY - 50, 3); ctx.fill();
+    rrect(hx + 150, top + 8, 120, 24, 4); fillOut("#7a1f1f", 2);
+    ctx.fillStyle = "#ffe08a"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText(durak.ad.toLocaleUpperCase("tr"), 110, 12, "900"); ctx.fillText(durak.ad.toLocaleUpperCase("tr"), hx + 210, top + 21);
+    drawPoster(hx + 30, top + 50, 80, 104, st.idx * 3 + (hx > x0 + 500 ? 1 : 0));
+    drawPoster(hx + 310, top + 50, 80, 104, st.idx * 3 + (hx > x0 + 500 ? 2 : 4));
+  }
+  // bakırcı tezgâhı: örs, kazanlar, usta
+  for (const cx of [x0 + 680, x0 + 1460]) {
+    if (cx < -100 || cx > viewW + 100) continue;
+    for (const [dx, s] of [[-40, 1], [-14, 0.8], [8, 1.1]] as [number, number][]) { ctx.beginPath(); ctx.moveTo(cx + dx - 14 * s, groundY); ctx.quadraticCurveTo(cx + dx - 18 * s, groundY - 22 * s, cx + dx, groundY - 24 * s); ctx.quadraticCurveTo(cx + dx + 18 * s, groundY - 22 * s, cx + dx + 14 * s, groundY); ctx.closePath(); fillOut("#d9823b", 2); ctx.fillStyle = "rgba(255,255,255,0.35)"; ell(cx + dx - 5 * s, groundY - 14 * s, 3, 6 * s); ctx.fill(); }
+    rrect(cx + 30, groundY - 26, 26, 10, 3); fillOut("#4a4a56", 2); ctx.fillStyle = "#3a3a44"; ctx.fillRect(cx + 38, groundY - 16, 10, 16);
+    drawAmca(cx + 76, groundY - 2, st.idx, true);
+    const hm = Math.abs(Math.sin(g.time * 8)); limbO([[cx + 66, groundY - 42], [cx + 54, groundY - 34 - hm * 14]], 3, "#6b4a2a");
+    if (hm > 0.95 && Math.random() < 0.3) burst(cx + 46, groundY - 26, 3, { colors: ["#ffe15a", "#ffb347"], speed: 90, up: 1, kind: 2, life: 0.25, grav: 400 });
+  }
+  let k = 0;
+  for (let x = x0 + 330; x < x1 - 80; x += 380, k++) {
+    if (x < -30 || x > viewW + 30) continue;
+    drawFolk(x, groundY - 2, st.idx * 5 + k, false, k % 2 === 0, k % 2 ? "turist" : "cayci");
+  }
+}
+function drawCamel(cx: number, base: number): void {
+  const s = Math.sin(g.time * 7);
+  ctx.save(); ctx.translate(cx, base); ctx.scale(-1, 1);
+  ctx.fillStyle = "rgba(0,0,0,0.2)"; ell(0, 0, 26, 3); ctx.fill();
+  for (const [lx, ph] of [[-16, 1], [-8, -1], [10, -1], [18, 1]]) limbO([[lx, -30], [lx + s * 5 * ph, -2]], 4.5, "#c8955a");
+  ctx.beginPath(); ctx.moveTo(-24, -30); ctx.quadraticCurveTo(-22, -52, -10, -50); ctx.quadraticCurveTo(-2, -64, 8, -50); ctx.quadraticCurveTo(22, -52, 24, -34); ctx.quadraticCurveTo(0, -24, -24, -30); fillOut("#d9a86a", 2.2);
+  limbO([[20, -38], [30, -56], [34, -64]], 7, "#d9a86a");
+  ell(38, -64, 9, 6, 0.2); fillOut("#d9a86a", 2);
+  ctx.fillStyle = OUT; circ(40, -67, 1.4); ctx.fill();
+  rrect(-12, -58, 18, 8, 2); fillOut("#c0392b", 1.6); // eğer örtüsü
+  ctx.restore();
+}
+function drawGuneydoguObstacle(o: Obstacle): boolean {
+  const x = o.x, base = groundY;
+  switch (o.kind) {
+    case 0: { // isot çuvalı
+      ctx.beginPath(); ctx.moveTo(x + 2, base); ctx.quadraticCurveTo(x - 3, base - 18, x + 4, base - 26); ctx.lineTo(x + 32, base - 26); ctx.quadraticCurveTo(x + 39, base - 18, x + 34, base); ctx.closePath(); fillOut("#efe6d0", 2.2);
+      ctx.fillStyle = "#8a1f12"; ell(x + 18, base - 27, 13, 5); ctx.fill(); ctx.fillStyle = "#c0392b"; ell(x + 16, base - 29, 8, 3); ctx.fill();
+      ctx.fillStyle = "#8a1f12"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText("İSOT", 26, 10, "900"); ctx.fillText("İSOT", x + 18, base - 11);
+      return true;
+    }
+    case 1: { // üst üste bakır kazanlar
+      for (const [dy, w] of [[0, 30], [16, 26], [30, 20]] as [number, number][]) { const y = base - dy; ctx.beginPath(); ctx.moveTo(x + 12 - w / 2, y); ctx.quadraticCurveTo(x + 12 - w / 2 - 3, y - 16, x + 12, y - 17); ctx.quadraticCurveTo(x + 12 + w / 2 + 3, y - 16, x + 12 + w / 2, y); ctx.closePath(); fillOut("#d9823b", 2); ctx.fillStyle = "rgba(255,255,255,0.35)"; ell(x + 8, y - 9, 2.5, 5); ctx.fill(); }
+      return true;
+    }
+    case 2: { // tabure üstünde sini ve çay bardakları
+      ctx.fillStyle = "#6b4a2a"; ctx.fillRect(x + 4, base - 22, 4, 22); ctx.fillRect(x + 22, base - 22, 4, 22);
+      rrect(x + 2, base - 26, 26, 5, 2); fillOut("#8a5a32", 1.8);
+      ell(x + 15, base - 28, 19, 4); fillOut("#d9a441", 2);
+      for (const bx of [x + 6, x + 15, x + 24]) { rrect(bx - 3, base - 40, 6, 10, 2); fillOut("rgba(255,255,255,0.9)", 1.1); ctx.fillStyle = "#b5422a"; ctx.fillRect(bx - 2, base - 37, 4, 6); }
+      return true;
+    }
+    case 3: { // kilim ruloları
+      for (const dx of [0, 38]) { rrect(x + dx, base - 26, 34, 26, 12); fillOut(["#c0392b", "#7a1f1f"][dx ? 1 : 0], 2.2); ctx.strokeStyle = "#ffd23a"; ctx.lineWidth = 2; ctx.beginPath(); for (let k = 6; k < 34; k += 9) { ctx.moveTo(x + dx + k, base - 24); ctx.lineTo(x + dx + k, base - 2); } ctx.stroke(); ctx.fillStyle = "#3a1a10"; ell(x + dx + 34, base - 13, 4, 12); ctx.fill(); }
+      return true;
+    }
+    case 4: drawHanging(o, 4, (i, hx, hy) => { // asılı bakır tencereler
+      ctx.strokeStyle = OUT; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, hy + 6); ctx.stroke();
+      const r = 9 + (i % 2) * 3;
+      ctx.beginPath(); ctx.moveTo(hx - r, hy + 8); ctx.lineTo(hx + r, hy + 8); ctx.quadraticCurveTo(hx + r + 2, hy + 8 + r * 2, hx, hy + 10 + r * 2); ctx.quadraticCurveTo(hx - r - 2, hy + 8 + r * 2, hx - r, hy + 8); fillOut("#d9823b", 2);
+      ctx.fillStyle = "rgba(255,255,255,0.35)"; ell(hx - 3, hy + 14, 2, 4); ctx.fill();
+    }); return true;
+    case 5: drawFlock(o, false); return true;
+    case 7: { // ipe asılı kilim
+      const bottom = base - o.h, ry = bottom - 70;
+      ctx.fillStyle = "#6b4a2a"; ctx.fillRect(x - 30, ry - 160, 5, 160); ctx.fillRect(x + o.w + 25, ry - 160, 5, 160);
+      ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 28, ry); ctx.lineTo(x + o.w + 28, ry); ctx.stroke();
+      const sw = Math.sin(g.time * 2 + o.seed) * 2;
+      ctx.beginPath(); ctx.moveTo(x, ry); ctx.lineTo(x + o.w, ry); ctx.lineTo(x + o.w + sw, bottom); ctx.lineTo(x + sw, bottom); ctx.closePath(); fillOut("#a8322a", 2.2);
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle = "#ffd23a"; ctx.lineWidth = 2; ctx.strokeRect(x + 5, ry + 5, o.w - 10, 60);
+      ctx.fillStyle = "#1d3f80"; for (let k = 0; k < 3; k++) { const dx = x + 12 + k * 16, dy = ry + 34; ctx.beginPath(); ctx.moveTo(dx, dy - 10); ctx.lineTo(dx + 7, dy); ctx.lineTo(dx, dy + 10); ctx.lineTo(dx - 7, dy); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+      ctx.strokeStyle = "#f4e3b0"; ctx.lineWidth = 1.5; ctx.beginPath(); for (let k = 3; k < o.w; k += 5) { ctx.moveTo(x + k + sw, bottom); ctx.lineTo(x + k + sw, bottom + 5); } ctx.stroke();
+      return true;
+    }
+    case 6:
+      if (o.w > 30) drawCamel(x + o.w / 2, base);
+      else drawFolk(x + o.w / 2, base, o.seed, true, true, "cayci");
+      return true;
+    case 10: drawThrown(o, 5); return true;
+  }
+  return false;
+}
+/** Fıstık çuvalı yüklü yeşil traktör + römork */
+function drawTractor(tr: Train): void {
+  const top = groundY - TRAIN_ROOF, bot = groundY;
+  for (let c = 0; c < tr.cars; c++) {
+    const x0 = tr.x + c * (CAR_LEN + 10);
+    if (x0 > viewW + 40 || x0 + CAR_LEN < -40) continue;
+    if (c === 0) {
+      // traktör (sola bakar): büyük arka teker, kabin, egzoz
+      circ(x0 + 30, bot - 16, 16); fillOut("#2b2b33", 2.5); circ(x0 + 30, bot - 16, 7); fillOut("#ffd23a", 1.5);
+      rrect(x0 + 4, top + 50, 120, 30, 6); fillOut("#2e9e5b", 3);
+      rrect(x0 + 70, top + 2, 54, 52, 4); fillOut("#2e9e5b", 3);
+      rrect(x0 + 76, top + 8, 40, 26, 3); fillOut("#cfe8f6", 2);
+      ctx.fillStyle = "#3a3a44"; ctx.fillRect(x0 + 46, top + 18, 7, 34);
+      const p = (g.time * 2) % 1; ctx.fillStyle = `rgba(80,80,80,${0.5 * (1 - p)})`; circ(x0 + 49, top + 12 - p * 30, 5 + p * 8); ctx.fill();
+      circ(x0 + 98, bot - 26, 26); fillOut("#2b2b33", 3); circ(x0 + 98, bot - 26, 11); fillOut("#ffd23a", 2);
+      // kabin üstü = çatı
+      rrect(x0 + 64, top - 2, 66, 8, 3); fillOut("#24824a", 2);
+      // römork bağlantısı
+      ctx.fillStyle = OUT; ctx.fillRect(x0 + 124, bot - 34, 40, 5);
+      const bx = x0 + 164;
+      rrect(bx, top + 40, x0 + CAR_LEN - 4 - bx, 34, 3); fillOut("#c0392b", 2.5);
+      for (let r = 0; r < 2; r++) for (let x = bx + 2 + (r % 2) * 14; x < x0 + CAR_LEN - 30; x += 30) {
+        const y = top + 22 - r * 20;
+        ctx.beginPath(); ctx.moveTo(x, y + 20); ctx.quadraticCurveTo(x - 2, y + 4, x + 4, y + 1); ctx.lineTo(x + 24, y + 1); ctx.quadraticCurveTo(x + 30, y + 4, x + 28, y + 20); ctx.closePath(); fillOut("#efe6d0", 2);
+        ctx.fillStyle = "#7cb342"; ctx.fillRect(x + 8, y + 8, 12, 3);
+      }
+      for (const wx of [bx + 30, x0 + CAR_LEN - 30]) { circ(wx, bot - 12, 12); fillOut("#2b2b33", 2.2); }
+    } else {
+      rrect(x0 + 6, top + 40, CAR_LEN - 12, 34, 3); fillOut("#c0392b", 2.5);
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText("ANTEP FISTIĞI", 140, 13, "900"); ctx.fillText("ANTEP FISTIĞI", x0 + CAR_LEN / 2, top + 58);
+      for (let r = 0; r < 2; r++) for (let x = x0 + 8 + (r % 2) * 14; x < x0 + CAR_LEN - 30; x += 30) {
+        const y = top + 22 - r * 20;
+        ctx.beginPath(); ctx.moveTo(x, y + 20); ctx.quadraticCurveTo(x - 2, y + 4, x + 4, y + 1); ctx.lineTo(x + 24, y + 1); ctx.quadraticCurveTo(x + 30, y + 4, x + 28, y + 20); ctx.closePath(); fillOut("#efe6d0", 2);
+        ctx.fillStyle = "#7cb342"; ctx.fillRect(x + 8, y + 8, 12, 3);
+      }
+      ctx.fillStyle = OUT; ctx.fillRect(x0 - 12, bot - 34, 18, 5);
+      for (const wx of [x0 + 50, x0 + CAR_LEN - 50]) { circ(wx, bot - 12, 12); fillOut("#2b2b33", 2.2); }
+    }
+  }
+  if (Math.random() < 0.5) burst(tr.x + tr.len, groundY - 6, 1, { colors: ["rgba(200,170,120,0.6)"], speed: 60, up: 1, kind: 0, life: 0.5, grav: 100, vx: 60 });
+}
+/** Lahmacun Efendi: fırıl fırıl dönen, uçan dev lahmacun; limon dilimi şapkalı */
+function drawLahmacun(cx: number, footY: number, t: number, danger: number, mode = 0): void {
+  const R = 86, tilt = 0.34;
+  const bob = Math.sin(t * 5) * 8;
+  const cy = footY - 120 + bob;
+  const spin = mode === 2 ? t * 2 : t * 14;
+  ctx.fillStyle = "rgba(0,0,0,0.22)"; ell(cx + 4, footY + 1, 60 - bob * 0.5, 6); ctx.fill();
+  // dönme çizgileri
+  if (mode !== 2) { ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.ellipse(cx, cy + 24 + k * 10, R * (0.7 - k * 0.15), 6, 0, 0.2, Math.PI - 0.2); ctx.stroke(); } }
+  const arm = Math.sin(t * 10);
+  if (mode === 1) { limbO([[cx - R + 10, cy + 4], [cx - R - 26, cy - 24]], 8, "#d9a85a"); drawMini(5, cx - R - 30, cy - 32, 0); }
+  else if (mode === 2) { limbO([[cx - 40, cy], [cx - 34, cy - 100]], 8, "#d9a85a"); circ(cx - 34, cy - 100, 8); fillOut("#e8c27a", 2); }
+  else limbO([[cx - R + 10, cy + 4], [cx - R - 20, cy + 20 + arm * 12]], 8, "#d9a85a");
+  // kalınlık (alt kenar)
+  ell(cx, cy + 9, R, R * tilt); fillOut("#c98a3a", 3);
+  // üst yüz: hamur kenarı + kıymalı harç
+  ell(cx, cy, R, R * tilt); fillOut("#e8c27a", 3);
+  ell(cx, cy, R - 10, R * tilt - 5); ctx.fillStyle = "#b5422a"; ctx.fill();
+  ctx.save(); ell(cx, cy, R - 10, R * tilt - 5); ctx.clip();
+  for (let i = 0; i < 40; i++) {
+    const a = spin + hash(i) * Math.PI * 2, d = hash(i + 40) * (R - 14);
+    const px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d * tilt;
+    ctx.fillStyle = i % 4 === 0 ? "#3c9a3c" : i % 4 === 1 ? "#e8433a" : "#7a2a14";
+    ell(px, py, i % 4 === 0 ? 4 : 3, i % 4 === 0 ? 1.6 : 1.4); ctx.fill();
+  }
+  ctx.restore();
+  // yüz: harcın üstünde
+  const ey = cy - 4, focus = 2 + danger * 2;
+  parisEyes = [cx - 10, cx + 22, ey];
+  if (mode === 2) { ctx.strokeStyle = OUT; ctx.lineWidth = 3.5; for (const ex of [cx - 10, cx + 22]) { ctx.beginPath(); ctx.arc(ex, ey + 4, 8, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); } }
+  else for (const ex of [cx - 10, cx + 22]) { ell(ex, ey - 6, 10, 12); fillOut("#fff", 2.2); ctx.fillStyle = OUT; circ(ex + focus, ey - 5, 5); ctx.fill(); ctx.fillStyle = "#fff"; circ(ex + focus + 2, ey - 8, 1.6); ctx.fill(); }
+  if (mode !== 2) { limbO([[cx - 22, ey - 22], [cx - 2, ey - 18]], 4.5, "#3a1a08"); limbO([[cx + 10, ey - 18], [cx + 34, ey - 23]], 4.5, "#3a1a08"); }
+  const open = mode === 2 ? 8 : 3 + danger * 6;
+  ell(cx + 8, cy + 14, 13, open); fillOut("#5a1a1a", 2);
+  ctx.beginPath(); ctx.moveTo(cx - 18, cy + 6); ctx.quadraticCurveTo(cx - 4, cy, cx + 8, cy + 5); ctx.quadraticCurveTo(cx + 20, cy, cx + 34, cy + 6); ctx.quadraticCurveTo(cx + 20, cy + 10, cx + 8, cy + 9); ctx.quadraticCurveTo(cx - 4, cy + 10, cx - 18, cy + 6); fillOut("#1c1c24", 1.4);
+  // limon dilimi şapka
+  ctx.save(); ctx.translate(cx + 30, cy - 26); ctx.rotate(-0.25);
+  ctx.beginPath(); ctx.arc(0, 0, 20, Math.PI, 0); ctx.closePath(); fillOut("#ffe15a", 2.2);
+  ctx.beginPath(); ctx.arc(0, 0, 15, Math.PI, 0); ctx.closePath(); ctx.fillStyle = "#fff6a8"; ctx.fill();
+  ctx.strokeStyle = "#e8c43a"; ctx.lineWidth = 1.5; ctx.beginPath(); for (let k = 1; k < 6; k++) { const a = Math.PI + k * Math.PI / 6; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 15, Math.sin(a) * 15); } ctx.stroke();
+  ctx.restore();
+  if (mode === 2) { limbO([[cx + 40, cy], [cx + 36, cy - 100]], 8, "#d9a85a"); circ(cx + 36, cy - 100, 8); fillOut("#e8c27a", 2); }
+  else limbO([[cx + R - 10, cy + 4], [cx + R + 22, cy - 10 - arm * 12 - danger * 8]], 8, "#d9a85a");
+  if (mode === 1) speech(cx + 96, cy - 50, "Al fıstık!");
+  if (mode !== 2) nameTag(cx, cy + 50, "Lahmacun Efendi");
+}
+/** Göbeklitepe: T biçimli dikilitaşlar, kabartmalar, tabela */
+function drawTPillar(px: number, base: number, h: number): void {
+  rrect(px - 16, base - h, 32, h, 3); fillOut("#d8c8a8", 2.5);
+  rrect(px - 34, base - h - 26, 68, 28, 4); fillOut("#e3d4b4", 2.5);
+  ctx.strokeStyle = "rgba(80,60,40,0.5)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(px - 8, base - h * 0.6); ctx.quadraticCurveTo(px, base - h * 0.7, px + 8, base - h * 0.6); ctx.lineTo(px + 10, base - h * 0.45); ctx.moveTo(px - 8, base - h * 0.6); ctx.lineTo(px - 10, base - h * 0.45); ctx.stroke(); // tilki kabartması
+  ctx.beginPath(); ctx.moveTo(px - 10, base - h * 0.3); ctx.lineTo(px + 10, base - h * 0.3); ctx.moveTo(px - 10, base - h * 0.25); ctx.lineTo(px + 10, base - h * 0.25); ctx.stroke(); // kemer kolları
+}
+function drawGobekli(x: number): void {
+  if (x > viewW + 400) return;
+  const base = groundY;
+  ctx.fillStyle = "#b9a27a"; ctx.beginPath(); ctx.ellipse(x + 210, base + 4, 220, 18, 0, Math.PI, 0); ctx.fill();
+  for (let k = 0; k < 9; k++) { ctx.fillStyle = "#a8906a"; rrect(x + 20 + k * 44, base - 18 - (k % 2) * 4, 38, 20, 6); ctx.fill(); }
+  drawTPillar(x + 120, base, 130);
+  drawTPillar(x + 330, base, 120);
+  if (!(g.win >= 0 && g.slip >= 0.8)) drawTPillar(x + 230, base, 160);
+  ctx.fillStyle = "#6b4a2a"; ctx.fillRect(x + 21, base - 84, 7, 84);
+  rrect(x - 30, base - 120, 110, 36, 5); fillOut("#6b3e1f", 2.2);
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText("GÖBEKLİTEPE", 98, 13, "900"); ctx.fillText("GÖBEKLİTEPE", x + 25, base - 102);
+}
+/** 6. bölüm sonu: Lahmacun Efendi dikilitaşa çarpar ve sarılıp dürüm olur */
+function drawLahmacunEnd(pcx: number): void {
+  const s = g.slip, px = endX() + 230;
+  if (s < 0.8) {
+    const k = s / 0.8;
+    const x = pcx + (px - pcx) * k, fy = groundY - Math.sin(Math.PI * k) * 120 + 30 * k;
+    drawLahmacun(x, fy, g.time * 2, 0.6, 0);
+    if (s < 0.6) speech(Math.min(viewW - 100, x + 90), groundY - 260, "Kaçamazsııın!");
+    return;
+  }
+  // dürüm: dikilitaşın üst kısmına sarılmış rulo
+  const base = groundY, h = 160;
+  rrect(px - 16, base - h, 32, h, 3); fillOut("#d8c8a8", 2.5);
+  rrect(px - 34, base - h - 26, 68, 28, 4); fillOut("#e3d4b4", 2.5);
+  const top = base - h - 40, bot = base - 70;
+  rrect(px - 38, top, 76, bot - top, 30); fillOut("#e8c27a", 3);
+  ctx.strokeStyle = "#c98a3a"; ctx.lineWidth = 3; ctx.beginPath();
+  for (let y = top + 22; y < bot - 10; y += 22) { ctx.moveTo(px - 36, y); ctx.quadraticCurveTo(px, y + 12, px + 36, y - 6); } ctx.stroke();
+  ctx.fillStyle = "#3c9a3c"; for (let k = 0; k < 4; k++) { ell(px - 30 + k * 18, top + 4, 6, 3, k); ctx.fill(); }
+  // sersem yüz + limon şapka yerde
+  for (const ex of [px - 12, px + 14]) { ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ex - 5, top + 40); ctx.lineTo(ex + 5, top + 48); ctx.moveTo(ex + 5, top + 40); ctx.lineTo(ex - 5, top + 48); ctx.stroke(); }
+  ell(px + 1, top + 62, 8, 5); fillOut("#5a1a1a", 1.8);
+  ctx.save(); ctx.translate(px + 70, base - 6); ctx.beginPath(); ctx.arc(0, 0, 14, Math.PI, 0); ctx.closePath(); fillOut("#ffe15a", 2); ctx.restore();
+  drawDizzy(px, top - 16);
+  if (s > 1.0 && s < 3.2) speech(Math.min(viewW - 100, px + 80), top - 30, "Dürüm oldum!");
+}
+/** Serap: sıcak hava dalgası, ufukta sahte göl, sarı-turuncu pus */
+function drawMirage(): void {
+  const L = darkLevel();
+  if (L <= 0) return;
+  const fx = runnerX + 70, fy = groundY - g.runY - 40;
+  const gr = ctx.createRadialGradient(fx, fy, 50, fx, fy, 270);
+  gr.addColorStop(0, `rgba(255, 220, 150, ${L * 0.05})`);
+  gr.addColorStop(0.5, `rgba(255, 200, 120, ${L * 0.6})`);
+  gr.addColorStop(1, `rgba(250, 180, 100, ${L * 0.95})`);
+  ctx.fillStyle = gr; ctx.fillRect(-50, -50, viewW + 100, viewH + 100);
+  // titreyen hava çizgileri
+  ctx.strokeStyle = `rgba(255,255,255,${0.35 * L})`; ctx.lineWidth = 2; ctx.beginPath();
+  for (let i = 0; i < 12; i++) {
+    const y = 40 + i * 24;
+    ctx.moveTo(-10, y);
+    for (let x = 0; x <= viewW + 20; x += 20) ctx.lineTo(x, y + Math.sin(x * 0.04 + g.time * 8 + i) * 4);
+  }
+  ctx.stroke();
+  // ufukta parlayan sahte göl
+  ctx.fillStyle = `rgba(160, 210, 255, ${0.5 * L})`; ell(viewW * 0.75, groundY - 6, 160, 7 + Math.sin(g.time * 6) * 2); ctx.fill();
+}
+// =====================================================================
+// ---------- 7. bölüm (final): Ankara, eve dönüş ----------
+// =====================================================================
+const ASKY = [
+  { top: "#6aa8dc", bot: "#dcecf6", cloud: "rgba(255,255,255,0.8)", far: "#9aa6ba", apt: "#e8dcc8", aptD: "#cbbfa8", win: "#7fa9c8", tree: "#4f8f4c", road: "#55575f", side: "#b8b2a6" },
+  { top: "#43407e", bot: "#f6a06c", cloud: "rgba(255,190,160,0.65)", far: "#6e5e82", apt: "#e0c0a8", aptD: "#c4a08c", win: "#ffd678", tree: "#3f6f3c", road: "#4e4c56", side: "#b09c90" },
+  { top: "#0a1028", bot: "#24305a", cloud: "rgba(120,140,180,0.25)", far: "#22283e", apt: "#3e4256", aptD: "#30344a", win: "#ffd678", tree: "#1f3326", road: "#2e2f36", side: "#4a4a52" },
+];
+function drawAnkaraSky(): void {
+  const P = ASKY[g.sky];
+  drawSimpleSky(P);
+  const off = g.bgOff;
+  // kale tepesi + uzak bloklar
+  every(off, 0.02, 1600, (x) => {
+    ctx.fillStyle = P.far; ctx.beginPath(); ctx.moveTo(x - 200, groundY - 60); ctx.quadraticCurveTo(x, groundY - 170, x + 200, groundY - 60); ctx.closePath(); ctx.fill();
+    ctx.fillRect(x - 50, groundY - 160, 100, 24); for (let k = -50; k < 50; k += 12) ctx.fillRect(x + k, groundY - 168, 7, 8);
+    ctx.fillRect(x - 70, groundY - 175, 16, 40); ctx.fillRect(x + 54, groundY - 172, 16, 36);
+  });
+  ctx.fillStyle = P.far;
+  every(off, 0.04, 70, (x, i) => { const h = 40 + hash(i) * 60; ctx.fillRect(x, groundY - 60 - h, 54, h + 60); });
+  // Atakule
+  every(off, 0.05, 2100, (x) => {
+    ctx.fillStyle = g.sky === 2 ? "#3a3f5c" : "#8a94a8";
+    ctx.fillRect(x - 6, groundY - 230, 12, 230);
+    ell(x, groundY - 238, 26, 16); fillOut(g.sky === 2 ? "#3a3f5c" : "#a8b0c0", 1.5);
+    ctx.fillStyle = g.sky === 2 ? "#ffd678" : "#5a6a88"; ctx.fillRect(x - 24, groundY - 240, 48, 4);
+    ctx.fillStyle = g.sky === 2 ? "#3a3f5c" : "#8a94a8"; ctx.fillRect(x - 1.5, groundY - 272, 3, 20);
+  });
+}
+function drawAnkaraWorld(off: number): void {
+  const P = ASKY[g.sky];
+  // apartman sırası
+  every(off, 0.5, 200, (x, i) => {
+    const h = 130 + hash(i) * 70, w = 170;
+    ctx.fillStyle = hash(i + 3) < 0.5 ? P.apt : P.aptD; ctx.fillRect(x, groundY - h, w, h);
+    ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.lineWidth = 1.5; ctx.strokeRect(x, groundY - h, w, h);
+    for (let fy = groundY - h + 14; fy < groundY - 30; fy += 34) for (let fx = x + 14; fx < x + w - 20; fx += 38) {
+      ctx.fillStyle = g.sky === 2 ? (hash(fx * 0.1 + fy) < 0.55 ? P.win : "#1c2030") : P.win; ctx.fillRect(fx, fy, 22, 18);
+      ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.fillRect(fx - 3, fy + 18, 28, 4); // balkon
+    }
+  });
+  // kavaklar, sokak lambaları
+  every(off, 0.9, 260, (x, i) => {
+    if (i % 3 === 2) {
+      ctx.fillStyle = "#3a3f4b"; ctx.fillRect(x - 2, groundY - 140, 4, 140);
+      ctx.fillStyle = g.sky === 2 ? "#ffe08a" : "#e6e6e6"; rrect(x - 8, groundY - 148, 22, 8, 3); ctx.fill();
+      if (g.sky === 2) { ctx.fillStyle = "rgba(255,224,138,0.15)"; circ(x + 3, groundY - 120, 50); ctx.fill(); }
+    } else {
+      ctx.fillStyle = "#6b4a2a"; ctx.fillRect(x - 3, groundY - 60, 6, 60);
+      ctx.fillStyle = P.tree; ell(x, groundY - 110, 18, 60); ctx.fill();
+    }
+  });
+  // kaldırım + asfalt
+  ctx.fillStyle = P.side; ctx.fillRect(-viewW, groundY - 8, viewW * 3, 10);
+  ctx.fillStyle = "#8a8478"; ctx.fillRect(-viewW, groundY, viewW * 3, 4);
+  ctx.fillStyle = P.road; ctx.fillRect(-viewW, groundY + 4, viewW * 3, viewH + 200);
+  ctx.fillStyle = "#e6e6e6"; const lo = off % 80; for (let x = -lo - 80; x < viewW + 80; x += 80) ctx.fillRect(x, groundY + 22, 40, 4);
+}
+function drawCheckpoint7(st: Station): void {
+  const x0 = st.x, x1 = st.x + st.len;
+  if (x1 < -200 || x0 > viewW + 200) return;
+  const durak = ANKARA[st.idx];
+  // otobüs durağı + büfe
+  for (const hx of [x0 + 150, x0 + 950]) {
+    if (hx > viewW + 300 || hx + 420 < -200) continue;
+    const top = groundY - 150;
+    // durak sığınağı
+    ctx.fillStyle = "#3a3f4b"; ctx.fillRect(hx, top + 10, 6, 140); ctx.fillRect(hx + 214, top + 10, 6, 140);
+    rrect(hx - 8, top, 236, 14, 3); fillOut("#1d6fb8", 2.5);
+    ctx.fillStyle = "rgba(200,230,255,0.35)"; ctx.fillRect(hx + 6, top + 14, 208, 110);
+    drawPoster(hx + 20, top + 22, 80, 100, st.idx * 3 + (hx > x0 + 500 ? 1 : 0));
+    drawPoster(hx + 120, top + 22, 80, 100, st.idx * 3 + (hx > x0 + 500 ? 2 : 4));
+    rrect(hx + 30, groundY - 26, 160, 8, 3); fillOut("#8a5a32", 2); // bank
+    // durak tabelası
+    ctx.fillStyle = "#3a3f4b"; ctx.fillRect(hx + 250, top - 30, 5, 180);
+    rrect(hx + 228, top - 60, 150, 40, 6); fillOut("#ffffff", 2.5);
+    ctx.fillStyle = "#1d6fb8"; ctx.fillRect(hx + 228, top - 60, 30, 40);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; font(18, "900"); ctx.fillText("D", hx + 243, top - 40);
+    ctx.fillStyle = "#1d3f80"; fitText(durak.ad, 112, 15, "900"); ctx.fillText(durak.ad, hx + 318, top - 46);
+    fitText("DURAK", 112, 10, "800"); ctx.fillText("DURAK", hx + 318, top - 30);
+  }
+  // büfe
+  for (const bx of [x0 + 620, x0 + 1420]) {
+    if (bx < -150 || bx > viewW + 150) continue;
+    rrect(bx - 50, groundY - 110, 100, 110, 4); fillOut("#f4f4f4", 2.5);
+    rrect(bx - 56, groundY - 122, 112, 18, 3); fillOut("#c0392b", 2);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; font(12, "900"); ctx.fillText("BÜFE", bx, groundY - 112.5);
+    ctx.fillStyle = g.sky === 2 ? "#ffd678" : "#cfe8f6"; ctx.fillRect(bx - 40, groundY - 96, 80, 44);
+    for (let k = 0; k < 4; k++) { ctx.fillStyle = ["#e8433a", "#2f8fe0", "#ffd23a", "#2e9e5b"][k]; ctx.fillRect(bx - 36 + k * 19, groundY - 70, 14, 16); } // gazeteler
+    ctx.fillStyle = "#fff"; for (let k = 0; k < 3; k++) { rrect(bx - 30 + k * 12, groundY - 92, 8, 14, 2); fillOut("#ffffff", 1.2); } // ayranlar
+  }
+  let k = 0;
+  for (let x = x0 + 330; x < x1 - 80; x += 380, k++) {
+    if (x < -30 || x > viewW + 30) continue;
+    drawFolk(x, groundY - 2, st.idx * 5 + k, false, k % 2 === 0, k % 2 ? "memur" : "simitci");
+  }
+}
+function drawAnkaraObstacle(o: Obstacle): boolean {
+  const x = o.x, base = groundY;
+  switch (o.kind) {
+    case 0: { // Ankara kedisi: beyaz, bir gözü mavi bir gözü sarı, kıvrılmış
+      ell(x + 18, base - 11, 17, 11); fillOut("#ffffff", 2.2);
+      ctx.beginPath(); ctx.moveTo(x + 34, base - 6); ctx.quadraticCurveTo(x + 44, base - 2, x + 38, base - 18); ctx.strokeStyle = OUT; ctx.lineWidth = 7; ctx.stroke(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.stroke();
+      circ(x + 6, base - 20, 10); fillOut("#ffffff", 2.2);
+      for (const dx of [-6, 4]) { ctx.beginPath(); ctx.moveTo(x + 6 + dx, base - 27); ctx.lineTo(x + 8 + dx, base - 36); ctx.lineTo(x + 12 + dx, base - 26); ctx.closePath(); fillOut("#ffffff", 1.6); }
+      ctx.fillStyle = "#4aa3e0"; circ(x + 2, base - 21, 2.2); ctx.fill(); ctx.fillStyle = "#f2c14e"; circ(x + 9, base - 21, 2.2); ctx.fill();
+      ctx.fillStyle = "#f2a0a8"; circ(x + 5.5, base - 17, 1.3); ctx.fill();
+      if (Math.sin(g.time * 2 + o.seed) > 0.7) { ctx.fillStyle = OUT; font(10, "900"); ctx.textAlign = "center"; ctx.fillText("z", x + 20, base - 30); }
+      return true;
+    }
+    case 1: { // trafik dubası
+      ctx.beginPath(); ctx.moveTo(x + 2, base - 4); ctx.lineTo(x + 9, base - 46); ctx.lineTo(x + 15, base - 46); ctx.lineTo(x + 22, base - 4); ctx.closePath(); fillOut("#ff7a2a", 2.2);
+      ctx.fillStyle = "#fff"; ctx.fillRect(x + 6, base - 32, 12, 6); ctx.fillRect(x + 4, base - 18, 16, 6);
+      rrect(x - 2, base - 6, 28, 6, 2); fillOut("#3a3a44", 1.8);
+      return true;
+    }
+    case 2: { // gevrek arabası
+      rrect(x - 2, base - 34, 34, 22, 3); fillOut("#c0392b", 2);
+      rrect(x + 1, base - 31, 28, 12, 2); fillOut("rgba(220,240,255,0.85)", 1.2);
+      for (let k = 0; k < 3; k++) { circ(x + 6 + k * 9, base - 25, 3.5); ctx.strokeStyle = "#c8782f"; ctx.lineWidth = 2.5; ctx.stroke(); }
+      circ(x + 6, base - 7, 7); fillOut("#2b2b33", 2); circ(x + 24, base - 7, 7); fillOut("#2b2b33", 2);
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText("GEVREK", 28, 7, "900"); ctx.fillText("GEVREK", x + 15, base - 15.5);
+      return true;
+    }
+    case 3: { // yol kazısı: çukur ve şeritli bariyer
+      ctx.fillStyle = "#2a2a30"; ell(x + 36, base + 6, 34, 7); ctx.fill();
+      ctx.fillStyle = "#7a5a3a"; ell(x + 8, base - 3, 10, 5); ctx.fill(); ell(x + 64, base - 3, 10, 5); ctx.fill();
+      for (const px of [x + 2, x + 68]) { ctx.fillStyle = "#3a3a44"; ctx.fillRect(px, base - 30, 4, 30); }
+      rrect(x, base - 30, 72, 9, 2); fillOut("#ffffff", 2);
+      ctx.save(); ctx.beginPath(); ctx.rect(x, base - 30, 72, 9); ctx.clip(); ctx.fillStyle = "#e8433a"; for (let k = -10; k < 80; k += 14) { ctx.beginPath(); ctx.moveTo(x + k, base - 21); ctx.lineTo(x + k + 7, base - 30); ctx.lineTo(x + k + 14, base - 30); ctx.lineTo(x + k + 7, base - 21); ctx.fill(); } ctx.restore();
+      ctx.fillStyle = Math.floor(g.time * 4) % 2 ? "#ffd23a" : "#ff7a2a"; circ(x + 4, base - 34, 3.5); ctx.fill(); circ(x + 70, base - 34, 3.5); ctx.fill();
+      return true;
+    }
+    case 4: drawHanging(o, 6, (i, hx, hy) => { // Türk bayrakları
+      ctx.beginPath(); ctx.moveTo(hx - 7, hy); ctx.lineTo(hx + 7, hy); ctx.lineTo(hx + 7, hy + 16); ctx.lineTo(hx - 7, hy + 16); ctx.closePath(); fillOut("#e30a17", 1.2);
+      ctx.fillStyle = "#fff"; circ(hx - 1, hy + 8, 3.6); ctx.fill(); ctx.fillStyle = "#e30a17"; circ(hx, hy + 8, 2.9); ctx.fill();
+      ctx.fillStyle = "#fff"; star(hx + 3.6, hy + 8, 1.6, -Math.PI / 2);
+    }); return true;
+    case 5: drawFlock(o, true); return true;
+    case 7: { // pankart
+      const bottom = groundY - o.h, top = bottom - 34;
+      ctx.fillStyle = "#3a3f4b"; ctx.fillRect(x - 24, top - 180, 5, 190); ctx.fillRect(x + o.w + 19, top - 180, 5, 190);
+      const sw = Math.sin(g.time * 3 + o.seed) * 2;
+      ctx.beginPath(); ctx.moveTo(x - 20, top); ctx.lineTo(x + o.w + 20, top); ctx.lineTo(x + o.w + 18 + sw, bottom); ctx.lineTo(x - 18 + sw, bottom); ctx.closePath(); fillOut("#ffffff", 2.2);
+      ctx.fillStyle = "#c0392b"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText("EVE HOŞ GELDİN!", o.w + 30, 12, "900"); ctx.fillText("EVE HOŞ GELDİN!", x + o.w / 2 + sw / 2, top + 17);
+      return true;
+    }
+    case 6: drawFolk(x + o.w / 2, base, o.seed, true, true, "memur"); return true;
+    case 10: drawThrown(o, o.seed % 6); return true;
+  }
+  return false;
+}
+/** Körüklü belediye otobüsü */
+function drawBus(tr: Train): void {
+  const top = groundY - TRAIN_ROOF, bot = groundY;
+  for (let c = 0; c < tr.cars; c++) {
+    const x0 = tr.x + c * (CAR_LEN + 10);
+    if (x0 > viewW + 40 || x0 + CAR_LEN < -40) continue;
+    rrect(x0 + 2, top, CAR_LEN - 4, bot - top - 14, 10); fillOut("#f4f4f4", 3);
+    ctx.fillStyle = "#1d6fb8"; ctx.fillRect(x0 + 4, top + 52, CAR_LEN - 8, 12);
+    for (let w = 0; w < 6; w++) { rrect(x0 + (c === 0 ? 70 : 16) + w * 38, top + 10, 30, 34, 4); fillOut(g.sky === 2 ? "#ffd678" : "#2d4b6e", 2); }
+    if (c === 0) {
+      rrect(x0 + 8, top + 8, 52, 44, 6); fillOut("#2d4b6e", 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0 + 16, top + 44); ctx.lineTo(x0 + 30, top + 16); ctx.stroke();
+      rrect(x0 + 10, top - 2, 60, 12, 2); fillOut("#1c1c24", 1.5);
+      ctx.fillStyle = "#ffb347"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; fitText("ULUS – EV", 56, 9, "900"); ctx.fillText("ULUS – EV", x0 + 40, top + 4);
+      circ(x0 + 8, top + 64, 5); fillOut(Math.floor(g.time * 8) % 2 ? "#fff7c2" : "#ffd23a", 2);
+    } else {
+      // körük
+      ctx.fillStyle = "#3a3a44"; for (let k = 0; k < 4; k++) ctx.fillRect(x0 - 10 + k * 3, top + 6, 2, bot - top - 26);
+    }
+    for (const wx of [x0 + 60, x0 + CAR_LEN - 50]) { circ(wx, bot - 12, 12); fillOut("#2b2b33", 2.5); circ(wx, bot - 12, 5); fillOut("#9aa5b1", 1.5); }
+  }
+}
+/** Final kovalayanları: Paris önde, arkasında ötekiler küçük ve kalabalık */
+function drawCrowd(cx: number, footY: number, t: number, danger: number, mode = 0): void {
+  const back: [number, number, (x: number, y: number, t: number, d: number, m: number) => void][] = [
+    [30, -150, drawLahmacun], [-34, -100, drawTesti], [62, -88, drawHamsi], [100, -30, drawCemen], [96, 0, drawSimit],
+  ];
+  for (const [dx, dy, fn] of back) {
+    ctx.save(); ctx.translate(cx + dx, footY + dy); ctx.scale(0.55, 0.55);
+    hideNames = true; fn(0, 0, t + dx * 0.01, danger, mode === 1 ? 0 : mode); hideNames = false;
+    ctx.restore();
+  }
+  ctx.save(); ctx.translate(cx, footY); ctx.scale(0.88, 0.88);
+  hideNames = true; drawParis(0, 0, t, danger, mode); hideNames = false;
+  ctx.restore();
+}
+/** Ev: apartman girişi, yeşil kapı, "Hoş geldin" paspası, üstte pencere */
+function drawHome(x: number): void {
+  if (x > viewW + 400) return;
+  const P = ASKY[g.sky], hx = x + 40, top = groundY - 240;
+  ctx.fillStyle = P.apt; ctx.fillRect(hx, top, 320, 240); ctx.strokeStyle = OUT; ctx.lineWidth = 3; ctx.strokeRect(hx, top, 320, 240);
+  // kapı
+  const dx = hx + 80;
+  rrect(dx - 8, groundY - 130, 96, 130, 4); fillOut("#d6c7a8", 2.5);
+  const open = g.win >= 0 && g.win < 0.95;
+  rrect(dx, groundY - 122, 80, 122, 3); fillOut(open ? "#1c1c24" : "#2e7d4f", 2.5);
+  if (!open) { ctx.fillStyle = "#d9a441"; circ(dx + 66, groundY - 60, 4); ctx.fill(); ctx.strokeStyle = "#245f3c"; ctx.lineWidth = 2; ctx.strokeRect(dx + 10, groundY - 110, 60, 40); ctx.strokeRect(dx + 10, groundY - 62, 60, 50); }
+  rrect(dx - 4, groundY - 4, 88, 6, 2); fillOut("#8a5a32", 1.5);
+  ctx.fillStyle = "#ffe08a"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; font(6, "900"); ctx.fillText("HOŞ GELDİN", dx + 40, groundY - 1);
+  // kapı numarası + ışık
+  rrect(dx + 28, groundY - 146, 24, 14, 2); fillOut("#1d6fb8", 1.5); ctx.fillStyle = "#fff"; font(9, "900"); ctx.fillText("7", dx + 40, groundY - 139);
+  // pencere: koşucu el sallar
+  const wx = hx + 200, wy = top + 40;
+  rrect(wx, wy, 80, 64, 4); fillOut(g.sky === 2 ? "#ffd678" : "#cfe8f6", 2.5);
+  if (g.win >= 1.6) {
+    ctx.save(); rrect(wx, wy, 80, 64, 4); ctx.clip();
+    ctx.fillStyle = "#f3e6b8"; ctx.fillRect(wx, wy, 80, 64);
+    drawRunnerBody(wx + 40, wy + 92, 0, "air", 0);
+    ctx.restore();
+    rrect(wx, wy, 80, 64, 4); ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+  ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(wx + 40, wy); ctx.lineTo(wx + 40, wy + 64); ctx.stroke();
+  for (const wx2 of [hx + 30, hx + 200]) { rrect(wx2, top + 140 - (wx2 === hx + 200 ? 0 : 100), 60, 50, 3); fillOut(g.sky === 2 ? "#ffd678" : "#cfe8f6", 2); }
+  ctx.fillStyle = "#8a8478"; ctx.fillRect(hx - 10, top - 12, 340, 14);
+}
+/** 7. bölüm sonu: hepsi kapıya koşar ve çerçevede sıkışıp kalır */
+function drawCrowdEnd(pcx: number): void {
+  const s = g.slip, dx = endX() + 120;
+  if (s < 0.6) {
+    const k = s / 0.6;
+    drawCrowd(pcx + (dx - 40 - pcx) * k, groundY, g.time, 0.9, 0);
+    return;
+  }
+  // kapı çerçevesinde sıkışmış yığın
+  const cx = dx + 40, base = groundY;
+  const parts: [number, number, number, number, (x: number, y: number, t: number, d: number, m: number) => void][] = [
+    [-30, 0, 0.62, -0.3, drawCemen], [34, 0, 0.6, 0.3, drawHamsi], [0, -40, 0.55, 0.1, drawTesti], [-20, -86, 0.5, -0.5, drawSimit], [24, -110, 0.5, 0.4, drawLahmacun],
+  ];
+  for (const [ox, oy, sc, rot, fn] of parts) {
+    ctx.save(); ctx.translate(cx + ox, base + oy); ctx.rotate(rot + Math.sin(g.time * 10 + ox) * 0.03); ctx.scale(sc, sc);
+    hideNames = true; fn(0, 0, 0, 1, 2); hideNames = false; ctx.restore();
+  }
+  ctx.save(); ctx.translate(cx, base); ctx.scale(0.75, 0.75); drawParis(0, 0, 0, 1, 2); ctx.restore();
+  drawDizzy(cx, base - 200);
+  if (s > 0.8 && s < 4.5) speech(Math.min(viewW - 100, cx + 110), base - 230, "Sıkıştııık!");
+}
+// ---------- 4–7. bölüm afiş simgeleri ----------
+const ADS4 = [
+  { title: "SİMİT + ÇAY", sub: "Sabahın en güzeli", bg: "#c0392b", fg: "#fff", icon: 17 },
+  { title: "BALIK EKMEK", sub: "Eminönü'nde!", bg: "#e9f4ff", fg: "#1d3f80", icon: 12 },
+  { title: "KUMPİR", sub: "Ortaköy usulü", bg: "#ffcf6e", fg: "#5a3410", icon: 18 },
+  { title: "MİDYE DOLMA", sub: "Limonlu olsun", bg: "#2b2b33", fg: "#ffe08a", icon: 19 },
+  { title: "VAPUR", sub: "Kadıköy 20 dk", bg: "#1d6fb8", fg: "#fff", icon: 20 },
+  { title: "LOKUM", sub: "Bir tane daha?", bg: "#e85d75", fg: "#fff", icon: 21 },
+];
+const ADS5 = [
+  { title: "TESTİ KEBABI", sub: "Çömleği kırmadan olmaz", bg: "#c0703a", fg: "#fff", icon: 22 },
+  { title: "AVANOS ÇÖMLEĞİ", sub: "Kendin yap!", bg: "#f5e6c8", fg: "#5a3410", icon: 23 },
+  { title: "BALON TURU", sub: "Gün doğumunda", bg: "#7cb8e0", fg: "#1d3f80", icon: 24 },
+  { title: "PEKMEZ", sub: "Taze üzümden", bg: "#5a2a3a", fg: "#ffe08a", icon: 15 },
+  { title: "ATV SAFARİ", sub: "Tozu dumana kat", bg: "#ff7a2a", fg: "#fff", icon: 25 },
+  { title: "YERALTI ŞEHRİ", sub: "8 kat aşağı", bg: "#3a2e28", fg: "#ffd678", icon: 26 },
+];
+const ADS6 = [
+  { title: "BAKLAVA", sub: "Fıstıklı, çıtır", bg: "#2e7d3e", fg: "#ffe08a", icon: 27 },
+  { title: "LAHMACUN", sub: "Arkana bakma!", bg: "#c0392b", fg: "#fff", icon: 28 },
+  { title: "KATMER", sub: "Sabah kahvaltısı", bg: "#ffe08a", fg: "#5a3410", icon: 29 },
+  { title: "MENENGİÇ", sub: "Sütlü kahve", bg: "#6b3e1f", fg: "#fff", icon: 30 },
+  { title: "İSOT", sub: "Acı mı? Azıcık!", bg: "#7a1f1f", fg: "#ffe08a", icon: 31 },
+  { title: "ANTEP FISTIĞI", sub: "Yeşil altın", bg: "#e8d6a8", fg: "#2e7d3e", icon: 32 },
+];
+const ADS7 = [
+  { title: "ANKARA TAVASI", sub: "Fırından yeni çıktı", bg: "#c0703a", fg: "#fff", icon: 13 },
+  { title: "GEVREK", sub: "Ankara'da simit", bg: "#c0392b", fg: "#fff", icon: 17 },
+  { title: "KUĞULU PARK", sub: "Kuğulara selam", bg: "#2e9e5b", fg: "#fff", icon: 33 },
+  { title: "ATAKULE", sub: "Şehre yukarıdan bak", bg: "#1d6fb8", fg: "#fff", icon: 34 },
+  { title: "ANKARA KEDİSİ", sub: "Bir gözü mavi", bg: "#f4f4f4", fg: "#1d3f80", icon: 35 },
+  { title: "EVE DÖNÜŞ", sub: "Az kaldı!", bg: "#ffcf6e", fg: "#5a3410", icon: 36 },
+];
+function drawPosterIcon4(icon: number, cx: number, cy: number): void {
+  switch (icon) {
+    case 17: circ(cx, cy, 13); ctx.strokeStyle = OUT; ctx.lineWidth = 10; ctx.stroke(); ctx.strokeStyle = "#c8782f"; ctx.lineWidth = 7; ctx.stroke(); ctx.fillStyle = "#f6e7b8"; for (let i = 0; i < 10; i++) { const a = i * 0.63; ctx.fillRect(cx + Math.cos(a) * 13 - 1, cy + Math.sin(a) * 13 - 0.6, 2, 1.2); } break;
+    case 18: ell(cx, cy + 4, 18, 11); fillOut("#d9a85a", 2); ctx.fillStyle = "#ffe15a"; ell(cx, cy, 13, 6); ctx.fill(); for (let k = 0; k < 5; k++) { ctx.fillStyle = ["#e8433a", "#2e9e5b", "#ff7a2a", "#8e44ad", "#fff"][k]; circ(cx - 9 + k * 4.5, cy - 2 + (k % 2) * 3, 2.4); ctx.fill(); } break;
+    case 19: ell(cx, cy, 18, 10, -0.3); fillOut("#2b2b33", 2); ctx.fillStyle = "#e8a33a"; ell(cx + 2, cy - 2, 12, 5, -0.3); ctx.fill(); ctx.fillStyle = "#ffe15a"; ell(cx + 16, cy - 10, 5, 3); ctx.fill(); break;
+    case 20: ctx.beginPath(); ctx.moveTo(cx - 22, cy + 2); ctx.lineTo(cx + 22, cy + 2); ctx.lineTo(cx + 18, cy + 12); ctx.lineTo(cx - 18, cy + 12); ctx.closePath(); fillOut("#ffffff", 2); rrect(cx - 14, cy - 8, 28, 10, 2); fillOut("#ffffff", 1.8); rrect(cx - 3, cy - 18, 7, 10, 1); fillOut("#f2c14e", 1.5); break;
+    case 21: for (let k = 0; k < 3; k++) { rrect(cx - 18 + k * 13, cy - 4 + (k % 2) * 4, 11, 11, 2); fillOut(["#ff8aa8", "#ffffff", "#ff8aa8"][k], 1.6); } break;
+    case 22: ell(cx, cy + 4, 14, 13); fillOut("#c0703a", 2); rrect(cx - 6, cy - 14, 12, 8, 2); fillOut("#c0703a", 1.6); ctx.fillStyle = "#f4e3b0"; ell(cx, cy - 14, 6, 2); ctx.fill(); break;
+    case 23: drawPot(cx, cy + 16, 1.1, "#b5562a"); break;
+    case 24: drawBalloon(cx, cy - 4, 15, 0, 1.6); break;
+    case 25: circ(cx - 10, cy + 8, 7); fillOut("#2b2b33", 2); circ(cx + 10, cy + 8, 7); fillOut("#2b2b33", 2); rrect(cx - 16, cy - 4, 32, 9, 4); fillOut("#ff7a2a", 2); break;
+    case 26: ctx.beginPath(); ctx.moveTo(cx - 12, cy + 16); ctx.lineTo(cx - 12, cy - 2); ctx.arc(cx, cy - 2, 12, Math.PI, 0); ctx.lineTo(cx + 12, cy + 16); ctx.closePath(); fillOut("#1c1c24", 2); ctx.fillStyle = "#ffd23a"; ell(cx, cy + 2, 3, 6); ctx.fill(); break;
+    case 27: for (let k = 0; k < 3; k++) { ctx.beginPath(); const x = cx - 14 + k * 14; ctx.moveTo(x, cy - 8); ctx.lineTo(x + 7, cy); ctx.lineTo(x, cy + 8); ctx.lineTo(x - 7, cy); ctx.closePath(); fillOut("#e8b85a", 1.6); ctx.fillStyle = "#7cb342"; circ(x, cy, 2.5); ctx.fill(); } break;
+    case 28: ell(cx, cy + 2, 20, 9); fillOut("#e8c27a", 2); ell(cx, cy + 2, 15, 6); ctx.fillStyle = "#b5422a"; ctx.fill(); ctx.fillStyle = "#3c9a3c"; circ(cx - 5, cy + 1, 2); ctx.fill(); circ(cx + 6, cy + 3, 2); ctx.fill(); break;
+    case 29: rrect(cx - 15, cy - 10, 30, 22, 3); fillOut("#f2d68a", 2); ctx.strokeStyle = "#c98a3a"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx - 15, cy + 1); ctx.lineTo(cx + 15, cy + 1); ctx.moveTo(cx, cy - 10); ctx.lineTo(cx, cy + 12); ctx.stroke(); ctx.fillStyle = "#7cb342"; for (let k = 0; k < 4; k++) { circ(cx - 9 + k * 6, cy - 4, 1.6); ctx.fill(); } break;
+    case 30: rrect(cx - 10, cy - 6, 20, 18, 4); fillOut("#ffffff", 2); ctx.fillStyle = "#a8743a"; ell(cx, cy - 5, 8, 2.5); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + 12, cy + 2, 5, -Math.PI / 2, Math.PI / 2); ctx.stroke(); break;
+    case 31: ctx.beginPath(); ctx.moveTo(cx - 16, cy - 6); ctx.quadraticCurveTo(cx + 4, cy - 10, cx + 18, cy + 12); ctx.quadraticCurveTo(cx, cy + 4, cx - 16, cy + 2); ctx.closePath(); fillOut("#c0392b", 2); limbO([[cx - 16, cy - 2], [cx - 22, cy - 8]], 3, "#2e9e5b"); break;
+    case 32: drawMini(5, cx, cy, -0.3); ctx.save(); ctx.translate(cx, cy); ctx.scale(1.6, 1.6); ctx.translate(-cx, -cy); drawMini(5, cx, cy, -0.3); ctx.restore(); break;
+    case 33: ctx.save(); ctx.translate(cx, cy + 6); ell(0, 0, 14, 7); fillOut("#ffffff", 2); limbO([[-8, -2], [-12, -14], [-6, -18]], 4, "#ffffff"); ctx.fillStyle = "#ff8a2a"; ctx.beginPath(); ctx.moveTo(-6, -19); ctx.lineTo(-1, -17); ctx.lineTo(-6, -15); ctx.fill(); ctx.restore(); break;
+    case 34: ctx.fillStyle = "#e6e6e6"; ctx.fillRect(cx - 2.5, cy - 6, 5, 24); ell(cx, cy - 10, 11, 7); fillOut("#d6dbe6", 1.8); ctx.fillStyle = "#e6e6e6"; ctx.fillRect(cx - 1, cy - 24, 2, 8); break;
+    case 35: circ(cx, cy + 2, 14); fillOut("#ffffff", 2); for (const dx of [-9, 5]) { ctx.beginPath(); ctx.moveTo(cx + dx - 2, cy - 8); ctx.lineTo(cx + dx + 2, cy - 20); ctx.lineTo(cx + dx + 8, cy - 9); ctx.closePath(); fillOut("#ffffff", 1.6); } ctx.fillStyle = "#4aa3e0"; circ(cx - 5, cy, 2.6); ctx.fill(); ctx.fillStyle = "#f2c14e"; circ(cx + 5, cy, 2.6); ctx.fill(); break;
+    default: ctx.beginPath(); ctx.moveTo(cx - 16, cy); ctx.lineTo(cx, cy - 14); ctx.lineTo(cx + 16, cy); ctx.closePath(); fillOut("#c0392b", 2); rrect(cx - 12, cy, 24, 16, 1); fillOut("#f4e3b0", 2); rrect(cx - 4, cy + 4, 8, 12, 1); fillOut("#2e7d4f", 1.5); break;
+  }
+}
+
 // ---------- HUD ----------
 function drawHUD(): void {
   const top = safe.top + 10, left = safe.left + 12;
@@ -3225,6 +4757,9 @@ function drawHUD(): void {
   if (g.level === 2) {
     const where = st && !st.passed ? L[st.idx].ad : g.stationIdx < 0 ? "Sonraki: Zirve" : "Sonraki: " + L[g.stationIdx].ad;
     text = "⛰ " + fmtM(altM()) + " m · " + where;
+  } else if (g.level >= 4) {
+    const ic = LV[g.level].icon;
+    text = st && !st.passed ? ic + " " + L[st.idx].ad : g.stationIdx < 0 ? ic + " Sonraki: " + LV[g.level].endName : ic + " Sonraki: " + L[g.stationIdx].ad;
   } else if (g.level === 3) {
     text = st && !st.passed ? "🍃 " + L[st.idx].ad : g.stationIdx < 0 ? "🌊 Sonraki: Deniz" : "🍃 Sonraki: " + L[g.stationIdx].ad;
   } else if (st && !st.passed) text = "İstasyon: " + L[st.idx].ad + (st.idx === END1 ? " · metroya bin!" : "");
@@ -3288,7 +4823,7 @@ function drawHUD(): void {
     // Koşucunun önünde, sağ tarafta (koşucunun üstünü kapatmasın)
     const wy = groundY - 175;
     font(24, "900");
-    const t1 = g.level === 3 ? "KAMYON GELİYOR!" : g.level === 2 ? "RATRAK GELİYOR!" : "TREN GELİYOR!";
+    const t1 = LV[g.level].warn;
     const w1 = ctx.measureText(t1).width + 30;
     const wx = Math.min(viewW - safe.right - w1 / 2 - 10, Math.max(runnerX + 60 + w1 / 2, (runnerX + viewW) / 2 + 30));
     ctx.fillStyle = on ? "#d8423a" : "#a82e27";
@@ -3298,7 +4833,7 @@ function drawHUD(): void {
     ctx.fillText(t1, wx, wy + 1);
     font(14, "800");
     ctx.fillStyle = "#ffcf6e";
-    const t2 = g.level === 3 ? "Zamanında zıpla, çuvalların üstüne çık!" : g.level === 2 ? "Zamanında zıpla, üstüne çık!" : "Zamanında zıpla, çatısına çık!";
+    const t2 = LV[g.level].warnSub;
     fitText(t2, w1 + 40, 14, "800");
     ctx.fillText(t2, wx, wy + 34);
   }
@@ -3450,8 +4985,14 @@ function render(): void {
     ctx.translate(fx, fy); ctx.scale(z, z); ctx.translate(-fx, -fy);
   }
 
-  const e2 = g.level === 2, e3 = g.level === 3;
-  if (e3) {
+  const e2 = g.level === 2, e3 = g.level === 3, lv = g.level;
+  if (lv >= 4) {
+    [drawIstanbulSky, drawKapadokyaSky, drawGuneydoguSky, drawAnkaraSky][lv - 4]();
+    applySlope();
+    [drawIstanbulWorld, drawKapadokyaWorld, drawGuneydoguWorld, drawAnkaraWorld][lv - 4](g.bgOff);
+    if (g.station) [drawCheckpoint4, drawCheckpoint5, drawCheckpoint6, drawCheckpoint7][lv - 4](g.station);
+    if (g.summit) [drawGalata, drawBalloonField, drawGobekli, drawHome][lv - 4](g.summit.x);
+  } else if (e3) {
     drawKaradenizSky();
     applySlope();
     drawTeaWorld(g.bgOff);
@@ -3470,7 +5011,7 @@ function render(): void {
     if (g.station) drawStation(g.station);
   }
   for (const o of g.obstacles) if (o.x < viewW + 80) drawObstacle(o);
-  if (g.train) { if (e3) drawTeaTruck(g.train); else if (e2) drawRatrak(g.train); else drawTrain(g.train); }
+  if (g.train) { if (lv >= 4) [drawTram, drawBalloonTrain, drawTractor, drawBus][lv - 4](g.train); else if (e3) drawTeaTruck(g.train); else if (e2) drawRatrak(g.train); else drawTrain(g.train); }
   for (const c of g.treats) if (c.x < viewW + 30) drawCookie(c.x, c.y, c.spin);
 
   // 1. bölüm sonu: koşucu metroya biner, kapılar kapanır, tren kalkar
@@ -3492,7 +5033,14 @@ function render(): void {
   }
 
   const pMode = caught >= 0.45 ? 2 : g.throwT >= 0 ? 1 : 0;
-  if (e3 && g.win >= 0 && g.slip >= 0) {
+  if (lv >= 4 && g.win >= 0 && g.slip >= 0) {
+    if (lv === 4) drawSimitEnd(pcx);
+    else if (lv === 5) { const [x, fy, rot] = testiFall(); if (g.slip < 1.0) { ctx.save(); ctx.translate(x, fy - 90); ctx.rotate(rot); ctx.translate(0, 90); drawTesti(0, 0, g.time, 0.8, 0); ctx.restore(); } else drawBrokenTesti(x); }
+    else if (lv === 6) drawLahmacunEnd(pcx);
+    else drawCrowdEnd(pcx);
+  } else if (lv === 7 && g.win >= 0) {
+    drawCrowd(pcx, groundY, g.time, 0.6, 0);
+  } else if (e3 && g.win >= 0 && g.slip >= 0) {
     // Hamsi Reis koşucunun üstünden denize atlar (ağa düşünce sahneden çıkar)
     if (g.slip < LEAP_T + 0.9) {
       const [lx, ly, rot] = leapPos();
@@ -3511,7 +5059,8 @@ function render(): void {
     if (g.slip < 1.4) speech(Math.max(70, pcx - slipDist() + 70), groundY - 200, "Kayıyooom!");
   } else drawChaser(pcx, groundY, g.time, g.win >= 0 ? 0.2 : dangerLevel(), pMode);
   if (g.board >= 0.9 && g.board < 3.3 && g.gap === BOARD_GAP) speech(pcx + 92, groundY - 205, g.board < 2.2 ? "Dur! Aç kapıyı!" : "Kaçtı!!");
-  if (g.win > 0.5 && g.slip < 0) speech(pcx + 92, groundY - 205, e3 ? "Deniz! Deniz!" : "Pöf... pöf...");
+  if (g.win > 0.5 && g.slip < 0) speech(pcx + 92, groundY - 205, LV[lv].pant);
+  if (lv === 5 && g.win >= 0 && g.slip >= 1.0 && g.slip < 3.5) speech(Math.min(viewW - 100, testiFall()[0] + 80), groundY - 140, "Çömleğim!");
   if (caught >= 0.45) {
     // Kovalayan adamı başının üstünde tutuyor: bacaklar çırpınıyor
     const pcy = groundY - 98 - Math.abs(Math.sin(g.time * 14)) * 4;
@@ -3522,7 +5071,7 @@ function render(): void {
     drawRunnerBody(0, 0, g.time * 28, "run", 1);
     hideBag = false;
     ctx.restore();
-    if (caught > 0.6) speech(pcx + 70, pcy - 150, e3 ? "Uy da, yakaladum!" : e2 ? "Yakaladım gari!" : "Yakaladım!");
+    if (caught > 0.6) speech(pcx + 70, pcy - 150, LV[lv].caught);
   } else if (g.crash && g.fly) {
     // Trene çarpınca savrulup takla atar, yere düşünce yıldızlar
     const f = g.fly;
@@ -3540,6 +5089,22 @@ function render(): void {
       const k = Math.min(1, bt / 0.3);
       drawRunnerBody(et.x + DOOR_X - 2, groundY - 12 * k - Math.sin(Math.PI * k) * 26, g.phase, k < 1 ? "air" : "run", 0);
     }
+  } else if (e3 && g.win >= 4.6) {
+    // balıkçı kayığına atlar
+    const [bx, by] = boatDeck();
+    const k = Math.min(1, (g.win - 4.6) / 0.6);
+    drawRunner(runnerX + (bx - runnerX) * k, groundY + (by - groundY) * k - Math.sin(Math.PI * k) * 90, g.phase, k < 1 ? "air" : "run", false);
+  } else if (lv === 5 && g.win >= 0) {
+    // balon sepetine atlar, balonla yükselir
+    const bx = endX() + 110, k = Math.min(1, Math.max(0, g.win - 0.3) / 0.6);
+    const fy = groundY - balloonRise() - 30;
+    if (k < 1) drawRunner(runnerX + (bx - runnerX) * k, groundY + (fy - groundY) * k - Math.sin(Math.PI * k) * 110, g.phase, "air", false);
+    else drawRunnerBody(bx, fy, 0, "air", 0);
+    drawBalloonBasketFront(endX());
+  } else if (lv === 7 && g.win >= 0) {
+    // kapıdan içeri koşar
+    const dx = endX() + 160, k = Math.min(1, Math.max(0, g.win - 0.2) / 0.7);
+    if (k < 1) drawRunner(runnerX + (dx - runnerX) * k, groundY, g.time * 14, "run", false);
   } else if (e2 && g.win >= 3.0) {
     // yamaç paraşütü: koşucu kanadın altında sağa yukarı süzülür
     const gx = runnerX + glideX(), gy = groundY - g.runY;
@@ -3554,8 +5119,11 @@ function render(): void {
   if (g.bag) drawBag(g.bag.x, g.bag.y, g.bag.rot);
   drawParts();
   drawSpeedLines();
-  if (!e2 && !e3) drawDark();
+  if (lv === 1 || lv === 5 || lv === 7) drawDark();
+  if (lv === 5) drawUnderground();
   ctx.restore();
+  if (lv === 4) drawLodos();
+  if (lv === 6) drawMirage();
   if (e2) { drawSnowfall(40, 1, 0.75); drawBlizzard(); }
   if (e3) drawFog();
 
@@ -3597,11 +5165,10 @@ function render(): void {
     ctx.globalAlpha = Math.min(1, g.fade * 1.4);
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     // giden bölümün sonunda: sıradaki bölümün adı; yeni bölümün başında: onun adı
-    const to = g.board >= 0 ? 2 : g.level === 2 && g.win >= 0 ? 3 : g.level;
-    const top = g.board >= 0 ? "Metroya bindin, Paris peronda kaldı!"
-      : g.level === 2 && g.win >= 0 ? "Yamaç paraşütüyle Karadeniz'e uçuyorsun!"
-      : to === 3 ? "Rize · Karadeniz" : "Kayseri · Erciyes Dağı";
-    const sub = to === 3 ? "Çay bahçelerinden denize koş — Hamsi Reis peşinde!" : "Yokuş yukarı zirveye koş — Çemen Paşa peşinde!";
+    const leaving = g.board >= 0 || g.win >= 0;
+    const to = g.board >= 0 ? 2 : leaving ? Math.min(LAST_LEVEL, g.level + 1) : g.level;
+    const top = g.board >= 0 ? LV[1].leave : leaving ? LV[g.level].leave : LV[to].yer;
+    const sub = LV[to].fadeSub;
     font(18, "800"); ctx.fillStyle = "#a9b1c7";
     ctx.fillText(top, viewW / 2, viewH / 2 - 54);
     font(44, "900"); ctx.fillStyle = "#ffcf6e";
@@ -3619,7 +5186,7 @@ const swipe = { id: -1, x: 0, y: 0, done: false };
 const game: MiniGame = {
   id: "cerez-kacisi",
   title: "Metrodan Kaçış",
-  subtitle: "Ankara metrosu, Erciyes Dağı, Karadeniz: kaç!",
+  subtitle: "7 bölüm: metrodan Erciyes'e, Karadeniz'den İstanbul'a... kaç!",
   bestKey: KEYS.cerezBest,
   start(c: GameContext) {
     host = c;
@@ -3628,7 +5195,8 @@ const game: MiniGame = {
     bestCache = -1;
     swipe.id = -1;
     layout();
-    const lvl = c.params.bolum === 3 ? 3 : c.params.bolum === 2 ? 2 : 1;
+    const b = Number(c.params.bolum);
+    const lvl = b >= 1 && b <= LAST_LEVEL ? Math.floor(b) : 1;
     resetGame(lvl);
     music.start(lvl - 1);
   },
@@ -3682,6 +5250,6 @@ export default game;
 /** Yalnızca otomatik testler için. */
 export const debug = {
   g, TUNE, step: (dt: number) => update(dt), jump: () => jump(), duck: () => duck(), render: () => render(),
-  get runnerX() { return runnerX; }, TRAIN_V, ERCIYES, KARADENIZ, END1, altM,
+  get runnerX() { return runnerX; }, TRAIN_V, ERCIYES, KARADENIZ, LV, END1, altM,
   startLevel: (n: number) => { resetGame(n); music.start(n - 1); },
 };
