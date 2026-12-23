@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Örgü olay ağı</title>
-<meta name="claude:search" content="Hikâye yazarları için görsel olay örgüsü. Her karakter ya da sır renkli bir ip, her sahne bir düğümdür; ortak sahnede ipler birleşir. Sahne eklenir, sürüklenir, neden-sonuç okları ve örgüdeki boşluklar görülür. Koyu grafit zeminde yün ipler. Plot timeline, story map, olay örgüsü çizelgesi.">
+<meta name="claude:search" content="Hikâye yazarları için görsel olay örgüsü. Her karakter ya da sır renkli bir ip, her sahne bir düğümdür; ortak sahnede ipler birleşir. Sahne eklenir, sürüklenir, neden-sonuç okları ve örgüdeki boşluklar görülür. Örümcek ağı ve ip görünümü, koyu grafit zemin. Plot timeline, story map, olay örgüsü çizelgesi.">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* İlmek ile aynı grafit zemin; renk yalnız iplerde */
@@ -42,6 +42,7 @@ i{width:18px;height:8px;border-radius:4px;background:var(--c);flex:none}
 .bas small,label>span,.et{color:#b9bcc3;font-size:14px}
 .et{margin-bottom:6px}
 .sec{display:flex;flex-wrap:wrap;gap:8px}
+.tek{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tek button{flex:none}
 .sec button{display:flex;align-items:center;gap:8px;text-align:start;padding-block:8px;font-size:14px}
 .sec button[aria-pressed=true]{background:var(--t);color:#151618}
 label{display:grid;gap:5px}
@@ -59,6 +60,7 @@ textarea{resize:vertical;min-height:76px}
 <div class="app">
   <header>
     <div><h1 id="ad"></h1><p id="ozet"></p></div>
+    <button id="bGor"></button>
     <button id="geri" aria-label="Son değişikliği geri al">Geri al</button>
   </header>
   <div class="ipler" id="ipler"></div>
@@ -117,7 +119,8 @@ const KURAL=`HİKÂYE: ad
 SAHNE: sıra no | kısa başlık | ip adları, virgülle (sahne en çok kiminse o başta) | tek cümle not
 BAĞ: neden olan sahne no > sonucu olan sahne no`;
 
-let S,geri=[],sec=null,odak=null,tumu=true,yer=null,kartTur=null,taslak='';
+let S,geri=[],sec=null,odak=null,tumu=true,yer=null,kartTur=null,taslak='',gor='ag';
+try{gor=localStorage.getItem('orgu-gor')||'ag'}catch{}
 const kimlik=()=>Math.random().toString(36).slice(2,9);
 const temiz=s=>String(s).replace(/[|\n\r]+/g,' ').trim();
 const kucuk=s=>s.toLocaleLowerCase('tr').trim();
@@ -174,10 +177,45 @@ function bosluklar(){
 /* ---- çizim ---- */
 let G={};
 function olc(){
+  if(gor==='ag')return olcAg();
   const a=$('alan'),n=S.sahneler.length,w=a.clientWidth,m=Math.max(1,S.ipler.length);
   const col=tumu?Math.max(16,Math.min(116,(w-74)/Math.max(1,n-1))):116, x0=tumu?28:78;
   const kat=Math.max(84,Math.min(128,(a.clientHeight-66)/m));
   G={col,x0,kat,y0:54,W:Math.max(w,x0+col*(n-1)+(tumu?40:96)),H:Math.max(a.clientHeight,54+kat*m),kisa:col<84};
+}
+/* örümcek ağı: tel = ip, merkezden dışa doğru = zaman, ortak sahne = telleri bağlayan örgü */
+function telSirala(){ // çok sahne paylaşan ipler yan yana dursun
+  const id=S.ipler.map(t=>t.id),bag=(a,b)=>S.sahneler.filter(s=>s.ipler.includes(a)&&s.ipler.includes(b)).length;
+  if(id.length<4)return id;
+  if(id.length>7){const o=[id.shift()];while(id.length){const u=o.at(-1);id.sort((a,b)=>bag(u,b)-bag(u,a));o.push(id.shift())}return o}
+  let en=-1,sonuc=id;const dene=(o,k)=>{if(!k.length){const p=o.reduce((t,a,i)=>t+bag(a,o[(i+1)%o.length]),0);if(p>en){en=p;sonuc=o}return}k.forEach((a,i)=>dene([...o,a],k.filter((_,j)=>j!==i)))};
+  dene([id[0]],id.slice(1));return sonuc}
+function olcAg(){
+  const a=$('alan'),w=a.clientWidth,k=$('kart'),h=a.clientHeight-(tumu&&!k.hidden&&innerWidth<760?Math.max(0,Math.min(a.clientHeight*.5,k.offsetHeight-66)):0),n=S.sahneler.length;let rx=Math.min(w/2-34,320),ry=Math.min(h/2-44,rx*1.55);
+  if(!tumu){rx=Math.max(rx,250,n*31);ry=Math.max(ry,rx*1.2)}
+  const W=tumu?w:Math.max(w,rx*2+150),H=tumu?h:Math.max(h,ry*2+130),tel=telSirala();
+  G={rx,ry,W,H,cx:W/2,cy:H/2,tel,kisa:tumu,col:Math.max(16,rx/n*1.6)};
+}
+const aci=id=>-Math.PI/2+G.tel.indexOf(id)*2*Math.PI/G.tel.length, halka=i=>.17+.8*(i+.5)/S.sahneler.length;
+const nok=(a,q)=>[G.cx+Math.cos(a)*q*G.rx,G.cy+Math.sin(a)*q*G.ry], yuv=v=>v.map(x=>x.toFixed(1)).join(' ');
+const P=(s,i=sira(s.id))=>gor==='ag'?nok(aci(s.ipler[0]),halka(i)):[X(i),dugumY(s)];
+function sark(a,q){ // komşu iki tel arasında hafif sarkan iplik
+  const f=2*Math.PI/G.tel.length;let d='';for(let k=1;k<=12;k++)d+='L'+yuv(nok(a+f*k/12,q*(1-(.2-.012*G.tel.length)*Math.sin(Math.PI*k/12))));return d}
+function cizAg(c,etiket,yakin,parlak){
+  const m=G.tel.length,n=S.sahneler.length;
+  for(let i=0;i<n;i+=n>24?2:1)c.push(`<path d="M${yuv(nok(-Math.PI/2,halka(i)))}${G.tel.map(t=>sark(aci(t),halka(i))).join('')}" fill="none" stroke="#fff" stroke-opacity=".09"/>`);
+  for(const id of G.tel){const t=ip(id),a=aci(id),on=odak&&odak!==id?.13:yakin?.4:1,v=S.sahneler.map((s,i)=>s.ipler.includes(id)?i:-1).filter(i=>i>=0);
+    c.push(`<path d="M${G.cx} ${G.cy}L${yuv(nok(a,1))}" stroke="${t.renk}" stroke-opacity="${.3*on}" stroke-width="1.5"/>`);
+    v.slice(1).forEach((b,q)=>{if(b-v[q]-1<UZUN)c.push(ipYolu(`M${yuv(nok(a,halka(v[q])))}L${yuv(nok(a,halka(b)))}`,t.renk,false,on))});
+    if(v.length&&!t.kapali){const u=halka(v.at(-1)),[x,y]=nok(a,u),[e,f]=nok(a+.07,Math.min(1,u+.09)),g=G.kisa?8:14;
+      c.push(ipYolu(`M${x} ${y}L${e} ${f}`,t.renk,false,on),`<g stroke="${t.renk}" stroke-width="2" stroke-linecap="round" opacity="${on}">${[-.7,-.2,.3,.8].map(k=>`<path d="M${e} ${f}l${Math.cos(a+k)*g} ${Math.sin(a+k)*g}"/>`).join('')}</g>`)}
+    const [x,y]=nok(a,1),b=t.ad.length*3.9+8;
+    etiket.push(`<text x="${Math.max(b,Math.min(G.W-b,x+Math.cos(a)*14))}" y="${y+Math.sin(a)*20+5}" text-anchor="middle" font-size="14" font-weight="600" opacity="${on}" style="fill:${t.renk}">${esc(t.ad)}</text>`)}
+  S.sahneler.forEach((s,i)=>{if(s.ipler.length<2)return;
+    const k=s.ipler.map(q=>G.tel.indexOf(q)).sort((a,b)=>a-b),q=halka(i),o=parlak(s)?1:.13,r=ip(s.ipler[0]).renk;
+    let en=0,bas=0;k.forEach((x,j)=>{const f=(k[(j+1)%k.length]-x+m)%m||m;if(f>en){en=f;bas=(j+1)%k.length}}); // en geniş aralığı boş bırak
+    let d='M'+yuv(nok(-Math.PI/2+k[bas]*2*Math.PI/m,q));for(let j=0;j<m-en;j++)d+=sark(-Math.PI/2+(k[bas]+j)*2*Math.PI/m,q);
+    c.push(`<g opacity="${o}"><path d="${d}" fill="none" stroke="${r}" stroke-width="${G.kisa?2.4:4}" stroke-linejoin="round"/>${s.ipler.slice(1).map(z=>{const[x,y]=nok(aci(z),q);return`<circle cx="${x}" cy="${y}" r="${G.kisa?4:7}" fill="${r}" stroke="#151618" stroke-width="1.5"/>`}).join('')}</g>`)});
 }
 const X=i=>G.x0+i*G.col, seritY=id=>G.y0+S.ipler.findIndex(t=>t.id===id)*G.kat, dugumY=s=>seritY(s.ipler[0]);
 function satirla(ad){const r=[''];for(const k of ad.split(/\s+/)){const u=r[r.length-1];if(!u)r[r.length-1]=k;else if((u+' '+k).length<=16)r[r.length-1]=u+' '+k;else r.push(k)}
@@ -193,7 +231,8 @@ function ciz(){
   const yakin=sec?new Set([sec,...sahne(sec).yol,...nedenler(sec).map(s=>s.id)]):null;
   const parlak=s=>yakin?yakin.has(s.id):odak?s.ipler.includes(odak):true;
   const etiket=[];
-  for(const t of S.ipler){
+  if(gor==='ag')cizAg(c,etiket,yakin,parlak);
+  else for(const t of S.ipler){
     const v=S.sahneler.map((s,i)=>s.ipler.includes(t.id)?i:-1).filter(i=>i>=0);if(!v.length)continue;
     const on=odak&&odak!==t.id?.13:yakin?.4:1, L=seritY(t.id);
     const nokta=i=>{const s=S.sahneler[i],k=s.ipler.indexOf(t.id);return k<0?[X(i),L]:[X(i),dugumY(s)+(k?((k%2?1:-1)*Math.ceil(k/2)*(G.kisa?3:5)):0)]};
@@ -212,7 +251,7 @@ function ciz(){
       if(ey!=null)etiket.push(`<text x="${Math.max(6,ex-(G.kisa?8:22))}" y="${ey}" font-size="13" font-weight="600" opacity="${on}" style="fill:${t.renk}">${esc(t.ad)}</text>`)}
   }
   S.sahneler.forEach((s,i)=>{
-    const x=X(i),y=dugumY(s),r=(G.kisa?Math.min(9,G.col*.36):15)+(G.kisa?0:s.ipler.length*1.6),o=parlak(s)?1:.22,tek=sec===s.id;
+    const[x,y]=P(s,i),r=(G.kisa?(gor==='ag'?Math.max(6,Math.min(9,G.col*.4)):Math.min(9,G.col*.36)):15)+(G.kisa?0:s.ipler.length*1.6),o=parlak(s)?1:.22,tek=sec===s.id;
     const R=s.ipler.map(q=>ip(q).renk);
     c.push(`<g opacity="${o}" transform="translate(${x} ${y})">${tek?`<circle r="${r+6}" fill="none" stroke="#fff" stroke-width="2"/>`:''}
       <ellipse cx="2" cy="6" rx="${r}" ry="${r*.92}" fill="#000" opacity=".5"/><circle r="${r}" fill="${R[0]}"/>
@@ -221,36 +260,36 @@ function ciz(){
     if(!G.kisa)etiket.push(`<text text-anchor="middle" font-size="14" font-weight="500" opacity="${o}">${satirla(s.ad).map((l,k)=>`<tspan x="${x}" y="${y+r+20+k*17}">${esc(l)}</tspan>`).join('')}</text>`);
   });
   const ok=[];
-  if(sec){const cek=(a,b,k)=>{const A=sahne(a),B=sahne(b),x=X(sira(a)),y=dugumY(A)-22,u=X(sira(b)),w=dugumY(B)-(G.kisa?14:26),h=Math.max(14,Math.min(y,w)-34-Math.abs(u-x)*.05);
+  if(sec){const cek=(a,b,k)=>{const A=sahne(a),B=sahne(b),[x,ya]=P(A),y=ya-(gor==='ag'?0:22),[u,wa]=P(B),w=wa-(G.kisa?14:26),h=Math.max(14,Math.min(y,w)-34-Math.abs(u-x)*.05);
       ok.push(`<path d="M${x} ${y}C${x+(u-x)*.2} ${h} ${u-(u-x)*.2} ${h} ${u} ${w}" fill="none" stroke="#fff" stroke-width="2.5" ${k?'stroke-dasharray="2 7" stroke-linecap="round"':''} marker-end="url(#uc)"/>`)};
     sahne(sec).yol.forEach(y=>cek(sec,y,0));nedenler(sec).forEach(s=>cek(s.id,sec,1))}
   const hay=yer?`<g transform="translate(${yer.x} ${yer.y})"><circle r="22" fill="#ececed"/><path d="M-8 0H8M0-8V8" stroke="#151618" stroke-width="2.5" stroke-linecap="round"/><text y="42" text-anchor="middle" font-size="13">Sahne ekle</text></g>`:'';
   const v=$('ag');v.setAttribute('width',G.W);v.setAttribute('height',G.H);
   v.innerHTML=`<defs><marker id="uc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>`+c.join('')+etiket.join('')+ok.join('')+hay;
   $('ad').textContent=S.ad;$('ozet').textContent=`${n} sahne, ${S.ipler.length} ip`+(S.ornek?' (uydurma örnek)':'');
-  $('geri').disabled=!geri.length;$('bTumu').textContent=tumu?'Yakından':'Tümü';$('bBosluk').textContent=`Boşluk ${bosluklar().length}`;
+  $('geri').disabled=!geri.length;$('bTumu').textContent=tumu?'Yakından':'Tümü';$('bGor').textContent=gor==='ag'?'İpler':'Ağ';$('bGor').setAttribute('aria-label',gor==='ag'?'İp görünümüne geç':'Örümcek ağı görünümüne geç');$('bBosluk').textContent=`Boşluk ${bosluklar().length}`;
   $('ipler').innerHTML=S.ipler.map(t=>`<button data-ip="${t.id}" aria-pressed="${odak===t.id}" style="--c:${t.renk}"><i></i>${esc(t.ad)}</button>`).join('')+'<button data-yeniip>+ İp</button>';
 }
 function git(id){
   const a=$('alan'),i=sira(id);if(i<0)return;
+  if(gor==='ag'&&tumu){ciz();a.scrollTo(0,0);return}
   const alt=innerWidth<760&&!$('kart').hidden?$('kart').offsetHeight-66:0;
   $('ag').style.marginBottom=Math.max(0,alt)+'px';
   const h=a.clientHeight-Math.max(0,alt);
-  a.scrollTo({left:X(i)-a.clientWidth/2,top:dugumY(sahne(id))-h/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  const[x,y]=P(sahne(id));a.scrollTo({left:x-a.clientWidth/2,top:y-h/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 }
 
 /* ---- alt kart ---- */
 function kapat(){kartTur=null;$('kart').hidden=true;$('ag').style.marginBottom=0;sec=null;ciz()}
 function kart(tur,html){kartTur=tur;const k=$('kart');k.innerHTML=html;k.hidden=false;k.scrollTop=0}
-const bas=(kucukYazi,ad)=>`<div class="bas"><div><small>${esc(kucukYazi)}</small><h2>${esc(ad)}</h2></div><button data-is="kapat">Kapat</button></div>`;
+const bas=(kucukYazi,ad,ek='')=>`<div class="bas"><div><small>${esc(kucukYazi)}</small><h2>${esc(ad)}</h2></div>${ek}<button data-is="kapat">Kapat</button></div>`;
 const sahneDugme=(s,is,basili)=>`<button data-is="${is}" data-id="${s.id}" ${basili==null?'':`aria-pressed="${basili}"`} style="--c:${ip(s.ipler[0]).renk}"><i></i>${sira(s.id)+1}. ${esc(s.ad)}</button>`;
 function sahneAc(id){
   sec=id;yer=null;odak=null;ciz();const s=sahne(id),n=nedenler(id);
-  kart('sahne',bas(`Sahne ${sira(id)+1} / ${S.sahneler.length}: ${s.ipler.map(q=>ip(q).ad).join(', ')}`,s.ad)+(s.not?`<p>${esc(s.not)}</p>`:'')+
-   (n.length?`<div><p class="et">Neyin sonucu</p><div class="sec">${n.map(q=>sahneDugme(q,'git')).join('')}</div></div>`:'')+
-   (s.yol.length?`<div><p class="et">Neye yol açıyor</p><div class="sec">${s.yol.map(q=>sahneDugme(sahne(q),'git')).join('')}</div></div>`:'')+
-   (!n.length&&!s.yol.length?'<p class="et">Henüz hiçbir sahneye bağlı değil.</p>':'')+
-   `<button class="ana" data-is="duzenle" data-id="${id}">Düzenle ve bağla</button>`);
+  kart('sahne',bas(`Sahne ${sira(id)+1} / ${S.sahneler.length}: ${s.ipler.map(q=>ip(q).ad).join(', ')}`,s.ad,`<button class="ana" data-is="duzenle" data-id="${id}">Düzenle</button>`)+(s.not?`<p>${esc(s.not)}</p>`:'')+
+   (n.length?`<div><p class="et">Neyin sonucu</p><div class="sec tek">${n.map(q=>sahneDugme(q,'git')).join('')}</div></div>`:'')+
+   (s.yol.length?`<div><p class="et">Neye yol açıyor</p><div class="sec tek">${s.yol.map(q=>sahneDugme(sahne(q),'git')).join('')}</div></div>`:'')+
+   (!n.length&&!s.yol.length?'<p class="et">Henüz hiçbir sahneye bağlı değil. Düzenle ile bağlayabilirsin.</p>':''));
   git(id);
 }
 function sahneDuzenle(id,yeni){
@@ -295,7 +334,7 @@ function metinAc(){sec=null;ciz();
    <textarea id="elle" readonly hidden aria-label="Kopyalanacak metin"></textarea>`);
   $('gelen').oninput=e=>taslak=e.target.value}
 async function kopyala(m,d){try{await navigator.clipboard.writeText(m);haber(d)}catch{const e=$('elle');e.hidden=false;e.value=m;e.focus();e.select();haber('Metin seçildi, elle kopyala')}}
-function yeniHikaye(o,m){degis(()=>S=o);sec=odak=yer=null;kapat();$('alan').scrollTo(0,0);haber(m)}
+function yeniHikaye(o,m){degis(()=>S=o);sec=odak=yer=null;kapat();ortala();haber(m)}
 function sahneEkle(i,ipId){let id;degis(()=>{const s={id:id=kimlik(),ad:'Yeni sahne',not:'',ipler:[ipId],yol:[]};S.sahneler.splice(i,0,s)});yer=null;sahneDuzenle(id,true);git(id)}
 function sil(id){S.sahneler=S.sahneler.filter(s=>s.id!==id);for(const s of S.sahneler)s.yol=s.yol.filter(y=>y!==id)}
 
@@ -322,31 +361,39 @@ $('ipler').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(kartTur)kapat();
   if(odak===id){odak=null;ciz();return}
   odak=id;ciz();const t=ip(id),v=S.sahneler.filter(s=>s.ipler.includes(id));
-  kart('yolculuk',bas(`${TUR[t.tur]}, ${v.length} sahnede`,t.ad)+`<button class="ana" data-is="ipAc">İpi düzenle</button>`);
+  kart('yolculuk',bas(`${TUR[t.tur]}, ${v.length} sahnede`,t.ad,'<button class="ana" data-is="ipAc">Düzenle</button>'));
   $('kart').querySelector('[data-is=ipAc]').onclick=ev=>{ev.stopPropagation();ipDuzenle(id)};
-  if(v[0])git(v[0].id)};
+  if(v[0])git(v[0].id);else ciz()};
 $('ad').onclick=()=>{iz();kart('ad',bas('Hikâye','Adını değiştir')+`<label><span>Ad</span><input id="hAd" value="${esc(S.ad)}" maxlength="60"></label><button class="ana" data-is="bitti">Bitti</button>`);$('hAd').oninput=e=>{S.ad=e.target.value.trim()||'Adsız hikâye';sakla();ciz()}};
 $('geri').onclick=()=>{const simdi=JSON.stringify(S);let o;while(geri.length&&(o=geri.pop())===simdi);if(!o||o===simdi){ciz();return}S=JSON.parse(o);sakla();kapat()};
-$('bTumu').onclick=()=>{const orta=G.kisa?0:Math.round(($('alan').scrollLeft+$('alan').clientWidth/2-G.x0)/G.col);tumu=!tumu;yer=null;ciz();$('alan').scrollLeft=tumu?0:X(orta)-$('alan').clientWidth/2};
+const ortala=()=>{const a=$('alan');if(gor==='ag')a.scrollTo((G.W-a.clientWidth)/2,(G.H-a.clientHeight)/2);else a.scrollTo(0,0)};
+$('bGor').onclick=()=>{gor=gor==='ag'?'ip':'ag';try{localStorage.setItem('orgu-gor',gor)}catch{}yer=null;if(kartTur)kapat();ciz();ortala()};
+$('bTumu').onclick=()=>{if(gor==='ag'){tumu=!tumu;yer=null;ciz();return sec?git(sec):ortala()}
+  const orta=G.kisa?0:Math.round(($('alan').scrollLeft+$('alan').clientWidth/2-G.x0)/G.col);tumu=!tumu;yer=null;ciz();$('alan').scrollLeft=tumu?0:X(orta)-$('alan').clientWidth/2};
 $('bBosluk').onclick=boslukAc;$('bMetin').onclick=metinAc;
 $('bSahne').onclick=()=>sahneEkle(S.sahneler.length,odak||S.sahneler.at(-1)?.ipler[0]||S.ipler[0].id);
 
 /* ---- dokunma: kısa dokunuş seçer, basılı tutup sürüklemek sırasını değiştirir ---- */
-{const v=$('ag'),a=$('alan');let bs=null,sur=null,zam,son=0,dong;
+{const v=$('ag'),a=$('alan');let bs=null,sur=null,zam,son=0,sonY=0,dong;
+const uzak=(x,y)=>Math.hypot((x-G.cx)/G.rx,(y-G.cy)/G.ry), halkaNo=q=>(q-.17)/.8*S.sahneler.length;
 const kon=e=>{const r=v.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-const bul=([x,y])=>{let en=null,m=1e9;S.sahneler.forEach((s,i)=>{const dx=Math.abs(x-X(i)),dy=y-dugumY(s);if(dx<Math.max(12,Math.min(58,G.col/2))&&dy>-34&&dy<(G.kisa?34:72)&&dx+Math.abs(dy)*.3<m){m=dx+Math.abs(dy)*.3;en=s}});return en};
-const tasi=()=>{const x=son-v.getBoundingClientRect().left,j=Math.max(0,Math.min(S.sahneler.length-1,Math.round((x-G.x0)/G.col))),i=sira(sur);
+const bul=([x,y])=>{let en=null,m=1e9;if(gor==='ag'){S.sahneler.forEach((s,i)=>{const[u,w]=P(s,i),d=Math.hypot(x-u,y-w-(G.kisa?0:10));if(d<(G.kisa?22:46)&&d<m){m=d;en=s}});return en}S.sahneler.forEach((s,i)=>{const dx=Math.abs(x-X(i)),dy=y-dugumY(s);if(dx<Math.max(12,Math.min(58,G.col/2))&&dy>-34&&dy<(G.kisa?34:72)&&dx+Math.abs(dy)*.3<m){m=dx+Math.abs(dy)*.3;en=s}});return en};
+const tasi=()=>{const b=v.getBoundingClientRect(),x=son-b.left,j=Math.max(0,Math.min(S.sahneler.length-1,gor==='ag'?Math.floor(halkaNo(uzak(x,sonY-b.top))):Math.round((x-G.x0)/G.col))),i=sira(sur);
   if(i!==j){S.sahneler.splice(j,0,S.sahneler.splice(i,1)[0]);navigator.vibrate?.(8);ciz()}};
-const kenar=()=>{if(!sur)return;const r=a.getBoundingClientRect();if(son>r.right-46)a.scrollLeft+=7;else if(son<r.left+46)a.scrollLeft-=7;tasi();dong=requestAnimationFrame(kenar)};
-v.onpointerdown=e=>{if(e.button)return;const p=kon(e),s=bul(p);bs={p,s,x:e.clientX,y:e.clientY};son=e.clientX;clearTimeout(zam);
-  if(s)zam=setTimeout(()=>{if(!bs)return;if(kartTur)kapat();iz();sur=s.id;sec=s.id;yer=null;try{v.setPointerCapture(e.pointerId)}catch{}navigator.vibrate?.(20);ciz();haber('Sürükleyip sırasını değiştir');dong=requestAnimationFrame(kenar)},330)};
-v.onpointermove=e=>{son=e.clientX;if(bs&&!sur&&Math.hypot(e.clientX-bs.x,e.clientY-bs.y)>9){clearTimeout(zam);bs=null}};
+const kenar=()=>{if(!sur)return;const r=a.getBoundingClientRect();if(gor==='ag');else if(son>r.right-46)a.scrollLeft+=7;else if(son<r.left+46)a.scrollLeft-=7;tasi();dong=requestAnimationFrame(kenar)};
+v.onpointerdown=e=>{if(e.button)return;const p=kon(e),s=bul(p);bs={p,s,x:e.clientX,y:e.clientY};son=e.clientX;sonY=e.clientY;clearTimeout(zam);
+  if(s)zam=setTimeout(()=>{if(!bs)return;if(kartTur)kapat();iz();sur=s.id;sec=s.id;yer=null;try{v.setPointerCapture(e.pointerId)}catch{}navigator.vibrate?.(20);ciz();haber(gor==='ag'?'Dışa çekersen ileri, içe çekersen geri gider':'Sürükleyip sırasını değiştir');dong=requestAnimationFrame(kenar)},330)};
+v.onpointermove=e=>{son=e.clientX;sonY=e.clientY;if(bs&&!sur&&Math.hypot(e.clientX-bs.x,e.clientY-bs.y)>9){clearTimeout(zam);bs=null}};
 const bitir=()=>{clearTimeout(zam);cancelAnimationFrame(dong);if(sur){sur=null;sec=null;sakla();ciz()}bs=null};
 v.onpointercancel=bitir;
-v.onpointerup=e=>{if(sur||!bs)return bitir();const{p,s}=bs;bitir();
+v.onpointerup=()=>{clearTimeout(zam);if(sur)bitir()};
+// seçim click ile yapılır: pointerup'ta kart açılsa aynı dokunuş kartın düğmesine de basardı
+v.onclick=()=>{if(!bs)return;const{p,s}=bs;bitir();
   if(yer&&Math.hypot(p[0]-yer.x,p[1]-yer.y)<48)return sahneEkle(yer.i,yer.ip);
   if(s)return sahneAc(s.id);
   if(kartTur||odak||yer){yer=null;odak=null;return kapat()}
+  if(gor==='ag'){const q=uzak(...p),t=[...G.tel].sort((a,b)=>{const f=z=>{const[x,y]=nok(aci(z),q);return Math.hypot(x-p[0],y-p[1])};return f(a)-f(b)})[0];
+    yer={x:Math.max(40,Math.min(G.W-40,p[0])),y:Math.min(p[1],G.H-56),i:Math.max(0,Math.min(S.sahneler.length,Math.round(halkaNo(q)))),ip:t};return ciz()}
   const k=Math.max(0,Math.min(S.ipler.length-1,Math.round((p[1]-G.y0)/G.kat))),i=Math.max(0,Math.min(S.sahneler.length,Math.ceil((p[0]-G.x0)/G.col)));
   yer={x:Math.max(40,p[0]),y:Math.min(p[1],G.H-56),i,ip:S.ipler[k].id};ciz()};
 v.addEventListener('touchmove',e=>{if(sur)e.preventDefault()},{passive:false});

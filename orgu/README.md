@@ -3,6 +3,8 @@
 Her karakter, yan hikâye ya da sır renkli bir **ip**; her sahne bir **düğüm**. Ortak sahnede ipler birleşir.
 Tek dosya, derleme yok: `index.html`'i tarayıcıda aç.
 
+İki görünüm var (sağ üstteki düğme): **Ağ** (örümcek ağı: tel = ip, merkezden dışa = zaman, ortak sahne = telleri bağlayan örgü) ve **İpler** (soldan sağa).
+
 - Sahneye dokun: neyin sonucu, neye yol açıyor (oklar). Basılı tutup sürükle: sırasını değiştir.
 - Boş yere dokun, çıkan artıya bas: oraya sahne ekle. İp adına dokun: yalnız o yolculuk parlar.
 - **Boşluk**: uzun süre görünmeyen ip (4+ sahne), kapanmamış ip, bağsız sahne, nedeninden önce gelen sonuç.
