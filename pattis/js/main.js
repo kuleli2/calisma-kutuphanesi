@@ -246,7 +246,11 @@ $("btn-tekrar").addEventListener("click", () => { if (active)
 $("btn-sonraki").addEventListener("click", () => { if (active && lastResult && lastResult.next)
     startGame(active.id, lastResult.next.params); });
 $("btn-son-menu").addEventListener("click", toMenu);
-$("kart-cerez-kacisi").addEventListener("click", () => startGame("cerez-kacisi", {}));
+$("kart-cerez-kacisi").addEventListener("click", (e) => {
+    // Bölüm çipine dokunulduysa o bölüm, değilse 1. bölüm (istenen bölümden başlanabilir)
+    const chip = e.target.closest(".bolum");
+    startGame("cerez-kacisi", { bolum: chip ? Number(chip.dataset.bolum) : 1 });
+});
 $("kart-dagit-topla").addEventListener("click", (e) => {
     // Seviye çipine dokunulduysa o seviye, değilse açık olan en yüksek seviye
     const chip = e.target.closest(".cip");
