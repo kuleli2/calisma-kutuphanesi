@@ -369,7 +369,7 @@ function update(dt: number): void {
     g.caught += dt;
     if (g.dark >= 0) g.dark = Math.max(g.dark, 1.9) + dt; // karanlık hemen kalksın
     if (!g.crash) {
-      // Paris öne atılır, yakalar, başının üstüne kaldırır; çanta düşer, çerezler saçılır
+      // Paris öne atılır, yakalar, başının üstüne kaldırır; çerez külahı düşer, çerezler saçılır
       g.gap = Math.max(-6, g.gap - 320 * dt);
       g.runY = Math.max(g.floor, g.runY - 400 * dt);
       if (prev < 0.45 && g.caught >= 0.45) {
@@ -1913,8 +1913,9 @@ function drawTrain(tr: Train, door = -1): void {
   }
 }
 
-// ---------- Koşucu (sırtında laptop çantalı adam) ----------
-const SKIN = "#f1c27d", SHIRT = "#1fa38a", PANTS = "#24324f", PANTS_B = "#1c2740";
+// ---------- Koşucu: koca kafalı, perçemli, kocaman burunlu karikatür kahraman ----------
+const SKIN = "#f6c48e", SKIN_D = "#e9a56f", SHIRT = "#ffc533", SHIRT_D = "#e0a414", STRIPE = "#e8433a";
+const PANTS = "#2f5fa8", PANTS_B = "#244a85", HAIR = "#3a2416";
 function legPts(x: number, hipY: number, footY: number, swing: number): number[][] {
   const len = (footY - hipY) / 2;
   const kx = x + Math.sin(swing * 0.8) * len, ky = hipY + Math.cos(swing * 0.8) * len;
@@ -1922,151 +1923,166 @@ function legPts(x: number, hipY: number, footY: number, swing: number): number[]
   const fy = Math.min(footY, ky + Math.cos(swing * 0.8 - 0.5) * len);
   return [[x, hipY], [kx, ky], [fx, fy]];
 }
+/** İnce bacak + kocaman spor ayakkabı */
 function drawLeg(x: number, hipY: number, footY: number, swing: number, color: string): void {
   const p = legPts(x, hipY, footY, swing);
-  limbO(p, 6.5, color);
+  limbO([p[0], p[1]], 7, color);
+  limbO([p[1], p[2]], 4.5, "#fff"); // çorap
   const [fx, fy] = p[2];
-  ell(fx + 3, fy - 1.5, 6, 3.4); fillOut("#e74c3c", 2);
-  ctx.fillStyle = "#fff"; ctx.fillRect(fx - 2.5, fy + 0.2, 11, 1.6);
+  ctx.beginPath(); ctx.moveTo(fx - 5, fy - 4); ctx.quadraticCurveTo(fx - 4, fy - 9, fx + 3, fy - 7.5);
+  ctx.quadraticCurveTo(fx + 13, fy - 5, fx + 12, fy + 0.5); ctx.lineTo(fx - 6, fy + 0.5); ctx.closePath(); fillOut("#e8433a", 2);
+  ctx.fillStyle = "#fff"; ctx.fillRect(fx - 5.5, fy - 1.6, 17, 2.2); // taban
+  ctx.fillStyle = "#fff"; circ(fx + 3, fy - 5, 1.3); ctx.fill(); // bağcık
 }
+/** Kol: uzun, ince; ucunda iri, yuvarlak el */
 function drawArm(x: number, y: number, swing: number, sleeve: string): void {
-  const len = 11;
+  const len = 10.5;
   const ex = x + Math.sin(swing) * len, ey = y + Math.cos(swing) * len;
   const hx = ex + Math.sin(swing + 1.2) * len, hy = ey + Math.cos(swing + 1.2) * len;
-  limbO([[x, y], [ex, ey], [hx, hy]], 4.5, SKIN);
-  limbO([[x, y], [x + (ex - x) * 0.6, y + (ey - y) * 0.6]], 5.5, sleeve);
-  circ(hx, hy, 3); fillOut(SKIN, 1.8);
+  limbO([[x, y], [ex, ey], [hx, hy]], 4, SKIN);
+  ell(x + (ex - x) * 0.35, y + (ey - y) * 0.35, 5, 4.5, swing); fillOut(sleeve, 2); // kısa kol
+  circ(hx, hy, 3.8); fillOut(SKIN, 1.8);
 }
 type Pose = "run" | "air" | "slide";
-let hideBag = false;
+let hideBag = false; // (eskiden sırt çantası; artık kullanılmıyor, uyumluluk için duruyor)
+function drawShirt(x: number, top: number, bot: number): void {
+  // armut gövde: omuzlar dar, karın hafif yuvarlak
+  ctx.beginPath();
+  ctx.moveTo(x - 6, top); ctx.lineTo(x + 6, top);
+  ctx.quadraticCurveTo(x + 13, (top + bot) / 2, x + 9, bot); ctx.lineTo(x - 8, bot);
+  ctx.quadraticCurveTo(x - 12, (top + bot) / 2, x - 6, top); ctx.closePath();
+  fillOut(SHIRT, 2.5);
+  ctx.save(); ctx.clip();
+  ctx.fillStyle = STRIPE; ctx.fillRect(x - 14, top + 8, 30, 3.2); ctx.fillRect(x - 14, top + 15, 30, 3.2);
+  ctx.fillStyle = SHIRT_D; ctx.fillRect(x - 14, bot - 3, 30, 3);
+  ctx.restore();
+  ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x - 6, top); ctx.lineTo(x + 6, top);
+  ctx.quadraticCurveTo(x + 13, (top + bot) / 2, x + 9, bot); ctx.lineTo(x - 8, bot);
+  ctx.quadraticCurveTo(x - 12, (top + bot) / 2, x - 6, top); ctx.closePath(); ctx.stroke();
+}
 function drawRunnerBody(x: number, footY: number, phase: number, pose: Pose, danger: number): void {
-  const hipY = footY - 30, shY = footY - 53, headY = footY - 63;
+  const hipY = footY - 24, shY = footY - 44, headY = footY - 60;
   const s = pose === "run" ? Math.sin(phase) : 0;
+  const bob = pose === "run" ? Math.abs(Math.cos(phase)) * 1.5 : 0;
   const legB = pose === "run" ? -s : pose === "air" ? -0.6 : 0.5;
   const legF = pose === "run" ? s : pose === "air" ? 0.9 : -0.15;
-  const armB = pose === "run" ? s * 0.9 : pose === "air" ? -1.3 : -2.6;
-  const armF = pose === "run" ? -s * 0.9 : pose === "air" ? 1.7 : 0.9;
+  const armB = pose === "run" ? s * 1.1 : pose === "air" ? -2.2 : -2.6;
+  const armF = pose === "run" ? -s * 1.1 : pose === "air" ? 2.4 : 0.9;
 
   drawLeg(x, hipY, footY, legB, PANTS_B);
-  drawArm(x - 1, shY + 4, armB, "#178a74");
-
-  // LAPTOP ÇANTASI (sırtta)
-  const bx = x - 27, by = shY - 3, bw = 20, bh = 31;
-  if (!hideBag) {
-  ctx.strokeStyle = OUT; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(bx + 5, by + 1); ctx.quadraticCurveTo(bx + 10, by - 7, bx + 15, by + 1); ctx.stroke();
-  ctx.strokeStyle = "#3d4452"; ctx.lineWidth = 2; ctx.stroke();
-  rrect(bx, by, bw, bh, 4); fillOut("#2b2f38", 2.5);
-  rrect(bx, by, bw, 12, 4); fillOut("#3d4452", 2);
-  ctx.fillStyle = "#f39c12"; ctx.fillRect(bx + 7.5, by + 9, 5, 5);
-  ctx.strokeStyle = "#5b6475"; ctx.lineWidth = 1.2;
-  ctx.strokeRect(bx + 3.5, by + 17, bw - 7, 10);
-  ctx.fillStyle = "#7f8aa0"; ctx.fillRect(bx + 6, by + 20, bw - 12, 1.5); // laptop
-  }
-
-  // Gövde
-  rrect(x - 4, hipY - 4, 15, 8, 3); fillOut(PANTS, 2);
-  rrect(x - 9, shY - 1, 19, hipY - shY + 2, 6); fillOut(SHIRT, 2.5);
-  ctx.fillStyle = "#2bc0a3"; ctx.fillRect(x - 5, shY + 3, 3, hipY - shY - 6); // ışık
-  ctx.fillStyle = "#fff";
-  ctx.beginPath(); ctx.moveTo(x + 1, shY - 1); ctx.lineTo(x + 6, shY + 5); ctx.lineTo(x + 9, shY - 1); ctx.closePath(); ctx.fill(); // yaka
+  drawArm(x - 2, shY + 3 - bob, armB, SHIRT_D);
+  // şort
+  rrect(x - 8, hipY - 5, 18, 9, 3); fillOut(PANTS, 2);
+  drawShirt(x + 1, shY - bob, hipY - 2);
   if (g.level === 2) { // rüzgârda dalgalanan atkı
     const fl = Math.sin(g.time * 14) * 3;
-    rrect(x - 7, shY - 3, 18, 6, 3); fillOut("#ffd23a", 1.8);
-    ctx.beginPath(); ctx.moveTo(x - 6, shY); ctx.quadraticCurveTo(x - 16, shY - 2 + fl, x - 26, shY + 2 - fl); ctx.lineTo(x - 25, shY + 7 - fl); ctx.quadraticCurveTo(x - 15, shY + 4 + fl, x - 5, shY + 4); ctx.closePath(); fillOut("#ffd23a", 1.8);
+    rrect(x - 7, shY - 3 - bob, 18, 6, 3); fillOut("#3aa0ff", 1.8);
+    ctx.beginPath(); ctx.moveTo(x - 6, shY - bob); ctx.quadraticCurveTo(x - 16, shY - 2 + fl, x - 26, shY + 2 - fl); ctx.lineTo(x - 25, shY + 7 - fl); ctx.quadraticCurveTo(x - 15, shY + 4 + fl, x - 5, shY + 4); ctx.closePath(); fillOut("#3aa0ff", 1.8);
   }
-  // Omuz askısı
-  if (!hideBag) {
-  ctx.strokeStyle = OUT; ctx.lineWidth = 4.5; ctx.lineCap = "butt";
-  ctx.beginPath(); ctx.moveTo(bx + bw - 3, by + 3); ctx.lineTo(x + 9, hipY - 2); ctx.stroke();
-  ctx.strokeStyle = "#f39c12"; ctx.lineWidth = 1.4; ctx.stroke();
-  }
-  ctx.lineCap = "round";
-
   drawLeg(x, hipY, footY, legF, PANTS);
-
-  drawRunnerHead(x + 2, headY, danger, Math.abs(s) * 0.8, false);
-  drawArm(x + 2, shY + 4, armF, SHIRT);
+  drawRunnerHead(x + 3, headY - bob, danger, Math.abs(s) * 0.8, false, phase);
+  drawArm(x + 3, shY + 3 - bob, armF, SHIRT);
 }
-function drawRunnerHead(hx: number, headY: number, danger: number, open: number, sweat: boolean): void {
-  circ(hx - 5, headY + 2, 3); fillOut(SKIN, 1.8);         // kulak
-  circ(hx, headY, 9.5); fillOut(SKIN, 2.5);
-  // saç (arkaya taranmış, rüzgârda)
+/** Koca kafa: yumurta biçimli baş, havaya dikilen perçem, iri gözler, patates burun, gedikli diş */
+function drawRunnerHead(hx: number, headY: number, danger: number, open: number, sweat: boolean, phase = 0): void {
+  // perçem (koşarken zıplar)
+  const fl = Math.sin(phase * 2) * 2.5;
   ctx.beginPath();
-  ctx.moveTo(hx - 9.5, headY + 2);
-  ctx.quadraticCurveTo(hx - 12, headY - 10, hx - 2, headY - 11);
-  ctx.quadraticCurveTo(hx + 7, headY - 13, hx + 10, headY - 4);
-  ctx.quadraticCurveTo(hx + 4, headY - 7, hx - 1, headY - 5);
-  ctx.quadraticCurveTo(hx - 4, headY - 2, hx - 5, headY + 3);
-  ctx.closePath(); fillOut("#3b2a1e", 2);
+  ctx.moveTo(hx - 4, headY - 11);
+  ctx.quadraticCurveTo(hx - 8 + fl, headY - 26, hx + 2 + fl, headY - 25);
+  ctx.quadraticCurveTo(hx + 6 + fl, headY - 24, hx + 3 + fl, headY - 19);
+  ctx.quadraticCurveTo(hx + 0 + fl, headY - 20, hx + 1, headY - 13);
+  ctx.closePath(); fillOut(HAIR, 2);
+  // kulak
+  ell(hx - 9, headY + 2, 3.6, 4.6); fillOut(SKIN, 2);
+  ctx.strokeStyle = SKIN_D; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(hx - 9, headY + 2, 1.8, -1, 1.6); ctx.stroke();
+  // baş
+  ell(hx + 1, headY, 12, 13.5, -0.08); fillOut(SKIN, 2.5);
+  // dağınık saç
+  ctx.beginPath();
+  ctx.moveTo(hx - 11.5, headY + 1);
+  ctx.quadraticCurveTo(hx - 15, headY - 6, hx - 11, headY - 9);
+  ctx.quadraticCurveTo(hx - 12, headY - 15, hx - 5, headY - 13.5);
+  ctx.quadraticCurveTo(hx - 1, headY - 18, hx + 4, headY - 13.5);
+  ctx.quadraticCurveTo(hx + 10, headY - 15, hx + 12, headY - 8);
+  ctx.quadraticCurveTo(hx + 6, headY - 10, hx + 2, headY - 8);
+  ctx.quadraticCurveTo(hx - 3, headY - 9, hx - 5, headY - 5);
+  ctx.quadraticCurveTo(hx - 7, headY - 2, hx - 7, headY + 3);
+  ctx.closePath(); fillOut(HAIR, 2);
   if (g.level === 2) {
     // kırmızı ponponlu bere
-    ctx.beginPath(); ctx.moveTo(hx - 10.5, headY - 1); ctx.quadraticCurveTo(hx - 11, headY - 15, hx, headY - 15);
-    ctx.quadraticCurveTo(hx + 10, headY - 15, hx + 10.5, headY - 4); ctx.closePath(); fillOut("#e8433a", 2);
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(hx - 10, headY - 5, 20, 4);
-    circ(hx - 6, headY - 16, 4); fillOut("#ffffff", 1.6);
-    // soğukta nefes buharı
+    ctx.beginPath(); ctx.moveTo(hx - 13, headY - 2); ctx.quadraticCurveTo(hx - 13, headY - 20, hx + 1, headY - 20);
+    ctx.quadraticCurveTo(hx + 13, headY - 20, hx + 13.5, headY - 5); ctx.closePath(); fillOut("#e8433a", 2);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(hx - 12.5, headY - 7, 26, 4.5);
+    circ(hx - 7, headY - 21, 4.5); fillOut("#ffffff", 1.6);
     const bt = (g.time * 1.6) % 1;
-    ctx.fillStyle = `rgba(255,255,255,${0.6 * (1 - bt)})`; circ(hx + 14 + bt * 14, headY + 6 - bt * 6, 2.5 + bt * 4); ctx.fill();
+    ctx.fillStyle = `rgba(255,255,255,${0.6 * (1 - bt)})`; circ(hx + 20 + bt * 14, headY + 8 - bt * 6, 2.5 + bt * 4); ctx.fill();
   }
+  // hız çizgileri
   ctx.strokeStyle = OUT; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(hx - 11, headY - 6); ctx.lineTo(hx - 16, headY - 7);
-  ctx.moveTo(hx - 10, headY - 2); ctx.lineTo(hx - 15, headY - 1); ctx.stroke(); // hız çizgileri
-  // göz (tehlikede geriye, Paris'e bakar)
-  const look = danger > 0.6 ? -1.2 : 0.8;
-  ell(hx + 5, headY - 0.5, 2.8, 3.3); fillOut("#fff", 1.4);
-  ctx.fillStyle = OUT; circ(hx + 5 + look, headY, 1.5); ctx.fill();
-  ctx.strokeStyle = OUT; ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.moveTo(hx + 2.5, headY - 5); ctx.lineTo(hx + 8, headY - 4.5 - (danger > 0.6 ? 1.5 : 0)); ctx.stroke(); // kaş
-  // burun + nefes nefese ağız
-  ctx.beginPath(); ctx.moveTo(hx + 9.5, headY + 0.5); ctx.lineTo(hx + 11, headY + 3); ctx.lineTo(hx + 9, headY + 3.4); ctx.stroke();
-  ell(hx + 6.5, headY + 6, 2.2, 1.6 + open); fillOut("#7a1f16", 1.2);
+  ctx.beginPath(); ctx.moveTo(hx - 16, headY - 6); ctx.lineTo(hx - 22, headY - 7);
+  ctx.moveTo(hx - 15, headY - 1); ctx.lineTo(hx - 21, headY); ctx.stroke();
+  // yanak pembeliği + çiller
+  ctx.fillStyle = "rgba(240, 110, 100, 0.45)"; ell(hx + 2, headY + 6, 3.5, 2.2); ctx.fill();
+  ctx.fillStyle = "#c98552"; circ(hx - 1, headY + 3, 0.8); ctx.fill(); circ(hx + 1.5, headY + 2.2, 0.8); ctx.fill(); circ(hx + 0.5, headY + 4.8, 0.8); ctx.fill();
+  // iri gözler (tehlikede geriye, Paris'e bakar; korkunca büyür)
+  const look = danger > 0.6 ? -1.6 : 1.1;
+  const big = danger > 0.6 ? 0.8 : 0;
+  ell(hx + 4, headY - 3, 3.6 + big, 4.6 + big); fillOut("#fff", 1.6);
+  ell(hx + 10.5, headY - 3.4, 3.2 + big, 4.3 + big); fillOut("#fff", 1.6);
+  ctx.fillStyle = OUT; circ(hx + 4 + look, headY - 2.4, 1.9); ctx.fill(); circ(hx + 10.5 + look, headY - 2.8, 1.8); ctx.fill();
+  ctx.fillStyle = "#fff"; circ(hx + 4.6 + look, headY - 3.2, 0.6); ctx.fill(); circ(hx + 11.1 + look, headY - 3.6, 0.6); ctx.fill();
+  // kalın kaşlar
+  ctx.strokeStyle = HAIR; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+  const lift = danger > 0.6 ? 2 : 0;
+  ctx.beginPath(); ctx.moveTo(hx + 1, headY - 8.5 - lift); ctx.lineTo(hx + 6.5, headY - 9.5 - lift);
+  ctx.moveTo(hx + 8.5, headY - 9.7 - lift); ctx.lineTo(hx + 13, headY - 8.8 - lift * 0.5); ctx.stroke();
+  // ağız: nefes nefese, gedikli iki ön diş
+  ell(hx + 8, headY + 8.4, 4.4, 2.3 + open * 1.6); fillOut("#7a1f16", 1.6);
+  ctx.fillStyle = "#fff"; ctx.fillRect(hx + 5.9, headY + 6.3, 2, 2.2); ctx.fillRect(hx + 8.4, headY + 6.3, 2, 2.2);
+  ctx.fillStyle = "#ff7a8a"; ell(hx + 8, headY + 9.6 + open * 0.8, 2.4, 1 + open * 0.5); ctx.fill();
+  // patates burun (kocaman, kırmızımsı)
+  ell(hx + 14.5, headY + 2.2, 4.6, 3.9, 0.2); fillOut(SKIN_D, 2);
+  ctx.fillStyle = "rgba(255,255,255,0.55)"; circ(hx + 15.5, headY + 0.8, 1.2); ctx.fill();
   // ter damlası
   if (danger > 0.45 || sweat) {
-    const ty = headY - 6 + ((g.time * 30) % 10);
-    ctx.beginPath(); ctx.moveTo(hx - 8, ty - 4); ctx.quadraticCurveTo(hx - 11, ty + 1, hx - 8, ty + 2); ctx.quadraticCurveTo(hx - 5, ty + 1, hx - 8, ty - 4);
+    const ty = headY - 8 + ((g.time * 30) % 12);
+    ctx.beginPath(); ctx.moveTo(hx - 11, ty - 4); ctx.quadraticCurveTo(hx - 14, ty + 1, hx - 11, ty + 2); ctx.quadraticCurveTo(hx - 8, ty + 1, hx - 11, ty - 4);
     fillOut("#8fd3ff", 1.2);
   }
 }
-/** Eğilip kayma: ayaklar önde, gövde geriye yatık, çanta arkada yerde sürünür. Baş en fazla ~40 birim yükselir. */
+/** Eğilip kayma: ayaklar önde, gövde geriye yatık. Baş en fazla ~40 birim yükselir. */
 function drawRunnerSlide(x: number, footY: number, danger: number): void {
   const hipX = x - 6, hipY = footY - 9;
-  const shX = x - 24, shY = footY - 25;
-  // toz bulutu
+  const shX = x - 22, shY = footY - 22;
+  // toz bulutu + kıvılcım
   ctx.fillStyle = g.level === 2 ? "rgba(255,255,255,0.9)" : "rgba(220, 210, 190, 0.45)";
   for (let i = 0; i < 4; i++) { const t = (g.time * 5 + i / 4) % 1; circ(x - 50 - t * 40, footY - 3 - t * 10, 2 + t * 5); ctx.fill(); }
-  // çanta: arkada yerde sürükleniyor
-  const bx = x - 64, by = footY - 14;
-  ctx.strokeStyle = OUT; ctx.lineWidth = 4.5;
-  ctx.beginPath(); ctx.moveTo(bx + 24, by + 3); ctx.lineTo(shX + 4, shY + 4); ctx.stroke();
-  ctx.strokeStyle = "#f39c12"; ctx.lineWidth = 1.4; ctx.stroke();
-  rrect(bx, by, 28, 14, 3); fillOut("#2b2f38", 2.5);
-  rrect(bx + 16, by, 12, 14, 3); fillOut("#3d4452", 2);
-  ctx.fillStyle = "#f39c12"; ctx.fillRect(bx + 14, by + 4.5, 5, 5);
-  if (Math.floor(g.time * 14) % 2 === 0) {
-    ctx.strokeStyle = "#ffe15a"; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(bx + 2, footY); ctx.lineTo(bx - 7, footY - 5); ctx.moveTo(bx + 6, footY); ctx.lineTo(bx - 3, footY - 8); ctx.stroke();
-  }
   // arka kol yere dayalı
-  limbO([[shX + 2, shY + 3], [shX - 6, shY + 12], [shX - 10, footY - 3]], 4.5, SKIN);
-  limbO([[shX + 2, shY + 3], [shX - 3, shY + 8]], 5.5, "#178a74");
+  limbO([[shX + 2, shY + 3], [shX - 6, shY + 10], [shX - 10, footY - 3]], 4, SKIN);
+  circ(shX - 10, footY - 3, 3.6); fillOut(SKIN, 1.8);
   // arka bacak (bükük)
-  limbO([[hipX, hipY], [x + 8, footY - 20], [x + 16, footY - 6]], 6.5, PANTS_B);
-  ell(x + 19, footY - 6, 6, 3.4, -0.3); fillOut("#e74c3c", 2);
-  // gövde
-  limbO([[hipX, hipY], [shX, shY]], 15, SHIRT);
-  ctx.strokeStyle = "#2bc0a3"; ctx.lineWidth = 3; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.moveTo(hipX - 3, hipY - 5); ctx.lineTo(shX + 1, shY - 3); ctx.stroke();
+  limbO([[hipX, hipY], [x + 8, footY - 18]], 7, PANTS_B);
+  limbO([[x + 8, footY - 18], [x + 15, footY - 7]], 4.5, "#fff");
+  ell(x + 19, footY - 6, 7.5, 4, -0.3); fillOut("#e8433a", 2);
+  // gövde (çizgili tişört)
+  limbO([[hipX, hipY], [shX, shY]], 16, SHIRT);
+  ctx.strokeStyle = STRIPE; ctx.lineWidth = 3; ctx.lineCap = "butt";
+  const mx = (hipX + shX) / 2, my = (hipY + shY) / 2;
+  ctx.beginPath(); ctx.moveTo(mx - 2 - 4, my - 2 - 5); ctx.lineTo(mx - 2 + 4, my - 2 + 5);
+  ctx.moveTo(mx + 4 - 4, my + 3 - 5); ctx.lineTo(mx + 4 + 4, my + 3 + 5); ctx.stroke(); ctx.lineCap = "round";
   // ön bacak (dümdüz ileri)
-  limbO([[hipX, hipY], [x + 10, footY - 7], [x + 24, footY - 5]], 6.5, PANTS);
-  ell(x + 27, footY - 6, 6.5, 3.6, -0.2); fillOut("#e74c3c", 2);
-  ctx.fillStyle = "#fff"; ctx.fillRect(x + 21, footY - 3.6, 11, 1.6);
+  limbO([[hipX, hipY], [x + 10, footY - 7]], 7, PANTS);
+  limbO([[x + 10, footY - 7], [x + 22, footY - 5]], 4.5, "#fff");
+  ell(x + 27, footY - 6, 8, 4.2, -0.15); fillOut("#e8433a", 2);
+  ctx.fillStyle = "#fff"; ctx.fillRect(x + 19, footY - 3.2, 16, 2);
   // baş
-  drawRunnerHead(shX - 5, shY - 9, danger, 1.6, true);
+  drawRunnerHead(shX - 6, shY - 12, danger, 1.6, true, g.time * 10);
   // ön kol: dengede, öne uzanmış
-  limbO([[shX + 3, shY + 2], [shX + 12, shY - 3], [shX + 21, shY - 8]], 4.5, SKIN);
-  limbO([[shX + 3, shY + 2], [shX + 9, shY - 1]], 5.5, SHIRT);
-  circ(shX + 21, shY - 8, 3); fillOut(SKIN, 1.8);
+  limbO([[shX + 3, shY + 2], [shX + 12, shY - 3], [shX + 21, shY - 8]], 4, SKIN);
+  ell(shX + 6, shY, 5, 4.5, -0.5); fillOut(SHIRT, 2);
+  circ(shX + 21, shY - 8, 3.8); fillOut(SKIN, 1.8);
 }
 function drawRunner(x: number, footY: number, phase: number, pose: Pose, blink: boolean): void {
   if (blink && Math.floor(g.time * 14) % 2 === 0) ctx.globalAlpha = 0.45;
@@ -4921,12 +4937,12 @@ function speech(x: number, y: number, text: string): void {
   ctx.fillStyle = OUT; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(text, x, y + 1);
 }
-/** Yere düşen laptop çantası */
+/** Yakalanınca elinden düşen çerez külahı */
 function drawBag(x: number, y: number, rot: number): void {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-  rrect(-15, -10, 30, 20, 4); fillOut("#2b2f38", 2.5);
-  rrect(-15, -10, 30, 8, 4); fillOut("#3d4452", 2);
-  ctx.fillStyle = "#f39c12"; ctx.fillRect(-3, -5, 6, 5);
+  ctx.beginPath(); ctx.moveTo(-12, -9); ctx.lineTo(12, -9); ctx.lineTo(0, 15); ctx.closePath(); fillOut("#f3e2b8", 2.2);
+  ctx.strokeStyle = "#c9a76b"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-6, -9); ctx.lineTo(-1, 9); ctx.moveTo(5, -9); ctx.lineTo(1, 8); ctx.stroke();
+  for (const [cx, cy] of [[-6, -10], [0, -12], [6, -10]]) { circ(cx, cy, 4); fillOut("#d9a05b", 1.6); ctx.fillStyle = "#5a3a1a"; circ(cx - 1, cy - 1, 0.9); ctx.fill(); circ(cx + 1.4, cy + 0.8, 0.8); ctx.fill(); }
   ctx.restore();
 }
 /** Ampul patlayınca karanlık: yalnızca koşucunun telefon feneri aydınlatır, Paris'in gözleri parlar */

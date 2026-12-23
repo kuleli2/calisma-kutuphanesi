@@ -5,7 +5,7 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 
 | Oyun | Ne yapıyorsun |
 |---|---|
-| **Metrodan Kaçış** | Yedi bölüm. **1. Bölüm:** sırtında laptop çantası olan adam Ankara metrosunda koşuyor, dev patates Paris kovalıyor; Kızılay'da perondaki metroya atlayıp kaçarsın. **2. Bölüm:** Kayseri'de Erciyes Dağı'na yokuş yukarı tırmanırsın, bu sefer dev pastırma **Çemen Paşa** kovalıyor; zirveye (3.917 m) varınca yamaç paraşütüyle uçarsın. **3. Bölüm:** Karadeniz'de çay bahçelerinin arasından denize koşarsın, dev hamsi **Hamsi Reis** kovalıyor; balıkçı kayığıyla İstanbul'a geçersin. **4. İstanbul** (Simit Ağa), **5. Kapadokya** (Testi Paşa), **6. Antep–Urfa** (Lahmacun Efendi) ve **7. Final: Ankara** (hepsi birden) bölümleriyle eve dönersin. |
+| **Metrodan Kaçış** | Yedi bölüm. **1. Bölüm:** koca kafalı, perçemli, patates burunlu kahramanımız Ankara metrosunda koşuyor, dev patates Paris kovalıyor; Kızılay'da perondaki metroya atlayıp kaçarsın. **2. Bölüm:** Kayseri'de Erciyes Dağı'na yokuş yukarı tırmanırsın, bu sefer dev pastırma **Çemen Paşa** kovalıyor; zirveye (3.917 m) varınca yamaç paraşütüyle uçarsın. **3. Bölüm:** Karadeniz'de çay bahçelerinin arasından denize koşarsın, dev hamsi **Hamsi Reis** kovalıyor; balıkçı kayığıyla İstanbul'a geçersin. **4. İstanbul** (Simit Ağa), **5. Kapadokya** (Testi Paşa), **6. Antep–Urfa** (Lahmacun Efendi) ve **7. Final: Ankara** (hepsi birden) bölümleriyle eve dönersin. |
 | **Dağınık** | Çocuk önde evi dağıtıyor, baba arkadan topluyor. Eşyayı sürükleyip doğru sepete at: OYUNCAK, ÇANTA (kitap/defter/kalem), GİYSİ. |
 
 ## Metrodan Kaçış nasıl oynanır
