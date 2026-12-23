@@ -113,6 +113,23 @@
     #ekran-cevir { z-index: 10; background: #0d0f15; flex-direction: column; gap: 14px; text-align: center; }
     #ekran-cevir .ikon { font-size: 64px; animation: cevir 1.6s ease-in-out infinite; }
     #ekran-cevir p { font-size: 22px; font-weight: 800; color: #ffcf6e; }
+    #menu-sol { position: fixed; z-index: 3; top: calc(8px + var(--sat)); left: calc(8px + var(--sal)); display: flex; gap: 8px; }
+    #menu-sol button { height: 46px; padding: 0 12px; border-radius: 12px; border: 2px solid rgba(255,255,255,.25); background: rgba(20, 24, 36, .6); color: #fff; font-size: 15px; font-weight: 800; }
+    #ekran-album { z-index: 4; background: rgba(8,10,16,0.88); }
+    .album { width: 100%; max-width: 980px; max-height: 100%; display: flex; flex-direction: column; background: #1b2030; border: 2px solid #2f3852; border-radius: 18px; padding: 10px 12px; }
+    .album-ust { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .album-ust h2 { font-size: 20px; color: #ffcf6e; }
+    .album-ust span { font-size: 13px; color: #a9b1c7; }
+    #album-kartlar { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; touch-action: pan-x; }
+    #album-kartlar::-webkit-scrollbar { display: none; }
+    .akart { flex: 0 0 156px; background: #252b3d; border: 2px solid #343d57; border-radius: 14px; padding: 8px; text-align: center; display: flex; flex-direction: column; gap: 3px; }
+    .akart.acik { border-color: #ffb347; }
+    .akart canvas { width: 100%; height: clamp(80px, 30vh, 130px); display: block; border-radius: 10px; background: radial-gradient(circle at 50% 70%, #3a4560, #252b3d 70%); }
+    .akart .bol { font-size: 11px; color: #a9b1c7; font-weight: 700; }
+    .akart .ad { font-size: 16px; font-weight: 900; }
+    .akart .soz { font-size: 12.5px; color: #dfe4f1; font-style: italic; line-height: 1.3; min-height: 32px; }
+    .akart .yil { color: #ffcf3a; font-size: 16px; letter-spacing: 2px; }
+    .akart .yil i { color: #4a5470; font-style: normal; }
     @keyframes cevir { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
   </style>
 </head>
@@ -122,11 +139,15 @@
   <button id="btn-mola" class="gizli" aria-label="Duraklat">II</button>
   <button id="btn-ses" aria-label="Ses">🔊</button>
   <button id="btn-titresim" class="gizli" aria-label="Titreşim">📳</button>
+  <div id="menu-sol" class="gizli">
+    <button id="btn-hikaye">📖 Hikâye</button>
+    <button id="btn-album">🃏 Albüm</button>
+  </div>
 
   <div id="ekran-giris" class="katman gizli">
     <div class="kart">
       <h1 data-app-name>Pattis</h1>
-      <p>Metroda sıkılma! İki mini oyun: Metrodan Kaçış ve Dağınık. Tek elle, çevrimdışı.</p>
+      <p>Metroda sıkılma! İki mini oyun: Lokma Lütfi'nin büyük kaçışı (Metrodan Kaçış) ve Dağınık. Tek elle, çevrimdışı.</p>
       <button id="btn-basla" class="btn">Başla</button>
     </div>
   </div>
@@ -180,6 +201,16 @@
         <button id="btn-tekrar" class="btn">Tekrar Oyna</button>
         <button id="btn-son-menu" class="btn ikincil">Menüye Dön</button>
       </div>
+    </div>
+  </div>
+
+  <div id="ekran-album" class="katman gizli">
+    <div class="album">
+      <div class="album-ust">
+        <div><h2>Kovalayanlar Albümü</h2><span id="album-alt"></span></div>
+        <button id="btn-album-kapat" class="cip">✕</button>
+      </div>
+      <div id="album-kartlar"></div>
     </div>
   </div>
 

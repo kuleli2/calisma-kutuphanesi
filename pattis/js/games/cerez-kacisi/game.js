@@ -4,7 +4,7 @@
 // istasyonlarda reklam afişleri ve yolcular, çizgi film tarzı koşucu ve Paris.
 import { view, makeLayer } from "../../core/scale.js";
 import * as H from "../../core/hud.js";
-import { KEYS, getNum, setNum } from "../../core/storage.js";
+import { KEYS, getNum, setNum, getStr, setStr } from "../../core/storage.js";
 import { sfx, music } from "../../core/audio.js";
 import { haptic } from "../../core/haptics.js";
 // Oyunun dünyası 360 birim yüksekliğinde; kabuğun BASE_H=540 ekranına 1.5 kat büyütülür.
@@ -44,10 +44,10 @@ function endGame() {
     state = "GAMEOVER";
     const lv = g.level;
     const win = g.win >= 0;
-    const title = win ? "Eve vardın! Büyük kaçış tamam!"
+    const title = win ? "Afiyet olsun! Büyük kaçış tamam!"
         : g.crash ? LV[lv].crash
             : lv === LAST_LEVEL ? "Hepsi birden seni yakaladı!" : CHASER[lv] + " seni yakaladı!";
-    const detail = win ? "Bütün kovalayanlar kapıda sıkıştı. Final bonusu +" + TUNE.finalBonus
+    const detail = win ? "Lütfi herkesi sofraya davet etti. Final bonusu +" + TUNE.finalBonus
         : lv === 2 ? "Son geçilen yer: " + g.lastStation + " · " + fmtM(altM()) + " m"
             : lv >= 3 ? "Son geçilen yer: " + g.lastStation
                 : "Son geçilen durak: " + g.lastStation;
@@ -169,25 +169,25 @@ const LV = [
     null,
     { ad: "Ankara Metrosu", yer: "Ankara", renk: "#d8423a", chaser: "Paris", stops: DURAKLAR, slope: 0, head: 0, icon: "🚇",
         intro: "", fadeSub: "", leave: "Metroya bindin, Paris peronda kaldı!", endName: "Kızılay",
-        crash: "Trene çarptın!", warn: "TREN GELİYOR!", warnSub: "Zamanında zıpla, çatısına çık!", caught: "Yakaladım!", pant: "", darkWord: "Ampul patladı!" },
+        crash: "Trene çarptın!", warn: "TREN GELİYOR!", warnSub: "Zamanında zıpla, çatısına çık!", caught: "Yakaladım seni Lütfi!", pant: "", darkWord: "Ampul patladı!" },
     { ad: "Erciyes Dağı", yer: "Kayseri · Erciyes Dağı", renk: "#e8433a", chaser: "Çemen Paşa", stops: ERCIYES, slope: 0.1, head: 1000, icon: "⛰",
-        intro: "Çemen Paşa peşinde: zirveye koş!", fadeSub: "Yokuş yukarı zirveye koş — Çemen Paşa peşinde!", leave: "Yamaç paraşütüyle Karadeniz'e uçuyorsun!", endName: "Erciyes Zirvesi · 3.917 m",
+        intro: "Pastırma kokusu... Lütfi bir dilim kaptı! Zirveye koş!", fadeSub: "Yokuş yukarı zirveye koş — Çemen Paşa peşinde!", leave: "Yamaç paraşütüyle Karadeniz'e uçuyorsun!", endName: "Erciyes Zirvesi · 3.917 m",
         crash: "Ratraka çarptın!", warn: "RATRAK GELİYOR!", warnSub: "Zamanında zıpla, üstüne çık!", caught: "Yakaladım gari!", pant: "Pöf... pöf...", darkWord: "Tipi!" },
     { ad: "Karadeniz", yer: "Rize · Karadeniz", renk: "#2e9e5b", chaser: "Hamsi Reis", stops: KARADENIZ, slope: -0.07, head: 1500, icon: "🍃",
-        intro: "Hamsi Reis peşinde: denize koş!", fadeSub: "Çay bahçelerinden denize koş — Hamsi Reis peşinde!", leave: "Balıkçı kayığıyla Boğaz'dan İstanbul'a!", endName: "Karadeniz sahili",
+        intro: "Hamsi tavası kokusu... Lütfi bir hamsi aşırdı! Denize koş!", fadeSub: "Çay bahçelerinden denize koş — Hamsi Reis peşinde!", leave: "Balıkçı kayığıyla Boğaz'dan İstanbul'a!", endName: "Karadeniz sahili",
         crash: "Çay kamyonuna çarptın!", warn: "KAMYON GELİYOR!", warnSub: "Zamanında zıpla, çuvalların üstüne çık!", caught: "Uy da, yakaladum!", pant: "Deniz! Deniz!", darkWord: "Sis bastı!" },
     { ad: "İstanbul", yer: "İstanbul · Boğaz", renk: "#c0392b", chaser: "Simit Ağa", stops: ISTANBUL, slope: 0, head: 1500, icon: "⚓",
-        intro: "Simit Ağa peşinde: Galata'ya koş!", fadeSub: "Boğaz'dan Galata Kulesi'ne koş — Simit Ağa peşinde!", leave: "Gece otobüsüyle Kapadokya'ya!", endName: "Galata Kulesi",
+        intro: "Taze simit kokusu... Lütfi bir ısırık aldı! Galata'ya koş!", fadeSub: "Boğaz'dan Galata Kulesi'ne koş — Simit Ağa peşinde!", leave: "Gece otobüsüyle Kapadokya'ya!", endName: "Galata Kulesi",
         crash: "Tramvaya çarptın!", warn: "TRAMVAY GELİYOR!", warnSub: "Zamanında zıpla, çatısına çık!", caught: "Yakaladım, susamlı!", pant: "Simiiit!", darkWord: "Lodos!" },
     { ad: "Kapadokya", yer: "Nevşehir · Kapadokya", renk: "#d9822b", chaser: "Testi Paşa", stops: KAPADOKYA, slope: 0.04, head: 1500, icon: "🎈",
-        intro: "Testi Paşa peşinde: balona koş!", fadeSub: "Peri bacalarının arasından balona koş — Testi Paşa peşinde!", leave: "Balonla güneydoğuya süzülüyorsun!", endName: "Balon kalkış alanı",
+        intro: "Testi kebabı kokusu... Lütfi bir kaşık daldı! Balona koş!", fadeSub: "Peri bacalarının arasından balona koş — Testi Paşa peşinde!", leave: "Balonla güneydoğuya süzülüyorsun!", endName: "Balon kalkış alanı",
         crash: "Balon sepetine çarptın!", warn: "BALONLAR İNİYOR!", warnSub: "Zamanında zıpla, sepetlerin üstüne çık!", caught: "Fokur fokur, yakaladım!", pant: "Dur, ben de geleyim!", darkWord: "Yeraltı şehri!" },
     { ad: "Antep–Urfa", yer: "Gaziantep · Şanlıurfa", renk: "#8e44ad", chaser: "Lahmacun Efendi", stops: GUNEYDOGU, slope: 0, head: 1500, icon: "🌶",
-        intro: "Lahmacun Efendi peşinde: Göbeklitepe'ye koş!", fadeSub: "Çarşılardan Göbeklitepe'ye koş — Lahmacun Efendi peşinde!", leave: "Lahmacun Efendi dürüm oldu! Eve, Ankara'ya...", endName: "Göbeklitepe",
+        intro: "Lahmacun kokusu... Lütfi bir dilim kopardı! Göbeklitepe'ye koş!", fadeSub: "Çarşılardan Göbeklitepe'ye koş — Lahmacun Efendi peşinde!", leave: "Lahmacun Efendi dürüm oldu! Eve, Ankara'ya...", endName: "Göbeklitepe",
         crash: "Fıstık traktörüne çarptın!", warn: "TRAKTÖR GELİYOR!", warnSub: "Zamanında zıpla, çuvalların üstüne çık!", caught: "Yakaladım, acılı olsun!", pant: "Dur bakalım!", darkWord: "Serap!" },
     { ad: "Ankara Finali", yer: "Ankara · Eve dönüş", renk: "#1d6fb8", chaser: "Hepsi birden", stops: ANKARA, slope: 0, head: 1500, icon: "🏠",
-        intro: "Hepsi peşinde: eve koş!", fadeSub: "Final: bütün kovalayanlar peşinde, eve koş!", leave: "", endName: "Ev, tatlı ev",
-        crash: "Otobüse çarptın!", warn: "OTOBÜS GELİYOR!", warnSub: "Zamanında zıpla, çatısına çık!", caught: "Hep beraber yakaladık!", pant: "Kaçamazsın!", darkWord: "Elektrik kesildi!" },
+        intro: "Hepsi Ankara'ya kadar gelmiş! Lütfi, eve koş!", fadeSub: "Final: bütün kovalayanlar peşinde, eve koş!", leave: "", endName: "Ev, tatlı ev",
+        crash: "Otobüse çarptın!", warn: "OTOBÜS GELİYOR!", warnSub: "Zamanında zıpla, çatısına çık!", caught: "Yakaladık seni Lütfi!", pant: "Kaçamazsın!", darkWord: "Elektrik kesildi!" },
 ];
 const CHASER = LV.map((l) => (l ? l.chaser : ""));
 /** Dünyanın eğimi: 2. bölüm yokuş yukarı, 3. bölüm denize doğru yokuş aşağı (radyan) */
@@ -278,6 +278,7 @@ const g = {
     level: 1, lvStart: 0, fromLevel1: false,
     endTrain: null,
     board: -1, win: -1, slip: -1, fade: 0, said: "",
+    story: -1, storyT: 0, sofra: -1, lvCookies: 0, starN: 0, starT: -1, starC: 0, line: "", lineT: 10, lineLife: 0,
     summitAt: Infinity, summit: null,
     legFrom: 2150, legTo: 2350, legStart: 0, legLen: 1,
 };
@@ -323,6 +324,12 @@ function resetGame(lvl = 1, keep = false) {
     g.cookies = keepCookies;
     g.score = keepScore;
     g.lvStart = keepScore;
+    g.lvCookies = keepCookies;
+    g.starT = -1;
+    g.story = -1;
+    g.sofra = -1;
+    g.lineT = 9 + Math.random() * 5;
+    g.lineLife = 0;
     g.endTrain = null;
     g.board = -1;
     g.win = -1;
@@ -398,6 +405,17 @@ function duck() {
 // ---------- Güncelleme ----------
 function update(dt) {
     g.time += dt;
+    if (g.starT >= 0)
+        g.starT += dt;
+    if (g.story >= 0) {
+        g.storyT += dt;
+        return;
+    }
+    if (g.sofra >= 0) {
+        g.fade = Math.max(0, 1 - g.sofra / 0.6);
+        updateSofra(dt);
+        return;
+    }
     if (g.bannerLife > 0)
         g.bannerLife -= dt;
     if (g.duckHint > 0)
@@ -490,6 +508,7 @@ function update(dt) {
     }
     if (g.fade > 0)
         g.fade = Math.max(0, g.fade - dt * 1.4);
+    updateLine(dt);
     const d = difficulty();
     const targetSpeed = 280 + 250 * d;
     g.speed += (targetSpeed - g.speed) * Math.min(1, dt * 0.8);
@@ -920,6 +939,7 @@ function unlockLevel(n) { if (n <= LAST_LEVEL && n > openLevel())
 function startBoard() {
     g.board = 0;
     unlockLevel(2);
+    awardStars();
     g.runY = 0;
     g.vy = 0;
     g.slide = 0;
@@ -974,6 +994,7 @@ function updateBoard(dt) {
 function startWin() {
     g.win = 0;
     unlockLevel(g.level + 1);
+    awardStars();
     g.slide = 0;
     g.slideQ = false;
     g.stumble = 0;
@@ -1203,8 +1224,14 @@ function updateLevelWin(dt, prev) {
     g.popups = g.popups.filter((p) => p.life > 0);
     updateParts(dt, 0);
     if (lv === LAST_LEVEL) {
-        if (t >= 6.4)
-            endGame();
+        // kapıda sıkışma → karartma → hep beraber sofra
+        if (t > 4.4)
+            g.fade = Math.min(1, (t - 4.4) / 0.6);
+        if (t >= 5.1) {
+            g.sofra = 0;
+            g.popups = [];
+            g.parts = [];
+        }
         return;
     }
     if (t > 4.7)
@@ -8806,6 +8833,487 @@ function drawPosterIcon4(icon, cx, cy) {
             break;
     }
 }
+// ---------- Lokma Lütfi: hikâye girişi, yıldızlar, albüm, sofra sonu ----------
+export const HERO = "Lokma Lütfi";
+const STORY_KEY = "mok_hikaye_goruldu";
+/** Hikâye kareleri: alt yazı + konuşma balonu */
+const STORY = [
+    { cap: "Bu, Lokma Lütfi. Burnu o kadar büyük ki kilometrelerce öteden yemek kokusu alır.", say: "Mmm... bu koku da ne?" },
+    { cap: "Gördüğü her yemekten bir lokma aşırmadan duramaz...", say: "Çıtır!" },
+    { cap: "Ama bu sefer lokmasını aldığı patates... dev Paris'miş!", say: "HEEY! O BENİMDİ, LÜTFİİİ!" },
+    { cap: "Lütfi metroya dalar. Türkiye'yi dolaşan büyük kaçış başlıyor!", say: "Kaçış başladı!" },
+];
+const storySkip = { x: 0, y: 0, w: 0, h: 0 };
+function storyOn() { return g.story >= 0; }
+function startStory() { g.story = 0; g.storyT = 0; }
+function endStory() {
+    g.story = -1;
+    g.storyT = 0;
+    setStr(STORY_KEY, "1");
+    g.startedAt = performance.now();
+    music.start(0);
+}
+function storyTap(wx, wy) {
+    const b = storySkip;
+    if (wx >= b.x && wx <= b.x + b.w && wy >= b.y && wy <= b.y + b.h) {
+        endStory();
+        return;
+    }
+    if (g.storyT < 0.35)
+        return;
+    sfx.swish();
+    if (g.story >= STORY.length - 1)
+        endStory();
+    else {
+        g.story++;
+        g.storyT = 0;
+    }
+}
+function drawFry(x, y, rot) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    rrect(-2, -9, 4, 18, 1.5);
+    fillOut("#f7c84a", 1.6);
+    ctx.restore();
+}
+/** Patates kızartması arabası */
+function drawFryCart(cx, base) {
+    ctx.fillStyle = "#6b6b74";
+    ctx.fillRect(cx - 62, base - 160, 5, 100);
+    ctx.fillRect(cx + 57, base - 160, 5, 100);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx - 74, base - 176, 148, 24);
+    ctx.clip();
+    for (let i = 0; i < 8; i++) {
+        ctx.fillStyle = i % 2 ? "#fff" : "#e8433a";
+        ctx.fillRect(cx - 74 + i * 18.5, base - 176, 18.5, 24);
+    }
+    ctx.restore();
+    rrect(cx - 74, base - 176, 148, 24, 3);
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+        ctx.beginPath();
+        ctx.arc(cx - 64.75 + i * 18.5, base - 152, 9.25, 0, Math.PI);
+        fillOut(i % 2 ? "#fff" : "#e8433a", 2);
+    }
+    // tezgâh: kızartma sepeti
+    rrect(cx - 40, base - 92, 54, 16, 3);
+    fillOut("#9aa3ad", 2);
+    for (let i = 0; i < 9; i++)
+        drawFry(cx - 34 + i * 5.5, base - 96 - (i % 3) * 3, (i - 4) * 0.12);
+    rrect(cx + 22, base - 98, 14, 22, 2);
+    fillOut("#f3e2b8", 1.8);
+    rrect(cx - 66, base - 78, 132, 54, 6);
+    fillOut("#d8423a", 2.5);
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    font(16, "900");
+    ctx.fillText("PATATES", cx, base - 51);
+    for (const wx of [cx - 40, cx + 40]) {
+        circ(wx, base - 14, 13);
+        fillOut("#3a3a44", 2.5);
+        circ(wx, base - 14, 4);
+        fillOut("#c9ccd3", 1.5);
+    }
+}
+/** Koku dalgaları: kaynaktan buruna doğru */
+function drawSmell(x0, x1, y) {
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = `rgba(255, 214, 140, ${0.75 - i * 0.18})`;
+        ctx.beginPath();
+        for (let x = x0; x >= x1; x -= 6) {
+            const yy = y + (i - 1) * 11 + Math.sin(x * 0.06 + g.time * 5 + i) * 5;
+            if (x === x0)
+                ctx.moveTo(x, yy);
+            else
+                ctx.lineTo(x, yy);
+        }
+        ctx.stroke();
+    }
+}
+function drawLutfi(x, footY, s, phase, pose, danger) {
+    ctx.save();
+    ctx.translate(x, footY);
+    ctx.scale(s, s);
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ell(0, 1, 18, 3.5);
+    ctx.fill();
+    drawRunnerBody(0, 0, phase, pose, danger);
+    ctx.restore();
+}
+function drawCaption(text, page, pages) {
+    const h = 54, y = viewH - h - safe.bottom;
+    ctx.fillStyle = "rgba(13, 15, 21, 0.82)";
+    ctx.fillRect(0, y, viewW, h + safe.bottom);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff";
+    const left = 16 + safe.left, skipW = 92;
+    fitText(text, viewW - left - skipW - 70 - safe.right, 17, "800");
+    ctx.fillText(text, left, y + h / 2);
+    // sayfa noktaları
+    for (let i = 0; i < pages; i++) {
+        ctx.fillStyle = i === page ? "#ffcf6e" : "rgba(255,255,255,0.3)";
+        circ(viewW - safe.right - skipW - 42 + i * 10, y + h / 2, 3);
+        ctx.fill();
+    }
+    // Atla düğmesi
+    storySkip.w = skipW - 12;
+    storySkip.h = 34;
+    storySkip.x = viewW - safe.right - skipW;
+    storySkip.y = y + (h - 34) / 2;
+    rrect(storySkip.x, storySkip.y, storySkip.w, storySkip.h, 10);
+    fillOut("#2f3852", 2);
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    font(15, "900");
+    ctx.fillText("Atla ▶▶", storySkip.x + storySkip.w / 2, storySkip.y + 18);
+    if (g.storyT > 1.2) {
+        ctx.globalAlpha = 0.7 + 0.3 * Math.sin(g.time * 4);
+        rrect(viewW / 2 - 78, y - 34, 156, 26, 13);
+        ctx.fillStyle = "rgba(13,15,21,0.75)";
+        ctx.fill();
+        ctx.fillStyle = "#ffcf6e";
+        font(14, "800");
+        ctx.fillText("Devam için dokun ▶", viewW / 2, y - 20);
+        ctx.globalAlpha = 1;
+    }
+}
+/** Hikâye kareleri 0–2 (3. kare oyunun ilk karesinin üstüne çizilir) */
+function drawStory() {
+    const p = g.story, t = g.storyT;
+    const sky = g.sky;
+    g.sky = 0;
+    drawAnkaraSky();
+    drawAnkaraWorld(40 + (p === 0 ? t * 30 : 120));
+    ctx.fillStyle = "#8a8478";
+    ctx.fillRect(0, groundY, viewW, viewH - groundY);
+    ctx.fillStyle = "#a39d90";
+    ctx.fillRect(0, groundY, viewW, 6);
+    g.sky = sky;
+    const S = 1.9;
+    if (p === 0) {
+        const lx = viewW * 0.3 + Math.min(1, t / 2) * 30;
+        drawSmell(viewW + 10, lx + 36 * S, groundY - 58 * S);
+        drawLutfi(lx, groundY, S, g.time * 7, "run", 0);
+        speech(lx + 120, groundY - 175, STORY[0].say);
+    }
+    else if (p === 1) {
+        const cx = viewW * 0.58;
+        drawParis(cx - 150, groundY, g.time, 0, 0);
+        drawFryCart(cx, groundY);
+        speech(cx - 70, groundY - 230, "Taze patates! Sıcak sıcak!");
+        const lx = cx + 115, k = Math.min(1, t / 0.6);
+        drawLutfi(lx, groundY, S, 0.8, "air", 0);
+        // uzanan el: sepetten bir kızartma kapar
+        const hx = lx - 30 + 14 * k, hy = groundY - 96 - 10 * k;
+        drawFry(hx, hy, -0.6);
+        if (t > 0.6) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, (t - 0.6) * 4);
+            font(30, "900");
+            ctx.textAlign = "center";
+            ctx.strokeStyle = OUT;
+            ctx.lineWidth = 6;
+            ctx.strokeText(STORY[1].say, lx + 10, groundY - 190);
+            ctx.fillStyle = "#ffe15a";
+            ctx.fillText(STORY[1].say, lx + 10, groundY - 190);
+            ctx.restore();
+        }
+    }
+    else {
+        const cx = viewW * 0.58;
+        drawFryCart(cx, groundY);
+        const jump = Math.min(1, t / 0.4);
+        drawParis(viewW * 0.22, groundY - Math.sin(Math.PI * jump) * 20, g.time * 1.6, 1, 0);
+        speech(viewW * 0.22 + 150, groundY - 240, STORY[2].say);
+        const lx = cx + 120, hop = Math.abs(Math.sin(g.time * 9)) * 14;
+        drawLutfi(lx, groundY - hop, S, 0, "air", 1);
+        drawFry(lx + 22 * S, groundY - hop - 52 * S, 1.3); // ağzında kızartma
+        if (t < 0.5) {
+            ctx.fillStyle = "rgba(255,255,255," + (0.5 - t) + ")";
+            ctx.fillRect(0, 0, viewW, viewH);
+        }
+    }
+    drawCaption(STORY[p].cap, p, STORY.length);
+}
+/** 3. kare: oyunun ilk karesinin üstüne konuşma + alt yazı */
+function drawStoryOverlay() {
+    speech(runnerX + 70, groundY - 120, STORY[3].say);
+    drawCaption(STORY[3].cap, 3, STORY.length);
+}
+// ---------- Yıldızlar: bölüm sonunda bu bölümde toplanan çereze göre 1–3 yıldız ----------
+const STAR_KEY = (n) => "mok_cerez_yildiz_" + n;
+/** Bölüm başına [2 yıldız, 3 yıldız] için gereken çerez */
+const STAR_COOKIES = [[0, 0], [190, 250], [125, 165], [125, 165], [125, 165], [125, 165], [125, 165], [125, 165]];
+export function levelStars(n) { return Math.max(0, Math.min(3, getNum(STAR_KEY(n), 0))); }
+function awardStars() {
+    const lv = g.level, c = g.cookies - g.lvCookies;
+    const n = 1 + (c >= STAR_COOKIES[lv][0] ? 1 : 0) + (c >= STAR_COOKIES[lv][1] ? 1 : 0);
+    g.starN = n;
+    g.starT = 0;
+    g.starC = c;
+    if (n > levelStars(lv))
+        setNum(STAR_KEY(lv), n);
+}
+function drawStars() {
+    const t = g.starT - 0.8; // bölüm sonu yazısı geçince
+    if (g.starT < 0 || t < 0 || t > 3.2)
+        return;
+    const cx = viewW / 2, cy = 96;
+    ctx.globalAlpha = t > 2.7 ? Math.max(0, (3.2 - t) / 0.5) : 1;
+    rrect(cx - 105, cy - 34, 210, 80, 16);
+    ctx.fillStyle = "rgba(13,15,21,0.7)";
+    ctx.fill();
+    for (let i = 0; i < 3; i++) {
+        const k = Math.max(0, Math.min(1, (t - i * 0.25) / 0.3));
+        const sc = k < 1 ? k * 1.3 : 1 + Math.max(0, 0.3 - (t - i * 0.25 - 0.3));
+        const x = cx + (i - 1) * 56, y = cy - (i === 1 ? 6 : 0);
+        ctx.fillStyle = "#3a4560";
+        star(x, y, 24, -Math.PI / 2);
+        ctx.strokeStyle = OUT;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        if (i < g.starN && k > 0) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(sc, sc);
+            ctx.fillStyle = "#ffcf3a";
+            star(0, 0, 24, -Math.PI / 2);
+            ctx.strokeStyle = OUT;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.fillStyle = "rgba(255,255,255,0.6)";
+            star(-5, -5, 6, -Math.PI / 2);
+            ctx.restore();
+        }
+    }
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    font(14, "800");
+    ctx.fillText("🍪 " + g.starC + " çerez", cx, cy + 34);
+    ctx.globalAlpha = 1;
+}
+// ---------- Lütfi koşarken arada bir laf eder ----------
+const LINES = ["Bir lokmaydı yahu!", "Kaçarken bile acıktım!", "Burnum yine başımı yaktı!", "Bir dahaki sefere sadece koklayacağım!", "Mis gibi kokuyor ama vakit yok!", "Çerez de lokma sayılır mı?"];
+const LV_LINES = ["", "Bir patates için bu kadar mı?", "Pastırmanın çemeni hâlâ burnumda!", "Hamsi tavası değdi ama!", "Simidin susamı dişime kaldı!", "Testi kebabı fokurduyordu, dayanamadım!", "Acı biber burnumu yaktı!", "Evim, evim, güzel evim!"];
+function updateLine(dt) {
+    if (g.lineLife > 0) {
+        g.lineLife -= dt;
+        return;
+    }
+    g.lineT -= dt;
+    if (g.lineT > 0)
+        return;
+    const busy = g.dark >= 0 || (g.train && g.train.x > runnerX) || g.slide > 0 || g.caught >= 0;
+    if (busy) {
+        g.lineT = 2;
+        return;
+    }
+    g.line = Math.random() < 0.4 ? LV_LINES[g.level] : LINES[Math.floor(Math.random() * LINES.length)];
+    g.lineLife = 2.4;
+    g.lineT = 14 + Math.random() * 9;
+}
+function drawLine() {
+    if (g.lineLife <= 0 || g.caught >= 0 || g.win >= 0 || g.board >= 0)
+        return;
+    ctx.globalAlpha = Math.min(1, g.lineLife * 3, (2.4 - g.lineLife) * 6);
+    font(16, "900");
+    const w = ctx.measureText(g.line).width + 22;
+    speech(Math.min(viewW - safe.right - w / 2 - 8, runnerX + 30 + w / 2), groundY - g.runY - 108, g.line);
+    ctx.globalAlpha = 1;
+}
+// ---------- Albüm: her bitirilen bölümün kovalayanı (ve en sonda Lütfi'nin kendisi) ----------
+export const ALBUM = [
+    { ad: "Paris", soz: "Patatesimi geri ver! Ketçapsız hem de!" },
+    { ad: "Çemen Paşa", soz: "Çemenim yakar, kaçamazsın gari!" },
+    { ad: "Hamsi Reis", soz: "Ula uşağum, hamsi çalunur mi?" },
+    { ad: "Simit Ağa", soz: "Susamlarımı saydım, biri eksik!" },
+    { ad: "Testi Paşa", soz: "Kırılırım ama bırakmam!" },
+    { ad: "Lahmacun Efendi", soz: "Acılı mı olsun, acısız mı? Fark etmez, yakalarım!" },
+    { ad: HERO, soz: "Bir lokmaydı yahu! Artık paylaşıyorum." },
+];
+/** Albüm kartının resmi: kilitliyse siyah gölge */
+export function drawAlbumPortrait(c, w, h, n, locked) {
+    const saved = { ctx, time: g.time, level: g.level, win: g.win, slip: g.slip };
+    ctx = c;
+    g.time = 0.3;
+    g.win = -1;
+    g.slip = -1;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.clearRect(0, 0, w, h);
+    const s = h / 225;
+    c.setTransform(s, 0, 0, s, w / 2, h - 8 * s);
+    hideNames = true;
+    const fns = [drawParis, drawCemen, drawHamsi, drawSimit, drawTesti, drawLahmacun];
+    if (n <= 6) {
+        g.level = n;
+        ctx.save();
+        ctx.scale(0.95, 0.95);
+        fns[n - 1](0, 0, 0.3, 0.3, 0);
+        ctx.restore();
+    }
+    else {
+        g.level = 1;
+        ctx.save();
+        ctx.scale(2.6, 2.6);
+        drawRunnerBody(0, 0, 0, "air", 0);
+        ctx.restore();
+    }
+    hideNames = false;
+    if (locked) {
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.globalCompositeOperation = "source-atop";
+        c.fillStyle = "#11141d";
+        c.fillRect(0, 0, w, h);
+        c.globalCompositeOperation = "source-over";
+    }
+    ctx = saved.ctx;
+    g.time = saved.time;
+    g.level = saved.level;
+    g.win = saved.win;
+    g.slip = saved.slip;
+}
+// ---------- Final sonrası: hep beraber sofra ----------
+function drawSofra() {
+    const s = g.sofra;
+    // oda
+    ctx.fillStyle = "#f1d7a6";
+    ctx.fillRect(0, 0, viewW, viewH);
+    ctx.fillStyle = "rgba(200, 150, 90, 0.25)";
+    for (let x = 0; x < viewW; x += 36)
+        ctx.fillRect(x, 0, 14, groundY - 40);
+    ctx.fillStyle = "#9a6a3a";
+    ctx.fillRect(0, groundY - 40, viewW, viewH);
+    ctx.fillStyle = "#86592f";
+    for (let x = 0; x < viewW; x += 60)
+        ctx.fillRect(x, groundY - 40, 3, viewH);
+    // pencere + lamba
+    rrect(viewW * 0.08, 40, 110, 80, 6);
+    fillOut("#bfe3f7", 3);
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(viewW * 0.08 + 55, 40);
+    ctx.lineTo(viewW * 0.08 + 55, 120);
+    ctx.stroke();
+    ctx.fillStyle = "#5a4a3a";
+    ctx.fillRect(viewW / 2 - 1.5, 0, 3, 34);
+    ctx.beginPath();
+    ctx.moveTo(viewW / 2 - 30, 52);
+    ctx.lineTo(viewW / 2 + 30, 52);
+    ctx.lineTo(viewW / 2 + 16, 30);
+    ctx.lineTo(viewW / 2 - 16, 30);
+    ctx.closePath();
+    fillOut("#ffcf6e", 2.5);
+    ctx.fillStyle = "rgba(255, 220, 140, 0.18)";
+    ctx.beginPath();
+    ctx.moveTo(viewW / 2 - 30, 52);
+    ctx.lineTo(viewW / 2 + 30, 52);
+    ctx.lineTo(viewW / 2 + 200, groundY);
+    ctx.lineTo(viewW / 2 - 200, groundY);
+    ctx.closePath();
+    ctx.fill();
+    // misafirler masanın arkasında (ayakları masanın arkasında kalır)
+    const tableY = groundY - 70, L = viewW * 0.1, R = viewW * 0.9, span = R - L;
+    const guests = [
+        [0.05, 0.6, drawCemen], [0.2, 0.6, drawHamsi], [0.35, 0.68, drawParis], [0.65, 0.6, drawSimit], [0.8, 0.6, drawTesti], [0.95, 0.58, drawLahmacun],
+    ];
+    hideNames = true;
+    const cheer = s >= 3.2; // davetten sonra hepsi sevinçle kollarını kaldırır
+    for (const [fx, sc, fn] of guests) {
+        ctx.save();
+        ctx.translate(L + span * fx, tableY + 42);
+        ctx.scale(sc, sc);
+        fn(0, 0, g.time * 0.5 + fx * 3, 0, cheer ? 2 : 0);
+        ctx.restore();
+    }
+    hideNames = false;
+    // Lütfi ortada, kollarını açmış
+    drawLutfi(L + span * 0.5, tableY + 30, 1.7, 0, "air", 0);
+    // masa
+    rrect(L - 10, tableY, span + 20, 20, 6);
+    fillOut("#ffffff", 2.5);
+    ctx.save();
+    rrect(L - 10, tableY, span + 20, 70, 6);
+    ctx.clip();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(L - 10, tableY, span + 20, 70);
+    for (let x = L - 10, i = 0; x < R + 10; x += 16, i++)
+        for (let y = tableY, j = 0; y < tableY + 70; y += 16, j++) {
+            if ((i + j) % 2 === 0) {
+                ctx.fillStyle = "#e8433a";
+                ctx.fillRect(x, y, 16, 16);
+            }
+        }
+    ctx.restore();
+    rrect(L - 10, tableY, span + 20, 70, 6);
+    ctx.strokeStyle = OUT;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    // yemekler: tabaklar, çay bardakları
+    const foods = [0, 3, 2, 5, 1, 4, 3, 0];
+    for (let i = 0; i < foods.length; i++) {
+        const x = L + 20 + (span - 40) * (i / (foods.length - 1));
+        ell(x, tableY + 2, 20, 6);
+        fillOut("#f6f6f6", 2);
+        drawMini(foods[i], x, tableY - 6, (i - 3) * 0.2);
+        if (i % 2 === 1) {
+            rrect(x + 22, tableY - 16, 9, 16, 2);
+            fillOut("#c0392b", 1.6);
+            ctx.fillStyle = "rgba(255,255,255,0.5)";
+            ctx.fillRect(x + 24, tableY - 13, 2, 9);
+        }
+    }
+    // konuşmalar
+    const lx = L + span * 0.5;
+    if (s > 0.5 && s < 3.2)
+        speech(lx + 90, tableY - 150, "Kusura bakmayın... bir lokma diye diye...");
+    else if (s >= 3.2 && s < 6)
+        speech(lx + 90, tableY - 150, "Hadi hep beraber sofraya!");
+    if (s >= 6 && s < 8.6)
+        speech(L + span * 0.36 + 70, tableY - 160, "Afiyet olsun!");
+    if (s >= 6.6 && s < 8.6)
+        speech(Math.min(viewW - 80, L + span * 0.8 + 60), tableY - 120, "Eline sağlık!");
+    // başlık + mesaj
+    if (s > 1) {
+        ctx.globalAlpha = Math.min(1, (s - 1) / 0.6);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const msg = "Aşırmak yok, paylaşmak var!";
+        font(24, "900");
+        ctx.strokeStyle = OUT;
+        ctx.lineWidth = 6;
+        ctx.strokeText(msg, viewW / 2, viewH - 28 - safe.bottom);
+        ctx.fillStyle = "#ffcf6e";
+        ctx.fillText(msg, viewW / 2, viewH - 28 - safe.bottom);
+        ctx.globalAlpha = 1;
+    }
+}
+function updateSofra(dt) {
+    const prev = g.sofra;
+    g.sofra += dt;
+    const at = (x) => prev < x && g.sofra >= x;
+    if (at(0.3))
+        sfx.door();
+    if (at(3.2))
+        sfx.fanfare();
+    if (at(6))
+        sfx.laugh();
+    if (g.sofra > 3.2 && g.sofra < 6 && Math.random() < 0.3)
+        confetti();
+    updateParts(dt, 0);
+    if (g.sofra >= 9.4)
+        endGame();
+}
 // ---------- HUD ----------
 function drawHUD() {
     const top = safe.top + 10, left = safe.left + 12;
@@ -8865,7 +9373,7 @@ function drawHUD() {
     ctx.textBaseline = "middle";
     ctx.fillText(text, left + 11, chipY + 12.5);
     // Duyuru bandı (istasyona girerken / sonraki durak)
-    if (g.bannerLife > 0) {
+    if (g.bannerLife > 0 && g.story < 0) {
         const a = Math.min(1, g.bannerLife * 2.5, (3 - g.bannerLife) * 4);
         ctx.globalAlpha = Math.max(0, a);
         const bh = 58;
@@ -9137,6 +9645,19 @@ function render() {
     const sh = g.shake > 0 ? g.shake * 10 : 0;
     const ox = sh ? (Math.random() - 0.5) * sh : 0, oy = sh ? (Math.random() - 0.5) * sh : 0;
     ctx.setTransform(dpr * scale, 0, 0, dpr * scale, ox * dpr, oy * dpr);
+    if (g.story >= 0 && g.story < 3) {
+        drawStory();
+        return;
+    }
+    if (g.sofra >= 0) {
+        drawSofra();
+        drawParts();
+        if (g.fade > 0) {
+            ctx.fillStyle = `rgba(8, 10, 16, ${g.fade})`;
+            ctx.fillRect(-20, -20, viewW + 40, viewH + 40);
+        }
+        return;
+    }
     // Dar ekranlarda Paris görünür kalsın diye mesafe görsel olarak sıkıştırılır
     const k = Math.min(1, (runnerX - 90) / GAP_MAX);
     const parisRight = runnerX - 18 - g.gap * k;
@@ -9392,8 +9913,10 @@ function render() {
         ctx.fillText(p.text, p.x, p.y);
     }
     ctx.globalAlpha = 1;
+    drawLine();
     if (state === "PLAYING")
         drawHUD();
+    drawStars();
     // Tehlike: kenarlarda kırmızı parıltı
     const danger = dangerLevel();
     if (state === "PLAYING" && danger > 0.55 && g.board < 0 && g.win < 0) {
@@ -9415,6 +9938,8 @@ function render() {
     if (g.fade > 0) {
         ctx.fillStyle = `rgba(8, 10, 16, ${g.fade})`;
         ctx.fillRect(-20, -20, viewW + 40, viewH + 40);
+    }
+    if (g.fade > 0 && !(g.level === LAST_LEVEL && g.win >= 0)) {
         ctx.globalAlpha = Math.min(1, g.fade * 1.4);
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -9435,6 +9960,8 @@ function render() {
         ctx.fillText(sub, viewW / 2, viewH / 2 + 32);
         ctx.globalAlpha = 1;
     }
+    if (g.story === 3)
+        drawStoryOverlay();
 }
 // ---------- Kabuk bağlantısı ----------
 // Dokunuş: basınca zıplar; parmak aşağı kaydırılırsa eğilir (havadaysa hızla iner).
@@ -9442,7 +9969,7 @@ const swipe = { id: -1, x: 0, y: 0, done: false };
 const game = {
     id: "cerez-kacisi",
     title: "Metrodan Kaçış",
-    subtitle: "7 bölüm: metrodan Erciyes'e, Karadeniz'den İstanbul'a... kaç!",
+    subtitle: "Lokma Lütfi'nin büyük kaçışı: 7 bölüm, Ankara'dan Urfa'ya!",
     bestKey: KEYS.cerezBest,
     start(c) {
         host = c;
@@ -9454,7 +9981,10 @@ const game = {
         const b = Number(c.params.bolum);
         const lvl = b >= 1 && b <= openLevel() ? Math.floor(b) : 1;
         resetGame(lvl);
-        music.start(lvl - 1);
+        if (lvl === 1 && (c.params.hikaye || getStr(STORY_KEY) !== "1"))
+            startStory();
+        else
+            music.start(lvl - 1);
     },
     update(dt) {
         // Eski oyundaki gibi kare süresi en fazla 0.05 sn
@@ -9463,6 +9993,17 @@ const game = {
     },
     render() { render(); },
     onPointer(e) {
+        if (e.type === "pointerdown" && g.story >= 0) {
+            if (host) {
+                const p = host.toWorld(e, K);
+                storyTap(p.x, p.y);
+            }
+            return;
+        }
+        if (e.type === "pointerdown" && g.sofra > 1.5 && state === "PLAYING") {
+            endGame();
+            return;
+        }
         if (e.type === "pointerdown") {
             swipe.id = e.pointerId;
             swipe.x = e.clientX;
@@ -9483,6 +10024,11 @@ const game = {
             swipe.id = -1;
     },
     onKey(code) {
+        if (g.story >= 0) {
+            if (code === "Space" || code === "Enter" || code === "ArrowUp" || code === "ArrowRight")
+                storyTap(-1, -1);
+            return;
+        }
         if (code === "Space" || code === "ArrowUp" || code === "KeyW")
             jump();
         else if (code === "ArrowDown" || code === "KeyS")
@@ -9538,4 +10084,5 @@ export const debug = {
     g, TUNE, step: (dt) => update(dt), jump: () => jump(), duck: () => duck(), render: () => render(),
     get runnerX() { return runnerX; }, TRAIN_V, ERCIYES, KARADENIZ, LV, END1, altM,
     startLevel: (n) => { resetGame(n); music.start(n - 1); },
+    startStory: () => startStory(),
 };

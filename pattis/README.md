@@ -5,7 +5,7 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 
 | Oyun | Ne yapıyorsun |
 |---|---|
-| **Metrodan Kaçış** | Yedi bölüm. **1. Bölüm:** koca kafalı, perçemli, patates burunlu kahramanımız Ankara metrosunda koşuyor, dev patates Paris kovalıyor; Kızılay'da perondaki metroya atlayıp kaçarsın. **2. Bölüm:** Kayseri'de Erciyes Dağı'na yokuş yukarı tırmanırsın, bu sefer dev pastırma **Çemen Paşa** kovalıyor; zirveye (3.917 m) varınca yamaç paraşütüyle uçarsın. **3. Bölüm:** Karadeniz'de çay bahçelerinin arasından denize koşarsın, dev hamsi **Hamsi Reis** kovalıyor; balıkçı kayığıyla İstanbul'a geçersin. **4. İstanbul** (Simit Ağa), **5. Kapadokya** (Testi Paşa), **6. Antep–Urfa** (Lahmacun Efendi) ve **7. Final: Ankara** (hepsi birden) bölümleriyle eve dönersin. |
+| **Metrodan Kaçış** | Yedi bölüm. **1. Bölüm:** koca kafalı, perçemli, patates burunlu kahramanımız **Lokma Lütfi** Ankara metrosunda koşuyor, dev patates Paris kovalıyor; Kızılay'da perondaki metroya atlayıp kaçarsın. **2. Bölüm:** Kayseri'de Erciyes Dağı'na yokuş yukarı tırmanırsın, bu sefer dev pastırma **Çemen Paşa** kovalıyor; zirveye (3.917 m) varınca yamaç paraşütüyle uçarsın. **3. Bölüm:** Karadeniz'de çay bahçelerinin arasından denize koşarsın, dev hamsi **Hamsi Reis** kovalıyor; balıkçı kayığıyla İstanbul'a geçersin. **4. İstanbul** (Simit Ağa), **5. Kapadokya** (Testi Paşa), **6. Antep–Urfa** (Lahmacun Efendi) ve **7. Final: Ankara** (hepsi birden) bölümleriyle eve dönersin. |
 | **Dağınık** | Çocuk önde evi dağıtıyor, baba arkadan topluyor. Eşyayı sürükleyip doğru sepete at: OYUNCAK, ÇANTA (kitap/defter/kalem), GİYSİ. |
 
 ## Metrodan Kaçış nasıl oynanır
@@ -98,6 +98,20 @@ Menüde oyun kartının altındaki çiplerle istediğin bölümden başlarsın: 
 
 Her bölümün metinleri ve ayarları `game.ts` içindeki `LV` tablosundadır; her bölümün kendi müziği vardır (İstanbul Re minör,
 Kapadokya darbukalı Uşşak, Urfa davul-zurna Hicaz, final hızlı ana tema).
+
+## Lokma Lütfi: hikâye, yıldızlar, albüm
+- **Kahraman: Lokma Lütfi.** Kocaman burnu kilometrelerce öteden yemek kokusu alır; gittiği her yerde oranın meşhur
+  yemeğinden bir lokma aşırır, lokması alınan yemek canlanıp peşine düşer.
+- **Hikâye girişi:** 1. bölüm ilk kez açılınca 4 karelik çizgi roman (Lütfi kokuyu alır → Paris'in patates arabasından
+  kızartma aşırır → Paris kızar → metroya kaçış). Dokununca kare geçer, "Atla" ile geçilir. Menüdeki **📖 Hikâye**
+  düğmesi yeniden gösterir (`mok_hikaye_goruldu`). Her bölümün başındaki bantta Lütfi'nin o bölümde ne aşırdığı yazar.
+- **Laflar:** koşarken 14–23 saniyede bir Lütfi kısa bir laf eder ("Bir lokmaydı yahu!", bölüme özel laflar).
+- **Yıldızlar:** bölüm bitince o bölümde toplanan çereze göre 1–3 yıldız (`STAR_COOKIES`: 1. bölümde 190 ve 250, diğerlerinde 125 ve 165 çerez; hatasız bot ~280 ve ~180–200 toplar); en iyisi saklanır
+  (`mok_cerez_yildiz_N`) ve menüdeki bölüm çipinde görünür.
+- **Albüm (🃏):** her bitirilen bölümün kovalayanının kartı açılır (adı, komik sözü, yıldızları); 7. kart Lütfi'nin kendisidir.
+  Kilitli kartlar siyah gölge olarak görünür.
+- **Final sonu:** kovalayanlar kapıda sıkıştıktan sonra Lütfi kapıyı açar, özür diler ve herkesi sofraya davet eder:
+  "Aşırmak yok, paylaşmak var!"
 
 ## Sesler
 Hiç ses dosyası yok; müzik ve efektler `src/core/audio.ts` içinde Web Audio ile kodda üretilir (internetsiz çalışır).

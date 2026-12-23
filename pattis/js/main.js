@@ -7,7 +7,7 @@ import { KEYS, getStr, setStr, getNum, setNum, migrateLegacy } from "./core/stor
 import * as HUD from "./core/hud.js";
 import * as Audio from "./core/audio.js";
 import * as Haptics from "./core/haptics.js";
-import metro, { debug as metroDebug, openLevel } from "./games/cerez-kacisi/game.js";
+import metro, { debug as metroDebug, openLevel, levelStars, ALBUM, drawAlbumPortrait } from "./games/cerez-kacisi/game.js";
 import daginik, { LEVELS, unlockedLevel, debug as dagitDebug } from "./games/dagit-topla/game.js";
 const GAMES = [metro, daginik];
 const LOADING_TIME = 1.2;
@@ -133,6 +133,8 @@ function startGame(id, params) {
     hide(ekranSon);
     hide(ekranMola);
     hide(ekranGiris);
+    hide($("menu-sol"));
+    hide($("ekran-album"));
     show(btnMola);
     hide(btnTit);
     setStr(KEYS.lastGame, id);
@@ -233,6 +235,7 @@ function toMenu() {
     clearCanvas();
     fillMenu();
     show(ekranMenu);
+    show($("menu-sol"));
     drawMenuBackground();
     drawPreviews();
 }
@@ -259,6 +262,53 @@ $("kart-cerez-kacisi").addEventListener("click", (e) => {
     }
     startGame("cerez-kacisi", { bolum: chip ? Number(chip.dataset.bolum) : 1 });
 });
+// Hikâye: Lokma Lütfi'nin başına gelenleri baştan izle (sonra 1. bölüm başlar)
+$("btn-hikaye").addEventListener("click", () => startGame("cerez-kacisi", { bolum: 1, hikaye: 1 }));
+// Albüm: bitirilen her bölümün kovalayanı açılır; en sonda Lütfi'nin kendisi
+const ekranAlbum = $("ekran-album");
+$("btn-album").addEventListener("click", openAlbum);
+$("btn-album-kapat").addEventListener("click", () => hide(ekranAlbum));
+ekranAlbum.addEventListener("click", (e) => { if (e.target === ekranAlbum)
+    hide(ekranAlbum); });
+function openAlbum() {
+    const box = $("album-kartlar");
+    box.innerHTML = "";
+    let acik = 0, toplam = 0;
+    const bolumAd = ["Ankara Metrosu", "Erciyes Dağı", "Karadeniz", "İstanbul", "Kapadokya", "Antep–Urfa", "Final: Ankara"];
+    ALBUM.forEach((a, i) => {
+        const n = i + 1, y = levelStars(n), open = y > 0;
+        if (open)
+            acik++;
+        toplam += y;
+        const k = document.createElement("div");
+        k.className = "akart" + (open ? " acik" : "");
+        const cv = document.createElement("canvas");
+        k.appendChild(cv);
+        const bol = document.createElement("div");
+        bol.className = "bol";
+        bol.textContent = n + ". Bölüm · " + bolumAd[i];
+        const ad = document.createElement("div");
+        ad.className = "ad";
+        ad.textContent = open ? a.ad : "???";
+        const soz = document.createElement("div");
+        soz.className = "soz";
+        soz.textContent = open ? "“" + a.soz + "”" : "🔒 " + n + ". bölümü bitirince açılır";
+        const yil = document.createElement("div");
+        yil.className = "yil";
+        yil.innerHTML = "★".repeat(y) + "<i>" + "★".repeat(3 - y) + "</i>";
+        k.append(bol, ad, soz, yil);
+        box.appendChild(k);
+    });
+    $("album-alt").textContent = acik + " / " + ALBUM.length + " kart · " + toplam + " / " + ALBUM.length * 3 + " yıldız";
+    show(ekranAlbum);
+    // resimler kart ölçüsü belli olunca çizilir
+    box.querySelectorAll("canvas").forEach((cv, i) => {
+        const r = cv.getBoundingClientRect();
+        cv.width = Math.round(r.width * view.dpr);
+        cv.height = Math.round(r.height * view.dpr);
+        drawAlbumPortrait(cv.getContext("2d"), cv.width, cv.height, i + 1, levelStars(i + 1) === 0);
+    });
+}
 $("kart-dagit-topla").addEventListener("click", (e) => {
     // Seviye çipine dokunulduysa o seviye, değilse açık olan en yüksek seviye
     const chip = e.target.closest(".cip");
@@ -290,7 +340,8 @@ function fillMenu() {
         const kilitli = n > acik;
         b.classList.toggle("kilitli", kilitli);
         b.setAttribute("aria-disabled", kilitli ? "true" : "false");
-        b.textContent = kilitli ? "🔒 " + b.dataset.ad : b.dataset.ad;
+        const y = levelStars(n);
+        b.textContent = kilitli ? "🔒 " + b.dataset.ad : b.dataset.ad + (y > 0 ? " " + "★".repeat(y) : "");
     });
     // Dağınık seviye çipleri
     const box = $("seviyeler");
