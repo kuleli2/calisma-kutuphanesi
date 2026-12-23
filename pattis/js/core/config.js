@@ -2,4 +2,4 @@
 // ve manifest.json "name" alanını güncellemek yeterli.
 export const APP_NAME = "Pattis";
 // Sürüm: sw.js içindeki CACHE ("pattis-v12") ile aynı numara olmalı; menünün köşesinde görünür.
-export const APP_VERSION = 15;
+export const APP_VERSION = 16;

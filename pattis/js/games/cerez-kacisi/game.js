@@ -4,7 +4,7 @@
 // istasyonlarda reklam afişleri ve yolcular, çizgi film tarzı koşucu ve Paris.
 import { view, makeLayer } from "../../core/scale.js";
 import * as H from "../../core/hud.js";
-import { KEYS, getNum } from "../../core/storage.js";
+import { KEYS, getNum, setNum } from "../../core/storage.js";
 import { sfx, music } from "../../core/audio.js";
 import { haptic } from "../../core/haptics.js";
 // Oyunun dünyası 360 birim yüksekliğinde; kabuğun BASE_H=540 ekranına 1.5 kat büyütülür.
@@ -249,6 +249,7 @@ export const TUNE = {
     lv2Head: 1000, // 2. bölüm bu kadar "ilerlemiş" sayılır: daha zor başlar
     lv3Head: 1500, // 3. bölüm daha da zor başlar
     lv1Bonus: 500, summitBonus: 1000, finalBonus: 2000,
+    ease: 0.95, easeFinal: 0.90, // zorluk çarpanı (1 = eski zorluk)
 };
 const isLow = (k) => k === 4 || k === 5 || k === 7 || k === 8 || k === 9;
 const POT_V = 240; // yuvarlanan patatesin koşucuya yetişme hızı
@@ -362,7 +363,9 @@ function setBanner(text, sub, color, life) {
 }
 /** Bölüm içindeki ilerleme (zorluk ve olayların eşiği buna bakar) */
 function prog() { return g.score - g.lvStart + (g.level === 2 ? TUNE.lv2Head : g.level === 3 ? TUNE.lv3Head : LV[g.level].head); }
-function difficulty() { return Math.min(1, prog() / TUNE.dScore); }
+/** Kolaylık çarpanı: tüm bölümler %5, final bölümü %10 daha kolay */
+function ease() { return g.level === LAST_LEVEL ? TUNE.easeFinal : TUNE.ease; }
+function difficulty() { return Math.min(1, prog() / TUNE.dScore) * ease(); }
 function rand(a, b) { return a + Math.random() * (b - a); }
 function canAct() {
     return state === "PLAYING" && g.caught < 0 && g.board < 0 && g.win < 0 && performance.now() - g.startedAt >= 150; // "Başla" dokunuşu zıplatmasın
@@ -661,7 +664,7 @@ function update(dt) {
         g.flicker = g.flicker < 0 ? Math.floor(Math.random() * 4) : -1;
         g.flickerT = g.flicker < 0 ? 3 + Math.random() * 5 : 0.8;
     }
-    const pressure = TUNE.p0 + TUNE.p1 * d;
+    const pressure = TUNE.p0 * ease() + TUNE.p1 * d;
     g.gap = Math.min(GAP_MAX, g.gap + (TUNE.rec - pressure) * dt);
     // İstasyon ve tren zamanlaması
     if (!g.station && !g.train && g.distance >= g.nextStationAt)
@@ -910,8 +913,13 @@ const HIT_WORDS = {
 // ---------- Bölüm sonları ----------
 const DOOR_X = 135; // ön vagonun ilk kapısının ortası (trenin burnundan)
 const BOARD_GAP = 112; // binişte Paris'in durduğu mesafe: trenin burnunun önü
+/** Açılmış en yüksek bölüm (1. bölüm hep açık; bir bölüm bitince sonraki kalıcı olarak açılır) */
+export function openLevel() { return Math.max(1, Math.min(LAST_LEVEL, getNum(KEYS.cerezUnlocked, 1))); }
+function unlockLevel(n) { if (n <= LAST_LEVEL && n > openLevel())
+    setNum(KEYS.cerezUnlocked, n); }
 function startBoard() {
     g.board = 0;
+    unlockLevel(2);
     g.runY = 0;
     g.vy = 0;
     g.slide = 0;
@@ -965,6 +973,7 @@ function updateBoard(dt) {
 }
 function startWin() {
     g.win = 0;
+    unlockLevel(g.level + 1);
     g.slide = 0;
     g.slideQ = false;
     g.stumble = 0;
@@ -8315,7 +8324,7 @@ function drawAnkaraObstacle(o) {
                 ctx.fill();
             }
             ctx.restore();
-            ctx.fillStyle = Math.floor(g.time * 4) % 2 ? "#ffd23a" : "#ff7a2a";
+            ctx.fillStyle = "#ffb02a";
             circ(x + 4, base - 34, 3.5);
             ctx.fill();
             circ(x + 70, base - 34, 3.5);
@@ -8405,7 +8414,7 @@ function drawBus(tr) {
             fitText("ULUS – EV", 56, 9, "900");
             ctx.fillText("ULUS – EV", x0 + 40, top + 4);
             circ(x0 + 8, top + 64, 5);
-            fillOut(Math.floor(g.time * 8) % 2 ? "#fff7c2" : "#ffd23a", 2);
+            fillOut("#fff7c2", 2);
         }
         else {
             // körük
@@ -8898,10 +8907,10 @@ function drawHUD() {
     // Tren uyarısı: far yanıp söner, "TREN GELİYOR!"
     const tr = g.train;
     if (tr && tr.x > runnerX + 60 && g.caught < 0) {
-        const on = Math.floor(g.time * 8) % 2 === 0;
+        const pl = 0.5 + 0.5 * Math.sin(g.time * 5); // yumuşak nabız, yanıp sönme yok
         if (tr.x > viewW - 20) {
-            ctx.fillStyle = on ? "rgba(255, 240, 150, 0.6)" : "rgba(255, 240, 150, 0.22)";
-            circ(viewW - safe.right - 4, groundY - 30, on ? 34 : 24);
+            ctx.fillStyle = `rgba(255, 240, 150, ${0.25 + 0.2 * pl})`;
+            circ(viewW - safe.right - 4, groundY - 30, 26 + 6 * pl);
             ctx.fill();
             ctx.fillStyle = "#fff7c2";
             circ(viewW - safe.right - 4, groundY - 30, 8);
@@ -8913,7 +8922,7 @@ function drawHUD() {
         const t1 = LV[g.level].warn;
         const w1 = ctx.measureText(t1).width + 30;
         const wx = Math.min(viewW - safe.right - w1 / 2 - 10, Math.max(runnerX + 60 + w1 / 2, (runnerX + viewW) / 2 + 30));
-        ctx.fillStyle = on ? "#d8423a" : "#a82e27";
+        ctx.fillStyle = "#d8423a";
         rrect(wx - w1 / 2, wy - 20, w1, 40, 10);
         ctx.fill();
         ctx.strokeStyle = "#fff";
@@ -9079,7 +9088,7 @@ function darkLevel() {
     if (t < 1.9)
         return 0.92;
     const f = 1 - (t - 1.9) / 0.5;
-    return Math.max(0, 0.92 * f * (Math.sin(t * 60) > 0 ? 1 : 0.5)); // titreyerek geri yanar
+    return Math.max(0, 0.92 * f); // yavaşça aydınlanır (yanıp sönme yok)
 }
 function drawDark() {
     const L = darkLevel();
@@ -9389,8 +9398,8 @@ function render() {
     const danger = dangerLevel();
     if (state === "PLAYING" && danger > 0.55 && g.board < 0 && g.win < 0) {
         // kalp atışı gibi nabız: soldan (Paris'in tarafından) kırmızı gölge
-        const beat = Math.pow(Math.max(0, Math.sin(g.time * (6 + danger * 4))), 6);
-        const a = (danger - 0.55) * (0.5 + beat * 0.9);
+        const beat = Math.pow(Math.max(0, Math.sin(g.time * (5 + danger * 2))), 4);
+        const a = (danger - 0.55) * (0.6 + beat * 0.35);
         const vg = ctx.createLinearGradient(0, 0, 140, 0);
         vg.addColorStop(0, `rgba(255, 30, 20, ${Math.min(0.6, a)})`);
         vg.addColorStop(1, "rgba(255, 30, 20, 0)");
@@ -9443,7 +9452,7 @@ const game = {
         swipe.id = -1;
         layout();
         const b = Number(c.params.bolum);
-        const lvl = b >= 1 && b <= LAST_LEVEL ? Math.floor(b) : 1;
+        const lvl = b >= 1 && b <= openLevel() ? Math.floor(b) : 1;
         resetGame(lvl);
         music.start(lvl - 1);
     },

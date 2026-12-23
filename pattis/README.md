@@ -9,7 +9,7 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 | **Dağınık** | Çocuk önde evi dağıtıyor, baba arkadan topluyor. Eşyayı sürükleyip doğru sepete at: OYUNCAK, ÇANTA (kitap/defter/kalem), GİYSİ. |
 
 ## Metrodan Kaçış nasıl oynanır
-Menüde oyun kartının altındaki çiplerle istediğin bölümden başlarsın: **1 · Ankara Metrosu**, **2 · Erciyes**, **3 · Karadeniz**, **4 · İstanbul**, **5 · Kapadokya**, **6 · Antep–Urfa** veya **7 · Final: Ankara** (çipler yana kaydırılır)
+Menüde oyun kartının altındaki çiplerle istediğin bölümden başlarsın: **1 · Ankara Metrosu**, **2 · Erciyes**, **3 · Karadeniz**, **4 · İstanbul**, **5 · Kapadokya**, **6 · Antep–Urfa** veya **7 · Final: Ankara** (çipler yana kaydırılır). **Kilit:** başta yalnızca 1. bölüm açıktır; bir bölümü bitirince sonraki bölüm kalıcı olarak açılır (`mok_cerez_acik_bolum`). Kilitli çipe dokununca "Önce N. bölüm" uyarısı çıkar
 (karta başka bir yerden dokunursan 1. bölüm başlar). Kilit yok.
 
 - **Ekrana dokun** (ya da `Boşluk` / `↑`): zıpla. Havada ikinci zıplama **yok**.
@@ -131,6 +131,8 @@ varılır.
 
 Bölüm sonlarına ulaşma (bot, 852×393): hatasız bot Kızılay'a ~2:55'te, zirveye 2. bölümden başlayınca ~1:50'de,
 1. bölümden başlayınca ~4:55'te varır. İyi oyuncu botu (%5 hata) 1. bölümü 20'de ~6, 2. bölümü 20'de ~5 kez bitirir. 3. bölüm: hatasız bot 10'da 9 kez ~1:50'de denize varır, iyi oyuncu botu 20'de ~8 kez. 4–7. bölümler: hatasız bot 8'de ~7 kez ~1:50'de sona varır, iyi oyuncu botu 12'de 1–3 kez.
+
+Zorluk çarpanı `TUNE.ease` (0.95, tüm bölümler %5 kolay) ve `TUNE.easeFinal` (0.90, final %10 kolay): `difficulty()` ve Paris'in temel baskısı bununla çarpılır. Ekranda hızlı yanıp sönen ışık yoktur (karanlık yavaşça kalkar, uyarılar yumuşak nabızla parlar).
 
 Patatesler `potScore`/`pot0`/`pot1`, karanlık `darkScore` ile ayarlanır. Dikkat: Paris'in baskısı (`p1`) çok hassas; 12'den 14'e çıkınca hatasız bot bile 2 dakikada yakalanıyor.
 

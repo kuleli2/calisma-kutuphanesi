@@ -9,7 +9,7 @@ import * as HUD from "./core/hud.js";
 import * as Audio from "./core/audio.js";
 import * as Haptics from "./core/haptics.js";
 import type { MiniGame, GameResult } from "./core/types.js";
-import metro, { debug as metroDebug } from "./games/cerez-kacisi/game.js";
+import metro, { debug as metroDebug, openLevel } from "./games/cerez-kacisi/game.js";
 import daginik, { LEVELS, unlockedLevel, debug as dagitDebug } from "./games/dagit-topla/game.js";
 
 const GAMES: MiniGame[] = [metro, daginik];
@@ -199,6 +199,14 @@ $("btn-son-menu").addEventListener("click", toMenu);
 $("kart-cerez-kacisi").addEventListener("click", (e) => {
   // Bölüm çipine dokunulduysa o bölüm, değilse 1. bölüm (istenen bölümden başlanabilir)
   const chip = (e.target as HTMLElement).closest(".bolum") as HTMLButtonElement | null;
+  if (chip && chip.classList.contains("kilitli")) {
+    // Kilitli bölüm: kısa bir uyarı göster, oyunu başlatma
+    const n = Number(chip.dataset.bolum);
+    chip.textContent = "🔒 Önce " + (n - 1) + ". bölüm";
+    clearTimeout(Number(chip.dataset.t || 0));
+    chip.dataset.t = String(setTimeout(() => { chip.textContent = "🔒 " + (chip.dataset.ad || ""); }, 1600));
+    return;
+  }
   startGame("cerez-kacisi", { bolum: chip ? Number(chip.dataset.bolum) : 1 });
 });
 $("kart-dagit-topla").addEventListener("click", (e) => {
@@ -219,6 +227,16 @@ function fillMenu(): void {
     (card.querySelector(".alt") as HTMLElement).textContent = g.subtitle;
     (card.querySelector(".rekor b") as HTMLElement).textContent = String(getNum(g.bestKey, 0));
   }
+  // Metrodan Kaçış bölüm çipleri: 1. bölüm hep açık, biten bölümün ardından gelen kalıcı olarak açılır
+  const acik = openLevel();
+  document.querySelectorAll<HTMLButtonElement>("#bolumler .bolum").forEach((b) => {
+    const n = Number(b.dataset.bolum);
+    if (!b.dataset.ad) b.dataset.ad = b.textContent || "";
+    const kilitli = n > acik;
+    b.classList.toggle("kilitli", kilitli);
+    b.setAttribute("aria-disabled", kilitli ? "true" : "false");
+    b.textContent = kilitli ? "🔒 " + b.dataset.ad : b.dataset.ad;
+  });
   // Dağınık seviye çipleri
   const box = $("seviyeler");
   box.innerHTML = "";

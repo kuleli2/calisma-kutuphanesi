@@ -8,6 +8,7 @@ export const KEYS = {
   cerezBest: "mok_cerez_best",
   dagitBest: "mok_dagit_best",
   dagitUnlocked: "mok_dagit_unlocked_level",
+  cerezUnlocked: "mok_cerez_acik_bolum",   // Metrodan Kaçış: açılmış en yüksek bölüm
   dagitLevelBest: (n: number) => `mok_dagit_lv${n}_best`,
 };
 
