@@ -222,6 +222,30 @@ export const sfx = {
     tone(1400, 1.1, "sine", 0.12, { to: 200 });
     noise(1.2, 0.25, "highpass", 2000, { to: 800, attack: 0.1 });
   },
+  // 3. bölüm (Karadeniz)
+  gull() { // martı çığlığı
+    if (!live()) return;
+    for (let i = 0; i < 3; i++) tone(1300 - i * 60, 0.16, "sawtooth", 0.05, { to: 900, delay: i * 0.2, attack: 0.02 });
+  },
+  buzz() { // arı sürüsü vızıltısı
+    if (!live()) return;
+    tone(220, 1.2, "sawtooth", 0.05, { to: 260, attack: 0.15 });
+    tone(233, 1.2, "sawtooth", 0.04, { to: 210, attack: 0.2 });
+  },
+  flop() { // yerde çırpınan hamsi
+    if (!live()) return;
+    for (let i = 0; i < 4; i++) noise(0.04, 0.2, "bandpass", 1500, { delay: i * 0.09, q: 2 });
+  },
+  rain() { // sis + çisenti
+    if (!live()) return;
+    noise(2.6, 0.22, "highpass", 3000, { attack: 0.5 });
+    noise(2.4, 0.18, "lowpass", 400, { attack: 0.6 });
+  },
+  truck() { // çay kamyonu kornası: düt düüüt + motor
+    if (!live()) return;
+    for (const f of [262, 330]) { tone(f, 0.2, "square", 0.07); tone(f, 0.6, "square", 0.07, { delay: 0.3 }); }
+    noise(2.6, 0.3, "lowpass", 90, { to: 240, attack: 1.2 });
+  },
   // Dağınık için
   good() { if (live()) { tone(660, 0.08, "triangle", 0.22); tone(990, 0.14, "triangle", 0.2, { delay: 0.07 }); } },
   bad() { if (live()) tone(180, 0.28, "square", 0.14, { to: 110 }); },
@@ -257,6 +281,14 @@ const LEAD2_B = [
   [66, 0, 69, 0, 74, 0, 62, 0],
 ];
 const ROOT2 = [38, 43, 36, 38];
+// 3. bölüm: horon havası, kemençe gibi hızlı onaltılıklar (La Hüseyni)
+const LEAD3 = [
+  [69, 71, 72, 74, 72, 71, 69, 71, 72, 71, 69, 67, 69, 71, 69, 0],
+  [67, 69, 71, 72, 71, 69, 67, 69, 71, 69, 67, 66, 67, 69, 67, 0],
+  [69, 72, 74, 76, 74, 72, 74, 76, 77, 76, 74, 72, 74, 72, 71, 0],
+  [72, 71, 69, 71, 72, 71, 69, 67, 69, 71, 72, 71, 69, 0, 69, 0],
+];
+const ROOT3 = [45, 43, 41, 45];
 let song = 0;
 let musicOn = false, timer = 0, step = 0, nextT = 0, bpm = 132, intensity = 0;
 
@@ -267,11 +299,14 @@ function scheduleStep(s: number, t: number): void {
   const d = Math.max(0, t - ac!.currentTime);
   // Bas: sekizlik, kök + oktav
   if (pos % 2 === 0) {
-    const n = (song === 1 ? ROOT2 : ROOT)[bar] + (pos % 4 === 2 ? 12 : 0);
+    const n = (song === 2 ? ROOT3 : song === 1 ? ROOT2 : ROOT)[bar] + (pos % 4 === 2 ? 12 : 0);
     tone(mtof(n), sixteenth * 1.8, "triangle", 0.5, { delay: d, bus: mb });
   }
   // Melodi: sekizlik; her ikinci turda B melodisi
-  if (pos % 2 === 0) {
+  if (song === 2) {
+    const mel = LEAD3[bar][pos];
+    if (mel) tone(mtof(mel + (intensity > 0.75 ? 12 : 0)), sixteenth * 0.95, "sawtooth", 0.07, { delay: d, bus: mb });
+  } else if (pos % 2 === 0) {
     const mel = song === 1 ? (loop % 2 === 1 ? LEAD2_B : LEAD2)[bar][pos / 2] : (loop % 2 === 1 ? LEAD_B : LEAD)[bar][pos / 2];
     if (mel) tone(mtof(mel + (intensity > 0.75 ? 12 : 0)), sixteenth * 1.6, "square", 0.12, { delay: d, bus: mb });
   }
@@ -298,7 +333,7 @@ function pump(): void {
   }
 }
 export const music = {
-  /** variant: 0 metro (La minör), 1 Erciyes (Re Hicaz) */
+  /** variant: 0 metro (La minör), 1 Erciyes (Re Hicaz), 2 Karadeniz (horon) */
   start(variant = 0) {
     ensure();
     song = variant;
@@ -314,7 +349,7 @@ export const music = {
   /** speed01: oyunun hızı (0–1), danger: Paris yakınlığı (0–1) */
   set(speed01: number, danger: number) {
     intensity = danger;
-    bpm = 132 + speed01 * 22 + danger * 12;
+    bpm = (song === 2 ? 144 : 132) + speed01 * 22 + danger * 12; // horon biraz daha hızlı
     if (ac) musicFilter.frequency.setTargetAtTime(1800 + danger * 3500, ac.currentTime, 0.2);
   },
 };

@@ -5,7 +5,7 @@ Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kö
 
 ## Projeler
 - `yuvarlak-masa/` — kendi `CLAUDE.md` dosyası var, o projede çalışırken onu oku.
-- `pattis/` — "Pattis": çevrimdışı, yatay mini oyun kutusu PWA (Metrodan Kaçış: 1. bölüm Ankara metrosu, 2. bölüm Erciyes + Dağınık). Ayrıntılar README'de; TypeScript `npx tsc -p .` ile `js/`'e derlenir.
+- `pattis/` — "Pattis": çevrimdışı, yatay mini oyun kutusu PWA (Metrodan Kaçış: 1. bölüm Ankara metrosu, 2. bölüm Erciyes, 3. bölüm Karadeniz + Dağınık). Ayrıntılar README'de; TypeScript `npx tsc -p .` ile `js/`'e derlenir.
 - `kupkup/` — "KüpKüp": mobil öncelikli 3D blok yapı-keşif oyunu (Vite + TS + Three.js, PWA). `npm install && npm run dev`; ayrıntılar README'de. Pages'e depo kökündeki `.github/workflows/pages.yml` ile yayınlanır.
 - `kelime-kutusu/` — "Kelime Kutusu": 5. sınıf için TR–EN–DE kelime kartı PWA'sı (Vite + TS + Matter.js). Kendi `CLAUDE.md` (proje talimatı) ve `ILERLEME.md` dosyası var; çalışırken önce onları oku.
 - `listem/` — "Listem": ailece paylaşılan hafta sonu alışveriş/iş listesi PWA'sı (Vite + React + TS; sonraki aşamada Firebase). Onaylı tasarım `listem/tasarim/onayli-tasarim.html`; görünümü birebir koru. Ayrıntılar README'de.
