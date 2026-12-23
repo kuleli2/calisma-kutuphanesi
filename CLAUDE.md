@@ -5,13 +5,14 @@ Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kö
 
 ## Projeler
 - `yuvarlak-masa/` — kendi `CLAUDE.md` dosyası var, o projede çalışırken onu oku.
-- `pattis/` — "Pattis": çevrimdışı, yatay mini oyun kutusu PWA (Metrodan Kaçış: 1. bölüm Ankara metrosu, 2. bölüm Erciyes + Dağınık). Ayrıntılar README'de; TypeScript `npx tsc -p .` ile `js/`'e derlenir.
+- `pattis/` — "Pattis": çevrimdışı, yatay mini oyun kutusu PWA (Metrodan Kaçış: 1. bölüm Ankara metrosu, 2. bölüm Erciyes, 3. bölüm Karadeniz + Dağınık). Ayrıntılar README'de; TypeScript `npx tsc -p .` ile `js/`'e derlenir.
 - `kupkup/` — "KüpKüp": mobil öncelikli 3D blok yapı-keşif oyunu (Vite + TS + Three.js, PWA). `npm install && npm run dev`; ayrıntılar README'de. Pages'e depo kökündeki `.github/workflows/pages.yml` ile yayınlanır.
 - `kelime-kutusu/` — "Kelime Kutusu": 5. sınıf için TR–EN–DE kelime kartı PWA'sı (Vite + TS + Matter.js). Kendi `CLAUDE.md` (proje talimatı) ve `ILERLEME.md` dosyası var; çalışırken önce onları oku.
 - `listem/` — "Listem": ailece paylaşılan hafta sonu alışveriş/iş listesi PWA'sı (Vite + React + TS; sonraki aşamada Firebase). Onaylı tasarım `listem/tasarim/onayli-tasarim.html`; görünümü birebir koru. Ayrıntılar README'de.
 - `ilmek/` — "İlmek": kullanıcının kitapları ve şarkıları için kişisel galeri PWA'sı (düz HTML, derleme yok). Gri-siyah, ipe asılı 3B eserler; onaylı tasarım `ilmek/tasarim/taslak.html`, görünümü koru. Veriler telefonda IndexedDB'de. Ayrıntılar README'de.
 - `yapyap/` — "YapYap": dağınık yapı parçalarının fotoğrafından parça tanıyan, model öneren ve 3D adım adım montaj gösteren aile PWA'sı (düz HTML, Three.js). Kendi `CLAUDE.md` (talimat + devir notu) var; çalışırken önce onu oku.
 - `lux/` — "Lux": Android kişisel asistan (hatırlatma, not, sayaç, liste, rutin; sesli komut). Kotlin WebView kabuğu (`android/`) + düz HTML arayüz (`www/`). APK'yı `.github/workflows/lux-android.yml` derleyip "lux-latest" sürümüne koyar. Tekrar kuralı `www/js/rules.js` ile `Schedule.kt`'de aynı tutulmalı. Ayrıntılar README'de.
+- `ingilizce/` — "Karot İngilizce": A1-A2 İngilizce çalışma kitabının uygulaması (düz HTML PWA). İçerik `kaynak/kitap.md` + `araclar/cevaplar.mjs`; değişince `node araclar/uret.mjs` çalıştır. Kişisel bilgi koyma. Ayrıntılar README'de.
 - `orgu/` — "Örgü": hikâyeler için görsel olay örgüsü ağı (karakterler ip, sahneler düğüm; düz HTML, tek dosya, deneme aşaması). Ayrıntılar README'de.
 - `metrodan-kacis/` — Metrodan Kaçış'ın ilk tek oyunluk sürümü; artık `pattis/` içinde, bu klasör yedek.
 - Gelişim Dünyası bu depoda değil: ayrı depo `kuleli2/gelisimdunyas-` (main'e gönderim canlı siteyi günceller).

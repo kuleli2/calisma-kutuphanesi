@@ -5,11 +5,11 @@ Metroda tek elle oynanacak, **tamamen çevrimdışı**, **yalnızca yatay** mini
 
 | Oyun | Ne yapıyorsun |
 |---|---|
-| **Metrodan Kaçış** | İki bölüm. **1. Bölüm:** sırtında laptop çantası olan adam Ankara metrosunda koşuyor, dev patates Paris kovalıyor; Kızılay'da perondaki metroya atlayıp kaçarsın. **2. Bölüm:** Kayseri'de Erciyes Dağı'na yokuş yukarı tırmanırsın, bu sefer dev pastırma **Çemen Paşa** kovalıyor; zirveye (3.917 m) varınca oyun kazanılır. |
+| **Metrodan Kaçış** | Üç bölüm. **1. Bölüm:** sırtında laptop çantası olan adam Ankara metrosunda koşuyor, dev patates Paris kovalıyor; Kızılay'da perondaki metroya atlayıp kaçarsın. **2. Bölüm:** Kayseri'de Erciyes Dağı'na yokuş yukarı tırmanırsın, bu sefer dev pastırma **Çemen Paşa** kovalıyor; zirveye (3.917 m) varınca yamaç paraşütüyle uçarsın. **3. Bölüm:** Karadeniz'de çay bahçelerinin arasından denize koşarsın, dev hamsi **Hamsi Reis** kovalıyor; denize varınca oyun kazanılır. |
 | **Dağınık** | Çocuk önde evi dağıtıyor, baba arkadan topluyor. Eşyayı sürükleyip doğru sepete at: OYUNCAK, ÇANTA (kitap/defter/kalem), GİYSİ. |
 
 ## Metrodan Kaçış nasıl oynanır
-Menüde oyun kartının altındaki çiplerle istediğin bölümden başlarsın: **1 · Ankara Metrosu** veya **2 · Erciyes Dağı**
+Menüde oyun kartının altındaki çiplerle istediğin bölümden başlarsın: **1 · Ankara Metrosu**, **2 · Erciyes Dağı** veya **3 · Karadeniz**
 (karta başka bir yerden dokunursan 1. bölüm başlar). Kilit yok.
 
 - **Ekrana dokun** (ya da `Boşluk` / `↑`): zıpla. Havada ikinci zıplama **yok**.
@@ -49,18 +49,36 @@ Menüde oyun kartının altındaki çiplerle istediğin bölümden başlarsın: 
   Buzul Vadisi, Zirve Kampı. Kütük dağ evleri, uydurma Kayseri afişleri (mantı, sucuk ekmek, salep...), bekleyen kayakçılar.
   Yer adlarının bir kısmı ve yükseklikler oyun için uydurulmuştur.
 - **Zirve:** Türk bayraklı taş yığını ve "ERCİYES 3.917 m" tabelası. Koşucu sevinçten zıplar, konfeti yağar; Çemen Paşa
-  "Pöf... pöf..." diye yetişir, ayağı kayar, sırtüstü yokuş aşağı kayıp gider (+1000). Oyun "kazandın" ekranıyla biter.
+  "Pöf... pöf..." diye yetişir, ayağı kayar, sırtüstü yokuş aşağı kayıp gider (+1000). Koşucu kırmızı-beyaz-sarı bir
+  **yamaç paraşütüyle** havalanır, ekran kararır ve skor korunarak 3. bölüm başlar.
 - 1. bölümden başlayıp 2. bölümde kaybedersen bitiş ekranında **"2. Bölümden Başla"** düğmesi çıkar.
 - 2. bölüm daha zor başlar (`TUNE.lv2Head`): zorluk ve olay eşikleri bölüm içindeki ilerlemeye (`prog()`) bakar.
 
+## 3. Bölüm: Karadeniz
+- **Dünya denize doğru hafif yokuş aşağı eğik** (`slopeA()`); tepeler sıra sıra çay çalılarıyla kaplı, üstlerinde ahşap evler,
+  çay kasası taşıyan **vargel** telleri, sürüklenen sis bantları. İlerledikçe ufuktaki Karadeniz büyür.
+- **Kovalayan: Hamsi Reis** — kuyruğunun üstünde zıplayan dev hamsi: koyu mavi sırt, gümüş karın, kocaman balık gözü,
+  kasket ve bıyık. Belli bir ilerlemeden sonra yerde çırpınarak kayan **yavru hamsiler** fırlatır ("Al hamsi!").
+  Yakalayınca "Uy da, yakaladum!".
+- **Zıplanacaklar:** çay çuvalı, üst üste çay kasaları, tahta çit, yolda yatan inek, sırtında çay sepetiyle gelen teyzeler.
+- **Eğilinecekler:** telden sarkan vargel kasası, martı sürüsü, Anzer arıları.
+- **Çay kamyonu:** tren/ratrak yerine karşıdan çuval yüklü "RİZE ÇAY" kamyonu gelir; zamanında zıplarsan çuvalların üstüne çıkarsın.
+- **Sis:** tipi yerine ara sıra Karadeniz sisi ve çisenti basar, yalnızca koşucunun çevresi seçilir.
+- **Dinlenme yerleri:** Rize Çay Bahçeleri, Ziraat Çay Bahçesi, Çamlıhemşin, Zil Kale, Ayder Yaylası, Uzungöl, Zigana, Sürmene.
+  Taş-ahşap Karadeniz evleri, kahverengi turizm tabelası, semaverli çay ocağı, kasketli amcalar, yazmalı teyzeler;
+  uydurma afişler (Rize çayı, hamsi tava, kuymak, mısır ekmeği, Anzer balı, kemençe kursu).
+- **Sahil (son):** kumsal, "KARADENİZ" tabelası ve balıkçı kayığı. Hamsi Reis "Deniz! Deniz!" diye yetişir, koşucunun üstünden
+  denize atlar ("Denuze döneyrum!"), kayığın ağına düşer ("Rast geldi!") (+1000). Oyun "kazandın" ekranıyla biter.
+- Önceki bölümden gelip 3. bölümde kaybedersen **"3. Bölümden Başla"** düğmesi çıkar. 3. bölüm en zor başlar (`TUNE.lv3Head`).
+
 ## Sesler
 Hiç ses dosyası yok; müzik ve efektler `src/core/audio.ts` içinde Web Audio ile kodda üretilir (internetsiz çalışır).
-- **Kovalamaca müziği:** 8-bit, La minör (Am–F–G–E). 2. bölümde Re Hicaz makamında Anadolu havası. Oyun hızlandıkça ve Paris yaklaştıkça tempo artar, davul sıklaşır.
+- **Kovalamaca müziği:** 8-bit, La minör (Am–F–G–E). 2. bölümde Re Hicaz makamında Anadolu havası, 3. bölümde kemençe gibi hızlı onaltılıklarla horon havası. Oyun hızlandıkça ve Paris yaklaştıkça tempo artar, davul sıklaşır.
 - **Paris yaklaşınca:** kalp atışı ve homurtu; yakalayınca "Ham!".
 - **Efektler:** zıplama, kayma, iniş, çerez (art arda toplayınca sesi incelir), engel, yolcu, durak zili (ding-dong-ding),
   tren kornası ve gürültüsü, çatıya iniş, trene çarpma, güvercin kanadı, su sıçraması,
   ampul patlaması, patates yuvarlanması, Paris'in kahkahası, tren freni, metro kapısı ve kalkış, tipi rüzgârı, ratrak,
-  kayakçı vınlaması, zirve fanfarı, Çemen Paşa'nın kayışı, rekor ve kaybetme sesleri. Dağınık'ta doğru/yanlış sepet ve katlama sesi.
+  kayakçı vınlaması, zirve fanfarı, Çemen Paşa'nın kayışı, martı çığlığı, arı vızıltısı, çırpınan hamsi, sis ve çisenti, kamyon kornası, rekor ve kaybetme sesleri. Dağınık'ta doğru/yanlış sepet ve katlama sesi.
 - Sağ üstteki **🔊** düğmesi sesi açar/kapatır (tercih `mok_sound` anahtarında saklanır). Mola ekranında ve uygulamadan çıkınca ses susar.
 - Tarayıcılar sesi ancak ilk dokunuştan sonra açar; bu yüzden yükleme ekranı sessizdir.
 
@@ -84,7 +102,7 @@ Zorluk sayıları `src/games/cerez-kacisi/game.ts` içindeki `TUNE` tablosunda. 
 varılır.
 
 Bölüm sonlarına ulaşma (bot, 852×393): hatasız bot Kızılay'a ~2:55'te, zirveye 2. bölümden başlayınca ~1:50'de,
-1. bölümden başlayınca ~4:55'te varır. İyi oyuncu botu (%5 hata) 1. bölümü 20'de ~6, 2. bölümü 20'de ~5 kez bitirir.
+1. bölümden başlayınca ~4:55'te varır. İyi oyuncu botu (%5 hata) 1. bölümü 20'de ~6, 2. bölümü 20'de ~5 kez bitirir. 3. bölüm: hatasız bot 10'da 9 kez ~1:50'de denize varır, iyi oyuncu botu 20'de ~8 kez.
 
 Patatesler `potScore`/`pot0`/`pot1`, karanlık `darkScore` ile ayarlanır. Dikkat: Paris'in baskısı (`p1`) çok hassas; 12'den 14'e çıkınca hatasız bot bile 2 dakikada yakalanıyor.
 

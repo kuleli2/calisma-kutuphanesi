@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Karot İngilizce</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b4a5c"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c181d);--yuz:light-dark(#edf3f4,#15262d);--ink:light-dark(#10242b,#e8f0f1);--soluk:light-dark(#52676f,#9db1b8);--cizgi:light-dark(#cddadd,#2b424b);--su:light-dark(#0b4a5c,#6cc0d3);--ustsu:light-dark(#fff,#08222b);--vurgu:light-dark(#c2410c,#ff9a5c);--iyi:light-dark(#19703f,#6fd39a);--kotu:light-dark(#b3261e,#ff9d94)}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Avenir Next","Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:0 max(16px,env(safe-area-inset-right)) 110px max(16px,env(safe-area-inset-left))}
+h1{font-size:30px;line-height:1.1;margin:22px 0 6px;letter-spacing:-.01em}h2{font-size:21px;line-height:1.25;margin:34px 0 10px}h3{font-size:17px;margin:18px 0 6px}
+p{margin:0 0 12px}.k{color:var(--soluk);font-size:15px}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--vurgu);outline-offset:2px}
+.d{min-height:48px;padding:10px 18px;border-radius:10px;background:var(--su);color:var(--ustsu);font-weight:650}
+.d.a{background:var(--yuz);color:var(--ink)}.d.tam{width:100%}.sira{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--cizgi);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:180px;min-height:58px;color:var(--soluk);font-size:14px;font-weight:600}nav button svg{display:block;margin:0 auto 2px}nav [aria-current]{color:var(--su)}
+.kapak{margin:0 calc(50% - 50vw);background:#bfe0e6;color:#10242b;position:relative}.kapak svg{display:block;width:100%;height:auto;max-height:52vh}
+.is{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--cizgi);min-height:64px}.is b{display:block;line-height:1.3}.is>span{flex:1}.is i{font-style:normal;color:var(--su);font-weight:700}
+.is.ana{background:var(--su);color:var(--ustsu);border:0;border-radius:14px;padding:18px;margin:4px 0 6px}.is.ana .k,.is.ana i{color:inherit}
+.karot{display:flex;align-items:stretch;width:100%;text-align:left;min-height:62px}.karot .kat{width:58px;flex:none;border-inline:2px solid var(--ink)}.karot:first-of-type .kat{border-top:2px solid var(--ink)}.karot:last-of-type .kat{border-bottom:2px solid var(--ink)}
+.karot .kat.bos{background:var(--bg)!important}.karot>span:last-child{flex:1;padding:9px 0 9px 14px;border-bottom:1px solid var(--cizgi);line-height:1.35}.karot .k{display:block}
+.tablo{overflow-x:auto;margin:0 0 14px}table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--cizgi);vertical-align:top}th{color:var(--soluk);font-size:14px}
+ul,ol{padding-left:1.25em;margin:0 0 14px}li{margin-bottom:8px}li>ol,li>ul{margin:8px 0 0}
+blockquote{margin:0 0 14px;padding:14px 16px;background:var(--yuz);border-radius:10px}blockquote p:last-child{margin:0}
+figure{margin:6px 0 16px;background:var(--yuz);border-radius:12px;padding:12px}.cizim{display:block;width:100%;max-width:520px;margin:auto}.cizim text{fill:var(--ink);font-size:13px}.cizim .k{fill:var(--soluk);font-size:12px}.cizim .b{font-weight:700;font-size:14px}
+.ses{width:44px;height:44px;margin:-10px 0 -12px 2px;vertical-align:middle;color:var(--su);flex:none}.ses svg{display:block;margin:auto}
+.metin{background:var(--yuz);border-radius:12px;padding:14px 16px}.metin p{display:flex;gap:4px;align-items:flex-start;margin-bottom:8px}.metin p>span{flex:1}.metin p.oku{color:var(--su);font-weight:600}.gizli .metin p>span{filter:blur(7px);user-select:none}
+.soru{padding:14px 0;border-bottom:1px solid var(--cizgi)}.soru>div:first-child{display:flex;gap:8px}.soru .no{color:var(--soluk);min-width:1.4em}
+input.b,.uz,textarea{background:var(--bg);border:0;border-bottom:2px solid var(--su);padding:6px;border-radius:4px 4px 0 0;font-size:17px;min-height:40px}input.b{width:9em;max-width:100%}.uz,textarea{width:100%;margin-top:8px;background:var(--yuz)}textarea{min-height:110px;padding:10px}
+.cip{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.cip button{min-height:44px;padding:8px 14px;border-radius:9px;background:var(--yuz)}.cip button[aria-pressed=true]{background:var(--su);color:var(--ustsu)}
+.bosl{border-bottom:2px solid var(--su);padding:0 6px;font-weight:650;display:inline-block;min-width:3em;text-align:center}
+.so{margin-top:8px;font-size:16px}.so.i{color:var(--iyi)}.so.y{color:var(--kotu)}.so b{color:var(--ink)}.so button{text-decoration:underline;min-height:44px;color:var(--ink)}
+details{margin:10px 0;background:var(--yuz);border-radius:10px;padding:0 14px}summary{min-height:48px;padding:11px 0;cursor:pointer;font-weight:600}details p{padding-bottom:6px}
+.kel{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--cizgi);min-height:52px}.kel>span{flex:1;line-height:1.3}.kel .art{width:48px;height:48px;font-size:26px;line-height:1;color:var(--su)}.kel .art.var{color:var(--iyi);font-size:20px}
+label.ck{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--cizgi);line-height:1.4}label.ck input{width:24px;height:24px;flex:none;accent-color:var(--su)}
+.kart{width:100%;min-height:270px;border-radius:18px;background:var(--su);color:var(--ustsu);display:grid;place-content:center;text-align:center;padding:24px;font-size:32px;font-weight:700;line-height:1.2;margin:16px 0;gap:14px;overflow-wrap:anywhere}.kart small{font-size:16px;font-weight:500}
+.kutular{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}.kutular div{background:var(--yuz);border-radius:10px;padding:10px;font-size:14px;line-height:1.3}.kutular b{display:block;font-size:26px}
+.geri{min-height:48px;margin:8px 0 -10px -8px;padding:8px;color:var(--su);font-weight:600}
+.ayar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--cizgi)}select{background:var(--yuz);border:0;border-radius:8px;min-height:44px;padding:6px 10px;max-width:60%}
+#not{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:9;width:max-content;max-width:88vw}#not:empty{display:none}
+</style></head><body>
+<main id="ana"><p style="padding-top:40vh;text-align:center">Kitap açılıyor…</p></main><nav id="nav"></nav><div id="not" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s),ana=$('#ana'),GUN=864e5;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bugun=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/GUN)};
+// ---- kayıt
+const AD='karot-v1',bosD=()=>({bitti:{},cevap:{},yazi:{},isaret:{},kart:{},yanlis:{},dun:0,ayar:{hiz:.85,ses:'',yon:'en'}});
+let D=bosD();try{const k=JSON.parse(localStorage.getItem(AD));if(k)D={...bosD(),...k,ayar:{...bosD().ayar,...k.ayar}}}catch{}
+let uyardi=0;const yaz=()=>{try{localStorage.setItem(AD,JSON.stringify(D))}catch{if(!uyardi++)bildir('Kayıt yapılamadı: telefonun depolaması dolu ya da kapalı.')}};
+let nt;const bildir=t=>{$('#not').textContent=t;clearTimeout(nt);nt=setTimeout(()=>$('#not').textContent='',3200)};
+// ---- ses
+const IK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
+const S=window.speechSynthesis;let sesler=[];const sesYukle=()=>{sesler=S?S.getVoices().filter(v=>/^en/i.test(v.lang)):[]};sesYukle();if(S)S.onvoiceschanged=sesYukle;
+const okunur=t=>t.replace(/ – /g,', ').replace(/ \/ /g,', ').replace(/’|‘/g,"'");
+let tur=0,tutulan;
+function soyle(dizi,{ara,bit}={}){if(!S){bildir('Bu tarayıcı sesli okumayı desteklemiyor.');return}S.cancel();const b=++tur;let i=0;
+ const git=()=>{if(b!=tur)return;if(i>=dizi.length){bit&&bit();return}const [t,p=1]=dizi[i],u=tutulan=new SpeechSynthesisUtterance(okunur(t));ara&&ara(i);
+  const v=sesler.find(v=>v.name==D.ayar.ses)||sesler.find(v=>/en.GB/i.test(v.lang))||sesler[0];if(v)u.voice=v;u.lang=v?v.lang:'en-GB';u.rate=+D.ayar.hiz;u.pitch=p;
+  u.onend=()=>{i++;git()};u.onerror=e=>{if(b!=tur)return;if(!/cancel|interrupt/.test(e.error))bildir('Ses okunamadı. Telefonda İngilizce ses yüklü mü?');bit&&bit()};S.speak(u)};git()}
+const sus=()=>{tur++;S&&S.cancel()};
+// ---- cevap denetimi: kesme, noktalama, büyük harf ve kısaltma farkı yanlış sayılmaz
+const sade=t=>t.toLocaleLowerCase(/[çğışöü]/i.test(t)?'tr':'en').replace(/[‘’`´]/g,"'").replace(/\bwon't\b/g,'will not').replace(/\bcan't\b|\bcannot\b/g,'can not').replace(/n't\b/g,' not').replace(/\b(i)'m\b/g,'$1 am').replace(/^'m\b/,'am').replace(/'re\b/g,' are').replace(/'ve\b/g,' have').replace(/'ll\b/g,' will').replace(/'d\b/g,' would').replace(/\b(he|she|it|that|what|where|who|there)'s\b/g,'$1 is').replace(/^'s\b/,'is').replace(/-/g,' ').replace(/[^\p{L}\p{N}' ]/gu,' ').replace(/\s+/g,' ').trim();
+const dogruMu=(v,c)=>c.some(x=>sade(x)==sade(v));
+// ---- veri
+let K,DERS={},LISTE=[];
+const tamam=d=>!!D.bitti[d.id],sirada=()=>LISTE.find(d=>!tamam(d)),oncekiBitti=()=>LISTE.filter(tamam).sort((a,b)=>D.bitti[b.id]-D.bitti[a.id]||LISTE.indexOf(b)-LISTE.indexOf(a))[0];
+const kartlar=()=>Object.entries(D.kart),bekleyen=()=>kartlar().filter(([,k])=>k.g<=bugun()),yanlislar=()=>Object.entries(D.yanlis).filter(([a])=>soruBul(a));
+const soruBul=a=>{const [id,k,i]=a.split('|'),b=DERS[id]?.bol.find(b=>b.t=='alis'&&b.k==k);return b?.s[i]&&{d:DERS[id],b,s:b.s[i],i:+i}};
+const ARA=[0,1,3,7,30],RENK=['#8a9a5b','#c9a66b','#7d8c93','#b98a5e','#5f7f8c','#d3b98a','#9b6b52','#6f8f86','#c08f4f','#87796d'];
+const renk=i=>RENK[(i*7+(i/10|0)*3)%10],desen=i=>`background:${renk(i)} ${['radial-gradient(#0003 1.6px,#0000 2px) 0 0/11px 11px','repeating-linear-gradient(0deg,#0003 0 1px,#0000 1px 8px)','repeating-linear-gradient(62deg,#0002 0 2px,#0000 2px 11px)','radial-gradient(#fff5 2.4px,#0000 3px) 0 0/17px 13px'][i%4]}`;
+// ---- sayfalar
+const IKON={bugun:'M5 4h14v16H5zM5 9h14M9 2v4M15 2v4',dersler:'M7 3h10v18H7zM7 8h10M7 12h10M7 17h10',kartlar:'M3 7h13v13H3zM8 7V4h13v13h-5',ayarlar:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4'},ADLAR={bugun:'Bugün',dersler:'Dersler',kartlar:'Kartlar',ayarlar:'Ayarlar'};
+function git(h){if(location.hash=='#'+h)ciz();else location.hash=h}
+function ciz(){sus();const [s,x]=decodeURIComponent(location.hash.slice(1)||'bugun').split('/');
+ $('#nav').innerHTML=Object.keys(ADLAR).map(k=>`<button data-git="${k}"${k==s||(k=='dersler'&&s=='ders')?' aria-current="page"':''}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${IKON[k]}"/></svg>${ADLAR[k]}</button>`).join('');
+ (SAYFA[s]||SAYFA.bugun)(x);scrollTo(0,0)}
+const is=(g,b,k,sag='',c='')=>`<button class="is ${c}" data-git="${g}"><span><b>${b}</b><span class="k">${k}</span></span><i>${sag}</i></button>`;
+function kesit(){ // sondaj kesiti: biten her ders bir tabaka iner
+ const n=LISTE.filter(tamam).length,H=2.9,Y=64,dip=Y+n*H;let y=Y,o='';
+ LISTE.forEach((d,i)=>{const w=i%3*1.5;o+=`<path d="M0 ${y}q100 ${4-w*2} 200 0t200 0V260H0z" fill="${renk(i)}"/>`;y+=H});
+ return `<svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMin slice" role="img" aria-label="${LISTE.length} dersin ${n} tanesi bitti"><rect width="400" height="260" fill="#bfe0e6"/><circle cx="336" cy="24" r="11" fill="#fff6d8"/><path d="M0 66L58 34 96 52 150 26 214 60 270 40 330 58 400 36V80H0z" fill="#8fb9bd"/>${o}<path d="M0 64q100 4 200 0t200 0" stroke="#4f6b3a" stroke-width="4" fill="none"/>
+ <rect x="192" y="64" width="16" height="${dip-64+5}" fill="#10242b"/><rect x="198" y="8" width="4" height="${dip-6}" fill="#e8eef0"/><path d="M194 ${dip-1}h12l-3 7h-6z" fill="#ffb27d"/>
+ <path d="M181 64L198 8h4l17 56M186 48h28M190 33h20" fill="none" stroke="#10242b" stroke-width="3"/><path d="M222 50h38v13h-38zM260 54h12l5 9h-17z" fill="#c2410c"/><g fill="#10242b"><circle cx="231" cy="64" r="4"/><circle cx="252" cy="64" r="4"/><circle cx="269" cy="64" r="4"/></g>
+ <rect x="216" y="${Math.min(Math.max(dip-9,76),186)}" width="104" height="20" rx="4" fill="#fff"/><text x="268" y="${Math.min(Math.max(dip-9,76),186)+14}" text-anchor="middle" font-size="12" font-weight="700" fill="#10242b">${n} / ${LISTE.length} ders</text></svg>`}
+const SAYFA={
+bugun(){const s=sirada(),o=oncekiBitti(),b=bekleyen().length,y=yanlislar().filter(([,g])=>g<=bugun()).length,yt=yanlislar().length;
+ ana.innerHTML=`<div class="kapak">${kesit()}</div><h1>Bu akşam</h1>`+
+ (o&&D.dun<bugun()&&D.bitti[o.id]<bugun()?is('hatirla','Dünü hatırla',`${o.sv} · Ders ${o.no}, 2-3 dakika`,'Başla'):'')+
+ (s?is('ders/'+s.id,`${s.sv} · Ders ${s.no}`,esc(s.ad),D.cevap[s.id]?'Devam et':'Aç','ana'):`<p>46 dersin hepsi bitti. Claude sohbetinde Su’ya “hazırım” yazıp seviye sınavını isteyebilirsin.</p>`)+
+ is('kartlar','Kelime kartları',b?`${b} kart tekrar bekliyor`:kartlar().length?'Bugünlük kart kalmadı':'Derslerdeki kelimeleri + ile ekle',b||'')+
+ (yt?is('yanlislar','Yanlışlarım',y?`${y} soru tekrar günü geldi`:`${yt} soru, bir hafta dolunca buraya düşer`,y||''):'')+
+ is('rehber','Nasıl çalışmalı','Çalışma yöntemi ve tekrar planı')},
+dersler(){ana.innerHTML=['A1','A2'].map(sv=>{const l=LISTE.filter(d=>d.sv==sv);return `<h1>${sv}</h1><p class="k">${l.filter(tamam).length} / ${l.length} ders bitti</p><div>${l.map(d=>`<button class="karot" data-git="ders/${d.id}"><span class="kat${tamam(d)?'':' bos'}" style="${desen(LISTE.indexOf(d))}"></span><span><b>${d.no}. ${esc(d.ad)}</b><span class="k">${tamam(d)?'Bitti':D.cevap[d.id]?'Başladın':esc(d.ust.split(' · ')[0].replace(/\.$/,''))}</span></span></button>`).join('')}</div>`}).join('')},
+rehber(){ana.innerHTML=`<button class="geri" data-git="bugun">‹ Bugün</button><h1>Nasıl çalışmalı</h1>${K.giris}`},
+hatirla(){const d=oncekiBitti();if(!d)return git('bugun');const e=d.bol.find(b=>b.t=='etkinlik');
+ ana.innerHTML=`<button class="geri" data-git="bugun">‹ Bugün</button><h1>Dünü hatırla</h1><p class="k">${d.sv} · Ders ${d.no}: ${esc(d.ad)}</p><p>Derse bakmadan yap, sonra dersi açıp kontrol et.</p><blockquote>${e.ilk}</blockquote><div class="sira"><button class="d" id="dt">Yaptım</button><button class="d a" data-git="ders/${d.id}">Dersi aç</button></div>`;
+ $('#dt').onclick=()=>{D.dun=bugun();yaz();git('bugun')}},
+yanlislar(){const l=yanlislar().sort((a,b)=>a[1]-b[1]);
+ ana.innerHTML=`<button class="geri" data-git="bugun">‹ Bugün</button><h1>Yanlışlarım</h1><p class="k">Doğru yaptığın soru listeden çıkar.</p><div id="yl"></div>`;
+ if(!l.length)$('#yl').innerHTML='<p>Liste boş.</p>';
+ const g={};for(const [a] of l){const q=soruBul(a);(g[q.d.id+'|'+q.b.k]??=[]).push(q)}
+ for(const q of Object.values(g)){const div=document.createElement('section');$('#yl').append(div);alistirma(div,q[0].d,q[0].b,q.map(x=>x.i),1)}},
+kartlar(){let l=bekleyen().sort(()=>Math.random()-.5),acik=0;const ters=()=>D.ayar.yon=='tr';
+ const goster=()=>{if(!l.length){const say=n=>kartlar().filter(([,k])=>k.k==n).length;
+  ana.innerHTML=`<h1>Kelime kartları</h1><p>${kartlar().length?'Bugünlük bu kadar. Yarın Kutu 1 yeniden gelir.':'Henüz kartın yok. Derslerdeki kelime listelerinde + düğmesine basınca kelime buraya gelir.'}</p><div class="kutular">${['Her gün','3 günde bir','Haftada bir','Ayda bir'].map((t,i)=>`<div><b>${say(i+1)}</b>${t}</div>`).join('')}</div>`+
+  `<h2>Kelime listeleri</h2>`+LISTE.filter(d=>d.bol.some(b=>b.t=='kelime')).map(d=>is('ders/'+d.id,`${d.sv} · Ders ${d.no}`,d.bol.filter(b=>b.t=='kelime').map(b=>/^Bu fiil/.test(b.ad)?(b.kisa?'Düzensiz fiiller':'Phrasal verbs'):b.ad).join(', '))).join('')+
+  (kartlar().length?`<details><summary>Bütün kartlarım (${kartlar().length})</summary>${kartlar().map(([a])=>{const [e,t]=a.split('|');return `<div class="kel"><span><b>${esc(e)}</b><br><span class="k">${esc(t)}</span></span><button class="art" data-sil="${esc(a)}" aria-label="${esc(e)} kartını sil">×</button></div>`}).join('')}</details>`:'');
+  ana.querySelectorAll('[data-sil]').forEach(b=>b.onclick=()=>{delete D.kart[b.dataset.sil];yaz();b.closest('.kel').remove()});return}
+  const [a,k]=l[0],[en,tr]=a.split('|'),on=ters()?tr:en,ar=ters()?en:tr;
+  ana.innerHTML=`<h1>Kelime kartları</h1><p class="k">${l.length} kart kaldı · Kutu ${k.k}</p><button class="kart" id="kt"><span>${esc(on)}</span>${acik?`<span style="font-weight:500;font-size:25px">${esc(ar)}</span>`:'<small>Önce hatırlamaya çalış, sonra dokun</small>'}</button><div class="sira" style="justify-content:center">${acik?'<button class="d a" id="kb" style="flex:1">Bilemedim</button><button class="d" id="ki" style="flex:1">Bildim</button>':''}${!ters()||acik?`<button class="d a" data-say="${esc(en)}">Dinle</button>`:''}</div>`;
+  $('#kt').onclick=()=>{acik=!acik;goster()};
+  if(acik){$('#ki').onclick=()=>{k.k=Math.min(4,k.k+1);k.g=bugun()+ARA[k.k];son()};$('#kb').onclick=()=>{k.k=1;k.g=bugun();l.push(l[0]);son()}}};
+ const son=()=>{yaz();acik=0;l.shift();goster()};goster()},
+ayarlar(){sesYukle();ana.innerHTML=`<h1>Ayarlar</h1><h2>Sesli okuma</h2><label class="ayar">Hız<select id="hz">${[[.65,'Yavaş'],[.85,'Biraz yavaş'],[1,'Normal']].map(([v,t])=>`<option value="${v}"${v==D.ayar.hiz?' selected':''}>${t}</option>`).join('')}</select></label><label class="ayar">Ses<select id="ss"><option value="">Otomatik</option>${sesler.map(v=>`<option${v.name==D.ayar.ses?' selected':''} value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label><div class="sira"><button class="d a" data-say="Good morning. The site is very big.">Sesi dene</button></div>
+ <h2>Kelime kartları</h2><label class="ayar">Ön yüz<select id="yn"><option value="en">İngilizce</option><option value="tr"${D.ayar.yon=='tr'?' selected':''}>Türkçe (daha zor)</option></select></label>
+ <h2>Yedek</h2><p class="k">İlerlemen yalnızca bu cihazda duruyor. Tarayıcı verisi silinirse kaybolur, arada bir yedek al.</p><div class="sira"><button class="d" id="yi">Yedek indir</button><button class="d a" id="yy">Yedekten yükle</button><input type="file" id="yf" accept=".json,application/json" hidden></div>`;
+ $('#hz').onchange=e=>{D.ayar.hiz=+e.target.value;yaz()};$('#ss').onchange=e=>{D.ayar.ses=e.target.value;yaz()};$('#yn').onchange=e=>{D.ayar.yon=e.target.value;yaz()};
+ $('#yi').onclick=()=>{const a=document.createElement('a'),t=new Date();a.href=URL.createObjectURL(new Blob([JSON.stringify({karot:1,...D})],{type:'application/json'}));a.download=`karot-yedek-${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,0)}-${String(t.getDate()).padStart(2,0)}.json`;a.click()};
+ $('#yy').onclick=()=>$('#yf').click();$('#yf').onchange=async e=>{try{const y=JSON.parse(await e.target.files[0].text());if(!y.karot)throw 0;if(!confirm('Bu cihazdaki ilerlemenin yerine yedek yüklenecek. Devam edilsin mi?'))return;delete y.karot;D={...bosD(),...y,ayar:{...bosD().ayar,...y.ayar}};yaz();bildir('Yedek yüklendi.');ciz()}catch{bildir('Bu dosya bir Karot yedeği değil.')}}},
+ders(id){const d=DERS[id];if(!d)return git('dersler');const i=LISTE.indexOf(d),n=LISTE[i+1];
+ ana.innerHTML=`<button class="geri" data-git="dersler">‹ Dersler</button><h1>${esc(d.ad)}</h1><p class="k">${d.sv} · Ders ${d.no} · ${esc(d.ust)}</p><div id="gv"></div><div style="margin-top:36px"><button class="d tam" id="bt">${tamam(d)?(n?`Sıradaki: ${n.sv} · Ders ${n.no}`:'Bugüne dön'):'Dersi bitir'}</button>${tamam(d)?'<button class="d a tam" id="ga" style="margin-top:8px">Bitmedi olarak işaretle</button>':''}</div>`;
+ for(const b of d.bol){const s=document.createElement('section');$('#gv').append(s);BOL[b.t](s,d,b)}
+ $('#bt').onclick=()=>{if(tamam(d))return git(n?'ders/'+n.id:'bugun');D.bitti[d.id]=bugun();yaz();bildir(`Ders ${d.no} bitti.`);git('bugun')};if($('#ga'))$('#ga').onclick=()=>{delete D.bitti[d.id];yaz();ciz()}}};
+// ---- ders bölümleri
+const BOL={
+yazi(s,d,b){s.innerHTML=(b.ad?`<h2>${esc(b.ad)}</h2>`:'')+b.h},
+metin(s,d,b){const kisi=[...new Set(b.p.map(p=>p[0]))],perde=p=>1-kisi.indexOf(p[0])*.25;
+ s.innerHTML=`<h2>${esc(b.ad)}</h2><div class="sira"><button class="d dn">Dinle</button><button class="d a gz">Metni gizle</button></div><div class="metin">${b.p.map(([k,t],i)=>`<p><span>${k?`<b>${esc(k)}:</b> `:''}${esc(t)}</span><button class="ses" data-p="${i}" aria-label="Bu bölümü dinle">${IK}</button></p>`).join('')}</div><h3>Sorular</h3><p class="k">Önce kendi cevabını yaz, sonra örnek cevapla karşılaştır.</p>`;
+ const dn=s.querySelector('.dn'),ps=s.querySelectorAll('.metin p');let cal=0;const sil=()=>{ps.forEach(p=>p.classList.remove('oku'));cal=0;dn.textContent='Dinle'};
+ dn.onclick=()=>{if(cal){sus();return sil()}cal=1;dn.textContent='Durdur';soyle(b.p.map(p=>[p[1],perde(p)]),{ara:i=>ps.forEach((p,j)=>p.classList.toggle('oku',i==j)),bit:sil})};
+ s.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{sil();const p=b.p[x.dataset.p];soyle([[p[1],perde(p)]])});
+ s.querySelector('.gz').onclick=e=>{e.target.textContent=s.classList.toggle('gizli')?'Metni göster':'Metni gizle'};
+ b.q.forEach((q,i)=>{const a='oku'+i,c=(D.cevap[d.id]?.[a])||{},v=document.createElement('div');v.className='soru';
+  v.innerHTML=`<div><span class="no">${i+1}.</span><span>${esc(q)}</span></div><input class="uz" aria-label="${i+1}. sorunun cevabı" autocapitalize="sentences" autocomplete="off" spellcheck="false" value="${esc(c.v||'')}"><div class="so"></div>`;s.append(v);
+  const g=v.querySelector('input'),o=v.querySelector('.so'),koy=x=>{(D.cevap[d.id]??={})[a]=x;yaz()},ac=()=>o.innerHTML=`Örnek cevap: <b>${esc(b.c[i])}</b>`;
+  if(c.ok)ac();else{o.innerHTML='<button>Örnek cevabı göster</button>';o.onclick=()=>{koy({v:g.value,ok:1});ac()}}g.oninput=()=>koy({...(D.cevap[d.id]?.[a]),v:g.value})})},
+alis(s,d,b){alistirma(s,d,b,b.s.map((_,i)=>i))},
+kendin(s,d,b){const n=b.h.replace(/<\/(p|li)>/g,'\n').replace(/<[^>]+>/g,'').trim();s.innerHTML=`<h2>Kendin yaz</h2>${b.h}<textarea aria-label="Kendin yaz" autocomplete="off" spellcheck="false" placeholder="Buraya yaz, kendiliğinden kaydolur"></textarea><p class="k">Uygulama serbest yazıyı düzeltemez. Kopyala, Claude sohbetinde Su’ya yapıştır.</p><button class="d a">Su için kopyala</button>`;
+ const t=s.querySelector('textarea');t.value=D.yazi[d.id]||'';t.oninput=()=>{D.yazi[d.id]=t.value;yaz()};
+ s.querySelector('button.d').onclick=async()=>{if(!t.value.trim())return bildir('Önce bir şeyler yaz.');const x=document.createElement('textarea');x.innerHTML=n;try{await navigator.clipboard.writeText(`İngilizce çalışmam (${d.sv} · Ders ${d.no}: ${d.ad}). Hatalarımı düzeltip kısaca açıklar mısın?\n\nSorular:\n${x.value}\n\nYazdıklarım:\n${t.value}`);bildir('Kopyalandı.')}catch{bildir('Kopyalanamadı.')}}},
+etkinlik(s,d,b){s.innerHTML=`<h2>Ders sonu etkinliği (10 dk)</h2>${b.h}${b.c?`<details><summary>Cevaplar</summary><p>${b.c}</p></details>`:''}${b.b?`<details><summary>Bilmecenin cevabı</summary><p>${b.b}</p></details>`:''}`+(/\bSu\b/.test(b.h)?'<p class="k">Su ile yapılan oyunlar için Claude sohbetini aç.</p>':'')},
+liste(s,d,b){s.innerHTML=`<h2>${esc(b.ad)}</h2>${b.m.map((m,i)=>`<label class="ck"><input type="checkbox" data-i="${i}"${D.isaret[d.id+i]?' checked':''}><span>${esc(m)}</span></label>`).join('')}<br>${b.h}`;s.onchange=e=>{D.isaret[d.id+e.target.dataset.i]=e.target.checked;yaz()}},
+kelime(s,d,b){const anah=k=>k.join('|');const c=()=>{s.innerHTML=`<h2>${esc(b.ad)}</h2>${b.h||''}<p class="k">Bilmediğin kelimeyi + ile kartlarına ekle.</p>${b.k.map((k,i)=>`<div class="kel"><span><b>${esc(k[0])}</b><br><span class="k">${esc(k[1])}</span></span><button class="ses" data-say="${esc(k[0])}" aria-label="${esc(k[0])} dinle">${IK}</button><button class="art${D.kart[anah(k)]?' var':''}" data-i="${i}" aria-label="${esc(k[0])} ${D.kart[anah(k)]?'kartlarda':'kartlara ekle'}">${D.kart[anah(k)]?'✓':'+'}</button></div>`).join('')}<div class="sira"><button class="d a hp">Hepsini ekle</button></div>`;
+  s.querySelectorAll('.art').forEach(x=>x.onclick=()=>{const a=anah(b.k[x.dataset.i]);if(D.kart[a]){if(D.kart[a].k>1&&!confirm('Bu kartın tekrar geçmişi silinecek. Çıkarılsın mı?'))return;delete D.kart[a]}else D.kart[a]={k:1,g:bugun()};yaz();x.classList.toggle('var',!!D.kart[a]);x.textContent=D.kart[a]?'✓':'+';x.setAttribute('aria-label',b.k[x.dataset.i][0]+(D.kart[a]?' kartlarda':' kartlara ekle'))});
+  s.querySelector('.hp').onclick=()=>{for(const k of b.k)D.kart[anah(k)]??={k:1,g:bugun()};yaz();const y=scrollY;c();scrollTo(0,y);bildir(b.k.length+' kelime kartlarında.')}};c()}};
+// ---- alıştırma
+function alistirma(kok,d,b,hangi,tekrar){
+ const kayit=()=>tekrar?null:((D.cevap[d.id]??={})[b.k]??={});const H={};for(const i of hangi){const e=!tekrar&&D.cevap[d.id]?.[b.k]?.[i];H[i]=e?{...e,v:[...e.v]}:{v:b.s[i].c.map(()=>'')}}
+ const koy=i=>{if(!tekrar){kayit()[i]=H[i];yaz()}};
+ kok.innerHTML=`<h2>${esc(b.ad)}</h2>${tekrar?`<p class="k">${d.sv} · Ders ${d.no}</p>`:''}<div></div><p class="k oz" role="status"></p><div class="sira"><button class="d ko">Kontrol et</button>${tekrar?'':'<button class="d a sf">Baştan çöz</button>'}</div>`;
+ const g=kok.children[tekrar?2:1],oz=kok.querySelector('.oz');
+ const ciz1=(i,el)=>{const s=b.s[i],h=H[i],bitti=h.ok!=null,cip=!!s.o;let p=s.p[0];
+  if(!s.uzun)s.c.forEach((_,j)=>p+=(cip||bitti?`<span class="bosl">${h.v[j]?esc(h.v[j]):'&nbsp;'}</span>`:`<input class="b" data-j="${j}" aria-label="${i+1}. soru, ${j+1}. boşluk" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(h.v[j]||'')}">`)+(s.p[j+1]||''));
+  el.innerHTML=`<div><span class="no">${i+1}.</span><span>${p}</span></div>`+(s.uzun?(bitti?`<p style="margin:8px 0 0"><b>${esc(h.v[0])}</b></p>`:`<input class="uz" data-j="0" aria-label="${i+1}. sorunun cevabı" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(h.v[0]||'')}">`):'')+
+  (cip&&!bitti?s.o.map((o,j)=>`<div class="cip" role="group" aria-label="${i+1}. sorunun seçenekleri">${o.map(x=>`<button data-j="${j}" data-v="${esc(x)}" aria-pressed="${h.v[j]==x}">${esc(x)}</button>`).join('')}</div>`).join(''):'')+
+  (bitti?h.ok?'<div class="so i">Doğru</div>':`<div class="so y">Doğrusu: <b>${esc(s.c.map(c=>c[0]).join(' … '))}</b>${cip?'':'<br><button class="bn">Benimki de doğruydu</button>'}</div>`:'');
+  el.querySelectorAll('input').forEach(x=>{x.oninput=()=>{h.v[x.dataset.j]=x.value;koy(i)};x.onkeydown=e=>{if(e.key=='Enter'){const t=[...kok.querySelectorAll('input')],n=t[t.indexOf(x)+1];n?n.focus():x.blur()}}});
+  el.querySelectorAll('.cip button').forEach(x=>x.onclick=()=>{h.v[x.dataset.j]=x.dataset.v;koy(i);ciz1(i,el)});
+  const bn=el.querySelector('.bn');if(bn)bn.onclick=()=>{h.ok=true;delete D.yanlis[[d.id,b.k,i].join('|')];koy(i);yaz();ciz1(i,el);ozet()}};
+ const ozet=()=>{const l=hangi.filter(i=>H[i].ok!=null);oz.textContent=l.length?`${l.length} soruda ${l.filter(i=>H[i].ok).length} doğru`:'';kok.querySelector('.ko').hidden=l.length==hangi.length};
+ const els=hangi.map(i=>{const e=document.createElement('div');e.className='soru';g.append(e);ciz1(i,e);return e});ozet();
+ kok.querySelector('.ko').onclick=()=>{let n=0;hangi.forEach((i,x)=>{const h=H[i];if(h.ok!=null||h.v.some(v=>!v.trim()))return;n++;h.ok=h.v.every((v,j)=>dogruMu(v,b.s[i].c[j]));const a=[d.id,b.k,i].join('|');if(h.ok)delete D.yanlis[a];else D.yanlis[a]=bugun()+7;koy(i);yaz();ciz1(i,els[x])});ozet();if(!n)bildir('Önce en az bir soruyu cevapla.');else if(hangi.some(i=>H[i].ok==null))bildir('Boş bıraktıkların kontrol edilmedi.')};
+ const sf=kok.querySelector('.sf');if(sf)sf.onclick=()=>{delete (D.cevap[d.id]||{})[b.k];yaz();alistirma(kok,d,b,hangi)}}
+// ----
+document.addEventListener('click',e=>{const g=e.target.closest('[data-git]');if(g)return git(g.dataset.git);const s=e.target.closest('[data-say]');if(s)soyle([[s.dataset.say]])});
+addEventListener('hashchange',ciz);
+fetch('kitap.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(k=>{K=k;LISTE=k.dersler;for(const d of LISTE){DERS[d.id]=d;for(const b of d.bol)if(b.h)b.h=b.h.replace(/(<button class="ses"[^>]*>)<\/button>/g,'$1'+IK+'</button>')}ciz()}).catch(e=>{console.error(e);ana.innerHTML='<h1>Kitap açılamadı</h1><p>İnternete bağlanıp sayfayı yenile.</p>'});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+}
+</script></body></html>
