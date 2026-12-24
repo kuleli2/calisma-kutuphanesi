@@ -5,7 +5,7 @@ const BIRIMLER = ['m²', 'm³', 'm', 'kg', 'ton', 'adet', 'gün', 'ay', 'götür
 const BOLUMLER = {
   tasarim: { ad: 'Tasarım', tek: 'Tasarım işi', gorevli: true, biten: ['Onaylandı'],
     acik: 'Buradaki her satır iş programında bir çubuktur. Çizim gecikirse onu bekleyen işler de kayar. Taslak süreleri tahmindir, kendine göre düzelt.',
-    alanlar: [['kod', 'Pafta no'], ['ad', 'Pafta / konu', 'zorunlu'], ['disiplin', 'Disiplin', ['Mimari', 'Statik', 'Mekanik', 'Elektrik', 'Peyzaj', 'Altyapı', 'Diğer']], ['rev', 'Revizyon'], ['sorumlu', 'Sorumlu'], ['durum', 'Durum', ['Başlamadı', 'Hazırlanıyor', 'Kontrolde', 'Revizyonda', 'Onaylandı']], ['not', 'Not', 'uzun']],
+    alanlar: [['kod', 'Pafta no'], ['ad', 'Pafta / konu', 'zorunlu'], ['disiplin', 'Disiplin', ['Mimari', 'Statik', 'Mekanik', 'Elektrik', 'Peyzaj', 'Altyapı', 'Medikal', 'Diğer']], ['rev', 'Revizyon'], ['sorumlu', 'Sorumlu'], ['durum', 'Durum', ['Başlamadı', 'Hazırlanıyor', 'Kontrolde', 'Revizyonda', 'Onaylandı']], ['not', 'Not', 'uzun']],
     liste: ['kod', 'ad', 'disiplin', 'rev', 'bas', 'bit', 'bolluk'] },
   malzeme: { ad: 'Malzeme Onayları', tek: 'Malzeme onayı', engel: true, tarih: 'beklenen', biten: ['Onaylandı'],
     acik: 'Onay tarihine temin süresini ekler ve malzemenin işe yetişip yetişmediğini hesaplar.',
@@ -44,7 +44,7 @@ function resmiTatiller() {
   return l.sort((a, b) => a.tarih < b.tarih ? -1 : 1);
 }
 function bosProje(ad) {
-  const p = { id: yeniId(), ad, tip: '', gruplar: {}, baslangic: bugun(), isGunleri: [1, 2, 3, 4, 5], tatiller: resmiTatiller(), isler: [], kalemler: [], hakedisler: [], temel: null };
+  const p = { id: yeniId(), ad, tip: '', nitelik: 'yeni', model: 'ozel', gruplar: {}, baslangic: bugun(), isGunleri: [1, 2, 3, 4, 5], tatiller: resmiTatiller(), isler: [], kalemler: [], hakedisler: [], temel: null };
   for (const b in BOLUMLER) p[b] = [];
   return p;
 }
@@ -88,9 +88,9 @@ function esle(p) {
     else if (i < 0) delete p.gruplar[b];
   }
 }
-/* Taslaktan ekler. secim: yalnızca bu anahtarlar. Aynı adlı kayıt varsa yeniden eklemez, bağlantıda onu kullanır. */
-function taslakUygula(p, tip, sec) {
-  const T = TASLAK[tip]; p.tip = tip; const k = {}, yeni = [], ilk = !sec && !p.isler.length;
+/* Projenin grup, nitelik ve modeline göre ekler. sec: yalnızca bu anahtarlar. Aynı adlı kayıt varsa yeniden eklemez, bağlantıda onu kullanır. */
+function taslakUygula(p, sec) {
+  const T = taslakUret(p.tip, p.nitelik, p.model), k = {}, yeni = [], ilk = !sec && !p.isler.length;
   for (const b of GOREVLI) for (const [a, ad, kim, gun, onc, not] of T[b]) {
     const v = p[b].find(r => r.ad === ad); if (v) { k[a] = v.gorev; continue; }
     if (sec && !sec.includes(a)) continue;
@@ -109,7 +109,8 @@ function taslakUygula(p, tip, sec) {
 function ornekProje() {
   const p = bosProje('Örnek: Ofis Katı Yenileme'), G = n => Motor.gunEkle(bugun(), n);
   p.baslangic = G(-28);
-  const k = taslakUygula(p, 'icmekan', TASLAK.icmekan.tasarim.concat(TASLAK.icmekan.izin).map(x => x[0]));
+  p.tip = 'idari'; p.nitelik = 'basit';
+  const k = taslakUygula(p, TASLAK.icmekan.tasarim.concat(TASLAK.icmekan.izin).map(x => x[0]));
   const ekle = (a, ad, sure, sev, onc) => { const t = yeniIs(ad, sure, sev); t.oncul = (onc || []).map(o => { const [x, tip, f] = o.split(' '); return { id: k[x], tip: tip || 'FS', fark: +(f || 0) }; }); k[a] = t.id; p.isler.push(t); };
   const dur = (a, durum, yuzde, kod) => { for (const b of GOREVLI) { const r = p[b].find(x => x.gorev === k[a]); if (r) { r.durum = durum; if (kod) r.kod = kod; p.isler.find(t => t.id === r.gorev).yuzde = yuzde; } } };
   dur('t1', 'Onaylandı', 100, 'M-001'); dur('t2', 'Onaylandı', 100, 'M-010'); dur('t3', 'Hazırlanıyor', 80, 'M-101'); dur('t4', 'Kontrolde', 70, 'MK-01'); dur('t5', 'Hazırlanıyor', 50, 'E-201');
@@ -154,7 +155,11 @@ function duzenle(p) {
   const tar = x => Motor.tarihMi(x) ? x : '', yazi = x => x == null ? '' : String(x).slice(0, 4000);
   const n = bosProje(yazi(p.ad) || 'Adsız proje');
   if (idOk(p.id)) n.id = p.id;
-  n.baslangic = tar(p.baslangic) || n.baslangic; if (Object.prototype.hasOwnProperty.call(TASLAK, p.tip)) n.tip = p.tip;
+  n.baslangic = tar(p.baslangic) || n.baslangic; 
+  const eskiTip = { yeni: 'yeni', icmekan: 'basit', esasli: 'esasli', restorasyon: 'restorasyon' };
+  if (sahip(GRUP, p.tip)) n.tip = p.tip; else if (sahip(eskiTip, p.tip)) { n.tip = 'idari'; n.nitelik = eskiTip[p.tip]; }
+  if (sahip(NITELIK, p.nitelik)) n.nitelik = p.nitelik;
+  if (sahip(MODEL, p.model)) n.model = p.model;
   const g = (Array.isArray(p.isGunleri) ? p.isGunleri : []).filter(x => Number.isInteger(x) && x >= 0 && x < 7); if (g.length) n.isGunleri = g;
   if (Array.isArray(p.tatiller)) n.tatiller = p.tatiller.filter(t => t && tar(t.tarih)).map(t => ({ tarih: t.tarih, ad: yazi(t.ad) }));
   const gor = new Set(), al = l => (Array.isArray(l) ? l : []).filter(x => x && idOk(x.id) && !gor.has(x.id) && gor.add(x.id));

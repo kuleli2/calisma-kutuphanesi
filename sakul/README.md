@@ -9,6 +9,7 @@ Düz HTML/JS, derleme ve dış kütüphane yok, internetsiz çalışır (PWA). "
 ## Dosyalar
 - `js/motor.js`: takvim, kritik yol (FS/SS/FF/SF + gecikme), hakediş hesabı. Arayüzden bağımsız, testli.
 - `js/taslak.js`: proje tiplerine göre tasarım ve resmî izin taslakları. Süreler tahmindir; dayanağı okunan maddeler notlarda (PAİY, 24.12.2026 değişikliği dâhil). Mevzuat değişince güncellenmeli.
+- `js/gruplar.js`: iş grubu × işin niteliği × sözleşme modeli → `taslakUret()`. Bina gruplarında taban `TASLAK`'tan, ekler `GRUP[].ek`'ten gelir; takma adlar (AVAN, MIMARI, RUHSAT, ISKAN…) `ad_` ile çözülür. 360 birleşim testlidir.
 - `js/veri.js`: bölüm tanımları (`BOLUMLER`), tatiller, örnek proje, yedek doğrulama (`duzenle`), çakışma uyarıları.
 - `js/uygulama.js`: ekranlar ve olaylar. `sw.js`: önbellek (dosya eklenirse `KABUK` listesine de ekle).
 

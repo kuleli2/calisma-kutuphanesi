@@ -267,12 +267,14 @@ function kayitSil(b, id) {
   if (ozetId(r.gorev)) return bildir('Altında başka işler var. Önce İş Programı’nda onları taşı veya sil.');
   degistir(() => isleriKaldir(P, [r.gorev])); if (secili === r.gorev) secili = null; bildir('Listeden ve programdan çıkarıldı. ↶ ile geri alabilirsin.');
 }
-const tipSecenek = v => `<option value="">Boş proje (taslaksız)</option>` + Object.entries(TASLAK).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${K(t.ad)}</option>`).join('');
+const tipAlan = (v, nit, mod, ek) => { const o = e => Object.entries(GRUP).filter(([, g]) => !!g.eski === e).map(([k, g]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${K(g.ad)}</option>`).join(''), l = (O, x) => Object.entries(O).map(([k, a]) => `<option value="${k}" ${k === x ? 'selected' : ''}>${K(a.ad || a)}</option>`).join('');
+  return `<label class="tam">İş grubu<select name="tip" ${ek('tip')}><option value="">Boş proje (taslaksız)</option><optgroup label="Güncel işler">${o(false)}</optgroup><optgroup label="Artık yapılmayan işler">${o(true)}</optgroup></select></label><label>İşin niteliği<select name="nitelik" ${ek('nitelik')}>${l(NITELIK, nit)}</select></label><label>Sözleşme modeli<select name="model" ${ek('model')}>${l(MODEL, mod)}</select></label>`; };
+const tipOzet = f => { if (!f.tip.value) return 'Boş program açılır, her şeyi sen eklersin.'; const T = taslakUret(f.tip.value, f.nitelik.value, f.model.value); return `${T.tasarim.length} tasarım işi ve ${T.izin.length} izin/onay, birbirine bağlı ve tahmini sürelerle gelecek. Gereksizleri silersin.`; };
 function listeden(b) {
-  if (!P.tip) return bildir('Önce Proje Ayarları’ndan proje tipini seç.');
-  const l = TASLAK[P.tip][b].filter(x => !P[b].some(r => r.ad === x[1]));
-  if (!l.length) return bildir('Bu proje tipinin listesindeki her şey zaten ekli.');
-  pencere(GRUPAD[b] + ': listeden ekle', `<p class="bilgi">${K(TASLAK[P.tip].ad)} listesinde olup projende olmayanlar.</p><div class="tam secim">${l.map(x => `<label class="gun"><input type="checkbox" name="s" value="${x[0]}"><span>${K(x[1])}<small>${K(x[2])}, ${x[3]} iş günü${x[5] ? '. ' + K(x[5]) : ''}</small></span></label>`).join('')}</div>`, (v, fd) => { const s = fd.getAll('s'); if (!s.length) return 'En az birini işaretle.'; degistir(() => { taslakUygula(P, P.tip, s); }); });
+  if (!P.tip) return bildir('Önce Proje Ayarları’ndan iş grubunu seç.');
+  const T = taslakUret(P.tip, P.nitelik, P.model), l = T[b].filter(x => !P[b].some(r => r.ad === x[1]));
+  if (!l.length) return bildir('Bu iş grubunun listesindeki her şey zaten ekli.');
+  pencere(GRUPAD[b] + ': listeden ekle', `<p class="bilgi">${K(T.ad)} listesinde olup projende olmayanlar.</p><div class="tam secim">${l.map(x => `<label class="gun"><input type="checkbox" name="s" value="${x[0]}"><span>${K(x[1])}<small>${K(x[2])}, ${x[3]} iş günü${x[5] ? '. ' + K(x[5]) : ''}</small></span></label>`).join('')}</div>`, (v, fd) => { const s = fd.getAll('s'); if (!s.length) return 'En az birini işaretle.'; degistir(() => { taslakUygula(P, s); }); });
 }
 const alanCiz = (B, r) => B.alanlar.map(([a, e, t]) => Array.isArray(t) ? `<label>${e}<select name="${a}">${t.map(o => `<option ${o === r[a] ? 'selected' : ''} value="${K(o)}">${K(o) || 'Seçilmedi'}</option>`).join('')}</select></label>`
     : t === 'uzun' ? `<label class="tam">${e}<textarea name="${a}" rows="3">${K(r[a])}</textarea></label>`
@@ -341,7 +343,7 @@ function cizAlistirma() {
 /* ---------- ayarlar ---------- */
 function cizAyar() {
   const G = [[1, 'Pzt'], [2, 'Sal'], [3, 'Çar'], [4, 'Per'], [5, 'Cum'], [6, 'Cmt'], [0, 'Paz']];
-  return baslik('Proje Ayarları', '') + `<div class="ikili"><section><h2>Proje</h2><div class="alan"><label class="tam">Proje adı<input data-ayar="ad" data-odak="pad" value="${K(P.ad)}"></label><label class="tam">Başlangıç<input type="date" data-ayar="baslangic" value="${P.baslangic}"></label><label class="tam">Proje tipi<select data-ayar="tip">${tipSecenek(P.tip)}</select></label></div>${P.tip ? '<p class="dugmeler" style="margin-top:12px"><button data-eylem="taslak">Bu tipin eksik tasarım ve izinlerini ekle</button></p>' : ''}
+  return baslik('Proje Ayarları', '') + `<div class="ikili"><section><h2>Proje</h2><div class="alan"><label class="tam">Proje adı<input data-ayar="ad" data-odak="pad" value="${K(P.ad)}"></label><label class="tam">Başlangıç<input type="date" data-ayar="baslangic" value="${P.baslangic}"></label>${tipAlan(P.tip, P.nitelik, P.model, a => `data-ayar="${a}"`)}</div>${P.tip ? '<p class="dugmeler" style="margin-top:12px"><button data-eylem="taslak">Bu seçimin eksik tasarım ve izinlerini ekle</button></p>' : ''}
     <fieldset><legend>Çalışma günleri</legend>${G.map(([g, a]) => `<label class="gun"><input type="checkbox" data-gun="${g}" ${P.isGunleri.includes(g) ? 'checked' : ''}>${a}</label>`).join('')}</fieldset>
     <h2>Yedek</h2><p class="bilgi">Veriler yalnızca bu cihazdaki tarayıcıda durur. Tarayıcı verisi silinirse gider, bu yüzden arada yedek al. Başka cihaza da yedekle taşırsın.</p><p class="dugmeler"><button data-eylem="yedek">Projeyi yedekle</button><button data-eylem="yedekAc">Yedekten aç</button><button data-eylem="ornek">Örnek projeyi ekle</button><button class="sil" data-eylem="projeSil">Projeyi sil</button></p></section>
     <section><h2>Tatiller</h2><p class="bilgi">2026–2028 resmî tatilleri hazır. Dinî bayram günlerini resmî takvimle karşılaştır. Yarım günler (arife, 28 Ekim) çalışma günü sayılır.</p><form class="tatilekle"><input type="date" name="tarih" required min="2000-01-01" max="2100-01-01" aria-label="Tatil tarihi"><input name="ad" placeholder="Açıklama" aria-label="Açıklama"><button>Ekle</button></form><ul class="tatiller">${P.tatiller.map(t => `<li><span>${trTarih(t.tarih)}</span><span>${K(t.ad)}</span><button class="ikon" data-eylem="tatilSil" data-d="${t.tarih}" aria-label="${trTarih(t.tarih)} tatilini sil">×</button></li>`).join('')}</ul></section></div>`;
@@ -358,13 +360,13 @@ function git(s) { sayfa = s; suz = 'hepsi'; document.body.classList.remove('menu
 /* ---------- olaylar ---------- */
 const EYLEM = {
   sayfa: d => git(d.d), menu: () => document.body.classList.toggle('menuacik'), geri: () => gez(geri, ileri), ileri: () => gez(ileri, geri),
-  yeniProje: () => pencere('Yeni proje', `<label class="tam">Proje adı<input name="ad" required></label><label class="tam">Başlangıç<input type="date" name="bas" required min="2000-01-01" max="2100-01-01" value="${bugun()}"></label><label class="tam">Proje tipi<select name="tip">${tipSecenek('yeni')}</select></label><p class="bilgi">Tipe göre tasarım işleri ve resmî izinler, birbirine bağlı ve tahmini sürelerle hazır gelir. Gereksizleri silersin.</p>`, v => { if (!v.ad.trim()) return 'Ad boş olamaz.'; const p = bosProje(v.ad.trim()); p.baslangic = v.bas; if (v.tip) taslakUygula(p, v.tip); projeAc(p); git('program'); }),
+  yeniProje: () => { pencere('Yeni proje', `<label class="tam">Proje adı<input name="ad" required></label><label class="tam">Başlangıç<input type="date" name="bas" required min="2000-01-01" max="2100-01-01" value="${bugun()}"></label>${tipAlan('saglik', 'yeni', 'kamu', () => '')}<p class="bilgi" id="tipozet"></p>`, v => { if (!v.ad.trim()) return 'Ad boş olamaz.'; const p = bosProje(v.ad.trim()); p.baslangic = v.bas; Object.assign(p, { tip: v.tip, nitelik: v.nitelik, model: v.model }); if (v.tip) taslakUygula(p); projeAc(p); git('program'); }); $('#tipozet').textContent = tipOzet($('#pencere form')); },
   isEkle, isSil, iceri: () => kademe(1), disari: () => kademe(-1), yukari: () => tasi(-1), asagi: () => tasi(1), isAyrinti: () => isPencere(secili), isAc: d => isPencere(d.d),
   katla: d => degistir(() => { const t = P.isler.find(x => x.id === d.d); t.kapali = !t.kapali; }), olcek: d => { olcek = +d.d; kaydir = null; const y = $('.program'); if (y) y.scrollLeft = 0; ciz(); }, mobil: () => { mobilCizelge = !mobilCizelge; ciz(); }, csv,
   temel: () => { if (P.temel && !confirm(`${trTarih(P.temel.tarih)} tarihli temel planın yerine bugünkü plan geçecek. Devam edilsin mi?`)) return; degistir(() => { P.temel = { tarih: bugun(), bit: H.bit, isler: {} }; for (const id in H.son) P.temel.isler[id] = { bas: H.son[id].bas, bit: H.son[id].bit }; }); bildir('Temel plan kaydedildi. Bundan sonraki kaymalar buna göre ölçülür.'); },
   suz: d => { suz = d.d; ciz(); }, kayitYeni: () => kayitPencere(sayfa), kayitAc: d => kayitPencere(d.b, d.d),
   kayitSil: d => kayitSil(d.b, d.d), listeden: () => listeden(sayfa),
-  taslak: () => { const n = P.isler.length; degistir(() => { taslakUygula(P, P.tip); }); bildir(P.isler.length > n ? `${P.tasarim.length} tasarım işi ve ${P.izin.length} izin programda. Yapım işlerini bunlara İş Programı’ndan bağla.` : 'Eksik yok, hepsi zaten ekli.'); },
+  taslak: () => { const n = P.isler.length; degistir(() => { taslakUygula(P); }); bildir(P.isler.length > n ? `${P.tasarim.length} tasarım işi ve ${P.izin.length} izin programda. Yapım işlerini bunlara İş Programı’ndan bağla.` : 'Eksik yok, hepsi zaten ekli.'); },
   pencereKapat: () => $('#pencere').close(), pencereSil: () => { $('#pencere').silFn(); $('#pencere').close(); },
   kalemYeni: () => { const id = yeniId(); degistir(() => { P.kalemler.push({ id, kod: String(P.kalemler.length + 1).padStart(2, '0'), ad: '', birim: 'm²', miktar: 0, maliyet: 0, satis: 0, gercek: 0, isId: '' }); }); setTimeout(() => { const e = document.querySelector(`[data-odak="ad-${id}"]`); if (e) e.focus(); }, 5); },
   kalemSil: d => { degistir(() => { P.kalemler = P.kalemler.filter(k => k.id !== d.d); P.hakedisler.forEach(h => { delete h.miktar[d.d]; }); }); bildir('Silindi. ↶ ile geri alabilirsin.'); },
@@ -386,6 +388,7 @@ document.addEventListener('focusin', e => { const s = e.target.closest('[data-sa
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (t.id === 'dosya') { const f = t.files[0]; t.value = ''; if (f) f.text().then(x => { let j; try { j = JSON.parse(x); } catch (_) { throw new Error('Bu dosya okunamadı.'); } const p = duzenle(j.proje || j); if (D.projeler.some(q => q.id === p.id)) { p.id = yeniId(); p.ad += ' (yedek)'; } projeAc(p); bildir('Yedek açıldı.'); }).catch(h => bildir(h.message)); return; }
+  if (t.closest('#pencere') && $('#tipozet')) $('#tipozet').textContent = tipOzet(t.form);
   if (d.degis === 'proje') { D.aktif = t.value; secili = null; kaydir = null; hakSira = -1; sakla(); hazirla(); ciz(); }
   else if (d.is) isDegis(d.d, d.is, t.value);
   else if (d.kalem) kalemDegis(d.d, d.kalem, t.value);
