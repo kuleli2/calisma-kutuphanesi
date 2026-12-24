@@ -25,3 +25,11 @@ test('yedekten aynı döner, eski yedeğe bölüm eklenir, bozuk veri elenir', (
   kur(); G("ayakYaz(p,2026,'beton').a[10]=12.5;p.ayak.yillar[2026].adim.talep={tarih:'2027-04-02',bitti:''}"); const y = G('duzenle(JSON.parse(JSON.stringify(p)))'); a.deepEqual(JSON.parse(JSON.stringify(y.ayak.yillar)), JSON.parse(JSON.stringify(c.p.ayak.yillar)));
   a.ok(G("duzenle({ad:'e',isler:[]}).ayak.ilk") > 2025); a.equal(G("JSON.stringify(duzenle({ad:'e',isler:[],ayak:{yillar:{x:1,2026:{v:{beton:{a:['<b>',-5]}}}}}}).ayak.yillar[2026].v.beton.a.slice(0,3))"), '["",0,""]');
 });
+test('program satırları: tarihler zincir, proje bitişi değişmez, eski yıl gelmez', () => {
+  kur(); const once = JSON.stringify([c.h.bit, c.h.sure]), l = G("ayakProgram(p,h,'2026-12-24')"); a.equal(l.length, 1 + 2 * 8);
+  const s = l.filter(x => x.yil === 2026 && x.tur === 'adim'); a.equal(s[0].bas, '2027-04-01'); a.equal(s[1].bas, '2027-04-02'); a.equal(s[5].bit, '2027-10-31'); a.ok(l.every(x => x.bas <= x.bit && x.sure >= 0));
+  a.equal(l.filter(x => x.gorunur).length, 1 + 8 + 1); a.equal(JSON.stringify([M.hesapla(c.p).bit, M.hesapla(c.p).sure]), once);
+  G("p.ayak.yillar[2026]={v:{},adim:{topla:{tarih:'2027-08-01',bitti:''},belge:{tarih:'2027-06-30',bitti:''}}}"); a.ok(G("ayakProgram(p,h,'2027-08-05')").every(x => x.bas <= x.bit)); a.ok(G("ayakProgram(p,h,'2027-08-05')").find(x => x.id === 'topla2026').gec);
+  G('p.ayak.ac={grup:false,y2026:true,kotu:1}'); a.equal(G("ayakProgram(p,h,'2026-12-24')").filter(x => x.gorunur).length, 1); a.equal(G('JSON.stringify(duzenle(JSON.parse(JSON.stringify(p))).ayak.ac)'), '{"grup":false,"y2026":true}');
+  G('p.ayak.ilk=2030'); a.equal(G("ayakProgram(p,h,'2026-12-24')").length, 0);
+});

@@ -11,7 +11,7 @@ const AYAK = [
 ];
 const AYAK_KALEM = AYAK.flatMap(([g, l]) => l.map(([k, ad, birim, karbon, tur]) => ({ k, ad, birim, karbon: !!karbon, ort: tur === 'ort', grup: g })));
 const AYAK_ADIM = [['talep', 'Merkezden veri talebi gelir', '04-01'], ['topla', 'Şantiye verileri tamamlanır', '05-31'], ['belge', 'Fatura, sayaç ve irsaliye kontrol edilir', '06-30'], ['gonder', 'Merkez teknik ekibe gönderilir', '07-15'], ['duzelt', 'Merkezin soruları yanıtlanır, düzeltmeler yapılır', '09-15'], ['kapat', 'Süreç kapanır', '10-31']];
-const bosAyak = () => ({ ilk: +bugun().slice(0, 4), yillar: {} });
+const bosAyak = () => ({ ilk: +bugun().slice(0, 4), yillar: {}, ac: {} });
 const bosKalem = () => ({ a: Array(12).fill(''), belge: '', yok: false, faktor: '' });
 const ayakOku = (p, y, k) => ((p.ayak.yillar[y] || {}).v || {})[k] || bosKalem();
 function ayakYaz(p, y, k) { const Y = p.ayak.yillar[y] = p.ayak.yillar[y] || { v: {}, adim: {} }; return Y.v[k] = Y.v[k] || bosKalem(); }
@@ -45,6 +45,7 @@ function ayakDuzenle(ham, tar, yazi) {
   const n = bosAyak(), sy = x => x === '' || x == null || !isFinite(Number(x)) ? '' : Math.min(1e12, Math.max(0, Number(x)));
   if (!ham || typeof ham !== 'object') return n;
   if (Number.isInteger(ham.ilk) && ham.ilk > 1999 && ham.ilk < 2101) n.ilk = ham.ilk;
+  for (const k of Object.keys(ham.ac || {})) if (/^(grup|y20\d\d)$/.test(k)) n.ac[k] = !!ham.ac[k];
   for (const y of Object.keys(ham.yillar || {})) { if (!/^20\d\d$/.test(y)) continue; const H = ham.yillar[y] || {}, Y = n.yillar[y] = { v: {}, adim: {} };
     for (const { k } of AYAK_KALEM) { const r = H.v && H.v[k]; if (r) Y.v[k] = { a: Array.from({ length: 12 }, (_, i) => sy((r.a || [])[i])), belge: yazi(r.belge), yok: !!r.yok, faktor: sy(r.faktor) }; }
     for (const [k] of AYAK_ADIM) { const r = H.adim && H.adim[k]; if (r) { Y.adim[k] = { bitti: tar(r.bitti) }; if (tar(r.tarih)) Y.adim[k].tarih = r.tarih; } } }
@@ -56,4 +57,28 @@ function ayakSatirlar(liste, y) {
   for (const { p, h } of liste) for (const K of AYAK_KALEM) { const r = ayakOku(p, y, K.k), t = ayakToplam(p, y, K), eks = !r.yok && r.a.some((v, m) => v === '' && ayDurum(h, y, m, bugun()) === 'gerek');
     s.push([p.ad, y, K.grup, K.ad, K.birim, ...r.a.map(tr), t === '' ? '' : tr(Math.round(t * 1000) / 1000), r.belge, r.yok ? 'Bu projede yok' : eks ? 'Eksik ay var' : t === '' ? 'Veri yok' : 'Tamam', tr(r.faktor), K.karbon && r.faktor !== '' && t !== '' && !r.yok ? tr(Math.round(t * r.faktor) / 1000) : '']); }
   return s;
+}
+/* İş programındaki satırlar. p.isler'e yazılmaz, buradan türetilir: silinemez, kritik yolu ve proje bitişini etkilemez.
+   Ay toplama çubuğu projenin o yıldaki günleri; her adım bir öncekinin bitiminden kendi son tarihine kadar sürer. */
+function ayakProgram(p, h, bg) {
+  if (h.hata || !p.isler.length) return [];
+  const ac = p.ayak.ac || {}, l = [], isg = (a, b) => h.tk.sira(Motor.gunEkle(b, 1)) - h.tk.sira(a);
+  const yl = ayakYillar(h).filter(y => y >= p.ayak.ilk).map(y => {
+    const d = ayakDoluluk(p, h, y, '9999-12-31'), bas = h.bas > `${y}-01-01` ? h.bas : `${y}-01-01`, bit = h.bit < `${y}-12-31` ? h.bit : `${y}-12-31`;
+    const alt = [{ tur: 'veri', id: 'v' + y, yil: y, ad: 'Aylık verilerin toplanması', bas, bit, yuzde: d.gerek ? d.yuzde : 0, gec: ayakDoluluk(p, h, y, bg).eksik > 0 }];
+    let once = bit;
+    for (const a of AYAK_ADIM) {
+      const s = adimOku(p, y, a), mil = a[0] === 'talep' || a[0] === 'kapat', ert = Motor.gunEkle(once, 1);
+      alt.push({ tur: 'adim', k: a[0], id: a[0] + y, yil: y, ad: a[1], mil, bas: mil || ert > s.tarih ? s.tarih : ert, bit: s.tarih, yuzde: s.bitti ? 100 : 0, bitti: s.bitti, gec: !s.bitti && s.tarih < bg });
+      once = s.tarih;
+    }
+    const son = adimOku(p, y, AYAK_ADIM[5]).bitti;
+    return { tur: 'yil', id: 'y' + y, yil: y, ad: `${y} verisi`, alt, son, gec: !son && alt.some(x => x.gec), bas: alt.reduce((m, x) => x.bas < m ? x.bas : m, bas), bit: alt.reduce((m, x) => x.bit > m ? x.bit : m, bit), yuzde: son ? 100 : Math.floor(alt.filter(x => x.bitti).length / AYAK_ADIM.length * 100) };
+  });
+  if (!yl.length) return [];
+  const ilkAcik = yl.find(x => !x.son), top = { tur: 'grup', id: 'grup', yil: (ilkAcik || yl[0]).yil, ad: 'Karbon, Su ve Rapor Verisi', acik: ac.grup !== false, gec: yl.some(x => x.gec), bas: yl.reduce((m, x) => x.bas < m ? x.bas : m, yl[0].bas), bit: yl.reduce((m, x) => x.bit > m ? x.bit : m, yl[0].bit), yuzde: Math.floor(yl.reduce((a, x) => a + x.yuzde, 0) / yl.length) };
+  l.push(top);
+  for (const y of yl) { y.acik = ac[y.id] === undefined ? y === ilkAcik : ac[y.id]; l.push(y, ...y.alt); }
+  for (const x of l) { x.ozet = x.tur === 'grup' || x.tur === 'yil'; x.seviye = x.tur === 'grup' ? 0 : x.tur === 'yil' ? 1 : 2; x.sure = x.mil ? 0 : isg(x.bas, x.bit); x.gorunur = x === top || top.acik && (x.tur === 'yil' || yl.find(y => y.yil === x.yil).acik); }
+  return l;
 }

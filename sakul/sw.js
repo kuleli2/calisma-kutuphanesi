@@ -1,4 +1,4 @@
-const C = 'sakul-v4';
+const C = 'sakul-v5';
 const KABUK = ['./', 'index.html', 'stil.css', 'js/motor.js', 'js/taslak.js', 'js/gruplar.js', 'js/ayak.js', 'js/veri.js', 'js/uygulama.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(KABUK))); self.skipWaiting(); });
 /* Aynı adreste başka projeler de var: yalnızca kendi eski önbelleğini sil */
