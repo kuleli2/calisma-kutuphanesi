@@ -14,6 +14,7 @@ Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kö
 - `lux/` — "Lux": Android kişisel asistan (hatırlatma, not, sayaç, liste, rutin; sesli komut). Kotlin WebView kabuğu (`android/`) + düz HTML arayüz (`www/`). APK'yı `.github/workflows/lux-android.yml` derleyip "lux-latest" sürümüne koyar. Tekrar kuralı `www/js/rules.js` ile `Schedule.kt`'de aynı tutulmalı. Ayrıntılar README'de.
 - `ingilizce/` — "Karot İngilizce": A1-A2 İngilizce çalışma kitabının uygulaması (düz HTML PWA). İçerik `kaynak/kitap.md` + `araclar/cevaplar.mjs`; değişince `node araclar/uret.mjs` çalıştır. Kişisel bilgi koyma. Ayrıntılar README'de.
 - `orgu/` — "Örgü": hikâyeler için görsel olay örgüsü ağı (karakterler ip, sahneler düğüm; düz HTML, tek dosya, deneme aşaması). Ayrıntılar README'de.
+- `sakul/` — "Şakül": Türkçe iş programı uygulaması (MS Project benzeri; Gantt, kritik yol, maliyet, hakediş, tasarım/malzeme/izin, kalite, denetim, İSG, sürdürülebilirlik, alıştırma). Düz HTML PWA; testler `node --test test/*.test.js`. Ayrıntılar README'de.
 - `metrodan-kacis/` — Metrodan Kaçış'ın ilk tek oyunluk sürümü; artık `pattis/` içinde, bu klasör yedek.
 - Gelişim Dünyası bu depoda değil: ayrı depo `kuleli2/gelisimdunyas-` (main'e gönderim canlı siteyi günceller).
 
