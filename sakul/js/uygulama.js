@@ -29,6 +29,7 @@ let bekleyen = 0;
 function degistir(fn) {
   const once = JSON.stringify(D);
   if (fn() === false) { gecikmeliCiz(); return; }
+  { const q = D.projeler.find(p => p.id === D.aktif); if (q) esle(q); }
   if (JSON.stringify(D) !== once) { geri.push(once); if (geri.length > 40) geri.shift(); ileri.length = 0; sakla(); }
   hazirla(); gecikmeliCiz();
 }
@@ -90,11 +91,11 @@ function cizProgram() {
     <button data-eylem="temel" title="Bugünkü planı, sonra karşılaştırmak için sakla">Temel planı kaydet</button><button data-eylem="csv">Excel'e aktar</button></div>`;
   if (!P.isler.length) return x + `<div class="bosyer"><h2>Henüz iş yok</h2><p>İlk işi ekle, sonra Enter ile alt alta devam et.</p><button class="ana" data-eylem="isEkle">İlk işi ekle</button></div>`;
   if (H.uyarilar.length) x += `<div class="serit">${H.uyarilar.map(u => K(u.metin)).join(' ')}</div>`;
-  const l = gorunen(), engel = new Set(U.filter(u => u.gun).map(u => (P[u.b].find(r => r.id === u.id) || {}).isId));
+  const l = gorunen(), engel = new Set(U.filter(u => u.gun || u.gorev).map(u => u.gorev || (P[u.b].find(r => r.id === u.id) || {}).isId));
   const sol = l.map(i => {
     const t = P.isler[i], s = H.son[t.id], o = s.ozet, g = (a, v, e = '') => `<input data-is="${a}" data-d="${t.id}" data-odak="${a}-${t.id}" value="${K(v)}" ${e} autocomplete="off">`;
-    return `<div class="satir ${o ? 'oz' : ''} ${secili === t.id ? 'sec' : ''}" data-satir="${t.id}"><span class="no">${i + 1}</span>
-      <span class="ad" style="padding-left:${t.seviye * 16}px">${o ? `<button class="kat" data-eylem="katla" data-d="${t.id}" aria-label="${t.kapali ? 'Aç' : 'Kapat'}">${t.kapali ? '▸' : '▾'}</button>` : '<span class="kat"></span>'}${g('ad', t.ad, `placeholder="İş adı" aria-label="İş adı, satır ${i + 1}"`)}${engel.has(t.id) ? '<i class="engel" title="Bu işe yetişmeyen onay, çizim veya izin var">!</i>' : ''}</span>
+    return `<div class="satir ${t.kayit} ${o ? 'oz' : ''} ${secili === t.id ? 'sec' : ''}" data-satir="${t.id}"><span class="no">${i + 1}</span>
+      <span class="ad" style="padding-left:${t.seviye * 16}px">${o ? `<button class="kat" data-eylem="katla" data-d="${t.id}" aria-label="${t.kapali ? 'Aç' : 'Kapat'}">${t.kapali ? '▸' : '▾'}</button>` : '<span class="kat"></span>'}${g('ad', t.ad, `placeholder="İş adı" aria-label="İş adı, satır ${i + 1}"`)}${engel.has(t.id) ? '<i class="engel" title="Tarihi geçmiş ya da malzemesi yetişmiyor. Ayrıntı Pano’da">!</i>' : ''}</span>
       <span>${o ? `<output>${s.sure} g</output>` : g('sure', t.sure, 'inputmode="numeric" aria-label="Süre, iş günü"')}</span>
       <span>${o ? `<output>${trTarih(s.bas)}</output>` : `<input type="date" data-is="enErken" data-d="${t.id}" data-odak="enErken-${t.id}" value="${s.bas}" aria-label="Başlangıç" class="${t.enErken ? 'sabit' : ''}" ${t.enErken ? `title="En erken ${trTarih(t.enErken)}"` : ''}>`}</span>
       <span><output>${trTarih(s.bit)}</output></span>
@@ -104,7 +105,7 @@ function cizProgram() {
   const c = cizelge(l);
   return x + `<div class="program ${mobilCizelge ? 'cizelge' : ''}"><div class="sol"><div class="satir kafa"><span class="no"></span><span>İş adı</span><span>Süre</span><span>Başlangıç</span><span>Bitiş</span><span title="Bu işten önce olması gereken işler. Örnek: 3 veya 3FS+2">Öncül</span><span>%</span></div>${sol}</div>
     <div class="sag" style="width:${c.en}px"><svg class="kafa" width="${c.en}" height="44">${c.kafa}</svg><svg width="${c.en}" height="${l.length * SATIR}">${c.govde}</svg></div></div>
-    <div class="aciklama"><span><i class="k1"></i>Normal</span><span><i class="k2"></i>Kritik: gecikirse proje gecikir</span><span><i class="k3"></i>Temel plan</span><span>Süreler iş günüdür.</span></div>`;
+    <div class="aciklama"><span><i class="k1"></i>Normal</span><span><i class="k2"></i>Kritik: gecikirse proje gecikir</span><span><i class="k4"></i>Tasarım</span><span><i class="k5"></i>Resmî izin</span><span><i class="k6"></i>Kritik tasarım veya izin</span><span><i class="k3"></i>Temel plan</span><span>Süreler iş günüdür.</span></div>`;
 }
 function cizelge(l) {
   const px = OLCEK[olcek][1]; let ilk = H.bas, son = H.bit;
@@ -124,7 +125,7 @@ function cizelge(l) {
     yer[t.id] = { x: s.kilometre ? x + px - 6 : x, x2: s.kilometre ? x + px + 6 : x + w, y: y + 15 };
     g += `<path class="cz" d="M0 ${y + SATIR - .5}H${en}"/>`;
     if (tb) g += `<rect class="temel" x="${X(tb.bas)}" y="${y + 25}" width="${X(tb.bit) + px - X(tb.bas)}" height="4"/>`;
-    const ip = `<title>${K(t.ad)}\n${trTarih(s.bas)} – ${trTarih(s.bit)}, %${s.yuzde}\nBolluk: ${s.bolluk} iş günü</title>`, kl = s.kritik && s.yuzde < 100 ? 'kr' : '';
+    const ip = `<title>${K(t.ad)}\n${trTarih(s.bas)} – ${trTarih(s.bit)}, %${s.yuzde}\nBolluk: ${s.bolluk} iş günü</title>`, kl = (s.kritik && s.yuzde < 100 ? 'kr ' : '') + (t.kayit || '');
     if (s.ozet) g += `<path class="ozb" data-is-ac="${t.id}" d="M${x} ${y + 10}H${x + w}V${y + 21}L${x + w - 5} ${y + 16}H${x + 5}L${x} ${y + 21}Z">${ip}</path>`;
     else if (s.kilometre) g += `<path class="mil ${kl}" data-is-ac="${t.id}" d="M${x + px} ${y + 7}l8 8l-8 8l-8-8z">${ip}</path>`;
     else g += `<g class="bar ${kl}" data-is-ac="${t.id}">${ip}<rect x="${x}" y="${y + 7}" width="${w}" height="16" rx="2"/><rect class="dolu" x="${x}" y="${y + 7}" width="${w * s.yuzde / 100}" height="16" rx="2"/></g>`;
@@ -143,7 +144,7 @@ function isDegis(id, alan, v) {
     const t = P.isler.find(x => x.id === id); if (!t) return false;
     if (alan === 'ad') t.ad = v.trim();
     else if (alan === 'sure') { const n = Number(v.replace(/\s*(g|gün)$/i, '')); if (!Number.isInteger(n) || n < 0 || n > 2000 || v.trim() === '') { bildir('Süre 0 ile 2000 arasında tam iş günü olmalı. 0 yazarsan kilometre taşı olur.'); return false; } t.sure = n; }
-    else if (alan === 'yuzde') { const n = Number(v.replace('%', '')); if (!Number.isInteger(n) || n < 0 || n > 100) { bildir('Yüzde 0 ile 100 arasında olmalı.'); return false; } t.yuzde = n; }
+    else if (alan === 'yuzde') { const n = Number(v.replace('%', '')); if (!Number.isInteger(n) || n < 0 || n > 100) { bildir('Yüzde 0 ile 100 arasında olmalı.'); return false; } t.yuzde = n; durumEsle(t); }
     else if (alan === 'oncul') { const r = Motor.onculCoz(v, P.isler, id); if (r.hata) { bildir(r.hata); return false; } t.oncul = r.oncul; }
     else if (alan === 'enErken') {
       if (v && (v < '2000-01-01' || v > '2100-01-01')) return false;
@@ -154,6 +155,8 @@ function isDegis(id, alan, v) {
     }
   });
 }
+/* yüzde <-> durum */
+function durumEsle(t) { if (!t.kayit) return; const r = P[t.kayit].find(x => x.gorev === t.id), B = BOLUMLER[t.kayit], l = B.alanlar.find(a => a[0] === 'durum')[2]; if (!r) return; if (t.yuzde === 100) r.durum = B.biten[0]; else if (B.biten.includes(r.durum) || r.durum === l[0] && t.yuzde) r.durum = l[t.yuzde ? 1 : 0]; }
 const blok = i => Motor.altlar(P.isler, i);
 function seviyeDuzelt() { let o = -1; for (const t of P.isler) { t.seviye = Math.min(t.seviye, o + 1); o = t.seviye; } }
 function tasi(yon) {
@@ -184,14 +187,14 @@ function isSil() {
   const i = P.isler.findIndex(t => t.id === secili); if (i < 0) return; const son = blok(i), n = son - i;
   if (n > 1 && !confirm(`“${P.isler[i].ad}” ve altındaki ${n - 1} iş silinecek. Silinsin mi?`)) return;
   degistir(() => {
-    const g = new Set(P.isler.splice(i, n).map(t => t.id)); P.isler.forEach(t => { t.oncul = t.oncul.filter(o => !g.has(o.id)); });
-    for (const b of [...Object.keys(BOLUMLER), 'kalemler']) P[b].forEach(r => { if (g.has(r.isId)) r.isId = ''; });
+    isleriKaldir(P, P.isler.slice(i, son).map(t => t.id));
     seviyeDuzelt(); secili = (P.isler[Math.min(i, P.isler.length - 1)] || {}).id || null;
   });
   bildir('Silindi. ↶ ile geri alabilirsin.');
 }
 function isPencere(id) {
   const i = P.isler.findIndex(t => t.id === id), t = P.isler[i]; if (!t) return; const s = H.son[id]; secili = id;
+  if (t.kayit) { const r = P[t.kayit].find(x => x.gorev === id); if (r) return kayitPencere(t.kayit, r.id); }
   const bagli = []; for (const b in BOLUMLER) P[b].forEach(r => { if (r.isId === id) bagli.push([b, r]); });
   pencere(`${i + 1}. ${t.ad || 'Adsız iş'}`, `
     <p class="bilgi">${trTarih(s.bas)} – ${trTarih(s.bit)}. ${s.ozet ? 'Özet iş: tarihleri altındaki işlerden gelir.' : s.kritik ? 'Kritik yolda: gecikirse proje bitişi de gecikir.' : `${s.bolluk} iş günü bolluğu var: bu kadar gecikse proje bitişi değişmez.`}</p>
@@ -218,25 +221,66 @@ function pencere(ad, ic, kaydet, sil) {
   p.innerHTML = `<form method="dialog"><h2>${K(ad)}</h2><div class="alan">${ic}</div><p class="hata" role="alert"></p><footer>${sil ? `<button type="button" class="sil" data-eylem="pencereSil">Sil</button>` : ''}<span class="bosluk"></span><button type="button" data-eylem="pencereKapat">Vazgeç</button><button class="ana" type="submit">Kaydet</button></footer></form>`;
   p.silFn = sil; if (!p.open) p.showModal();
 }
-$('#pencere').addEventListener('submit', e => { e.preventDefault(); const h = kaydetFn(Object.fromEntries(new FormData(e.target))); if (h) $('#pencere .hata').textContent = h; else $('#pencere').close(); });
+$('#pencere').addEventListener('submit', e => { e.preventDefault(); const fd = new FormData(e.target), h = kaydetFn(Object.fromEntries(fd), fd); if (h) $('#pencere .hata').textContent = h; else $('#pencere').close(); });
 
 /* ---------- kayıt bölümleri ---------- */
 const rol = (B, d) => B.biten.includes(d) ? 'tamam' : ['Reddedildi', 'Revize istendi', 'Eksik istendi', 'Bulgu açık', 'Revizyonda'].includes(d) ? 'kotu' : '';
 function cizBolum(b) {
   const B = BOLUMLER[b], ad = Object.fromEntries(B.alanlar.map(a => [a[0], a[1]])), tip = Object.fromEntries(B.alanlar.map(a => [a[0], a[2]]));
   const l = P[b].filter(r => suz === 'hepsi' || (suz === 'acik') !== B.biten.includes(r.durum)), uy = {}; U.forEach(u => { if (u.b === b) uy[u.id] = u; });
-  const h = (r, a) => a === 'risk' ? (r.olasilik && r.siddet ? (x => `<span class="risk r${x >= 15 ? 3 : x >= 8 ? 2 : 1}">${x}</span>`)(r.olasilik * r.siddet) : '–')
+  const h = (r, a) => B.gorevli && ['bas', 'bit', 'bolluk'].includes(a) ? (s => !s ? '–' : a !== 'bolluk' ? trTarih(s[a]) : s.yuzde === 100 ? '–' : s.kritik ? '<b class="kotu">Kritik</b>' : s.bolluk + ' iş günü')(H.son[r.gorev]) : a === 'risk' ? (r.olasilik && r.siddet ? (x => `<span class="risk r${x >= 15 ? 3 : x >= 8 ? 2 : 1}">${x}</span>`)(r.olasilik * r.siddet) : '–')
     : a === 'ilerleme' ? (r.hedef ? `<span class="cubuk"><b style="width:${Math.min(100, r.gercek / r.hedef * 100)}%"></b></span><small>${sf(r.gercek)} / ${sf(r.hedef)} ${K(r.birim)}</small>` : '–')
     : a === 'temin' ? (r.temin ? sf(r.temin) + ' gün' : '–') : tip[a] === 'tarih' ? trTarih(r[a]) || '–' : K(r[a]) || '–';
-  return baslik(B.ad, B.acik, `<span class="grup" role="group" aria-label="Süzgeç">${[['hepsi', 'Hepsi'], ['acik', 'Açık'], ['bitti', 'Biten']].map(([k, a]) => `<button data-eylem="suz" data-d="${k}" aria-pressed="${suz === k}">${a}</button>`).join('')}</span><button class="ana" data-eylem="kayitYeni">Yeni ekle</button>`) +
-    (l.length ? `<div class="tablo"><table><thead><tr>${B.liste.map(a => `<th>${a === 'risk' ? 'Risk puanı' : a === 'ilerleme' ? 'İlerleme' : K(ad[a])}</th>`).join('')}<th>Bağlı iş</th><th>Durum</th></tr></thead><tbody>${l.map(r => `<tr data-kayit="${r.id}">${B.liste.map(a => `<td>${a === 'ad' ? `<button class="bag" data-eylem="kayitAc" data-b="${b}" data-d="${r.id}">${h(r, a)}</button>${uy[r.id] ? `<small class="o${uy[r.id].on}">${K(uy[r.id].metin)}</small>` : ''}` : h(r, a)}</td>`).join('')}<td>${K(isAdi(r.isId)) || '–'}</td><td><span class="durum ${rol(B, r.durum)}">${K(r.durum)}</span></td></tr>`).join('')}</tbody></table></div>`
+  return baslik(B.ad, B.acik, `<span class="grup" role="group" aria-label="Süzgeç">${[['hepsi', 'Hepsi'], ['acik', 'Açık'], ['bitti', 'Biten']].map(([k, a]) => `<button data-eylem="suz" data-d="${k}" aria-pressed="${suz === k}">${a}</button>`).join('')}</span>${B.gorevli ? '<button data-eylem="listeden">Listeden ekle</button>' : ''}<button class="ana" data-eylem="kayitYeni">Yeni ekle</button>`) +
+    (l.length ? `<div class="tablo"><table><thead><tr>${B.liste.map(a => `<th>${a === 'risk' ? 'Risk puanı' : a === 'ilerleme' ? 'İlerleme' : a === 'bas' ? 'Başlangıç' : a === 'bit' ? 'Bitiş' : a === 'bolluk' ? 'Bolluk' : K(ad[a])}</th>`).join('')}<th>${B.gorevli ? 'Bunu bekleyenler' : 'Bağlı iş'}</th><th>Durum</th>${B.gorevli ? '<th></th>' : ''}</tr></thead><tbody>${l.map(r => `<tr data-kayit="${r.id}">${B.liste.map(a => `<td>${a === 'ad' ? `<button class="bag" data-eylem="kayitAc" data-b="${b}" data-d="${r.id}">${h(r, a)}</button>${uy[r.id] ? `<small class="o${uy[r.id].on}">${K(uy[r.id].metin)}</small>` : ''}` : h(r, a)}</td>`).join('')}<td>${K(B.gorevli ? bekleyenler(r.gorev) : isAdi(r.isId)) || '–'}</td><td><span class="durum ${rol(B, r.durum)}">${K(r.durum)}</span></td>${B.gorevli ? `<td><button class="ikon" data-eylem="kayitSil" data-b="${b}" data-d="${r.id}" title="Listeden ve programdan çıkar" aria-label="Sil: ${K(r.ad)}">×</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
       : `<div class="bosyer"><h2>${P[b].length ? 'Bu süzgeçte kayıt yok' : 'Henüz kayıt yok'}</h2></div>`);
 }
-function kayitPencere(b, id) {
-  const B = BOLUMLER[b], r = P[b].find(x => x.id === id) || {};
-  pencere(id ? r.ad : 'Yeni: ' + B.tek, B.alanlar.map(([a, e, t]) => Array.isArray(t) ? `<label>${e}<select name="${a}">${t.map(o => `<option ${o === r[a] ? 'selected' : ''} value="${K(o)}">${K(o) || 'Seçilmedi'}</option>`).join('')}</select></label>`
+const bekleyenler = id => { const l = P.isler.filter(t => t.oncul.some(o => o.id === id)).map(t => t.ad); return l.slice(0, 2).join(', ') + (l.length > 2 ? ` ve ${l.length - 2} iş daha` : ''); };
+function gorevPencere(b, id) {
+  const B = BOLUMLER[b], r = P[b].find(x => x.id === id) || {}, t = P.isler.find(x => x.id === r.gorev), s = t && H.son[t.id], oz = s && s.ozet;
+  const ard = P.isler.filter((x, i) => x !== t && !Motor.ozetMi(P.isler, i));
+  pencere(id ? r.ad : 'Yeni: ' + B.tek, (s ? `<p class="bilgi">${trTarih(s.bas)} – ${trTarih(s.bit)}. ${s.kritik ? 'Kritik yolda: gecikirse proje bitişi de gecikir.' : `${s.bolluk} iş günü bolluğu var.`}</p>` : '') +
+    alanCiz(B, r) + (oz ? '' : `<label>Süre (iş günü)<input name="_sure" inputmode="numeric" value="${t ? t.sure : 5}"></label><label>En erken başlangıç<input type="date" name="_en" value="${t ? t.enErken : ''}"></label>
+    <label class="tam">Neyi bekliyor? (satır no)<input name="_onc" value="${t ? K(Motor.onculYaz(t.oncul, P.isler)) : ''}" placeholder="3; 5SS+2"></label>
+    <fieldset class="tam ard"><legend>Hangi işler bunu beklesin?</legend>${ard.map(x => `<label class="gun"><input type="checkbox" name="_ard" value="${x.id}" ${t && x.oncul.some(o => o.id === t.id) ? 'checked' : ''}>${P.isler.indexOf(x) + 1}. ${K(x.ad || 'Adsız iş')}</label>`).join('') || 'Başka iş yok.'}</fieldset>`), (v, fd) => {
+    if (!v.ad.trim()) return 'Ad boş olamaz.';
+    const deger = {}; for (const [a] of B.alanlar) deger[a] = v[a]; deger.ad = v.ad.trim();
+    if (oz) { degistir(() => { Object.assign(P[b].find(x => x.id === id), deger); P.isler.find(x => x.id === t.id).ad = deger.ad; }); return; }
+    const sure = Number(v._sure); if (v._sure.trim() === '' || !Number.isInteger(sure) || sure < 0 || sure > 2000) return 'Süre 0 ile 2000 arasında tam sayı olmalı.';
+    if (v._en && (v._en < '2000-01-01' || v._en > '2100-01-01')) return 'Tarihi kontrol et.';
+    const o = Motor.onculCoz(v._onc, P.isler, t ? t.id : ''); if (o.hata) return o.hata;
+    const sec = new Set(fd.getAll('_ard')), kim = t ? t.id : 'yeni';
+    const dene = P.isler.map(x => x === t ? Object.assign({}, x, { oncul: o.oncul }) : Object.assign({}, x, { oncul: x.oncul.filter(k => k.id !== kim || sec.has(x.id)).concat(sec.has(x.id) && !x.oncul.some(k => k.id === kim) ? [{ id: kim, tip: 'FS', fark: 0 }] : []) }));
+    if (!t) dene.push({ id: 'yeni', oncul: o.oncul });
+    if (Motor.dongu(dene)) return 'Bu bağlantı döngü oluşturuyor: aynı iş hem öncesinde hem sonrasında kalıyor.';
+    degistir(() => {
+      const kayit = id ? P[b].find(x => x.id === id) : gorevEkle(P, b, deger, sure, o.oncul, v._en), g = P.isler.find(x => x.id === kayit.gorev), biten = B.biten.includes(deger.durum);
+      Object.assign(kayit, deger); Object.assign(g, { ad: deger.ad, sure, enErken: v._en, oncul: o.oncul });
+      if (biten) g.yuzde = 100; else if (g.yuzde === 100) g.yuzde = deger.durum === B.alanlar.find(a => a[0] === 'durum')[2][0] ? 0 : 50;
+      for (const x of P.isler) { if (x.id === g.id || ozetId(x.id)) continue; const vr = x.oncul.some(k => k.id === g.id); if (vr && !sec.has(x.id)) x.oncul = x.oncul.filter(k => k.id !== g.id); else if (!vr && sec.has(x.id)) x.oncul.push({ id: g.id, tip: 'FS', fark: 0 }); }
+    });
+  }, id && (() => kayitSil(b, id)));
+}
+const ozetId = id => Motor.ozetMi(P.isler, P.isler.findIndex(t => t.id === id));
+function kayitSil(b, id) {
+  const r = P[b].find(x => x.id === id); if (!r) return;
+  if (ozetId(r.gorev)) return bildir('Altında başka işler var. Önce İş Programı’nda onları taşı veya sil.');
+  degistir(() => isleriKaldir(P, [r.gorev])); if (secili === r.gorev) secili = null; bildir('Listeden ve programdan çıkarıldı. ↶ ile geri alabilirsin.');
+}
+const tipSecenek = v => `<option value="">Boş proje (taslaksız)</option>` + Object.entries(TASLAK).map(([k, t]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${K(t.ad)}</option>`).join('');
+function listeden(b) {
+  if (!P.tip) return bildir('Önce Proje Ayarları’ndan proje tipini seç.');
+  const l = TASLAK[P.tip][b].filter(x => !P[b].some(r => r.ad === x[1]));
+  if (!l.length) return bildir('Bu proje tipinin listesindeki her şey zaten ekli.');
+  pencere(GRUPAD[b] + ': listeden ekle', `<p class="bilgi">${K(TASLAK[P.tip].ad)} listesinde olup projende olmayanlar.</p><div class="tam secim">${l.map(x => `<label class="gun"><input type="checkbox" name="s" value="${x[0]}"><span>${K(x[1])}<small>${K(x[2])}, ${x[3]} iş günü${x[5] ? '. ' + K(x[5]) : ''}</small></span></label>`).join('')}</div>`, (v, fd) => { const s = fd.getAll('s'); if (!s.length) return 'En az birini işaretle.'; degistir(() => { taslakUygula(P, P.tip, s); }); });
+}
+const alanCiz = (B, r) => B.alanlar.map(([a, e, t]) => Array.isArray(t) ? `<label>${e}<select name="${a}">${t.map(o => `<option ${o === r[a] ? 'selected' : ''} value="${K(o)}">${K(o) || 'Seçilmedi'}</option>`).join('')}</select></label>`
     : t === 'uzun' ? `<label class="tam">${e}<textarea name="${a}" rows="3">${K(r[a])}</textarea></label>`
-    : `<label class="${a === 'ad' ? 'tam' : ''}">${e}<input name="${a}" ${t === 'tarih' ? 'type="date" min="2000-01-01" max="2100-01-01"' : t === 'sayi' ? 'inputmode="decimal"' : ''} ${t === 'zorunlu' ? 'required' : ''} value="${K(t === 'sayi' && r[a] !== '' && r[a] != null ? sf(r[a]) : r[a])}"></label>`).join('') +
+    : `<label class="${a === 'ad' ? 'tam' : ''}">${e}<input name="${a}" ${t === 'tarih' ? 'type="date" min="2000-01-01" max="2100-01-01"' : t === 'sayi' ? 'inputmode="decimal"' : ''} ${t === 'zorunlu' ? 'required' : ''} value="${K(t === 'sayi' && r[a] !== '' && r[a] != null ? sf(r[a]) : r[a])}"></label>`).join('');
+function kayitPencere(b, id) {
+  if (BOLUMLER[b].gorevli) return gorevPencere(b, id);
+  const B = BOLUMLER[b], r = P[b].find(x => x.id === id) || {};
+  pencere(id ? r.ad : 'Yeni: ' + B.tek, alanCiz(B, r) +
     `<label class="tam">Bağlı iş<select name="isId">${isSecenek(r.isId)}</select></label>`, v => {
     for (const [a, e, t] of B.alanlar) if (t === 'sayi' && v[a].trim()) { v[a] = sayiOku(v[a]); if (isNaN(v[a]) || a === 'temin' && v[a] > 3650) return `${e} alanındaki sayıyı kontrol et.`; }
     if (!v.ad.trim()) return 'Ad boş olamaz.';
@@ -297,7 +341,7 @@ function cizAlistirma() {
 /* ---------- ayarlar ---------- */
 function cizAyar() {
   const G = [[1, 'Pzt'], [2, 'Sal'], [3, 'Çar'], [4, 'Per'], [5, 'Cum'], [6, 'Cmt'], [0, 'Paz']];
-  return baslik('Proje Ayarları', '') + `<div class="ikili"><section><h2>Proje</h2><div class="alan"><label class="tam">Proje adı<input data-ayar="ad" data-odak="pad" value="${K(P.ad)}"></label><label class="tam">Başlangıç<input type="date" data-ayar="baslangic" value="${P.baslangic}"></label></div>
+  return baslik('Proje Ayarları', '') + `<div class="ikili"><section><h2>Proje</h2><div class="alan"><label class="tam">Proje adı<input data-ayar="ad" data-odak="pad" value="${K(P.ad)}"></label><label class="tam">Başlangıç<input type="date" data-ayar="baslangic" value="${P.baslangic}"></label><label class="tam">Proje tipi<select data-ayar="tip">${tipSecenek(P.tip)}</select></label></div>${P.tip ? '<p class="dugmeler" style="margin-top:12px"><button data-eylem="taslak">Bu tipin eksik tasarım ve izinlerini ekle</button></p>' : ''}
     <fieldset><legend>Çalışma günleri</legend>${G.map(([g, a]) => `<label class="gun"><input type="checkbox" data-gun="${g}" ${P.isGunleri.includes(g) ? 'checked' : ''}>${a}</label>`).join('')}</fieldset>
     <h2>Yedek</h2><p class="bilgi">Veriler yalnızca bu cihazdaki tarayıcıda durur. Tarayıcı verisi silinirse gider, bu yüzden arada yedek al. Başka cihaza da yedekle taşırsın.</p><p class="dugmeler"><button data-eylem="yedek">Projeyi yedekle</button><button data-eylem="yedekAc">Yedekten aç</button><button data-eylem="ornek">Örnek projeyi ekle</button><button class="sil" data-eylem="projeSil">Projeyi sil</button></p></section>
     <section><h2>Tatiller</h2><p class="bilgi">2026–2028 resmî tatilleri hazır. Dinî bayram günlerini resmî takvimle karşılaştır. Yarım günler (arife, 28 Ekim) çalışma günü sayılır.</p><form class="tatilekle"><input type="date" name="tarih" required min="2000-01-01" max="2100-01-01" aria-label="Tatil tarihi"><input name="ad" placeholder="Açıklama" aria-label="Açıklama"><button>Ekle</button></form><ul class="tatiller">${P.tatiller.map(t => `<li><span>${trTarih(t.tarih)}</span><span>${K(t.ad)}</span><button class="ikon" data-eylem="tatilSil" data-d="${t.tarih}" aria-label="${trTarih(t.tarih)} tatilini sil">×</button></li>`).join('')}</ul></section></div>`;
@@ -306,7 +350,7 @@ function indir(ad, icerik, tur) { const a = document.createElement('a'); a.href 
 const dosyaAdi = () => (P.ad.replace(/[\\/:*?"<>|]/g, '').trim() || 'proje') + '-' + bugun();
 function csv() {
   const h = v => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }, gt = s => s.split('-').reverse().join('.');
-  indir(dosyaAdi() + '.csv', '\ufeff' + [['No', 'Seviye', 'İş adı', 'Süre (iş günü)', 'Başlangıç', 'Bitiş', 'Öncül', '%', 'Bolluk', 'Kritik', 'Sorumlu'], ...P.isler.map((t, i) => { const s = H.son[t.id]; return [i + 1, t.seviye + 1, t.ad, s.sure, gt(s.bas), gt(s.bit), s.ozet ? '' : Motor.onculYaz(t.oncul, P.isler), s.yuzde, s.bolluk, s.kritik ? 'Evet' : 'Hayır', t.sorumlu]; })].map(r => r.map(h).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
+  indir(dosyaAdi() + '.csv', '\ufeff' + [['No', 'Seviye', 'Tür', 'İş adı', 'Süre (iş günü)', 'Başlangıç', 'Bitiş', 'Öncül', '%', 'Bolluk', 'Kritik', 'Sorumlu'], ...P.isler.map((t, i) => { const s = H.son[t.id]; return [i + 1, t.seviye + 1, t.kayit ? GRUPAD[t.kayit] : '', t.ad, s.sure, gt(s.bas), gt(s.bit), s.ozet ? '' : Motor.onculYaz(t.oncul, P.isler), s.yuzde, s.bolluk, s.kritik ? 'Evet' : 'Hayır', t.sorumlu]; })].map(r => r.map(h).join(';')).join('\r\n'), 'text/csv;charset=utf-8');
 }
 function projeAc(p) { degistir(() => { D.projeler.push(p); D.aktif = p.id; }); secili = null; kaydir = null; hakSira = -1; }
 function git(s) { sayfa = s; suz = 'hepsi'; document.body.classList.remove('menuacik'); ciz(); $('#ana').scrollTop = 0; }
@@ -314,11 +358,13 @@ function git(s) { sayfa = s; suz = 'hepsi'; document.body.classList.remove('menu
 /* ---------- olaylar ---------- */
 const EYLEM = {
   sayfa: d => git(d.d), menu: () => document.body.classList.toggle('menuacik'), geri: () => gez(geri, ileri), ileri: () => gez(ileri, geri),
-  yeniProje: () => pencere('Yeni proje', `<label class="tam">Proje adı<input name="ad" required></label><label class="tam">Başlangıç<input type="date" name="bas" required min="2000-01-01" max="2100-01-01" value="${bugun()}"></label>`, v => { if (!v.ad.trim()) return 'Ad boş olamaz.'; const p = bosProje(v.ad.trim()); p.baslangic = v.bas; projeAc(p); git('program'); }),
+  yeniProje: () => pencere('Yeni proje', `<label class="tam">Proje adı<input name="ad" required></label><label class="tam">Başlangıç<input type="date" name="bas" required min="2000-01-01" max="2100-01-01" value="${bugun()}"></label><label class="tam">Proje tipi<select name="tip">${tipSecenek('yeni')}</select></label><p class="bilgi">Tipe göre tasarım işleri ve resmî izinler, birbirine bağlı ve tahmini sürelerle hazır gelir. Gereksizleri silersin.</p>`, v => { if (!v.ad.trim()) return 'Ad boş olamaz.'; const p = bosProje(v.ad.trim()); p.baslangic = v.bas; if (v.tip) taslakUygula(p, v.tip); projeAc(p); git('program'); }),
   isEkle, isSil, iceri: () => kademe(1), disari: () => kademe(-1), yukari: () => tasi(-1), asagi: () => tasi(1), isAyrinti: () => isPencere(secili), isAc: d => isPencere(d.d),
   katla: d => degistir(() => { const t = P.isler.find(x => x.id === d.d); t.kapali = !t.kapali; }), olcek: d => { olcek = +d.d; kaydir = null; const y = $('.program'); if (y) y.scrollLeft = 0; ciz(); }, mobil: () => { mobilCizelge = !mobilCizelge; ciz(); }, csv,
   temel: () => { if (P.temel && !confirm(`${trTarih(P.temel.tarih)} tarihli temel planın yerine bugünkü plan geçecek. Devam edilsin mi?`)) return; degistir(() => { P.temel = { tarih: bugun(), bit: H.bit, isler: {} }; for (const id in H.son) P.temel.isler[id] = { bas: H.son[id].bas, bit: H.son[id].bit }; }); bildir('Temel plan kaydedildi. Bundan sonraki kaymalar buna göre ölçülür.'); },
   suz: d => { suz = d.d; ciz(); }, kayitYeni: () => kayitPencere(sayfa), kayitAc: d => kayitPencere(d.b, d.d),
+  kayitSil: d => kayitSil(d.b, d.d), listeden: () => listeden(sayfa),
+  taslak: () => { const n = P.isler.length; degistir(() => { taslakUygula(P, P.tip); }); bildir(P.isler.length > n ? `${P.tasarim.length} tasarım işi ve ${P.izin.length} izin programda. Yapım işlerini bunlara İş Programı’ndan bağla.` : 'Eksik yok, hepsi zaten ekli.'); },
   pencereKapat: () => $('#pencere').close(), pencereSil: () => { $('#pencere').silFn(); $('#pencere').close(); },
   kalemYeni: () => { const id = yeniId(); degistir(() => { P.kalemler.push({ id, kod: String(P.kalemler.length + 1).padStart(2, '0'), ad: '', birim: 'm²', miktar: 0, maliyet: 0, satis: 0, gercek: 0, isId: '' }); }); setTimeout(() => { const e = document.querySelector(`[data-odak="ad-${id}"]`); if (e) e.focus(); }, 5); },
   kalemSil: d => { degistir(() => { P.kalemler = P.kalemler.filter(k => k.id !== d.d); P.hakedisler.forEach(h => { delete h.miktar[d.d]; }); }); bildir('Silindi. ↶ ile geri alabilirsin.'); },
@@ -345,7 +391,7 @@ document.addEventListener('change', e => {
   else if (d.kalem) kalemDegis(d.d, d.kalem, t.value);
   else if (d.hak) hakDegis(d.hak, t.value);
   else if (d.hakm) degistir(() => { const v = sayiOku(t.value); if (isNaN(v)) { bildir('Sayıyı kontrol et. Örnek: 1.250,50'); return false; } P.hakedisler[hakSira].miktar[d.hakm] = v; });
-  else if (d.ayar) degistir(() => { const v = t.value.trim(); if (!v || d.ayar === 'baslangic' && (v < '2000-01-01' || v > '2100-01-01')) return false; P[d.ayar] = v; });
+  else if (d.ayar) degistir(() => { const v = t.value.trim(); if (!v && d.ayar !== 'tip' || d.ayar === 'baslangic' && (v < '2000-01-01' || v > '2100-01-01')) return false; P[d.ayar] = v; });
   else if (d.gun) degistir(() => { const g = +d.gun, l = t.checked ? [...P.isGunleri, g] : P.isGunleri.filter(x => x !== g); if (!l.length) { bildir('En az bir çalışma günü kalmalı.'); return false; } P.isGunleri = l; });
 });
 document.addEventListener('submit', e => { if (!e.target.matches('.tatilekle')) return; e.preventDefault(); const v = Object.fromEntries(new FormData(e.target)); degistir(() => { P.tatiller = P.tatiller.filter(t => t.tarih !== v.tarih).concat({ tarih: v.tarih, ad: v.ad }).sort((a, b) => a.tarih < b.tarih ? -1 : 1); }); });

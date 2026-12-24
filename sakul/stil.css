@@ -81,3 +81,11 @@ fieldset{border:0;padding:0;margin:16px 0 26px;display:flex;flex-wrap:wrap;gap:6
 .hesap input[data-hakm]{width:110px;display:block;margin-left:auto;border-color:var(--cizgi)}.s-maliyet .hesap select[data-kalem=isId]{min-width:150px}
 .tablo:not(:has(.hesap)) td:has(button.bag){min-width:210px}
 @media(max-width:820px){#ust .bosluk{display:none}}
+:root{--tas:#a9bede;--tasd:#4a70ad;--izn:#e2c68e;--iznd:#a87716}
+@media(prefers-color-scheme:dark){:root{--tas:#33486b;--tasd:#7fa3db;--izn:#5b4720;--iznd:#d3a349}}
+.satir.tasarim .no{box-shadow:inset 4px 0 var(--tasd)}.satir.izin .no{box-shadow:inset 4px 0 var(--iznd)}
+.bar.tasarim rect{fill:var(--tas)}.bar.tasarim .dolu{fill:var(--tasd)}.bar.izin rect{fill:var(--izn)}.bar.izin .dolu{fill:var(--iznd)}
+.bar.kr.tasarim rect:first-of-type,.bar.kr.izin rect:first-of-type{stroke:var(--kritik);stroke-width:2}
+.k4{background:var(--tasd)}.k5{background:var(--iznd)}.aciklama .k6{border:2px solid var(--kritik)}
+.ard{max-height:170px;overflow:auto;margin:0;padding:8px 10px;border:1px solid var(--cizgi);border-radius:5px;flex-direction:column;flex-wrap:nowrap}.ard legend{margin:0;padding:0 4px}.gun input{flex:none;margin:0 8px 0 0}
+.secim{display:grid;gap:12px}.secim .gun{align-items:start}.secim small{display:block;color:var(--soluk)}dialog{overflow:auto}

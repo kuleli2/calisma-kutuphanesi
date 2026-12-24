@@ -8,6 +8,7 @@ Düz HTML/JS, derleme ve dış kütüphane yok, internetsiz çalışır (PWA). "
 
 ## Dosyalar
 - `js/motor.js`: takvim, kritik yol (FS/SS/FF/SF + gecikme), hakediş hesabı. Arayüzden bağımsız, testli.
+- `js/taslak.js`: proje tiplerine göre tasarım ve resmî izin taslakları. Süreler tahmindir; dayanağı okunan maddeler notlarda (PAİY, 24.12.2026 değişikliği dâhil). Mevzuat değişince güncellenmeli.
 - `js/veri.js`: bölüm tanımları (`BOLUMLER`), tatiller, örnek proje, yedek doğrulama (`duzenle`), çakışma uyarıları.
 - `js/uygulama.js`: ekranlar ve olaylar. `sw.js`: önbellek (dosya eklenirse `KABUK` listesine de ekle).
 
@@ -15,7 +16,8 @@ Düz HTML/JS, derleme ve dış kütüphane yok, internetsiz çalışır (PWA). "
 - Veriler tarayıcıda (`localStorage`, `sakul-v1`). Yeni alan eklenirse `duzenle` içine de eklenmeli, yoksa açılışta silinir.
 - Gerçek firma/proje bilgisi depoya konmaz (depo herkese açık). Örnek projedeki tutarlar uydurmadır.
 - Onaylı hakedişte geçen kalemin birim fiyatı kilitlidir.
-- Çakışma uyarıları programı kendiliğinden kaydırmaz, yalnızca haber verir. Geçmişte kalan bitmemiş işler de kendiliğinden ileri alınmaz.
+- Tasarım ve izin kaydı ile programdaki satırı tek şeydir: `P.izin[].gorev` → iş, `is.kayit` → 'tasarim' | 'izin'. Silme `isleriKaldir` ile yapılır, zincir kopmaz. Bunlar programı kaydırır.
+- Malzeme çakışma uyarıları programı kendiliğinden kaydırmaz, yalnızca haber verir. Geçmişte kalan bitmemiş işler de kendiliğinden ileri alınmaz.
 
 ## Sıradakiler
 1. Kullanıcının denemesinden çıkan düzeltmeler, A3 PDF çıktısı
