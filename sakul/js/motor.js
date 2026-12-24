@@ -150,19 +150,28 @@
   }).filter(Boolean).join('; ');
 
   const kurus = x => Math.round((x + Number.EPSILON * Math.sign(x)) * 100) / 100;
+  /* F = An × B × (Pn − 1). Pn < 1 ise An'dan avans mahsubu düşülmez (Fiyat Farkı Esasları md. 5 ve md. 6/6) */
+  function fiyatFarki(proje, h, donem, avans) {
+    const f = proje.ff; if (!f || !f.uygula) return null;
+    const e = h.endeks || {}, kat = Object.keys(f.kat).filter(k => f.kat[k] > 0), top = kat.reduce((a, k) => a + f.kat[k], 0);
+    const eksik = !kat.length || Math.abs(top - 1) > 1e-6 ? 'Katsayıların toplamı 1 olmalı' : kat.some(k => !(f.temel[k] > 0)) ? 'Temel endeksler eksik' : kat.some(k => !(e[k] > 0)) ? 'Bu hakedişin güncel endeksleri eksik' : '';
+    if (eksik) return { eksik };
+    const Pn = kat.reduce((a, k) => a + f.kat[k] * e[k] / f.temel[k], 0), An = kurus(donem - (Pn < 1 ? 0 : avans || 0));
+    return { eksik: '', Pn, An, F: kurus(An * f.B * (Pn - 1)) };
+  }
   /* Kümülatif hakediş: bu dönem = bugüne kadar yapılan - önceki hakedişe kadar yapılan */
   function hakedisHesapla(proje, sira) {
     const h = proje.hakedisler[sira], once = sira > 0 ? proje.hakedisler[sira - 1] : null;
     const topla = x => x ? proje.kalemler.reduce((a, k) => a + kurus((x.miktar[k.id] || 0) * (k.satis || 0)), 0) : 0;
     const kumulatif = kurus(topla(h)), onceki = kurus(topla(once)), donem = kurus(kumulatif - onceki);
-    const kdv = kurus(donem * (h.kdv || 0) / 100);
+    const avans = kurus(donem * (h.avans || 0) / 100), fark = fiyatFarki(proje, h, donem, avans), ff = fark && !fark.eksik ? fark.F : 0, matrah = kurus(donem + ff);
+    const kdv = kurus(matrah * (h.kdv || 0) / 100);
     const tevkifat = kurus(kdv * (h.tevkifat || 0) / 100);
     const teminat = kurus(donem * (h.teminat || 0) / 100);
-    const avans = kurus(donem * (h.avans || 0) / 100);
-    const stopaj = kurus(donem * (h.stopaj || 0) / 100);
+    const stopaj = kurus(matrah * (h.stopaj || 0) / 100);
     const diger = kurus(h.diger || 0);
     const kesinti = kurus(tevkifat + teminat + avans + stopaj + diger);
-    return { kumulatif, onceki, donem, kdv, tevkifat, teminat, avans, stopaj, diger, kesinti, net: kurus(donem + kdv - kesinti) };
+    return { kumulatif, onceki, donem, ff, fark, kdv, tevkifat, teminat, avans, stopaj, diger, kesinti, net: kurus(matrah + kdv - kesinti) };
   }
   function maliyetOzet(proje) {
     const t = { satis: 0, plan: 0, gercek: 0 };
@@ -171,5 +180,5 @@
     return t;
   }
 
-  return { takvimKur, hesapla, onculCoz, onculYaz, hakedisHesapla, maliyetOzet, ozetMi, altlar, dongu, gunEkle, gunFark, tarihMi, coz, yaz, kurus };
+  return { takvimKur, hesapla, onculCoz, onculYaz, hakedisHesapla, fiyatFarki, maliyetOzet, ozetMi, altlar, dongu, gunEkle, gunFark, tarihMi, coz, yaz, kurus };
 });

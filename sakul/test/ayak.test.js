@@ -1,6 +1,6 @@
 const test = require('node:test'), a = require('node:assert'), fs = require('fs'), vm = require('vm'), M = require('../js/motor.js');
 const c = vm.createContext({ Motor: M, console });
-for (const f of ['taslak', 'gruplar', 'ayak', 'veri']) vm.runInContext(fs.readFileSync(`${__dirname}/../js/${f}.js`, 'utf8'), c);
+for (const f of ['taslak', 'gruplar', 'ayak', 'ofis', 'hazir', 'veri']) vm.runInContext(fs.readFileSync(`${__dirname}/../js/${f}.js`, 'utf8'), c);
 const G = s => vm.runInContext(s, c);
 const kur = () => { c.p = G("(()=>{const p=bosProje('x');p.baslangic='2026-11-10';p.ayak.ilk=2026;const t=yeniIs('i',120,0);p.isler.push(t);return p})()"); c.h = M.hesapla(c.p); };
 test('yıllar proje bitişini kapsar, dönem ertesi yıl 1 Nisan - 31 Ekim', () => { kur(); a.equal(JSON.stringify(G('ayakYillar(h)')), '[2026,2027]'); a.equal(G('adimOku(p,2026,AYAK_ADIM[0]).tarih'), '2027-04-01'); a.equal(G('adimOku(p,2026,AYAK_ADIM[5]).tarih'), '2027-10-31'); });

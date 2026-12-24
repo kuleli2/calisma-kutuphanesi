@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Şakül: iş programı</title>
-<meta name="description" content="Türkçe iş programı, maliyet ve hakediş takibi">
-<meta name="theme-color" content="#17363a">
+<title>Şakül: şantiye teknik ofisi</title>
+<meta name="description" content="İş programı, metraj, hakediş, satın alma, saha ve kabul takibi">
+<meta name="theme-color" content="#1b2528">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="stil.css">
 </head>
@@ -19,12 +19,23 @@
 </div>
 <dialog id="pencere"></dialog>
 <input type="file" id="dosya" accept=".json,application/json" hidden>
+<dialog id="ara" aria-label="Ara"></dialog>
+<input type="file" id="msp" accept=".xml,text/xml,application/xml" hidden>
+<datalist id="birimler"></datalist>
+<div id="ipucu" hidden></div>
+<div id="baski"></div>
 <div id="bildirim" role="status" aria-live="polite"></div>
 <script src="js/motor.js"></script>
 <script src="js/taslak.js"></script>
 <script src="js/gruplar.js"></script>
 <script src="js/ayak.js"></script>
+<script src="js/ofis.js"></script>
+<script src="js/hazir.js"></script>
 <script src="js/veri.js"></script>
+<script src="js/grafik.js"></script>
+<script src="js/baski.js"></script>
+<script src="js/msp.js"></script>
+<script src="js/ekran.js"></script>
 <script src="js/uygulama.js"></script>
 </body>
 </html>

@@ -1,5 +1,8 @@
 /* Bölüm tanımları, örnek proje, saklama */
 'use strict';
+/* ---------- sayı yazımı ---------- */
+const sf = (x, k = 2) => Number(x || 0).toLocaleString('tr-TR', { maximumFractionDigits: k });
+const para = x => Number(x || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
 const BIRIMLER = ['m²', 'm³', 'm', 'kg', 'ton', 'adet', 'gün', 'ay', 'götürü'];
 /* engel:true -> kayıt tamamlanmadan bağlı iş başlayamaz; tarih alanı işin başlangıcıyla karşılaştırılır */
 const BOLUMLER = {
@@ -11,11 +14,11 @@ const BOLUMLER = {
     acik: 'Onay tarihine temin süresini ekler ve malzemenin işe yetişip yetişmediğini hesaplar.',
     alanlar: [['kod', 'Onay no'], ['ad', 'Malzeme', 'zorunlu'], ['firma', 'Marka / tedarikçi'], ['sartname', 'Şartname maddesi'], ['gonderim', 'Onaya gönderim', 'tarih'], ['beklenen', 'Beklenen onay', 'tarih'], ['temin', 'Temin süresi (takvim günü)', 'sayi'], ['durum', 'Durum', ['Hazırlanıyor', 'İncelemede', 'Revize istendi', 'Reddedildi', 'Onaylandı']], ['not', 'Not', 'uzun']],
     liste: ['kod', 'ad', 'firma', 'beklenen', 'temin'] },
-  izin: { ad: 'Resmî İzinler', tek: 'İzin', gorevli: true, gecerlilik: 'gecerli', biten: ['Alındı'],
+  izin: { ad: 'Resmî İzinler', tek: 'İzin', gorevli: true, gecerlilik: 'gecerli', gecerliDurum: 'Alındı', biten: ['Alındı'],
     acik: 'Taslak liste başlangıç içindir, tam veya resmî liste değildir: hangi iznin gerektiğini ilgili idareden teyit et. Süreler tahmindir. Her satır iş programında bir çubuktur.',
     alanlar: [['ad', 'İzin / belge', 'zorunlu'], ['kurum', 'Kurum'], ['evrak', 'Evrak / belge no'], ['gecerli', 'Geçerlilik bitişi', 'tarih'], ['sorumlu', 'Takip eden'], ['durum', 'Durum', ['Başlamadı', 'Evrak hazırlanıyor', 'Başvuruldu', 'Eksik istendi', 'Alındı']], ['not', 'Eksikler / not', 'uzun']],
     liste: ['ad', 'kurum', 'bas', 'bit', 'bolluk', 'gecerli'] },
-  kalite: { ad: 'Kalite', tek: 'Kalite kaydı', tarih: 'termin', biten: ['Kapalı'],
+  kalite: { ad: 'Kalite', hazir: true, tek: 'Kalite kaydı', tarih: 'termin', biten: ['Kapalı'],
     acik: 'Kontroller, deneyler ve uygunsuzluklar.',
     alanlar: [['tur', 'Tür', ['Kontrol', 'Deney', 'Uygunsuzluk']], ['ad', 'Konu', 'zorunlu'], ['yer', 'Yer / mahal'], ['duzeltme', 'Düzeltici faaliyet', 'uzun'], ['sorumlu', 'Sorumlu'], ['termin', 'Termin', 'tarih'], ['durum', 'Durum', ['Açık', 'İşlemde', 'Kapalı']]],
     liste: ['tur', 'ad', 'yer', 'sorumlu', 'termin'] },
@@ -23,10 +26,46 @@ const BOLUMLER = {
     acik: 'İç ve dış denetimler, bulgular ve kapanış tarihleri.',
     alanlar: [['tur', 'Tür', ['İç denetim', 'İşveren', 'Yapı denetim', 'Resmî kurum', 'Belgelendirme']], ['ad', 'Denetim konusu', 'zorunlu'], ['denetleyen', 'Denetleyen'], ['tarih', 'Denetim tarihi', 'tarih'], ['bulgu', 'Bulgular', 'uzun'], ['termin', 'Kapanış termini', 'tarih'], ['durum', 'Durum', ['Planlandı', 'Bulgu açık', 'Kapalı']]],
     liste: ['tur', 'ad', 'denetleyen', 'tarih', 'termin'] },
-  isg: { ad: 'İSG', tek: 'İSG kaydı', tarih: 'termin', biten: ['Kapalı'], risk: true,
+  isg: { ad: 'İSG', hazir: true, tek: 'İSG kaydı', tarih: 'termin', biten: ['Kapalı'], risk: true,
     acik: 'Risk, eğitim, ramak kala ve kaza takibi. Kişilerin sağlık bilgisini ve kimlik numarasını buraya yazma. Bu bölüm yasal İSG kayıtlarının yerine geçmez.',
     alanlar: [['tur', 'Tür', ['Risk', 'Eğitim', 'Ramak kala', 'Kaza', 'Saha uygunsuzluğu']], ['ad', 'Konu', 'zorunlu'], ['olasilik', 'Olasılık (1-5)', ['', '1', '2', '3', '4', '5']], ['siddet', 'Şiddet (1-5)', ['', '1', '2', '3', '4', '5']], ['onlem', 'Önlem', 'uzun'], ['sorumlu', 'Sorumlu'], ['termin', 'Termin', 'tarih'], ['durum', 'Durum', ['Açık', 'İşlemde', 'Kapalı']]],
     liste: ['tur', 'ad', 'risk', 'sorumlu', 'termin'] },
+  teminat: { ad: 'Teminat ve Sigorta', tek: 'Teminat / poliçe', tarih: 'talep', gecerlilik: 'bitis', gecerliDurum: 'Geçerli', biten: ['Geçerli', 'İade edildi', 'Süresi bitti'], hazir: true,
+    acik: 'Teminat mektupları ve poliçeler. Süresi dolmadan 30 gün önce Pano uyarır.',
+    alanlar: [['tur', 'Tür', ['Kesin teminat', 'Geçici teminat', 'Avans teminatı', 'Ek teminat', 'Sigorta']], ['ad', 'Ad', 'zorunlu'], ['no', 'Mektup / poliçe no'], ['kurum', 'Banka / sigorta şirketi'], ['tutar', 'Tutar (₺)', 'para'], ['talep', 'Teslim edilmesi gereken tarih', 'tarih'], ['bas', 'Başlangıç', 'tarih'], ['bitis', 'Geçerlilik bitişi', 'tarih'], ['durum', 'Durum', ['Alınacak', 'Bankada / şirkette', 'Geçerli', 'İade edildi', 'Süresi bitti']], ['not', 'Not', 'uzun']],
+    liste: ['tur', 'ad', 'kurum', 'tutar', 'bitis'], topla: 'tutar' },
+  surec: { ad: 'Süre Uzatımı ve Talepler', tek: 'Talep', tarih: 'termin', biten: ['Kabul edildi', 'Reddedildi'],
+    acik: 'Süre uzatımı, ek ödeme ve bildirimler. Kabul edilen gün sayısı sözleşme bitişine eklenir. Genel Şartname’ye tabi işte mücbir sebep, olayı izleyen 20 gün içinde yazıyla bildirilir (YİGŞ md. 29).',
+    alanlar: [['no', 'Talep no'], ['tur', 'Tür', ['Süre uzatımı', 'Ek ödeme', 'Bildirim', 'İtiraz']], ['ad', 'Konu', 'zorunlu'], ['neden', 'Neden', ['İdare / işveren kaynaklı', 'Mücbir sebep', 'İş artışı', 'Diğer']], ['olay', 'Olay tarihi', 'tarih'], ['bildirim', 'Yazılı bildirim tarihi', 'tarih'], ['istenen', 'İstenen gün', 'sayi'], ['verilen', 'Verilen gün', 'sayi'], ['tutar', 'İstenen tutar (₺)', 'para'], ['termin', 'Cevap beklenen tarih', 'tarih'], ['durum', 'Durum', ['Hazırlanıyor', 'Bildirildi', 'İnceleniyor', 'Kabul edildi', 'Reddedildi']], ['not', 'Gerekçe ve belgeler', 'uzun']],
+    liste: ['no', 'tur', 'ad', 'neden', 'olay', 'istenen', 'verilen'] },
+  yazisma: { ad: 'Yazışmalar', tek: 'Evrak', tarih: 'termin', biten: ['Cevaplandı', 'Bilgi için'],
+    acik: 'Gelen ve giden evrak defteri. Cevap bekleyen yazının tarihi geçince Pano uyarır.',
+    alanlar: [['yon', 'Yön', ['Gelen', 'Giden']], ['no', 'Evrak no'], ['ad', 'Konu', 'zorunlu'], ['kurum', 'Kimden / kime'], ['tarih', 'Evrak tarihi', 'tarih'], ['ilgi', 'İlgi yazı no'], ['termin', 'Cevap için son tarih', 'tarih'], ['sorumlu', 'Sorumlu'], ['durum', 'Durum', ['Cevap bekliyor', 'Cevaplandı', 'Bilgi için']], ['not', 'Özet / dosya yeri', 'uzun']],
+    liste: ['yon', 'no', 'ad', 'kurum', 'tarih', 'termin'] },
+  rfi: { ad: 'Bilgi Talepleri', tek: 'Bilgi talebi', tarih: 'beklenen', engel: true, biten: ['Cevaplandı', 'İptal'],
+    acik: 'Projedeki belirsizlik için tasarımcıya veya işverene sorulan sorular (RFI). İşe bağlarsan cevabın yetişip yetişmediğini hesaplar.',
+    alanlar: [['no', 'Talep no'], ['ad', 'Konu', 'zorunlu'], ['pafta', 'İlgili pafta / mahal'], ['kime', 'Kime'], ['soru', 'Soru', 'uzun'], ['gonderim', 'Gönderim', 'tarih'], ['beklenen', 'Beklenen cevap', 'tarih'], ['cevap', 'Cevap', 'uzun'], ['durum', 'Durum', ['Hazırlanıyor', 'Gönderildi', 'Cevaplandı', 'İptal']]],
+    liste: ['no', 'ad', 'pafta', 'kime', 'gonderim', 'beklenen'] },
+  toplanti: { ad: 'Toplantı Kararları', tek: 'Karar', tarih: 'termin', biten: ['Yapıldı', 'İptal'],
+    acik: 'Her kararı ayrı satır gir: kim, ne zamana kadar yapacak.',
+    alanlar: [['tarih', 'Toplantı tarihi', 'tarih'], ['toplanti', 'Toplantı'], ['ad', 'Karar', 'zorunlu'], ['sorumlu', 'Sorumlu'], ['termin', 'Son tarih', 'tarih'], ['durum', 'Durum', ['Açık', 'Sürüyor', 'Yapıldı', 'İptal']], ['not', 'Katılanlar / not', 'uzun']],
+    liste: ['tarih', 'toplanti', 'ad', 'sorumlu', 'termin'] },
+  degisiklik: { ad: 'Değişiklik ve Ek İşler', tek: 'Değişiklik', tarih: 'termin', biten: ['Onaylandı', 'Reddedildi'],
+    acik: 'Sözleşme dışı veya değişen her iş. Yazılı onay almadan yapılan ek işin bedelini almak zorlaşır. Onaylananı Maliyet Kalemleri’ne ayrıca ekle.',
+    alanlar: [['no', 'Değişiklik no'], ['tur', 'Tür', ['Yeni iş', 'İş artışı', 'İş eksilişi', 'Proje revizyonu']], ['ad', 'Konu', 'zorunlu'], ['kaynak', 'Talep eden'], ['tarih', 'Talep tarihi', 'tarih'], ['tutar', 'Tutar etkisi (₺)', 'para'], ['gun', 'Süre etkisi (gün)', 'sayi'], ['dayanak', 'Yazılı dayanak'], ['termin', 'Onay beklenen tarih', 'tarih'], ['durum', 'Durum', ['Hazırlanıyor', 'Sunuldu', 'Görüşülüyor', 'Onaylandı', 'Reddedildi']], ['not', 'Not', 'uzun']],
+    liste: ['no', 'tur', 'ad', 'dayanak', 'tutar', 'gun', 'termin'] },
+  satinalma: { ad: 'Satın Alma', tek: 'Satın alma', tarih: 'teslim', engel: true, biten: ['Teslim alındı', 'İptal'],
+    acik: 'Talep, üç teklif, sipariş ve teslim. İşe bağlarsan teslimin yetişip yetişmediğini, kaleme bağlarsan gideri izler.',
+    alanlar: [['no', 'Sipariş no'], ['ad', 'Malzeme veya hizmet', 'zorunlu'], ['miktar', 'Miktar', 'sayi'], ['birim', 'Birim'], ['f1', '1. teklif: firma'], ['t1', '1. teklif: tutar (₺)', 'para'], ['f2', '2. teklif: firma'], ['t2', '2. teklif: tutar (₺)', 'para'], ['f3', '3. teklif: firma'], ['t3', '3. teklif: tutar (₺)', 'para'], ['firma', 'Seçilen firma'], ['tutar', 'Tutar (KDV hariç)', 'para'], ['siparis', 'Sipariş tarihi', 'tarih'], ['teslim', 'Sahaya teslim', 'tarih'], ['kalemId', 'Maliyet kalemi', 'kalem'], ['durum', 'Durum', ['Talep', 'Teklif toplanıyor', 'Sipariş verildi', 'Kısmi teslim', 'Teslim alındı', 'İptal']], ['not', 'Ödeme şartı / not', 'uzun']],
+    liste: ['no', 'ad', 'miktar', 'teklif', 'firma', 'tutar', 'teslim'], topla: 'tutar' },
+  eksik: { ad: 'Eksik ve Kusurlar', tek: 'Eksik / kusur', tarih: 'termin', biten: ['Kontrol edildi'],
+    acik: 'Kabul öncesi ve sonrası mahal mahal eksik listesi.',
+    alanlar: [['yer', 'Blok / kat / mahal'], ['ad', 'Eksik veya kusur', 'zorunlu'], ['disiplin', 'Disiplin', ['Mimari', 'Statik', 'Mekanik', 'Elektrik', 'Peyzaj', 'Altyapı', 'Medikal', 'Diğer']], ['sorumlu', 'Giderecek firma'], ['tespit', 'Tespit tarihi', 'tarih'], ['termin', 'Son tarih', 'tarih'], ['durum', 'Durum', ['Açık', 'Giderildi', 'Kontrol edildi']], ['not', 'Not', 'uzun']],
+    liste: ['yer', 'ad', 'disiplin', 'sorumlu', 'termin'] },
+  teslim: { ad: 'Teslim Dosyası', tek: 'Belge', tarih: 'termin', biten: ['Teslim edildi', 'Gerekmiyor'], hazir: true,
+    acik: 'İşverene bırakılacak proje, kılavuz, garanti ve belgeler. Son aya bırakma, imalat bittikçe topla.',
+    alanlar: [['tur', 'Tür', ['Proje', 'Resmî belge', 'Test', 'Kılavuz', 'Garanti', 'Eğitim', 'Malzeme', 'Mali']], ['ad', 'Belge', 'zorunlu'], ['sorumlu', 'Hazırlayan'], ['termin', 'Son tarih', 'tarih'], ['durum', 'Durum', ['Eksik', 'Hazırlanıyor', 'Kontrolde', 'Teslim edildi', 'Gerekmiyor']], ['not', 'Dosya yeri / not', 'uzun']],
+    liste: ['tur', 'ad', 'sorumlu', 'termin'] },
   surdur: { ad: 'Sosyal ve Sürdürülebilirlik', tek: 'Hedef', tarih: 'termin', biten: ['Tamamlandı'], hedefli: true,
     acik: 'Bağış, sosyal sorumluluk ve çevre hedefleri. Hedef ile gerçekleşeni yan yana gösterir.',
     alanlar: [['tur', 'Tür', ['Bağış', 'Sosyal sorumluluk', 'Enerji', 'Su', 'Atık', 'Karbon', 'İstihdam']], ['ad', 'Hedef', 'zorunlu'], ['hedef', 'Hedeflenen miktar', 'sayi'], ['gercek', 'Gerçekleşen miktar', 'sayi'], ['birim', 'Birim'], ['sorumlu', 'Sorumlu'], ['termin', 'Termin', 'tarih'], ['durum', 'Durum', ['Planlandı', 'Sürüyor', 'Tamamlandı']], ['not', 'Not', 'uzun']],
@@ -44,11 +83,11 @@ function resmiTatiller() {
   return l.sort((a, b) => a.tarih < b.tarih ? -1 : 1);
 }
 function bosProje(ad) {
-  const p = { id: yeniId(), ad, tip: '', nitelik: 'yeni', model: 'ozel', gruplar: {}, baslangic: bugun(), isGunleri: [1, 2, 3, 4, 5], tatiller: resmiTatiller(), isler: [], kalemler: [], hakedisler: [], temel: null, ayak: bosAyak() };
+  const p = { id: yeniId(), ad, tip: '', nitelik: 'yeni', model: 'ozel', gruplar: {}, baslangic: bugun(), isGunleri: [1, 2, 3, 4, 5], tatiller: resmiTatiller(), isler: [], kalemler: [], hakedisler: [], temel: null, ayak: bosAyak(), ...bosOfis() };
   for (const b in BOLUMLER) p[b] = [];
   return p;
 }
-const yeniIs = (ad, sure, seviye) => ({ id: yeniId(), ad: ad || '', sure: sure == null ? 1 : sure, seviye: seviye || 0, oncul: [], yuzde: 0, enErken: '', sorumlu: '', not: '', kapali: false, kayit: '' });
+const yeniIs = (ad, sure, seviye) => ({ id: yeniId(), ad: ad || '', sure: sure == null ? 1 : sure, seviye: seviye || 0, oncul: [], yuzde: 0, enErken: '', sorumlu: '', not: '', kapali: false, kayit: '', kisi: 0 });
 
 /* ---------- tasarım ve izin satırları: kayıt (P.tasarim / P.izin) + programdaki işi (r.gorev) tek şeydir ---------- */
 const GOREVLI = ['tasarim', 'izin'];
@@ -134,6 +173,7 @@ function ornekProje() {
   kay('kalite', 'y2', { tur: 'Kontrol', ad: 'Duvar aplikasyon kontrolü', termin: G(14), durum: 'Açık' });
   kay('denetim', '', { tur: 'İşveren', ad: 'Aylık ilerleme denetimi', tarih: G(10), termin: G(20), durum: 'Planlandı' });
   kay('isg', 'y1', { tur: 'Risk', ad: 'Sökümde düşen parça', olasilik: '3', siddet: '4', onlem: 'Alan çevrilecek, baret zorunlu', termin: G(3), durum: 'Açık' });
+  ornekOfis(p, k, G);
   kay('surdur', '', { tur: 'Atık', ad: 'Geri kazanıma giden moloz', hedef: 12, gercek: 3, birim: 'ton', termin: G(45), durum: 'Sürüyor' });
   kay('surdur', '', { tur: 'Bağış', ad: 'Sökülen mobilyaların okula bağışı', hedef: 25, gercek: 0, birim: 'adet', termin: G(30), durum: 'Planlandı' });
   /* Tutarlar uydurmadır, piyasa fiyatı değildir */
@@ -143,8 +183,35 @@ function ornekProje() {
   kalem('03', 'Bölme duvar', 'm²', 320, 900, 1100, 0, 'y2');
   kalem('04', 'Asma tavan', 'm²', 400, 700, 850, 0, 'y5');
   kalem('05', 'Karo halı', 'm²', 380, 800, 1000, 0, 'y6');
-  p.hakedisler.push({ id: yeniId(), tarih: G(-2), durum: 'Taslak', miktar: { [a]: 0.9 }, kdv: 20, tevkifat: 0, teminat: 0, avans: 0, stopaj: 0, diger: 0 });
+  p.ornekSonra();
+  p.hakedisler.push({ id: yeniId(), tarih: G(-2), durum: 'Taslak', miktar: { [a]: 0.9 }, kdv: 20, tevkifat: 0, teminat: 0, avans: 0, stopaj: 0, diger: 0, endeks: {} });
   return p;
+}
+
+/* Örneğin teknik ofis tarafı. Firma adları ve tutarlar uydurmadır. */
+function ornekOfis(p, k, G) {
+  const kay = (b, isKey, o) => p[b].push(Object.assign({ id: yeniId(), isId: k[isKey] || '' }, o)), kisi = { y1: 6, y2: 5, y3: 4, y4: 4, y5: 5, y6: 4, y7: 3, z1: 3 };
+  for (const a in kisi) p.isler.find(t => t.id === k[a]).kisi = kisi[a];
+  Object.assign(p.sozlesme, { no: 'ÖRN-01', isveren: 'Örnek İşveren A.Ş.', kontrol: 'Örnek Müşavirlik', tur: 'Birim fiyat', ihale: G(-50), tarih: G(-30), yer: G(-28), sure: 75, avans: 0, teminat: 6, ceza: 10, alan: 400 });
+  kay('teminat', '', { tur: 'Kesin teminat', ad: 'Kesin teminat mektubu', kurum: 'Örnek Banka', tutar: 80000, bas: G(-30), bitis: G(25), durum: 'Geçerli' });
+  kay('teminat', '', { tur: 'Sigorta', ad: 'İnşaat tüm riskler sigortası', kurum: 'Örnek Sigorta', tutar: 1300000, bas: G(-28), bitis: G(120), durum: 'Geçerli' });
+  kay('surec', '', { no: 'T-01', tur: 'Süre uzatımı', ad: 'Bina yönetimi izninin gecikmesi', neden: 'İdare / işveren kaynaklı', olay: G(-6), bildirim: G(-4), istenen: 5, verilen: '', termin: G(8), durum: 'Bildirildi' });
+  kay('yazisma', '', { yon: 'Gelen', no: '2026/114', ad: 'Tavan yüksekliği hakkında', kurum: 'Örnek Müşavirlik', tarih: G(-5), termin: G(2), durum: 'Cevap bekliyor' });
+  kay('yazisma', '', { yon: 'Giden', no: 'ŞT-009', ad: 'Söküm başlangıç bildirimi', kurum: 'Örnek İşveren A.Ş.', tarih: G(-3), durum: 'Bilgi için' });
+  kay('rfi', 'y2', { no: 'BT-02', ad: 'Bölme duvar ses yalıtımı kalınlığı', pafta: 'M-101', kime: 'Mimar', soru: 'Toplantı odalarında çift kat alçı levha mı uygulanacak?', gonderim: G(-2), beklenen: G(3), durum: 'Gönderildi' });
+  kay('toplanti', '', { tarih: G(-7), toplanti: 'Haftalık koordinasyon', ad: 'Asma tavan paneli numunesi getirilecek', sorumlu: 'Satın alma', termin: G(1), durum: 'Açık' });
+  kay('degisiklik', '', { no: 'D-01', tur: 'Yeni iş', ad: 'Sistem odasına ek klima', kaynak: 'İşveren', tarih: G(-4), tutar: 48000, gun: 2, dayanak: 'E-posta, resmî yazı bekleniyor', termin: G(6), durum: 'Sunuldu' });
+  kay('satinalma', 'y5', { no: 'SA-04', ad: 'Taşyünü tavan paneli', miktar: 420, birim: 'm²', f1: 'Firma A', t1: 158000, f2: 'Firma B', t2: 149500, f3: 'Firma C', t3: 163000, firma: 'Firma B', tutar: 149500, siparis: '', teslim: G(16), durum: 'Teklif toplanıyor' });
+  kay('eksik', '', { yer: 'Zemin kat giriş', ad: 'Koruma örtüsü eksik', disiplin: 'Mimari', sorumlu: 'Söküm ekibi', tespit: G(-1), termin: G(4), durum: 'Açık' });
+  for (const [ad, d] of [['Mimari yapıldı (as-built) projeleri', 'Eksik'], ['İşletme ve bakım kılavuzları', 'Eksik'], ['Ekipman garanti belgeleri', 'Hazırlanıyor']]) kay('teslim', '', { tur: ad.startsWith('Mimari') ? 'Proje' : ad.startsWith('Ekip') ? 'Garanti' : 'Kılavuz', ad, durum: d });
+  p.ornekSonra = () => {
+    delete p.ornekSonra; const K = kod => p.kalemler.find(x => x.kod === kod);
+    p.metraj.push({ id: yeniId(), kalemId: K('03').id, donem: '', yer: 'Koridor duvarları', adet: 2, boy: 38, en: '', yuk: 3.2, minha: false }, { id: yeniId(), kalemId: K('03').id, donem: '', yer: 'Oda bölmeleri', adet: 9, boy: 4.2, en: '', yuk: 3.2, minha: false }, { id: yeniId(), kalemId: K('03').id, donem: '', yer: 'Kapı boşlukları', adet: 11, boy: 1, en: '', yuk: 2.2, minha: true });
+    p.analiz[K('03').id] = { satirlar: [['Malzeme', 'Alçı levha', 'm²', 4.2, 85], ['Malzeme', 'Metal profil', 'm', 3.4, 42], ['Malzeme', 'Taşyünü', 'm²', 1.05, 95], ['İşçilik', 'Duvar ustası', 'saat', .8, 260]].map(([tur, ad, birim, miktar, fiyat]) => ({ id: yeniId(), tur, ad, birim, miktar, fiyat })), genel: 12, kar: 15 };
+    const t = { id: yeniId(), ad: 'Örnek Söküm Ltd.', konu: 'Söküm ve moloz nakli', ilgili: '', tarih: G(-10), bitis: G(12), belge: G(60), not: '', kalemler: [{ id: yeniId(), kod: '1', ad: 'Söküm', birim: 'm²', miktar: 400, satis: 170, kalemId: K('02').id }], hakedisler: [] }; p.taseronlar.push(t);
+    const s = { id: yeniId(), ad: 'Alçı levha 12,5 mm', birim: 'm²', min: 100 }; p.stok.push(s); p.hareket.push({ id: yeniId(), stokId: s.id, tarih: G(-3), tur: 'Giriş', miktar: 240, yer: 'Ana depo', belge: 'İrsaliye 118' }, { id: yeniId(), stokId: s.id, tarih: G(-1), tur: 'Çıkış', miktar: 160, yer: '2. bölge', belge: '' });
+    for (const [n, isler] of [[-2, 'Alan hazırlığı ve koruma örtüleri'], [-1, 'Mobilya sökümü, malzeme girişi']]) p.gunluk.push({ id: yeniId(), tarih: G(n), hava: 'Bulutlu', isi: '6 / 12', durdu: false, isler, gelen: n === -2 ? '' : 'Alçı levha', sorun: '', yazan: '', personel: { 'Teknik personel': 1, 'Düz işçi': 5 + n }, makine: {} });
+  };
 }
 
 /* Dışarıdan gelen yedeği beklenen kalıba sokar; bozuksa hata verir */
@@ -165,13 +232,14 @@ function duzenle(p) {
   n.ayak = ayakDuzenle(p.ayak, tar, yazi);
   const gor = new Set(), al = l => (Array.isArray(l) ? l : []).filter(x => x && idOk(x.id) && !gor.has(x.id) && gor.add(x.id));
   let onceki = -1;
-  n.isler = al(p.isler).map(t => { const s = Math.min(Math.round(sayi(t.seviye, 0, 20)), onceki + 1); onceki = s; return { id: t.id, ad: yazi(t.ad), sure: Math.round(sayi(t.sure, 0, 2000)), seviye: s, yuzde: Math.round(sayi(t.yuzde, 0, 100)), enErken: tar(t.enErken), sorumlu: yazi(t.sorumlu), not: yazi(t.not), kapali: !!t.kapali, kayit: '', oncul: (Array.isArray(t.oncul) ? t.oncul : []).filter(o => o && idOk(o.id)).map(o => ({ id: o.id, tip: ['FS', 'SS', 'FF', 'SF'].includes(o.tip) ? o.tip : 'FS', fark: Math.round(sayi(o.fark, -999, 9999)) })) }; });
+  n.isler = al(p.isler).map(t => { const s = Math.min(Math.round(sayi(t.seviye, 0, 20)), onceki + 1); onceki = s; return { id: t.id, ad: yazi(t.ad), sure: Math.round(sayi(t.sure, 0, 2000)), seviye: s, yuzde: Math.round(sayi(t.yuzde, 0, 100)), enErken: tar(t.enErken), sorumlu: yazi(t.sorumlu), not: yazi(t.not), kapali: !!t.kapali, kayit: '', kisi: Math.round(sayi(t.kisi, 0, 9999)), oncul: (Array.isArray(t.oncul) ? t.oncul : []).filter(o => o && idOk(o.id)).map(o => ({ id: o.id, tip: ['FS', 'SS', 'FF', 'SF'].includes(o.tip) ? o.tip : 'FS', fark: Math.round(sayi(o.fark, -999, 9999)) })) }; });
   const var_ = new Set(n.isler.map(t => t.id)), bagla = x => var_.has(x) ? x : '';
   n.isler.forEach(t => { t.oncul = t.oncul.filter(o => var_.has(o.id) && o.id !== t.id); });
   if (Motor.dongu(n.isler)) throw new Error('Yedekteki iş bağlantıları döngü içeriyor.');
   n.kalemler = al(p.kalemler).map(k => ({ id: k.id, kod: yazi(k.kod), ad: yazi(k.ad), birim: yazi(k.birim), miktar: sayi(k.miktar, 0, 1e12), maliyet: sayi(k.maliyet, 0, 1e12), satis: sayi(k.satis, 0, 1e12), gercek: sayi(k.gercek, 0, 1e13), isId: bagla(k.isId) }));
-  n.hakedisler = al(p.hakedisler).map(h => { const m = {}; for (const k of n.kalemler) if (h.miktar && h.miktar[k.id]) m[k.id] = sayi(h.miktar[k.id], 0, 1e12); const o = { id: h.id, tarih: tar(h.tarih) || bugun(), durum: ['Taslak', 'Sunuldu', 'Onaylandı'].includes(h.durum) ? h.durum : 'Taslak', miktar: m, diger: sayi(h.diger, 0, 1e13) }; for (const x of ['kdv', 'tevkifat', 'teminat', 'avans', 'stopaj']) o[x] = sayi(h[x], 0, 100); return o; });
-  for (const b in BOLUMLER) n[b] = al(p[b]).map(r => { const o = { id: r.id, isId: bagla(r.isId) }; for (const [ad, , tip] of BOLUMLER[b].alanlar) { const v = r[ad]; o[ad] = tip === 'tarih' ? tar(v) : tip === 'sayi' ? (v === '' || v == null ? '' : sayi(v, 0, 1e12)) : Array.isArray(tip) ? (tip.includes(String(v)) ? String(v) : tip[0]) : yazi(v); } return o; });
+  const hak = (l, kalem) => l.map(h => { const m = {}, e = {}; for (const k of kalem) if (h.miktar && h.miktar[k.id]) m[k.id] = sayi(h.miktar[k.id], 0, 1e12); for (const [k] of FF_GIRDI) if (h.endeks && +h.endeks[k] > 0) e[k] = sayi(h.endeks[k], 0, 1e9); const o = { id: h.id, tarih: tar(h.tarih) || bugun(), durum: ['Taslak', 'Sunuldu', 'Onaylandı'].includes(h.durum) ? h.durum : 'Taslak', miktar: m, endeks: e, diger: sayi(h.diger, 0, 1e13) }; for (const x of ['kdv', 'tevkifat', 'teminat', 'avans', 'stopaj']) o[x] = sayi(h[x], 0, 100); return o; });
+  n.hakedisler = hak(al(p.hakedisler), n.kalemler);
+  for (const b in BOLUMLER) n[b] = al(p[b]).map(r => { const o = { id: r.id, isId: bagla(r.isId) }; for (const [ad, , tip] of BOLUMLER[b].alanlar) { const v = r[ad]; o[ad] = tip === 'tarih' ? tar(v) : tip === 'kalem' ? (n.kalemler.some(k => k.id === v) ? v : '') : tip === 'sayi' || tip === 'para' ? (v === '' || v == null ? '' : sayi(v, 0, 1e12)) : Array.isArray(tip) ? (tip.includes(String(v)) ? String(v) : tip[0]) : yazi(v); } return o; });
   for (const b of GOREVLI) {
     if (p.gruplar && var_.has(p.gruplar[b])) n.gruplar[b] = p.gruplar[b];
     const ham = new Map((Array.isArray(p[b]) ? p[b] : []).map(r => [r && r.id, r])), tk = Motor.takvimKur(n.baslangic, n.isGunleri, n.tatiller), l = n[b]; n[b] = [];
@@ -184,6 +252,7 @@ function duzenle(p) {
       if (ht && ht.yuzde < 100) ht.oncul.push({ id: y.gorev, tip: 'FS', fark: 0 });
     }
   }
+  Object.assign(n, ofisDuzenle(p, n, { al, sayi, tar, yazi, hak }));
   esle(n);
   if (p.temel && p.temel.isler) { n.temel = { tarih: tar(p.temel.tarih), bit: tar(p.temel.bit), isler: {} }; for (const t of n.isler) { const x = p.temel.isler[t.id]; if (x && tar(x.bas) && tar(x.bit)) n.temel.isler[t.id] = { bas: x.bas, bit: x.bit }; } if (!n.temel.bit) n.temel = null; }
   return n;
@@ -196,10 +265,10 @@ function uyarilariBul(p, h) {
     const B = BOLUMLER[b];
     for (const r of p[b]) {
       const bitti = B.biten.includes(r.durum), i = p.isler.findIndex(t => t.id === r.isId), s = i >= 0 && h.son[r.isId];
-      if (B.gecerlilik && bitti && r[B.gecerlilik]) { const f = Motor.gunFark(bg, r[B.gecerlilik]); if (f <= 30) u.push({ b, id: r.id, on: f < 0 ? 0 : 1, metin: f < 0 ? 'Geçerlilik süresi doldu' : `Geçerlilik bitimine ${f} gün kaldı` }); }
+      if (B.gecerlilik && r.durum === B.gecerliDurum && r[B.gecerlilik]) { const f = Motor.gunFark(bg, r[B.gecerlilik]); if (f <= 30) u.push({ b, id: r.id, on: f < 0 ? 0 : 1, metin: f < 0 ? 'Geçerlilik süresi doldu' : `Geçerlilik bitimine ${f} gün kaldı` }); }
       if (bitti) continue;
       if (B.gorevli) { const g = h.son[r.gorev]; if (g && g.bit < bg) u.push({ b, id: r.id, on: g.kritik ? 0 : 1, gorev: r.gorev, metin: `Programa göre ${trTarih(g.bit)} bitmeliydi, ${Motor.gunFark(g.bit, bg)} gün geçti. Süresini uzat ki bekleyen işler de kaysın${g.kritik ? ' (kritik yolda)' : ''}` }); continue; }
-      if (B.engel && s && s.yuzde < 100) {
+      if (B.engel && s && s.yuzde < 100 && !s.ozet) {
         if (!r[B.tarih]) { if (Motor.gunFark(bg, s.bas) <= 30) u.push({ b, id: r.id, on: 1, metin: `Beklenen tarih yok, bağlı iş ${trTarih(s.bas)} başlıyor` }); continue; }
         /* tarihi geçmiş ama hâlâ açık kayıt en erken bugün sonuçlanabilir */
         const taban = r[B.tarih] < bg ? bg : r[B.tarih];
@@ -209,6 +278,7 @@ function uyarilariBul(p, h) {
       if (!bitti && r[B.tarih] && r[B.tarih] < bg) u.push({ b, id: r.id, on: 1, metin: `Tarihi ${Motor.gunFark(r[B.tarih], bg)} gün geçti` });
     }
   }
+  if (!h.hata) u.push(...ofisUyari(p, h, bg));
   u.push(...ayakUyari(p, h, bg));
   return u.sort((x, y) => x.on - y.on || (y.gun || 0) - (x.gun || 0));
 }

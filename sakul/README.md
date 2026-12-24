@@ -1,28 +1,33 @@
 # Şakül
 
-Türkçe iş programı ve proje takip uygulaması (MS Project'e benzer çekirdek + teknik ofis bölümleri).
-Düz HTML/JS, derleme ve dış kütüphane yok, internetsiz çalışır (PWA). "Şakül" çalışma adıdır; ticari kullanımdan önce marka araştırması gerekir.
+Şantiye teknik ofisi: sözleşmeden kesin kabule kadar bir projenin ofis işleri tek yerde. Türkçe, ücretsiz, internetsiz de çalışır.
 
-**Çalıştırma:** `index.html`'i tarayıcıda aç. Yayın: https://kuleli2.github.io/calisma-kutuphanesi/sakul/
-**Test:** `node --test test/*.test.js`
+Canlı: https://kuleli2.github.io/calisma-kutuphanesi/sakul/
 
-## Dosyalar
-- `js/motor.js`: takvim, kritik yol (FS/SS/FF/SF + gecikme), hakediş hesabı. Arayüzden bağımsız, testli.
-- `js/taslak.js`: proje tiplerine göre tasarım ve resmî izin taslakları. Süreler tahmindir; dayanağı okunan maddeler notlarda (PAİY, 24.12.2026 değişikliği dâhil). Mevzuat değişince güncellenmeli.
-- `js/gruplar.js`: iş grubu × işin niteliği × sözleşme modeli → `taslakUret()`. Bina gruplarında taban `TASLAK`'tan, ekler `GRUP[].ek`'ten gelir; takma adlar (AVAN, MIMARI, RUHSAT, ISKAN…) `ad_` ile çözülür. 360 birleşim testlidir.
-- `js/ayak.js`: karbon, su ve sürdürülebilirlik verisi (her projede zorunlu bölüm). Y yılının verisi Y+1'de 1 Nisan'da istenir, 31 Ekim'de kapanır. Emisyon faktörü uygulamada bilerek boştur, merkez ekipten girilir. İş programındaki satırları `ayakProgram()` türetir; `p.isler`'e yazılmaz, bu yüzden silinemez ve kritik yolu etkilemez.
-- `js/veri.js`: bölüm tanımları (`BOLUMLER`), tatiller, örnek proje, yedek doğrulama (`duzenle`), çakışma uyarıları.
-- `js/uygulama.js`: ekranlar ve olaylar. `sw.js`: önbellek (dosya eklenirse `KABUK` listesine de ekle).
+## Bölümler
+- **Genel:** Pano (aşamalar, uyarılar), Ajanda (.ics takvim çıktısı), Projelerim
+- **Sözleşme:** künye ve süreler, teminat ve sigorta, süre uzatımı ve talepler, değişiklik ve ek işler, yazışmalar, bilgi talepleri, toplantı kararları
+- **Planlama:** iş programı (Gantt, kritik yol, temel plan), tasarım, resmî izinler, işgücü planı, ilerleme eğrisi (S eğrisi, SPI, CPI)
+- **Maliyet:** kalemler, metraj ve yeşil defter, birim fiyat analizi, hakediş, fiyat farkı, nakit akışı
+- **Tedarik:** malzeme onayları, satın alma (üç teklif), depo, taşeronlar ve hakedişleri
+- **Şantiye:** günlük rapor, kalite, denetim, İSG
+- **Kabul:** eksik ve kusurlar, teslim dosyası
+- **Sürdürülebilirlik:** karbon, su ve rapor verisi (her projede zorunlu), sosyal ve sürdürülebilir hedefler
+- **Araçlar:** aylık rapor, alıştırma, proje ayarları, yedek, MS Project XML alıp verme
 
-## Kurallar
-- Veriler tarayıcıda (`localStorage`, `sakul-v1`). Yeni alan eklenirse `duzenle` içine de eklenmeli, yoksa açılışta silinir.
-- Gerçek firma/proje bilgisi depoya konmaz (depo herkese açık). Örnek projedeki tutarlar uydurmadır.
-- Onaylı hakedişte geçen kalemin birim fiyatı kilitlidir.
-- Tasarım ve izin kaydı ile programdaki satırı tek şeydir: `P.izin[].gorev` → iş, `is.kayit` → 'tasarim' | 'izin'. Silme `isleriKaldir` ile yapılır, zincir kopmaz. Bunlar programı kaydırır.
-- Malzeme çakışma uyarıları programı kendiliğinden kaydırmaz, yalnızca haber verir. Geçmişte kalan bitmemiş işler de kendiliğinden ileri alınmaz.
+## Çalıştırma ve test
+Derleme yok; klasörü herhangi bir web sunucusuyla aç. Testler: `node --test test/*.test.js`
 
-## Sıradakiler
-1. Kullanıcının denemesinden çıkan düzeltmeler, A3 PDF çıktısı
-2. MS Project XML alıp verme (`.mpp` doğrudan açılmaz)
-3. Kaynaklar, adam-gün grafiği, S eğrisi, kazanılmış değer
-4. Ticari sürüm için: kullanıcı hesabı, ortak çalışma, sunucu, KVKK
+Dosyalar: `motor.js` takvim, kritik yol, hakediş, fiyat farkı · `ofis.js` sözleşme, metraj, ilerleme, nakit, ajanda hesapları · `veri.js` bölüm tanımları, örnek proje, yedek doğrulama (**yeni alan eklersen `duzenle` / `ofisDuzenle` içine de ekle, yoksa kaybolur**) · `taslak.js`, `gruplar.js` iş grupları · `ayak.js` karbon ve su · `hazir.js` hazır listeler · `uygulama.js`, `ekran.js` ekranlar · `grafik.js` · `baski.js` · `msp.js`. Yayında dosya değişince `sw.js` içindeki sürümü artır.
+
+## Bilinen sınırlar
+- Veriler yalnız tarayıcıda durur, hiçbir yere gönderilmez. Yedek almak kullanıcıya kalır. Giriş şifresi ve ortak kullanım yok.
+- MS Project XML çıktısı kendi okuyucumuzla sınandı, gerçek MS Project’te denenmedi. Kaynak atamaları ve bazı tarih kısıtları taşınmaz. `.mpp` açılmaz.
+- Tasarım, izin ve hazır listeler başlangıç önerisidir. Sözleşme takvimindeki kanuni süreler Yapım İşleri Genel Şartnamesi’nden, yalnız kamu işleri içindir.
+- Fiyat farkında her hakediş tek uygulama ayı sayılır; endeksleri kullanıcı girer.
+- Fotoğraf ve dosya eklenemez.
+
+## Kimlik
+Logo, çengeli şakül olan “Ş” harfidir (`logo.svg`). Renkler: grafit, pirinç, petrol. Yazı tipi Archivo (SIL OFL, `font/OFL.txt`).
+
+Depo herkese açık: gerçek iş, işveren, tutar koyma. Örnek projedeki her şey uydurmadır.
