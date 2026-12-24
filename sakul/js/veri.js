@@ -44,7 +44,7 @@ function resmiTatiller() {
   return l.sort((a, b) => a.tarih < b.tarih ? -1 : 1);
 }
 function bosProje(ad) {
-  const p = { id: yeniId(), ad, tip: '', nitelik: 'yeni', model: 'ozel', gruplar: {}, baslangic: bugun(), isGunleri: [1, 2, 3, 4, 5], tatiller: resmiTatiller(), isler: [], kalemler: [], hakedisler: [], temel: null };
+  const p = { id: yeniId(), ad, tip: '', nitelik: 'yeni', model: 'ozel', gruplar: {}, baslangic: bugun(), isGunleri: [1, 2, 3, 4, 5], tatiller: resmiTatiller(), isler: [], kalemler: [], hakedisler: [], temel: null, ayak: bosAyak() };
   for (const b in BOLUMLER) p[b] = [];
   return p;
 }
@@ -162,6 +162,7 @@ function duzenle(p) {
   if (sahip(MODEL, p.model)) n.model = p.model;
   const g = (Array.isArray(p.isGunleri) ? p.isGunleri : []).filter(x => Number.isInteger(x) && x >= 0 && x < 7); if (g.length) n.isGunleri = g;
   if (Array.isArray(p.tatiller)) n.tatiller = p.tatiller.filter(t => t && tar(t.tarih)).map(t => ({ tarih: t.tarih, ad: yazi(t.ad) }));
+  n.ayak = ayakDuzenle(p.ayak, tar, yazi);
   const gor = new Set(), al = l => (Array.isArray(l) ? l : []).filter(x => x && idOk(x.id) && !gor.has(x.id) && gor.add(x.id));
   let onceki = -1;
   n.isler = al(p.isler).map(t => { const s = Math.min(Math.round(sayi(t.seviye, 0, 20)), onceki + 1); onceki = s; return { id: t.id, ad: yazi(t.ad), sure: Math.round(sayi(t.sure, 0, 2000)), seviye: s, yuzde: Math.round(sayi(t.yuzde, 0, 100)), enErken: tar(t.enErken), sorumlu: yazi(t.sorumlu), not: yazi(t.not), kapali: !!t.kapali, kayit: '', oncul: (Array.isArray(t.oncul) ? t.oncul : []).filter(o => o && idOk(o.id)).map(o => ({ id: o.id, tip: ['FS', 'SS', 'FF', 'SF'].includes(o.tip) ? o.tip : 'FS', fark: Math.round(sayi(o.fark, -999, 9999)) })) }; });
@@ -208,6 +209,7 @@ function uyarilariBul(p, h) {
       if (!bitti && r[B.tarih] && r[B.tarih] < bg) u.push({ b, id: r.id, on: 1, metin: `Tarihi ${Motor.gunFark(r[B.tarih], bg)} gün geçti` });
     }
   }
+  u.push(...ayakUyari(p, h, bg));
   return u.sort((x, y) => x.on - y.on || (y.gun || 0) - (x.gun || 0));
 }
 const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];

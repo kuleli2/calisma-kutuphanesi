@@ -1,5 +1,5 @@
-const C = 'sakul-v3';
-const KABUK = ['./', 'index.html', 'stil.css', 'js/motor.js', 'js/taslak.js', 'js/gruplar.js', 'js/veri.js', 'js/uygulama.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const C = 'sakul-v4';
+const KABUK = ['./', 'index.html', 'stil.css', 'js/motor.js', 'js/taslak.js', 'js/gruplar.js', 'js/ayak.js', 'js/veri.js', 'js/uygulama.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(KABUK))); self.skipWaiting(); });
 /* Aynı adreste başka projeler de var: yalnızca kendi eski önbelleğini sil */
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('sakul-') && x !== C).map(x => caches.delete(x))))); self.clients.claim(); });

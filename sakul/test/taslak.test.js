@@ -1,6 +1,6 @@
 const test = require('node:test'), a = require('node:assert'), fs = require('fs'), vm = require('vm'), M = require('../js/motor.js');
 const c = vm.createContext({ Motor: M, console });
-for (const f of ['taslak', 'gruplar', 'veri']) vm.runInContext(fs.readFileSync(`${__dirname}/../js/${f}.js`, 'utf8'), c);
+for (const f of ['taslak', 'gruplar', 'ayak', 'veri']) vm.runInContext(fs.readFileSync(`${__dirname}/../js/${f}.js`, 'utf8'), c);
 const G = s => vm.runInContext(s, c);
 const kontrol = p => { const h = M.hesapla(p); a.equal(h.hata, null); a.equal(h.uyarilar.length, 0); for (const b of ['tasarim', 'izin']) for (const r of p[b]) { const t = p.isler.find(x => x.id === r.gorev); a.ok(t && t.kayit === b && t.ad === r.ad); } return h; };
 const kur = (g, n, m) => G(`(()=>{const p=bosProje('x');p.tip='${g}';p.nitelik='${n}';p.model='${m}';taslakUygula(p);return p})()`);
