@@ -15,6 +15,7 @@ Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kö
 - `ingilizce/` — "Karot İngilizce": A1-A2 İngilizce çalışma kitabının uygulaması (düz HTML PWA). İçerik `kaynak/kitap.md` + `araclar/cevaplar.mjs`; değişince `node araclar/uret.mjs` çalıştır. `hikayeler/` alt klasöründe 20 resimli A1-A2 hikâye PDF’i (10 yetişkin klasiği + 10 masal) ve üreticileri var; kullanıcı yetişkin tarzını istiyor, yenilerde `siluet.mjs` kullan. Kişisel bilgi koyma. Ayrıntılar README'de.
 - `orgu/` — "Örgü": hikâyeler için görsel olay örgüsü ağı (karakterler ip, sahneler düğüm; düz HTML, tek dosya, deneme aşaması). Ayrıntılar README'de.
 - `sakul/` — "Şakül": Türkçe şantiye teknik ofisi uygulaması; sözleşmeden kesin kabule iş programı, metraj, hakediş, fiyat farkı, tedarik, taşeron, saha, kabul, sürdürülebilirlik. Düz HTML PWA; testler `node --test test/*.test.js`. Gerçek iş/işveren/tutar koyma. Ayrıntılar README'de.
+- `kontrol-listesi/` — Bina haftalık/aylık kontrol formları (Excel + PDF, `araclar/uret.py` üretir). Kurum, kişi ve gerçek sayı koyma. Ayrıntılar README'de.
 - `metrodan-kacis/` — Metrodan Kaçış'ın ilk tek oyunluk sürümü; artık `pattis/` içinde, bu klasör yedek.
 - Gelişim Dünyası bu depoda değil: ayrı depo `kuleli2/gelisimdunyas-` (main'e gönderim canlı siteyi günceller).
 
