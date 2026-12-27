@@ -317,7 +317,7 @@ function kayitSil(b, id) {
 }
 const tipAlan = (v, nit, mod, ek) => { const o = e => Object.entries(GRUP).filter(([, g]) => !!g.eski === e).map(([k, g]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${K(g.ad)}</option>`).join(''), l = (O, x) => Object.entries(O).map(([k, a]) => `<option value="${k}" ${k === x ? 'selected' : ''}>${K(a.ad || a)}</option>`).join('');
   return `<label class="tam">İş grubu<select name="tip" ${ek('tip')}><option value="">Boş proje (taslaksız)</option><optgroup label="Güncel işler">${o(false)}</optgroup><optgroup label="Artık yapılmayan işler">${o(true)}</optgroup></select></label><label>İşin niteliği<select name="nitelik" ${ek('nitelik')}>${l(NITELIK, nit)}</select></label><label>Sözleşme modeli<select name="model" ${ek('model')}>${l(MODEL, mod)}</select></label>`; };
-const tipOzet = f => { if (!f.tip.value) return 'Boş program açılır, her şeyi sen eklersin.'; const T = taslakUret(f.tip.value, f.nitelik.value, f.model.value); const y = YAPIM[f.tip.value] && /^(yeni|ilave)$/.test(f.nitelik.value) ? YAPIM[f.tip.value].length : 0; return `${T.tasarim.length} tasarım işi${y ? ',' : ' ve'} ${T.izin.length} izin/onay${y ? ` ve ${y} yapım işi` : ''}, birbirine bağlı ve tahmini sürelerle gelecek. Gereksizleri silersin.`; };
+const tipOzet = f => { if (!f.tip.value) return 'Boş program açılır, her şeyi sen eklersin.'; const T = taslakUret(f.tip.value, f.nitelik.value, f.model.value); const y = /^(yeni|ilave)$/.test(f.nitelik.value) ? yapimSayi(f.tip.value) : 0; return `${T.tasarim.length} tasarım işi${y ? ',' : ' ve'} ${T.izin.length} izin/onay${y ? ` ve ${y} yapım işi` : ''}, birbirine bağlı ve tahmini sürelerle gelecek. Gereksizleri silersin.`; };
 function listeden(b) {
   if (!P.tip) return bildir('Önce Proje Ayarları’ndan iş grubunu seç.');
   const T = taslakUret(P.tip, P.nitelik, P.model), l = T[b].filter(x => !P[b].some(r => r.ad === x[1]));
@@ -458,6 +458,8 @@ const EYLEM = {
   ayakKatla: d => { const x = ayakProgram(P, H, bugun()).find(q => q.id === d.d); degistir(() => { P.ayak.ac = Object.assign({}, P.ayak.ac, { [d.d]: !x.acik }); }); },
   ayakAc: d => { ayakYil = +d.d; git('ayak'); }, ayakYil: d => { ayakYil = +d.d; ciz(); }, ayakDosya: () => ayakIndir(false), ayakTum: () => ayakIndir(true),
   kayitSil: d => kayitSil(d.b, d.d), listeden: () => listeden(sayfa),
+  kabaBol: () => { const s = x => /^\d{1,2}$/.test(x.trim()) ? +x : -1, b = s($('#kabaBodrum').value), k = s($('#kabaKat').value); if (b < 0 || b > 9 || k < 1 || k > 60 || b + k < 2) return bildir('Bodrum sayısı 0–9, zemin ve üstü kat sayısı 1–60 olmalı; toplam en az iki kat.');
+    let n = 0; degistir(() => { n = kabaBol(P, b, k); }); bildir(n ? `Kaba yapı ${n} kata bölündü. Toplam süre aynı kaldı.` : 'Bölünemedi: kaba yapının süresi kat sayısından kısa.'); },
   yapimBol: () => { let n = 0; degistir(() => { n = yapimBol(P); }); bildir(n ? `${n} yapım işi eklendi. Süreler tahmindir, kendi projene göre düzelt.` : 'Bölünecek yapım satırı yok.'); },
   taslak: () => { const n = P.isler.length; degistir(() => { taslakUygula(P); }); bildir(P.isler.length > n ? `${P.tasarim.length} tasarım işi ve ${P.izin.length} izin programda. Yapım işlerini bunlara İş Programı’ndan bağla.` : 'Eksik yok, hepsi zaten ekli.'); },
   pencereKapat: () => $('#pencere').close(), pencereSil: () => { $('#pencere').silFn(); $('#pencere').close(); },

@@ -17,6 +17,10 @@ Kat yüksekliği yalnız kesitten ya da elle girilir. Temel kalınlığı, cephe
 
 Proje tipi “Sağlık” ise şunlar da modele girer: sismik izolatör, radyasyon zırhlaması, medikal gaz, ameliyathane ve yoğun bakım temiz odası, tıbbi cihazlar, çatı klima santralleri, helikopter pisti, trafo, jeneratör ve oksijen tankı. İzolatör ve pist, programda satırı varsa kendiliğinden gelir; kurulum ekranından da açılıp kapanır.
 
+Yeni hastane projesi, tedarikten teslime kadar gruplanmış örnek bir yapım programıyla açılır. Süreler büyük bir hastaneye göre tahmindir; kendi projene göre düzelt. “4D Model” sayfasındaki “Katlara böl” kaba yapıyı kat kat ayırır. Çizimdeki kat sayısını yaz.
+
+Programda “Cephe iskelesi kurulması” ve “Cephe iskelesi sökülmesi” satırları varsa iskele modelde kurulup sökülür (her bina tipinde).
+
 Odalar plandaki mahal adından tanınır (AMELİYATHANE, YOĞUN BAKIM, MR, TOMOGRAFİ, RÖNTGEN, HASTA ODASI). Plan verilmezse örnek bir hastane düzeni kurulur. Cihaz, yatak, izolatör sayısı ve teknik sahanın yeri temsilîdir.
 
 Aşağısı, örnekteki gibi elle hazırlanan ayrıntılı proje paketi içindir.

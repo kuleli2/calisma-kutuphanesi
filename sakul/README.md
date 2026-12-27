@@ -18,7 +18,7 @@ Canlı: https://kuleli2.github.io/calisma-kutuphanesi/sakul/
 ## Çalıştırma ve test
 Derleme yok; klasörü herhangi bir web sunucusuyla aç. Testler: `node --test test/*.test.js`
 
-Dosyalar: `motor.js` takvim, kritik yol, hakediş, fiyat farkı · `ofis.js` sözleşme, metraj, ilerleme, nakit, ajanda hesapları · `veri.js` bölüm tanımları, örnek proje, yedek doğrulama (**yeni alan eklersen `duzenle` / `ofisDuzenle` içine de ekle, yoksa kaybolur**) · `taslak.js`, `gruplar.js` iş grupları · `yapim.js` hazır yapım işleri (şimdilik hastane) · `ayak.js` karbon ve su · `hazir.js` hazır listeler · `uygulama.js`, `ekran.js` ekranlar · `grafik.js` · `baski.js` · `msp.js`. Yayında dosya değişince `sw.js` içindeki sürümü artır.
+Dosyalar: `motor.js` takvim, kritik yol, hakediş, fiyat farkı · `ofis.js` sözleşme, metraj, ilerleme, nakit, ajanda hesapları · `veri.js` bölüm tanımları, örnek proje, yedek doğrulama (**yeni alan eklersen `duzenle` / `ofisDuzenle` içine de ekle, yoksa kaybolur**) · `taslak.js`, `gruplar.js` iş grupları · `yapim.js` hazır yapım işleri (şimdilik hastane) ve kaba yapıyı katlara bölme · `ayak.js` karbon ve su · `hazir.js` hazır listeler · `uygulama.js`, `ekran.js` ekranlar · `grafik.js` · `baski.js` · `msp.js`. Yayında dosya değişince `sw.js` içindeki sürümü artır.
 
 ## Bilinen sınırlar
 - Veriler yalnız tarayıcıda durur, hiçbir yere gönderilmez. Yedek almak kullanıcıya kalır. Giriş şifresi ve ortak kullanım yok.
