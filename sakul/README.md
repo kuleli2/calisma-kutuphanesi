@@ -34,4 +34,8 @@ Depo herkese açık: gerçek iş, işveren, tutar koyma. Örnek projedeki her ş
 
 ## 4D model (`4d/`)
 Kalite: Hafif (telefonda kendiliğinden), Normal, Yüksek; görsel 8K'ya kadar iner.
+Her projede açılır (`4d/index.html?proje=ID`). Çizimler DXF olarak verilir; kat sayısı, oturum, kat yükseklikleri (kesitten), arsa ve yerleşim (vaziyetten) okunur, model buna göre kurulur. Çizim yoksa ölçü elle yazılır. Tarih ve ilerleme Şakül programından gelir. Çizimler yalnız tarayıcıda (IndexedDB `sakul-4d`) durur, Şakül yedeğine girmez. Bina dışı işlerin (şebeke, hat, arıtma havuzu, pist vb.) saha modeli henüz yok.
+
+Okuyucu `035_oku.js`, bina kurucu `045_yapi.js`, kurulum ekranı ve program bağlantısı `095_kurulum.js`.
+
 İş programına bağlı 3B yapım simülasyonu. Kaynak `4d/src/`; değiştirince `python3 4d/build.py` çalıştır, `4d/index.html` yeniden üretilir ve depoya girer. Kütüphaneler `4d/vendor/` içinde, internet gerekmez. Paket biçimi: `4d/KULLANIM.md`. Örnek proje uydurmadır. Tesisat ve tefriş plandan türetilir, temsilîdir; BIM modeli değildir.

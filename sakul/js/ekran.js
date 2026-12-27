@@ -98,9 +98,9 @@ function cizFiyatFarki() {
 /* ---------- ilerleme ---------- */
 function cizDort() {
   return baslik('4D Model', 'Yapımı iş programının tarihlerine göre üç boyutlu gösterir.') + `<section class="kutu">
-    <p>Şimdilik uydurma bir örnek proje açılır. Seçili projenin iş programı henüz modele bağlı değil.</p>
-    <p><a class="dugme" href="4d/index.html?proje=${encodeURIComponent(P.id)}">Örnek modeli aç</a></p>
-    <p class="bilgi">Telefonda model Hafif kalitede açılır, tefriş ve tesisat gösterilmez. Kaliteyi model ekranından değiştirebilirsin. Tesisat ve tefriş temsilîdir, uygulama projesinin yerine geçmez.</p></section>`;
+    <p>Mimari projeyi DXF olarak verirsen kat sayısını, oturum alanını, arsayı ve kat yüksekliklerini çizimden okur; binayı bu ölçülerle kurar. Çizim yoksa ölçüleri elle yazabilirsin. Tarihler ve ilerleme yüzdeleri bu projenin iş programından gelir.</p>
+    <p><a class="dugme" href="4d/index.html?proje=${encodeURIComponent(P.id)}">4D modeli aç</a></p>
+    <p class="bilgi">Çizim dosyaları internete gönderilmez, yalnız bu tarayıcıda durur ve Şakül yedeğine girmez. Tesisat, cephe ayrıntısı ve peyzaj temsilîdir, uygulama projesinin yerine geçmez.</p></section>`;
 }
 function cizIlerleme() {
   const bg = bugun(), i = ilerleme(P, H, bg); if (!i) return baslik('İlerleme Eğrisi') + bosYer('Hesaplanacak iş yok', 'İş programına süreli işler ekle.');

@@ -14,7 +14,7 @@ function setSection(m,pos){secMode=m;SECON=m!=='none';$$('[data-sec]').forEach(b
  if(H)buildSoil(m==='x'?'x':'z',m==='z'||m==='x'?v+3:(m==='x'?E.x0:E.z0)-50);if(camK==='kesit'&&SECON)cam('kesit');update()}
 /* --- güneş --- */
 function sunUpdate(force){const p=PRJ.proje;let d=new Date(CUR);if(sunMode==='fix'){const[mo,da]=sunFix.split('-').map(Number);d=new Date(Date.UTC(d.getUTCFullYear(),mo-1,da))}
- const s=sunPos(d,sunH,p.enlem||39,p.boylam||32,p.saat_dilimi||3);setSun(s.el,s.az,force);$('#sunE').textContent=`Yükseklik ${s.elDeg.toFixed(1)}° · Yön ${s.azDeg.toFixed(0)}°`;
+ const s=sunPos(d,sunH,p.enlem||39,p.boylam||32,p.saat_dilimi||3);setSun(s.el,s.az+(p.kuzey||0),force);$('#sunE').textContent=`Yükseklik ${s.elDeg.toFixed(1)}° · Yön ${s.azDeg.toFixed(0)}°`;
  $('#sunI').textContent=`${fmtD(d)} · ${String(Math.floor(sunH)).padStart(2,'0')}:${String(Math.round((sunH%1)*60)).padStart(2,'0')}${s.el<0?' · güneş ufkun altında':''}`}
 /* --- tarih --- */
 let DAYF=0;function setDay(n){n=clamp(n,0,NDAYS-1);if(!playing)DAYF=n;CUR=T0.getTime()+n*DAYMS;PC={};$('#day').value=n;const d=new Date(CUR);$('#dateBig').textContent=fmtD(d);$('#dayN').textContent=`${Math.round(n)+1}. gün / ${NDAYS}`;
@@ -36,18 +36,18 @@ function drawGantt(){const c=$('#gantt');if(!c||!c.offsetWidth)return;const W=c.
  rows.forEach((t,i)=>{const y=6+i*rh;g.fillStyle=rk('--mu');g.fillText(t.n.slice(0,18),4,y+rh*0.7);g.fillStyle=rk('--iz');g.fillRect(X(t.s),y+3,Math.max(2,X(t.f)-X(t.s)),rh-6);g.fillStyle=rk('--dolu');g.fillRect(X(t.s),y+3,Math.max(0,(X(t.f)-X(t.s))*clamp((CUR-t.s)/(t.f-t.s+DAYMS))),rh-6)});
  g.strokeStyle=rk('--bad');g.lineWidth=2;g.beginPath();g.moveTo(X(new Date(CUR)),2);g.lineTo(X(new Date(CUR)),h-2);g.stroke()}
 /* --- katlar --- */
-function floorUI(){const tw2=BL.filter(b=>b.PL);$('#fBlk').innerHTML=tw2.map((b,i)=>`<option value="${i}">${b.ad}</option>`).join('');const draw=()=>{const b=tw2[+$('#fBlk').value];if(!b)return;let h='';for(let k=b.n-1;k>=0;k--)h+=`<button data-k="${k}">${k?k:'Z'}</button>`;$('#fBtns').innerHTML=h;
+function floorUI(){const tw2=BL.filter(b=>b.PL);$('#fBlk').innerHTML=tw2.map((b,i)=>`<option value="${i}">${b.ad}</option>`).join('');const draw=()=>{const b=tw2[+$('#fBlk').value];if(!b)return;let h='';for(let k=b.n-1;k>=-(b.nb||0);k--)h+=`<button data-k="${k}">${k<0?'B'+(-k):k?k:'Z'}</button>`;$('#fBtns').innerHTML=h;
   $$('#fBtns button').forEach(x=>x.onclick=()=>{FLOORSEL={b,k:+x.dataset.k};$$('#fBtns button').forEach(y=>y.classList.toggle('on',y===x));update();floorRooms();floorCam('ust')})};$('#fBlk').onchange=draw;draw();
  $('#fAll').onclick=()=>{FLOORSEL=null;$$('#fBtns button').forEach(y=>y.classList.remove('on'));$('#fRooms').innerHTML='';update()};$$('[data-fc]').forEach(x=>x.onclick=()=>floorCam(x.dataset.fc))}
-function floorCam(m){if(!FLOORSEL){const b=BL.find(b=>b.PL);if(!b)return;FLOORSEL={b,k:Math.min(5,b.n-1)};update()}const{b,k}=FLOORSEL,fp=b.PL.foot,y=lvY(b,k);userMoved=true;fPaused=true;$('#refol').hidden=false;
- const W2=(u,v,yy)=>{const[x,z]=P2W(b,u,v);return[x,yy,z]};const rooms=b.PL.rooms;
+function floorCam(m){if(!FLOORSEL){const b=BL.find(b=>b.PL);if(!b)return;FLOORSEL={b,k:Math.min(5,b.n-1)};update()}const{b,k}=FLOORSEL,fp=katPL(b,k).foot,y=lvY(b,k);userMoved=true;fPaused=true;$('#refol').hidden=false;
+ const W2=(u,v,yy)=>{const[x,z]=P2W(b,u,v);return[x,yy,z]};const rooms=katPL(b,k).rooms;if(!rooms.length&&m!=='tes')m='ust';
  if(m==='ust'){const c=W2((fp[0]+fp[1])/2,(fp[2]+fp[3])/2,y);camTo([c[0]+6,y+30,c[2]-14],c,40)}
  else if(m==='ic'||m==='islak'){const r=rooms.find(r=>r.kind===(m==='ic'?'living':'wet'))||rooms[0];const[b0,b1,b2,b3]=r.bb;const e=W2(b0+(b1-b0)*0.15,b2+(b3-b2)*0.2,y+1.6),t=W2(b0+(b1-b0)*0.85,b2+(b3-b2)*0.8,y+1.1);if(m==='islak'){e[1]=y+2.1}camTo(e,t,m==='ic'?62:70)}
  else if(m==='tes'){MEPX=true;$('#mepx').checked=true;const c=W2((fp[0]+fp[1])/2,(fp[2]+fp[3])/2,y+2.6);camTo([c[0]-12,y+9,c[2]-10],c,45);update()}}
 function floorRooms(){if(!FLOORSEL)return;const{b,k}=FLOORSEL;if(k===0&&b.zemin_kat!=='plan'){$('#fRooms').innerHTML='<div class="mu">Zemin kat lobi olarak modellendi.</div>';return}
  const d=c=>MAH&&MAH.defs[c]?`${c} ${MAH.defs[c].marka&&MAH.defs[c].marka!=='–'?MAH.defs[c].marka:''} ${MAH.defs[c].urun&&MAH.defs[c].urun!=='–'?MAH.defs[c].urun:''}`:c||'–';
- const kk=String(k).padStart(2,'0');$('#fRooms').innerHTML=`<div class="mu">${b.ad} ${k?k+'. kat':'zemin kat'} · ${STAGES.map(s=>`${STAGE_TR[s]} %${Math.round(PR(`${b.kod}.${kk}.${s}`)*100)}`).slice(0,12).join(' · ')}</div>`+
-  '<table class="k">'+b.PL.rooms.map(r=>`<tr><td>${r.mahal?r.mahal.mahal:r.name}</td><td>${r.area.toFixed(1)} m²<br><span class="mu">Zemin: ${d(r.fin.zemin)}<br>Duvar: ${d(r.fin.duvar)}<br>Tavan: ${d(r.fin.tavan)}</span></td></tr>`).join('')+'</table>'}
+ const kk=katKod(k);$('#fRooms').innerHTML=`<div class="mu">${b.ad} ${katAd(k)} · ${STAGES.map(s=>`${STAGE_TR[s]} %${Math.round(PR(`${b.kod}.${kk}.${s}`)*100)}`).slice(0,12).join(' · ')}</div>`+
+  '<table class="k">'+katPL(b,k).rooms.map(r=>`<tr><td>${r.mahal?r.mahal.mahal:r.name}</td><td>${r.area.toFixed(1)} m²<br><span class="mu">Zemin: ${d(r.fin.zemin)}<br>Duvar: ${d(r.fin.duvar)}<br>Tavan: ${d(r.fin.tavan)}</span></td></tr>`).join('')+'</table>'}
 /* --- bilgi kartı (tıklama) --- */
 const RC=new THREE.Raycaster(),MP=new THREE.Vector2();let downAt=null;
 function visChain(o){while(o){if(!o.visible)return false;o=o.parent}return true}
@@ -72,7 +72,7 @@ async function cekim(W,Hh,bilgi=()=>{}){const k=W>4000?1:2,tw=1280,th=720,c=docu
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){C.setViewOffset(W*k,Hh*k,i*tw,j*th,tw,th);R.render(S,C);g.drawImage(cv,i*tw/k,j*th/k,tw/k,th/k);bilgi(Math.round(100*(j*nx+i+1)/(nx*ny)));if(i%3===2)await new Promise(r=>setTimeout(r,0))}}
  finally{C.clearViewOffset();C.aspect=asp;R.setPixelRatio(pr0);R.setSize(sz.x,sz.y,false);C.updateProjectionMatrix();CEKIM=false}
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('görsel')),'image/jpeg',0.94))}
-async function kaliteSec(k){const once=KALITE[KAL].ic;KAL=k;try{localStorage.setItem('sakul-4d-kalite',k)}catch(e){}golgeAyar();R.setPixelRatio(kalPR());size();$('#hafifNot').hidden=KALITE[k].ic;if(once!==KALITE[k].ic&&SONF)await loadPackage(SONF[0],SONF[1],Math.round(DAYN()))}
+async function kaliteSec(k){const once=KALITE[KAL].ic;KAL=k;try{localStorage.setItem('sakul-4d-kalite',k)}catch(e){}golgeAyar();R.setPixelRatio(kalPR());size();$('#hafifNot').hidden=KALITE[k].ic;if(once!==KALITE[k].ic&&SONF)await loadPackage(SONF[0],SONF[1],Math.round(DAYN()),SONF[2])}
 const b64u8=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 function templates(k){if(k==='proje')return save('proje.json',JSON.stringify(PRJ,null,2),'application/json');if(k==='blender')return save('render_4d.py',BLENDER_PY,'text/x-python');
  const wb=XLSX.utils.book_new();if(k==='program'){const rows=[['WBS','Görev','Başlangıç','Bitiş','Eleman Kodu','Gerçekleşen %','Gerçekleşen başlangıç','Gerçekleşen bitiş','Not'],

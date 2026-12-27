@@ -34,7 +34,11 @@ function yukle() {
   try { const h = localStorage.getItem(ANAHTAR); if (h) { const x = JSON.parse(h); D = { aktif: x.aktif, projeler: x.projeler.map(duzenle), yedek: Motor.tarihMi(x.yedek) ? x.yedek : '', ilk: Motor.tarihMi(x.ilk) ? x.ilk : bugun() }; } }
   catch (e) { /* bozuk kaydı silmeden kenara al */ try { localStorage.setItem(ANAHTAR + '-bozuk', localStorage.getItem(ANAHTAR)); } catch (_) {} bildir('Kayıt okunamadı, bir kopyası kenara alındı.'); }
   if (!D || !D.projeler.length) { const p = ornekProje(); D = { aktif: p.id, projeler: [p], yedek: '', ilk: bugun() }; }
+  /* ilk açılış: 4D sayfası projeyi kayıttan okur, bu yüzden hemen yaz */
+  try { if (!localStorage.getItem(ANAHTAR)) sakla(); } catch (_) { /* depolama kapalı */ }
 }
+/* 4D model için seçilen çizimler ayrı saklanır; proje silinince onlar da gider */
+function model4dSil(id) { try { const q = indexedDB.open('sakul-4d', 1); q.onupgradeneeded = () => q.result.createObjectStore('proje', { keyPath: 'id' }); q.onsuccess = () => { try { q.result.transaction('proje', 'readwrite').objectStore('proje').delete(id); } catch (e) { /* kayıt yok */ } q.result.close(); }; } catch (e) { /* tarayıcı desteklemiyor */ } }
 function sakla() { try { localStorage.setItem(ANAHTAR, JSON.stringify(D)); } catch (e) { bildir('Kaydedilemedi! Tarayıcı belleği dolu ya da kapalı. Hemen yedek al.'); } }
 function hazirla() { P = D.projeler.find(p => p.id === D.aktif) || D.projeler[0]; D.aktif = P.id; H = Motor.hesapla(P); U = uyarilariBul(P, H); }
 let bekleyen = 0, ciziyor = false;
@@ -462,7 +466,7 @@ const EYLEM = {
   hakSec: d => { hakSira = +d.d; ciz(); }, hakSil: () => { degistir(() => { const h = P.hakedisler.pop(); P.metraj = P.metraj.filter(r => r.donem !== h.id); hakSira = -1; }); bildir('Silindi. ↶ ile geri alabilirsin.'); },
   dersBasla: () => { projeAc(bosProje('Alıştırma ' + trTarih(bugun()))); git('program'); bildir('Boş proje açıldı. Adımlar için Alıştırma bölümüne dönebilirsin.'); },
   ornek: () => projeAc(ornekProje()), yedek: () => indir(dosyaAdi() + '.sakul.json', JSON.stringify({ sakul: 1, proje: P }, null, 1), 'application/json'), yedekAc: () => $('#dosya').click(),
-  projeSil: () => { if (!confirm(`“${P.ad}” ve içindeki her şey silinecek. Silinsin mi?`)) return; degistir(() => { D.projeler = D.projeler.filter(p => p.id !== P.id); if (!D.projeler.length) D.projeler.push(bosProje('Yeni proje')); D.aktif = D.projeler[0].id; }); secili = null; kaydir = null; hakSira = -1; },
+  projeSil: () => { if (!confirm(`“${P.ad}” ve içindeki her şey silinecek. Silinsin mi?`)) return; model4dSil(P.id); degistir(() => { D.projeler = D.projeler.filter(p => p.id !== P.id); if (!D.projeler.length) D.projeler.push(bosProje('Yeni proje')); D.aktif = D.projeler[0].id; }); secili = null; kaydir = null; hakSira = -1; },
   tatilSil: d => degistir(() => { P.tatiller = P.tatiller.filter(t => t.tarih !== d.d); })
 };
 document.addEventListener('click', e => {

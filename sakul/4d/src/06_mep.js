@@ -57,16 +57,16 @@ function mepTemplate(PL,h,slab,hc,hs){const out={layers:[]};const fp=PL.foot,ux=
 
 /* düşey hatlar (blok boyunca, kat kat yükselir) + yağmur iniş boruları */
 function buildRisers(b){if(!b.PL||!b.INT||!b.INT.length)return;const R0=b._mepR;if(!R0)return;const{ws,hs2,ep,vents}=R0;const fp=b.PL.foot;
- const G=new THREE.Group();G.matrixAutoUpdate=false;G.matrix.copy(b.M);b.root.add(G);lay('tesisat',G);const segs=[];const bot=(PRJ.bodrum||{}).alt||-4.5;
+ const G=new THREE.Group();G.matrixAutoUpdate=false;G.matrix.copy(b.M);b.root.add(G);lay('tesisat',G);const segs=[];const bot=bodAlt(b);
  const list=[['temiz_su',ws,[-0.15,-0.1]],['sicak_su',ws,[-0.05,-0.1]],['sprinkler',ws,[0.08,-0.1]],['yangin_dolabi',ws,[0.2,-0.1]],['havalandirma',hs2,[0,0]],['klima',hs2,[0.3,0.2]],['elektrik',ep,[0,0]],['zayif_akim',ep,[0.35,0]]];
  vents.forEach(v=>{list.push(['pis_su',v,[0,0]]);list.push(['havalandirma',v,[0.12,0.12]])});
  [[fp[0]+0.4,fp[2]+0.4],[fp[1]-0.4,fp[2]+0.4],[fp[0]+0.4,fp[3]-0.4],[fp[1]-0.4,fp[3]-0.4]].forEach(p=>list.push(['yagmur',p,[0,0]]));
- const per=[];for(let k=-1;k<b.n;k++){const y0=k<0?bot:lvY(b,k),y1=k<0?0:lvY(b,k)+lvH(b,k);const m={};list.forEach(([s,p,o])=>{const S2=SYS[s];const mm=m[s]||(m[s]=MB());const a=[p[0]+o[0],y0,p[1]+o[1]],c=[p[0]+o[0],y1,p[1]+o[1]];if(S2.duct)ductSeg(mm,a,c,S2.duct[0]*0.8,S2.duct[0]*0.8);else if(S2.tray)ductSeg(mm,a,c,S2.tray[0],S2.tray[1]);else pipeSeg(mm,a,c,S2.r*1.6,10)});
+ const per=[];for(let k=b.kot?-b.nb:-1;k<b.n;k++){const y0=k<0&&!b.kot?bot:lvY(b,k),y1=k<0&&!b.kot?0:lvY(b,k)+lvH(b,k);const m={};list.forEach(([s,p,o])=>{const S2=SYS[s];const mm=m[s]||(m[s]=MB());const a=[p[0]+o[0],y0,p[1]+o[1]],c=[p[0]+o[0],y1,p[1]+o[1]];if(S2.duct)ductSeg(mm,a,c,S2.duct[0]*0.8,S2.duct[0]*0.8);else if(S2.tray)ductSeg(mm,a,c,S2.tray[0],S2.tray[1]);else pipeSeg(mm,a,c,S2.r*1.6,10)});
   const grp=new THREE.Group();G.add(grp);Object.entries(m).forEach(([s,mm])=>{const o=mm.mesh(SYSM[s],false);o.userData.sys=s;grp.add(o);SYSOBJ.push(o);info(o,{baslik:SYS[s].ad+' – düşey hat',satirlar:[SYS[s].malz],kod:b.kod+'.TES.DUSEY',sys:s})});per.push(grp)}
  reg(b.kod+'.TES.DUSEY',p=>{G.visible=p>0;const n=Math.ceil(per.length*p);const cut=FLOORSEL&&FLOORSEL.b===b?FLOORSEL.k+1:1e9;per.forEach((g,i)=>{g.visible=i<n&&i<=cut;g.children.forEach(o=>o.visible=SYSON[o.userData.sys]!==false&&(MEPX||PR(b.kod+'.CEPHE')<1||LAYSOLO))})},{name:b.ad+' düşey tesisat',block:b.kod,work:p=>{if(!between(p,0,1))return[];const k=Math.floor(p*b.n);const[x,z]=P2W(b,ws[0],ws[1]);return[[x,lvY(b,Math.min(k,b.n-1)),z]]}})}
 
 /* asansörler: raylar ve kabinler */
-function buildLifts(b){if(!b.PL||!b.PL.lifts.length)return;const G=new THREE.Group();G.matrixAutoUpdate=false;G.matrix.copy(b.M);b.root.add(G);lay('tesisat',G);const bot=(PRJ.bodrum||{}).alt||-4.5,top=b.TOP+1.5;const rails=MB(),cabs=[];
+function buildLifts(b){if(!b.PL||!b.PL.lifts.length)return;const G=new THREE.Group();G.matrixAutoUpdate=false;G.matrix.copy(b.M);b.root.add(G);lay('tesisat',G);const bot=bodAlt(b),top=b.TOP+1.5;const rails=MB(),cabs=[];
  b.PL.lifts.forEach((p,i)=>{const q=polyBB(p),cu=(q[0]+q[1])/2,cvv=(q[2]+q[3])/2,w=Math.min(1.6,(q[1]-q[0])-0.3),d=Math.min(2.4,(q[3]-q[2])-0.3);
   [[q[0]+0.12,cvv],[q[1]-0.12,cvv]].forEach(([u,v])=>rails.box(u-0.04,u+0.04,bot,top,v-0.04,v+0.04,1));
   const cab=new THREE.Group();G.add(cab);bx(cu-w/2,cu+w/2,0,2.3,cvv-d/2,cvv+d/2,MT.alu,cab,2);bx(cu-w/2+0.02,cu+w/2-0.02,0.01,0.03,cvv-d/2+0.02,cvv+d/2-0.02,MT.granite,cab,1);cab.userData={i,ph:hsh(i,7)*10};cabs.push(cab)});

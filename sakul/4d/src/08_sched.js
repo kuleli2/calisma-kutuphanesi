@@ -2,13 +2,13 @@
 let TASKS=[],BYCODE={},T0=null,T1=null,NDAYS=1,CUR=0,MODE='plan',STATUS=null,PC={};
 let FLOORSEL=null,LAYSOLO=false,GXRAY=false,SECON=false;const LAYVIS={};const LAYON=k=>LAYVIS[k]!==false;
 function setProgram(T){TASKS=T;BYCODE={};const blocks=BL;let auto=0;
- T.forEach(t=>{if(t.sum)return;if(!t.code){t.code=matchCode(t.n,blocks);if(t.code)auto++,t.auto=true}if(!t.code)return;t.code.split(/[;,]/).map(s=>s.trim()).filter(Boolean).forEach(c=>(BYCODE[c]||(BYCODE[c]=[])).push(t))});
+ T.forEach(t=>{if(t.sum)return;if(!t.code&&!t.hazir){t.code=matchCode(t.n,blocks);if(t.code)auto++,t.auto=true}if(!t.code)return;t.code.split(/[;,]/).map(s=>s.trim()).filter(Boolean).forEach(c=>(BYCODE[c]||(BYCODE[c]=[])).push(t))});
  const ds=T.filter(t=>!t.sum);T0=new Date(Math.min(...ds.map(t=>t.s)));T1=new Date(Math.max(...ds.map(t=>t.f)));NDAYS=Math.max(1,Math.round((T1-T0)/DAYMS)+1);
- const acts=ds.filter(t=>t.act!==null&&t.act!==undefined);STATUS=acts.length?new Date(Math.max(...acts.map(t=>(t.af||t.as||t.s).getTime()))):null;return{n:ds.length,auto,kodsuz:ds.filter(t=>!t.code).length}}
+ const acts=ds.filter(t=>t.act!==null&&t.act!==undefined);STATUS=T.durum&&acts.length?T.durum:acts.length?new Date(Math.max(...acts.map(t=>(t.af||t.as||t.s).getTime()))):null;return{n:ds.length,auto,kodsuz:ds.filter(t=>!t.code).length}}
 function tP(t){const s=t.s.getTime(),f=t.f.getTime()+DAYMS;let p=clamp((CUR-s)/(f-s));
- if(MODE==='gercek'&&t.act!==null&&t.act!==undefined){const as=(t.as||t.s).getTime(),st=STATUS?STATUS.getTime()+DAYMS:CUR;if(CUR>=st)p=t.act;else p=t.act*clamp((CUR-as)/Math.max(DAYMS,st-as))}return p}
+ if(MODE==='gercek'&&t.act!==null&&t.act!==undefined){const as=(t.as||t.s).getTime(),su=STATUS?STATUS.getTime()+DAYMS:CUR,st=t.act>=1&&t.af&&TASKS.durum?Math.min(su,t.af.getTime()+DAYMS):su;if(CUR>=st)p=t.act;else p=t.act*clamp((CUR-as)/Math.max(DAYMS,st-as))}return p}
 const FALLBACK={'IKSA.BASLIK':['IKSA'],'GROBETON':['RADYE'],'YALITIM.TEMEL':['RADYE'],'BODRUM.YALITIM':['BODRUM.KABA'],'BODRUM.DOSEME':['BODRUM.KABA'],'BODRUM.INCE':['BODRUM.MAKINE'],'SUCEKME':['KAZI.1'],'CEKME':['JETGROUT']};
-function PR(code){if(code in PC)return PC[code];let v=null;const L=BYCODE[code];if(L){v=0;let w=0;L.forEach(t=>{const d=(t.f-t.s)/DAYMS+1;v+=tP(t)*d;w+=d});v/=w}
+function PR(code){if(code in PC)return PC[code];if(PRJ&&PRJ.uretilen)return PC[code]=PRU(code);let v=null;const L=BYCODE[code];if(L){v=0;let w=0;L.forEach(t=>{const d=(t.f-t.s)/DAYMS+1;v+=tP(t)*d;w+=d});v/=w}
  else{const m=code.match(/^([^.]+)\.(\d\d)\.([A-Z]+)$/);if(m){const b=BL.find(x=>x.kod===m[1]);const k=+m[2],n=b?b.n:1;
    const wl=BYCODE[`${m[1]}.*.${m[3]}`]||BYCODE[`*.*.${m[3]}`];if(wl){const f=wl.reduce((a,t)=>a+tP(t),0)/wl.length;v=clamp(f*n-k)}
    else if(m[3]!=='KABA'){const gi=BYCODE[`${m[1]}.*.INCE`]||BYCODE[`${m[1]}.INCE`];if(gi){const f=gi.reduce((a,t)=>a+tP(t),0)/gi.length;const si=STAGES.indexOf(m[3]);v=clamp((f*n-k)*STAGES.length-si)}}}

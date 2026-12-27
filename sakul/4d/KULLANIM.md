@@ -2,6 +2,19 @@
 
 Motor, bir projenin dosyalarını okuyup iş programına bağlı 4D yapım simülasyonunu kendisi kurar. Projeye özel kod yazılmaz. Paketi değiştirirsen model de değişir.
 
+## Kısa yol: Şakül projesinden
+
+1. Şakül'de projeyi aç, Planlama › 4D Model › **4D modeli aç**.
+2. Mimari DXF'leri seç: kat planları, vaziyet, kesit. Hepsi tek dosyada da olabilir. DWG'yi önce DXF olarak kaydet.
+3. Okunan kat sayısı, alan, yükseklik ve arsayı kontrol et. Her değerin yanında nereden geldiği yazar: çizimden, kesitten, elle, varsayım. Yanlışı düzelt.
+4. Programdaki işlerin modelde doğru parçaya bağlandığına bak, **Modeli kur**.
+
+İyi okunması için: pafta altında başlık (“ZEMİN KAT PLANI”, “2-5. KAT PLANI”, “VAZİYET PLANI”, “A-A KESİTİ”), duvar, pencere, kolon ve arsa sınırı ayrı katmanlarda, kesitte kot yazıları. Katman adı tanınmazsa ekrandan seçilir.
+
+Kat yüksekliği yalnız kesitten ya da elle girilir. Temel kalınlığı, cephe ayrıntısı, tesisat, tefriş ve peyzaj temsilîdir.
+
+Aşağısı, örnekteki gibi elle hazırlanan ayrıntılı proje paketi içindir.
+
 ## 1. Proje paketi
 
 Dosyaları sayfadaki **Proje paketi yükle** düğmesiyle birlikte seç ya da tek bir .zip içinde ver.

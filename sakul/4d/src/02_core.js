@@ -100,7 +100,9 @@ MT.plaster.bumpMap=bumpOf(TX.plaster);MT.plaster.bumpScale=0.015;MT.gazbeton.bum
 const FIN={};
 function colorWord(t){t=norm(t);const W=[['bone','#d8ccb8'],['kemik','#d6cbb8'],['cold grey','#8f9396'],['grey','#8d9092'],['gri','#8a8d8f'],['antrasit','#3e4144'],['siyah','#222'],['beyaz','#eeebe5'],['white','#eeebe5'],
  ['soil','#6f6253'],['bej','#cdbb9c'],['krem','#e3d7bf'],['metallo','#b6aea2'],['marmo','#d9d4cc'],['kahve','#6b4a32'],['yesil','#62735a'],['mavi','#5a6f86']];for(const[k,c]of W)if(t.includes(k))return c;return null}
-function finishMat(code,def){if(!code||code==='–')return null;if(FIN[code])return FIN[code];const t=norm(def?(def.tanim+' '+(def.urun||'')):code);let m;const col=def&&def.renk||colorWord(t);
+/* mahal listesi yoksa kullanılan genel malzemeler (varsayım) */
+const GENEL_FIN={'D-01':['meşe laminat parke','#a27c54'],'D-02':['porselen karo 60×60','#b5aea2'],'D-03':['seramik karo 30×30','#9aa0a3'],'D-04':['mat porselen karo 60×60','#97928a'],'D-05':['granit','#a9a49c'],'D-06':['epoksi',''],'D-08':['perdahlı şap',''],'D-09':['granit',''],'DV-11a':['seramik karo 30×60','#cfd3d2'],'DV-12':['boya','#d9d3c6']};
+function finishMat(code,def){if(!def&&PRJ&&PRJ.uretilen&&GENEL_FIN[code])def={tanim:GENEL_FIN[code][0],renk:GENEL_FIN[code][1]||null};if(!code||code==='–')return null;if(FIN[code])return FIN[code];const t=norm(def?(def.tanim+' '+(def.urun||'')):code);let m;const col=def&&def.renk||colorWord(t);
  const sz=(def&&def.tanim||'').match(/(\d{2,3})\s*[×x]\s*(\d{2,3})/);const tw=sz?+sz[1]/100:0.6,th=sz?+sz[2]/100:0.6;
  if(/parke|mese|laminat|ahsap/.test(t))m=SM({map:tex(oakCanvas(col||'#b88a57'),1/2.2),roughness:0.55});
  else if(/hali|carpet/.test(t))m=SM({map:tex(TX.carpet.userData.src,1/4),roughness:1});
@@ -156,7 +158,7 @@ function MB(){const P=[],N=[],U=[],I=[];let n=0;return{
  get empty(){return n===0},get n(){return n}}}
 function bx(x0,x1,y0,y1,z0,z1,m,p,s=2.4,shadow=true){const b=MB();b.box(x0,x1,y0,y1,z0,z1,s);const o=b.mesh(m,shadow);p.add(o);return o}
 // çokgen (plan) → y0..y1 arasında prizma; UV dünya ölçülü (s m)
-function prism(pts,y0,y1,s=1){const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],-p[1])));const g=new THREE.ExtrudeGeometry(sh,{depth:y1-y0,bevelEnabled:false});
+function prism(pts,y0,y1,s=1){const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],-p[1])));(pts.delik||[]).forEach(h=>sh.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],-p[1])))));const g=new THREE.ExtrudeGeometry(sh,{depth:y1-y0,bevelEnabled:false});
  g.rotateX(-Math.PI/2);g.translate(0,y0,0);const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
  for(let i=0;i<p.count;i++){const nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i));if(ny>0.5)uv.setXY(i,p.getX(i)/s,p.getZ(i)/s);else if(nx>0.5)uv.setXY(i,p.getZ(i)/s,p.getY(i)/s);else uv.setXY(i,p.getX(i)/s,p.getY(i)/s)}return g}
 const UP=new THREE.Vector3(0,1,0),_o=new THREE.Object3D();

@@ -14,7 +14,9 @@ const soilG=new THREE.Group(),innerG=new THREE.Group();
 function blockM(b){const y=b.yerlesim||{};const th=(y.aci||0)*Math.PI/180,m=y.ayna?-1:1,c=Math.cos(th),s=Math.sin(th);
  const a=c,bb=-m*s,cc=-s,d=-m*c;const M=new THREE.Matrix4();M.set(a,0,bb,y.x0||0, 0,1,0,0, cc,0,d,y.z0||0, 0,0,0,1);return M}
 const P2W=(b,u,v)=>{const e=b.M.elements;return[e[12]+e[0]*u+e[8]*v,e[14]+e[2]*u+e[10]*v]};
-const lvY=(b,k)=>k===0?0:b.h0+(k-1)*b.h,lvH=(b,k)=>k===0?b.h0:b.h;
+const lvY=(b,k)=>b.kot?b.kot[k+b.nb]:k===0?0:b.h0+(k-1)*b.h,lvH=(b,k)=>b.kot?b.kot[k+b.nb+1]-b.kot[k+b.nb]:k===0?b.h0:b.h;
+/* kat kodu ve adı: bodrumlar eksi sayıdır (B1, B2…); her katın kendi planı olabilir */
+const katKod=k=>k<0?'B'+(-k):String(k).padStart(2,'0'),katAd=k=>k<0?(-k)+'. bodrum':k?k+'. kat':'zemin kat',katPL=(b,k)=>(b.PLK&&b.PLK[k])||b.PL,bodAlt=b=>b.kot?b.kot[0]:(PRJ.bodrum||{}).alt||-4.5;
 
 /* ---------- SAHA ve ÇEVRE ---------- */
 function buildContext(){const sa=PRJ.saha||{};const pb=polyBB(sa.parsel||[[0,0],[100,0],[100,100],[0,100]]);
@@ -138,6 +140,7 @@ function buildGeo(){const gt=PRJ.geoteknik;if(!gt)return;const GG=newGrp('geotek
  if(gt.ankraj){const a=gt.ankraj,L=[],ce=Math.cos(a.egim*Math.PI/180),se=Math.sin(a.egim*Math.PI/180);perim(a.aralik,-0.3,(x,z,n)=>L.push([x,a.kot,z,new THREE.Vector3(-n.x*ce,-se,-n.z*ce),a.boy]));
   const g=newGrp(null,GG);const im=cyl(L,0.08,MT.anchor,g,6);const w=MB();w.box(H.x0,H.x1,a.kot-0.5,a.kot+0.3,H.z0,H.z0+0.5);w.box(H.x0,H.x1,a.kot-0.5,a.kot+0.3,H.z1-0.5,H.z1);w.box(H.x0,H.x0+0.5,a.kot-0.5,a.kot+0.3,H.z0,H.z1);w.box(H.x1-0.5,H.x1,a.kot-0.5,a.kot+0.3,H.z0,H.z1);const wm=w.mesh(MT.steel);g.add(wm);
   info(im,{baslik:'Ankrajlar ve kuşak kirişi',satirlar:[`${L.length} ankraj, ${a.boy} m, ${a.egim}° eğim`]});reg('ANKRAJ',p=>{g.visible=p>0;im.count=Math.ceil(L.length*p);wm.visible=p>=0.3},{name:'Ankraj'})}
+ if(PRJ.uretilen){GG.userData.RAD=RAD;buildTemel(GG);return}
  // grobeton, yalıtım, radye
  const gb=bx(H.x0,H.x1,EX-0.16,EX-0.06,H.z0,H.z1,MT.concD,GG,6,false);reg('GROBETON',p=>gb.visible=p>0);
  const mb=bx(H.x0,H.x1,EX-0.06,EX,H.z0,H.z1,MT.memb,GG,6,false);info(mb,{baslik:'Temel su yalıtımı',satirlar:[MAH&&MAH.defs['Y-01']?`${MAH.defs['Y-01'].marka} ${MAH.defs['Y-01'].urun}`:'Membran']});reg('YALITIM.TEMEL',p=>mb.visible=p>0);
@@ -220,7 +223,7 @@ function buildTower(b){const PL=b.PL,M=b.M,fp=PL.foot,[u0,u1,v0,v1]=fp,NF=b.n,TO
   {work:p=>{if(!between(p,0,1))return[];const fd=floorEnd.filter(e=>e<=gl.length*p).length;const y=lvY(b,Math.min(fd,NF-1));const[x,z]=P2W(b,(u0+u1)/2,v0-1.5);return[[x,y,z]]},focusR:16,name:b.ad+' cephe',block:b.kod});
  // vinç
  if(b.vinc){const c=towerCrane();MACH.add(c);c.position.set(b.vinc[0],0,b.vinc[1]);b.crane=c}}
-function inflate(p,d){const c=polyC(p);return p.map(([x,y])=>[x+Math.sign(x-c[0])*d,y+Math.sign(y-c[1])*d])}
+function inflate(p,d){if(p.delik){const q=kaydir(p,-d);q.delik=p.delik.map(h=>kaydir(h,d));return q}const c=polyC(p);return p.map(([x,y])=>[x+Math.sign(x-c[0])*d,y+Math.sign(y-c[1])*d])}
 
 /* basit yapı (ör. ticari): kolon ağı, döşeme, çatı, vitrin cephe */
 function buildSimple(b){const[x0,x1,z0,z1]=b.alan,h=b.kat_yuksekligi||4.6,ax=b.kolon_aks||[8,8];const SH=newGrp('tasiyici');const c=MB();

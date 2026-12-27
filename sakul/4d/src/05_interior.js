@@ -15,10 +15,12 @@ function interiorTemplate(PL,h,slab,lobby){const hc=h-slab,hs=hc-0.3,T={layers:[
   L('SAP',null,MT.screed,[sap]);L('ZKAPLAMA',null,MF('D-05'),[fin],{info:{baslik:'Giriş lobisi',satirlar:[MAH&&MAH.defs['D-05']?MAH.defs['D-05'].urun:'Mermer']}});L('TAVAN','BOYA',MT.gypsum,[ceil],{ceil:true});L('BOYA',null,MT.ceiling,[ceil.n?(()=>{const c=MB();c.box(fp[0]+0.3,fp[1]-0.3,hc-0.6,hc-0.58,fp[2]+0.3,fp[3]-0.3,2.4);return c})():null]);
   L('SONMONTAJ',null,MT.fixture,[light],{noShadow:true,light:true,ceil:true});L('MOBILYA',null,MT.counter,[desk]);T.glow=null;return T}
  // --- duvarlar: kalınlığa göre gazbeton / alçı levha
- const W=PL.walls.map(p=>{const b=polyBB(p);return{p,c:polyC(p),t:Math.min(b[1]-b[0],b[3]-b[2])}});
+ const W=PL.walls.map(p=>{const b=polyBB(p);return{p,c:polyC(p),t:p.delik?2*(polyArea(p)+p.delik.reduce((a,h)=>a+polyArea(h),0))/(cevre(p)+p.delik.reduce((a,h)=>a+cevre(h),0)):Math.min(b[1]-b[0],b[3]-b[2])}});
  const wch=chunked(W,w=>w.c[0]);
  const mbW=()=>Array.from({length:NCH},MB);const gaz=mbW(),gyp=mbW(),pla=mbW(),pai=mbW();
  wch.forEach((ws,i)=>ws.forEach(w=>{const thin=w.t<0.14;(thin?gyp:gaz)[i].add(prism(w.p,0,hc,thin?1.2:2.4));if(!thin)pla[i].add(prism(inflate(w.p,0.012),0,hc,1.6));pai[i].add(prism(inflate(w.p,0.016),0,hc,2))}));
+ // pencere altı ve üstü, kapı üstü duvarları (çizimden okunan projede)
+ (PL.ekduvar||[]).forEach(w=>{const i=clamp(Math.floor(ux(polyC(w.p))*NCH),0,NCH-1),y1=Math.min(w.y1,hc);if(y1-w.y0<0.05)return;gaz[i].add(prism(w.p,w.y0,y1,2.4));pai[i].add(prism(inflate(Object.assign(w.p.slice(),{delik:[]}),0.016),w.y0,y1,2))});
  // çekirdek perdeleri iç yüzünde de boya
  PL.perde.forEach(p=>{pai[NCH-1].add(prism(inflate(p,0.012),0,hc,2))});
  const dv=MAH&&MAH.defs['DV-01'],dv2=MAH&&MAH.defs['DV-02'];
@@ -88,11 +90,11 @@ const GLOW=new THREE.MeshBasicMaterial({color:'#ffe2b0',toneMapped:false,transpa
 /* hafif kalitede seçili olmayan katlarda yalnız dışarıdan fark edilen aşamalar çizilir */
 const DISTAN=new Set(['DUVAR','SIVA','BOYA']);
 function buildInteriors(b){if(!b.PL)return;const keys={};b.INT=[];
- for(let k=0;k<b.n;k++){const lobby=k===0&&b.zemin_kat!=='plan';const h=lvH(b,k),key=h+(lobby?'L':'');const T=keys[key]||(keys[key]=interiorTemplate(b.PL,h,b.slab,lobby));
+ for(let k=-(b.nb||0);k<b.n;k++){const PL=katPL(b,k),lobby=k===0&&b.zemin_kat!=='plan';const h=lvH(b,k),key=h.toFixed(3)+(lobby?'L':'')+'|'+(PL.no||0);const T=keys[key]||(keys[key]=interiorTemplate(PL,h,b.slab,lobby));
   const g=new THREE.Group();g.matrixAutoUpdate=false;g.matrix.copy(b.M).multiply(new THREE.Matrix4().makeTranslation(0,lvY(b,k),0));b.root.add(g);lay('icmekan',g);
   if(!lobby&&T.mep)b._mepR=T.mep.risers;
-  const kk=String(k).padStart(2,'0'),code=s=>`${b.kod}.${kk}.${s}`;const items=T.layers.map(l=>{const o=new THREE.Mesh(l.geo,l.mat);o.castShadow=false;o.receiveShadow=!l.noShadow;g.add(o);
-   if(l.info)info(o,Object.assign({kod:code(l.stage),dt:STAGE_TR[l.stage]},l.info,{baslik:`${l.info.baslik} – ${b.ad} ${k?k+'. kat':'zemin kat'}`}));return{o,l}});
+  const kk=katKod(k),code=s=>`${b.kod}.${kk}.${s}`;const items=T.layers.map(l=>{const o=new THREE.Mesh(l.geo,l.mat);o.castShadow=false;o.receiveShadow=!l.noShadow;g.add(o);
+   if(l.info)info(o,Object.assign({kod:code(l.stage),dt:STAGE_TR[l.stage]},l.info,{baslik:`${l.info.baslik} – ${b.ad} ${katAd(k)}`}));return{o,l}});
   const gl=T.glow?new THREE.Mesh(T.glow,GLOW):null;if(gl){g.add(gl);gl.visible=false}
   // tesisat katmanları
   const mg=new THREE.Group();g.add(mg);lay('tesisat',mg);const mitems=[];if(T.mep)T.mep.layers.forEach(l=>{const o=new THREE.Mesh(l.geo,l.mat);o.castShadow=false;mg.add(o);o.userData.sys=l.sys;info(o,Object.assign({kod:code(l.stage)},l.info));SYSOBJ.push(o);mitems.push({o,l})});
@@ -101,5 +103,5 @@ function buildInteriors(b){if(!b.PL)return;const keys={};b.INT=[];
    const sel=FLOORSEL&&FLOORSEL.b===b&&FLOORSEL.k===k;items.forEach(({o,l})=>{const v=P[l.stage]>l.chunk&&!(l.until&&P[l.until]>l.chunk)&&!(sel&&l.ceil)&&!(LAYSOLO&&l.stage!=='TESKABA')&&(sel||KALITE[KAL].ic||DISTAN.has(l.stage));o.visible=v;any=any||v});
    mitems.forEach(({o,l})=>{o.visible=P[l.stage]>l.chunk&&!(sel&&!MEPX&&l.stage==='SONMONTAJ')&&SYSON[l.sys]!==false&&(MEPX||LAYSOLO||l.stage==='SONMONTAJ'||!(P.TAVAN>=NCH&&P.BOYA>l.chunk))});
    g.visible=any||mitems.some(m=>m.o.visible);if(gl)gl.visible=!sel&&NIGHT&&F.lit&&P.SONMONTAJ>=NCH&&(b.facFloors||0)>k},{always:true,block:b.kod,floor:k});
-  STAGES.forEach(s=>reg(code(s),()=>{},{work:p=>{if(!between(p,0,1))return[];const fp=b.PL.foot,r=[];for(let i=0;i<4;i++){const[x,z]=P2W(b,fp[0]+(fp[1]-fp[0])*clamp(p*0.8+0.1+hsh(i,k)*0.1),fp[2]+2+(fp[3]-fp[2]-4)*hsh(i+3,k));r.push([x,lvY(b,k)+0.08,z])}return r},
-   name:`${b.ad} ${k?k+'. kat':'zemin kat'} – ${STAGE_TR[s]}`,block:b.kod,floor:k,inside:true,focusR:14}))}}
+  STAGES.forEach(s=>reg(code(s),()=>{},{work:p=>{if(!between(p,0,1))return[];const fp=PL.foot,r=[];for(let i=0;i<4;i++){const[x,z]=P2W(b,fp[0]+(fp[1]-fp[0])*clamp(p*0.8+0.1+hsh(i,k)*0.1),fp[2]+2+(fp[3]-fp[2]-4)*hsh(i+3,k));r.push([x,lvY(b,k)+0.08,z])}return r},
+   name:`${b.ad} ${katAd(k)} – ${STAGE_TR[s]}`,block:b.kod,floor:k,inside:true,focusR:14}))}}

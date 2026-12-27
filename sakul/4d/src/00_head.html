@@ -47,6 +47,11 @@ table.k{border-collapse:collapse;font-size:12px;width:100%}table.k td{border-bot
 #gantt{width:100%;height:220px;background:var(--pn);border:1px solid var(--ln);border-radius:6px}
 body.cap header,body.cap aside,body.cap .ctl,body.cap #strip,body.cap #ov,body.cap #hint,body.cap #card{display:none!important}body.cap main{padding:0;display:block;height:100vh}body.cap #stage3d{height:100vh;border-radius:0}
 @media(max-width:980px){header{flex-wrap:wrap;gap:8px 12px;padding:8px 12px}header .sp{display:none}header h1{font-size:15px}main{padding:8px}#hint{display:none}#card{left:8px;right:8px;width:auto}#ov{max-width:calc(100% - 28px)}main{grid-template-columns:1fr;height:auto}#stage3d{height:62vh;flex:none}aside{max-height:none}}
+#kur{position:fixed;inset:58px 0 0;background:var(--bg);overflow:auto;z-index:20}#kur[hidden]{display:none}.ki{max-width:1080px;margin:0 auto;padding:16px 16px 0}.kh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.kh h2{margin:0;font-size:20px}.kb{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:14px 16px;margin:12px 0}.kb h3{margin:0 0 6px;font-size:15px}.kb p{margin:4px 0 8px;max-width:75ch}
+.kf{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--ln);padding:10px 0 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.kf #kNot{flex:1;min-width:160px}#kur input:not([type]),#kur input[inputmode]{background:var(--pn);border:1px solid var(--ln);border-radius:5px;min-height:34px;padding:4px 8px;width:100%;min-width:0}
+.dos{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--ln)}.dos b{flex:1;min-width:140px;overflow-wrap:anywhere}.pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:10px;margin:8px 0}.pc{border:1px solid var(--ln);border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0}.pc canvas{width:100%;height:auto}.pc label{display:flex;gap:8px;align-items:center;white-space:nowrap}.pc select{width:100%}
+.fr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 14px}.fr label{display:flex;flex-direction:column;gap:3px;font-size:13px}.fr label span{display:flex;align-items:center;gap:6px;white-space:nowrap}.ky{font-style:normal;font-size:12px;color:var(--ok)}.ky.v{color:var(--mu)}.oz{display:flex;flex-wrap:wrap;gap:8px 26px;margin:6px 0 14px}.oz b{display:block;font-size:19px}.oz span{font-size:12px;color:var(--mu)}
+.uy{margin:12px 0 0;padding:10px 12px 10px 28px;border:1px solid var(--ln);border-left:3px solid var(--pirinc);border-radius:5px;font-size:13px}.ktm{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px;margin-top:8px}.ktm label{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-size:13px;overflow-wrap:anywhere}.ktm select{width:100%}details summary{cursor:pointer;min-height:30px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script src="vendor/three.min.js"></script>
@@ -54,9 +59,10 @@ body.cap header,body.cap aside,body.cap .ctl,body.cap #strip,body.cap #ov,body.c
 <script src="vendor/GLTFExporter.js"></script>
 <script src="vendor/xlsx.full.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
+<script src="../js/motor.js"></script>
 </head>
 <body>
-<header><a href="../" title="Şakül’e dön"><img src="../logo.svg" alt=""><span><b>Şakül</b><small>‹ Geri dön</small></span></a><div><h1 id="pname">4D Model</h1><div class="sub" id="psub">Proje paketi yükleniyor…</div></div><span id="ornek" hidden>Örnek veri, uydurmadır</span><div class="sp"></div><button id="btnLoad">Proje paketi yükle</button></header>
+<header><a href="../" title="Şakül’e dön"><img src="../logo.svg" alt=""><span><b>Şakül</b><small>‹ Geri dön</small></span></a><div><h1 id="pname">4D Model</h1><div class="sub" id="psub">Proje paketi yükleniyor…</div></div><span id="ornek" hidden>Örnek veri, uydurmadır</span><div class="sp"></div><button id="btnKur" hidden>Çizimler ve ayarlar</button><button id="btnLoad">Proje paketi yükle</button></header>
 <main>
 <div id="left">
  <div id="stage3d"><canvas id="cv" aria-label="4D yapım modeli"></canvas>
@@ -110,4 +116,5 @@ body.cap header,body.cap aside,body.cap .ctl,body.cap #strip,body.cap #ov,body.c
   <h4>Eleman kodları</h4><table class="k" id="ctab"></table></section>
 </aside>
 </main>
+<div id="kur" hidden role="dialog" aria-label="Model kurulumu"><div class="ki"><div class="kh"><div><h2>4D model kurulumu</h2><div class="mu sm" id="kP"></div></div><button id="kX" hidden>Modele dön</button></div><div id="kB"></div><div class="kf"><span id="kNot" class="sm" role="status"></span><button id="kOrnek">Örnek modeli aç</button><button id="kGo" class="pri">Modeli kur</button></div></div><input type="file" id="kFiles" multiple accept=".dxf,.zip,.dwg" hidden></div>
 <script>
