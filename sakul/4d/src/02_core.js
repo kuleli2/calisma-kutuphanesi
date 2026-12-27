@@ -149,8 +149,8 @@ function boxG(w,h,d,s){const g=new THREE.BoxGeometry(w,h,d);if(s){const uv=g.att
 // birçok parçayı tek geometride birleştirir
 function MB(){const P=[],N=[],U=[],I=[];let n=0;return{
  box(x0,x1,y0,y1,z0,z1,s=2.4){if(x1<x0)[x0,x1]=[x1,x0];if(z1<z0)[z0,z1]=[z1,z0];if(y1<y0)[y0,y1]=[y1,y0];const g=boxG(x1-x0||0.001,y1-y0||0.001,z1-z0||0.001,s);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);this.add(g)},
- add(g,M){if(M)g.applyMatrix4(M);const p=g.attributes.position,no=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(no.getX(i),no.getY(i),no.getZ(i));U.push(uv?uv.getX(i):0,uv?uv.getY(i):0)}
-  const ix=g.index;if(ix)for(let i=0;i<ix.count;i++)I.push(ix.getX(i)+n);else for(let i=0;i<p.count;i++)I.push(i+n);n+=p.count;g.dispose()},
+ add(g,M){const ters=!!M&&M.determinant()<0;if(M)g.applyMatrix4(M);const i0=I.length;const p=g.attributes.position,no=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(no.getX(i),no.getY(i),no.getZ(i));U.push(uv?uv.getX(i):0,uv?uv.getY(i):0)}
+  const ix=g.index;if(ix)for(let i=0;i<ix.count;i++)I.push(ix.getX(i)+n);else for(let i=0;i<p.count;i++)I.push(i+n);if(ters)for(let i=i0;i<I.length;i+=3){const t=I[i+1];I[i+1]=I[i+2];I[i+2]=t}n+=p.count;g.dispose()},
  geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeBoundingSphere();g.computeBoundingBox();return g},
  mesh(m,shadow=true){const o=new THREE.Mesh(this.geo(),m);o.castShadow=shadow;o.receiveShadow=true;return o},
  get empty(){return n===0},get n(){return n}}}

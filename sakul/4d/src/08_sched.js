@@ -18,9 +18,10 @@ function PR(code){if(code in PC)return PC[code];let v=null;const L=BYCODE[code];
  return PC[code]=v}
 /* --- güncelleme --- */
 let WORK=[],FOC=null,ACTIVE=[];const pumpT=pumpTruck(),mixT=[mixer(),mixer()];MACH.add(pumpT,...mixT);
-function update(){R.shadowMap.needsUpdate=true;PC={};WORK=[];ACTIVE=[];let pour=null;const tops={};
+function update(){const kazi0=ITOP;R.shadowMap.needsUpdate=true;PC={};WORK=[];ACTIVE=[];let pour=null;const tops={};
  REG.forEach(r=>{const p=PR(r.code);r.apply(p);if(r.work){const w=r.work(p);if(w&&w.length){WORK.push(...w.map(q=>({q,r})));if(!r.always&&!r.code.startsWith('_'))ACTIVE.push({r,p})}}
   if(r.pour&&!pour)pour=r.pour(p);if(r.top&&r.block){const t=r.top(p);if(t!==null&&t!==undefined)tops[r.block]=Math.max(tops[r.block]||0,t)}});
+ if(Math.abs(kazi0-ITOP)>0.04)return update();// kazı kotu değişti: ona bakan elemanlar yeni kotla bir kez daha hesaplanır
  // vinçler
  BL.forEach((b,i)=>{if(!b.crane)return;const c=b.crane,on=PR('BODRUM.KABA')>0&&PR(b.kod+'.CEPHE')<0.7&&LAYON('santiye');c.visible=on;if(on){const t=tops[b.kod]||0;setCrane(c,Math.max(34,t+16),(CAPTURE?0:ANIM*0.00008)+DAYN()*0.41+i*2.1,14+10*hsh(DAYN()|0,i),t+3)}c.userData.ring.visible=on&&LAYON('vincCember')});
  // beton pompası ve mikserler

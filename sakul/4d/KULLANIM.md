@@ -104,6 +104,7 @@ Doku tanımdaki kelimelerden üretilir:
 Modelde herhangi bir elemana tıklayınca **bilgi kartı** açılır: ürün, iş kalemi, tarihler ve ilerleme.
 
 ## 7. Blender ile gerçekçi görsel
+Blender 5.3 ile denendi. `--gok` gökyüzü ışığını ayarlar (varsayılan 0.14); görüntü koyuysa artır.
 
 1. Sayfada istediğin tarihe ve kamera açısına gel, **Proje › Sahneyi GLB olarak indir**.
 2. Komut satırında: `blender -b -P render_4d.py -- sahne.glb cikti.png --ornek 256 --genislik 3840 --yukseklik 2160 --gpu`

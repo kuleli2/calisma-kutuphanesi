@@ -94,15 +94,16 @@ function mergeGeos(list){let nv=0,ni=0,hasC=list.some(g=>g.attributes.color);lis
  list.forEach(g=>{const n=g.attributes.position.count;P.set(g.attributes.position.array,v*3);if(g.attributes.normal)N.set(g.attributes.normal.array,v*3);U.set(g.attributes.uv.array,v*2);if(Cc){if(g.attributes.color)Cc.set(g.attributes.color.array,v*3);else Cc.fill(1,v*3,(v+n)*3)}
   const ix=g.index.array;for(let i=0;i<ix.length;i++)I[k+i]=ix[i]+v;v+=n;k+=ix.length;g.dispose()});
  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.BufferAttribute(P,3));o.setAttribute('normal',new THREE.BufferAttribute(N,3));o.setAttribute('uv',new THREE.BufferAttribute(U,2));if(Cc)o.setAttribute('color',new THREE.BufferAttribute(Cc,3));o.setIndex(new THREE.BufferAttribute(I,1));return o}
-const underLayer=o=>{while(o){if(o.userData.layer==='geoteknik'||o.userData.layer==='zemin')return true;o=o.parent}return false};
+/* toprağın altında kalan kazık ve kolonlar yalnız bodrum kapandıktan sonra dışarıda bırakılır */
+const underLayer=o=>{if(PR('BODRUM.DOSEME')<1)return false;while(o){if(o.userData.layer==='geoteknik')return true;o=o.parent}return false};
 async function exportGLB(){const btn=$('#glb');if(btn){btn.disabled=true;btn.textContent='Hazırlanıyor…'}await new Promise(r=>setTimeout(r,30));
  try{const ex=new THREE.Scene();const tmp=new THREE.Matrix4(),tm2=new THREE.Matrix4(),col=new THREE.Color();S.updateMatrixWorld(true);let n=0;const byMat=new Map();const push=(m,g)=>{(byMat.get(m)||byMat.set(m,[]).get(m)).push(g)};
   [G0,MACH,soilG,innerG].forEach(root=>root.traverse(o=>{if(!o.isMesh||!visChain(o))return;if(!SECON&&underLayer(o))return;if(o.material&&o.material.opacity!==undefined&&o.material.opacity<0.02)return;
    if(o.isInstancedMesh){for(let i=0;i<o.count;i++){o.getMatrixAt(i,tmp);tm2.multiplyMatrices(o.matrixWorld,tmp);let c=null;if(o.instanceColor){col.fromArray(o.instanceColor.array,i*3);c=col}push(o.material,bakeGeo(o.geometry,tm2,c))}return}
    push(o.material,bakeGeo(o.geometry,o.matrixWorld,null))}));
-  byMat.forEach((gs,m)=>{for(let i=0;i<gs.length;i+=400){const g=mergeGeos(gs.slice(i,i+400));let mm=m;if(g.attributes.color){mm=m.clone();mm.vertexColors=true}const me=new THREE.Mesh(g,mm);me.name=m.userData.code||m.name||'malzeme';ex.add(me);n++}});
+  byMat.forEach((gs,m)=>{for(let i=0;i<gs.length;i+=400){const g=mergeGeos(gs.slice(i,i+400));let mm=m;if(g.attributes.color){mm=m.clone();mm.vertexColors=true}const me=new THREE.Mesh(g,mm);me.name=(m.userData.ctx?'CEVRE_':'')+(m.userData.code||m.name||'malzeme');ex.add(me);n++}});
   const meta=new THREE.Object3D();meta.name='_4D_META';const d=sun.position.clone().sub(sun.target.position).normalize();
-  meta.userData={cam_p:C.position.toArray(),cam_t:O.target.toArray(),fov:C.fov,aspect:C.aspect,sun_dir:d.toArray(),sun_el:SUN.el,night:NIGHT,tarih:fmtD(new Date(CUR)),proje:PRJ.proje.ad};ex.add(meta);
+  meta.userData={cam_p:C.position.toArray(),cam_t:O.target.toArray(),fov:C.fov,aspect:C.aspect,sun_dir:d.toArray(),sun_el:SUN.el,night:NIGHT,kesit:SECON?[...plane.normal.toArray(),plane.constant]:null,tarih:fmtD(new Date(CUR)),proje:PRJ.proje.ad};ex.add(meta);
   const exp=new THREE.GLTFExporter();const res=await new Promise(ok=>exp.parse(ex,ok,{binary:true,maxTextureSize:2048}));
   await save(`4d-sahne-${fmtS(new Date(CUR)).replace(/\./g,'-')}.glb`,new Uint8Array(res),'model/gltf-binary');if(btn)btn.textContent=`Sahneyi GLB olarak indir (${n} parça)`}
  catch(e){console.error(e);if(btn)btn.textContent='GLB hazırlanamadı'}if(btn)btn.disabled=false}
