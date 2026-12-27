@@ -5,13 +5,42 @@ Motor, bir projenin dosyalarını okuyup iş programına bağlı 4D yapım simü
 ## Kısa yol: Şakül projesinden
 
 1. Şakül'de projeyi aç, Planlama › 4D Model › **4D modeli aç**.
-2. Mimari DXF'leri seç: kat planları, vaziyet, kesit. Hepsi tek dosyada da olabilir. DWG'yi önce DXF olarak kaydet.
+2. DXF'leri seç: kat planları, kalıp planları, vaziyet, kesit, görünüş. Hepsi tek dosyada da olabilir. DWG'yi önce DXF olarak kaydet.
 3. Okunan kat sayısı, alan, yükseklik ve arsayı kontrol et. Her değerin yanında nereden geldiği yazar: çizimden, kesitten, elle, varsayım. Yanlışı düzelt.
 4. Programdaki işlerin modelde doğru parçaya bağlandığına bak, **Modeli kur**.
 
 İyi okunması için: pafta altında başlık (“ZEMİN KAT PLANI”, “2-5. KAT PLANI”, “VAZİYET PLANI”, “A-A KESİTİ”), duvar, pencere, kolon ve arsa sınırı ayrı katmanlarda, kesitte kot yazıları. Katman adı tanınmazsa ekrandan seçilir.
 
 Kat yüksekliği yalnız kesitten ya da elle girilir. Temel kalınlığı, cephe ayrıntısı, tesisat, tefriş ve peyzaj temsilîdir.
+
+### Hangi belge neyi sağlar
+
+| Belge (DXF) | Modele ne katar | Yoksa |
+|---|---|---|
+| Kat planları | Dış sınır, duvar, oda, kapı, pencere, merdiven | Ölçüden dikdörtgen kütle |
+| Kalıp planları | Kolon, perde ve kirişin gerçek yeri; yazılıysa kiriş yüksekliği ve döşeme kalınlığı | Kolon yeri mimari plandan, kiriş temsilî |
+| Kesit | Kat yükseklikleri, bodrum derinliği | Görünüşteki kotlar ya da elle |
+| Vaziyet | Arsa sınırı, binanın yeri ve yönü | Binanın çevresinde varsayım arsa |
+| Görünüş | Pencere alt ve üst kotu | 0,90 ve 2,20 m |
+| Render, fotoğraf (JPG, PNG) | Cephe rengi seçimi, karşılaştırma. Görselden bina çizilmez. | |
+
+Belge sonradan eklenebilir: **Çizimler ve ayarlar** › **Dosya ekle**, sonra **Modeli güncelle**. Neyin değiştiği ekranda yazar, elle yaptığın düzeltmeler kalır. Yalnız elle yazılan arsa alanı, vaziyet planı gelince kalkar.
+
+### Baza ve kuleler
+
+- **Tek planda:** “2-6. KAT PLANI” çiziminde kuleler ayrı parçalar hâlindeyse baza ve kuleler kendiliğinden ayrılır.
+- **Ayrı paftada:** kule paftasının başlığı “KULE 1 2-6. KAT PLANI”, bazanınki kule adı olmadan “ZEMİN KAT PLANI” gibi olmalı. Kule, kolonları çakıştırılarak bazaya oturtulur. Kolon düzeni birden çok yere uyuyorsa uyarı çıkar, yeri tablodan düzeltilir.
+- **Çizim yokken:** “Yapı biçimi” olarak baza ve kuleleri seç; her kulenin kat sayısını, ölçüsünü ve yerini tabloya yaz.
+
+Programda “Kule 1 5. kat betonarme” gibi yazılan satır yalnız o kuleye, “5. kat betonarme” bütün kulelere bağlanır.
+
+### Kat yükseklikleri, bodrum, izolatör
+
+Her katın yüksekliği “Kat kat yükseklik ve kullanım” tablosundan ayrı yazılabilir. Planı olmayan bodruma otopark, teknik kat ya da sığınak denebilir. İzolatör varsa bakım katının bodrum sayısına dâhil olup olmadığı sorulur. Dâhilse en alt bodrum kullanılan kat sayılmaz, izolatörler oraya konur. İzolatör yalnız temelin üstünde olabilir; bodrum üstü ya da ara kat izolasyonu modellenmez.
+
+### Dış cephe
+
+On cephe cinsi var; genel cephe, zemin kat ve kuleler ayrı seçilir, renkleri değiştirilebilir. Programda cephe karkası, doğrama, kaplama, güneş kırıcı ve korkuluk ayrı satırsa modelde de ayrı ilerler. Derz düzeni temsilîdir.
 
 ### Hastane projeleri
 

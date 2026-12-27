@@ -34,7 +34,7 @@ async function loadPackage(F,ornek,gun,hazir){SONF=[F,ornek,hazir];LOG.length=0;
   buildBasement();if(KALITE[KAL].ic&&!hazir)buildPlant();buildLandscape();buildInfra();buildFlags();
   lay('zemin',soilG);lay('zemin',innerG);
   const st=setProgram(prog);log(`Program: ${st.n} iş kalemi; ${st.auto} kalem adından otomatik eşlendi; ${st.kodsuz} kalem modelle eşleşmedi.`);if(STATUS)log(`Gerçekleşen verisi var; durum tarihi ${fmtD(STATUS)}.`);
-  const used=new Set(Object.keys(BYCODE));const miss=[...new Set(REG.map(r=>r.code).filter(c=>!c.startsWith('_')&&!/\.\d\d\./.test(c)&&!used.has(c)))];if(miss.length)log(`Programda karşılığı olmayan model elemanları (program sonunda tamamlanmış sayılır): ${miss.join(', ')}`);
+  const used=new Set(Object.keys(BYCODE));const miss=[...new Set(REG.map(r=>r.code).filter(c=>!c.startsWith('_')&&!/\.CEPHE\./.test(c)&&!/\.\d\d\./.test(c)&&!used.has(c)))];if(miss.length)log(`Programda karşılığı olmayan model elemanları (program sonunda tamamlanmış sayılır): ${miss.join(', ')}`);
   let tri=0;S.traverse(o=>{if(o.isMesh&&o.geometry.index)tri+=o.geometry.index.count/3*(o.isInstancedMesh?o.count:1)});log(`Model: ${REG.length} kayıtlı eleman grubu, ≈${(tri/1e6).toFixed(1)} milyon üçgen.`);
   $('#pname').textContent=PRJ.proje.ad;$('#psub').textContent=`${PRJ.proje.yer?PRJ.proje.yer+' · ':''}${fmtD(T0)} – ${fmtD(T1)} · ${BL.map(b=>b.ad).join(', ')}`;
   const dy=$('#day');dy.max=NDAYS-1;$('#modeRow').hidden=!STATUS;if(STATUS)$('#stDate').textContent='durum tarihi '+fmtS(STATUS);$$('[name=mode]').forEach(r=>r.onchange=()=>{MODE=r.value;setDay(+dy.value)});

@@ -98,10 +98,10 @@ function cizFiyatFarki() {
 /* ---------- ilerleme ---------- */
 function cizDort() {
   return baslik('4D Model', 'Yapımı iş programının tarihlerine göre üç boyutlu gösterir.') + `<section class="kutu">
-    <p>Mimari projeyi DXF olarak verirsen kat sayısını, oturum alanını, arsayı ve kat yüksekliklerini çizimden okur; binayı bu ölçülerle kurar. Çizim yoksa ölçüleri elle yazabilirsin. Tarihler ve ilerleme yüzdeleri bu projenin iş programından gelir.</p>
+    <p>Kat planı, kalıp planı, kesit, vaziyet ve görünüşü DXF olarak verirsen ölçüleri çizimden okur, binayı bunlarla kurar. Çizim yoksa ölçüleri elle yazabilirsin; baza ve kuleler de tarif edilebilir. Eksik belgeyi sonradan ekleyince model yenilenir. Tarihler ve ilerleme yüzdeleri bu projenin iş programından gelir.</p>
     <p><a class="dugme" href="4d/index.html?proje=${encodeURIComponent(P.id)}">4D modeli aç</a></p>
     ${yapimSatiri(P) >= 0 ? `<p>Programında yapım tek satır duruyor. Örnek ${K(GRUP[P.tip].ad.toLocaleLowerCase('tr'))} programı bunu ${yapimSayi(P.tip)} işe böler; modelde hangi işin ne zaman yapıldığı o zaman görünür. <button data-eylem="yapimBol">Örnek işlere böl</button></p>` : ''}
-    ${kabaSatiri(P) >= 0 ? `<p>Betonarme kaba yapı tek satır duruyor. Katlara bölersen model her katı kendi tarihinde yükseltir.</p><p class="katbol"><label>Bodrum <input id="kabaBodrum" type="number" min="0" max="9" value="0"></label> <label>Zemin ve üstü kat <input id="kabaKat" type="number" min="1" max="60" value="3"></label> <button data-eylem="kabaBol">Katlara böl</button></p>` : ''}
+    ${kabaSatiri(P) >= 0 ? `<p>Betonarme kaba yapı tek satır duruyor. Katlara bölersen model her katı kendi tarihinde yükseltir. Kule varsa en yüksek kulenin son katına kadar say.</p><p class="katbol"><label>Bodrum <input id="kabaBodrum" type="number" min="0" max="9" value="0"></label> <label>Zemin ve üstü kat <input id="kabaKat" type="number" min="1" max="60" value="3"></label> <button data-eylem="kabaBol">Katlara böl</button></p>` : ''}
     <p class="bilgi">Çizim dosyaları internete gönderilmez, yalnız bu tarayıcıda durur ve Şakül yedeğine girmez. Tesisat, cephe ayrıntısı ve peyzaj temsilîdir, uygulama projesinin yerine geçmez.</p></section>`;
 }
 function cizIlerleme() {

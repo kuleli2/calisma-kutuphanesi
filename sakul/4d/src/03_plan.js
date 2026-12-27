@@ -4,7 +4,7 @@ const LAYER_MAP={duvar:['DUVAR','WALL','A-WALL','DUVARLAR'],perde:['PERDE','SHEA
  balkon:['BALKON','BALCONY'],tefris:['TEFRIS','FURN','A-FURN','MOBILYA','VITRIFIYE'],yazi:['YAZI','MAHAL','ROOM','TEXT','A-ANNO-ROOM','ODA']};
 function layerKind(l){l=norm(l).toUpperCase().replace(/ /g,' ');for(const k in LAYER_MAP)if(LAYER_MAP[k].some(x=>l===norm(x).toUpperCase()||l.startsWith(norm(x).toUpperCase()+'-')||l.endsWith('-'+norm(x).toUpperCase())))return k;return null}
 const ROOM_KIND=[['wet',['banyo','wc','dus','camasir','lavabo','tuvalet','islak']],['kitchen',['mutfak','cay']],['living',['salon','oturma','acik ofis','ofis','toplanti','lobi','dukkan','satis','derslik','sinif','poliklinik','muayene','bekleme','yemekhane','kutuphane','restoran']],
- ['bed',['yatak','ebeveyn','cocuk','giyinme','hasta oda']],['corridor',['koridor','hol','antre','giris','asansor holu','ya holu','ygh','yangin guvenlik']],['stair',['merdiven']],['service',['elektrik','data','teknik','cop','depo']],['balcony',['balkon','teras']]];
+ ['bed',['yatak','ebeveyn','cocuk','giyinme','hasta oda']],['corridor',['koridor','hol','antre','giris','asansor holu','ya holu','ygh','yangin guvenlik']],['stair',['merdiven']],['service',['elektrik','data','teknik','cop','depo','otopark','siginak']],['balcony',['balkon','teras']]];
 const roomKind=n=>{n=norm(n);for(const[k,ws]of ROOM_KIND)if(ws.some(w=>n.includes(w)))return k;return 'other'};
 const polyArea=p=>{let a=0;for(let i=0;i<p.length;i++){const[x0,y0]=p[i],[x1,y1]=p[(i+1)%p.length];a+=x0*y1-x1*y0}return a/2};
 const polyBB=p=>{let a=[1e9,-1e9,1e9,-1e9];p.forEach(([x,y])=>{a[0]=Math.min(a[0],x);a[1]=Math.max(a[1],x);a[2]=Math.min(a[2],y);a[3]=Math.max(a[3],y)});return a};

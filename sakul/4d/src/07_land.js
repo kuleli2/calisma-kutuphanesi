@@ -3,13 +3,13 @@ const TREE={cinar:{h:3.4,r:2.5,lumps:4,col:['#3d6629','#4c7a30','#355a24'],trunk
  akcaagac:{h:2.4,r:1.8,lumps:3,col:['#6a8f2f','#7c9a36','#557a2a'],trunk:'#5c4532'},servi:{h:0.8,r:0.9,lumps:1,cone:true,col:['#2c4a24','#335529'],trunk:'#4d3a28'}};
 const crownGeo=(()=>{const g=new THREE.IcosahedronGeometry(1,3);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const n=1+0.18*Math.sin(x*5.1+y*3.3)*Math.cos(z*4.7)+0.1*Math.sin(x*11+z*9);p.setXYZ(i,x*n,y*n*0.9,z*n)}g.computeVertexNormals();return g})();
 const coneGeo=new THREE.ConeGeometry(1,1,14,4);
-const leafM=SM({color:'#ffffff',roughness:0.92}),barkM=SM({map:TX.ply,color:'#6b5a48',roughness:1});
+const leafM=SM({color:'#ffffff',roughness:0.92}),barkM=SM({map:TX.ply,color:'#6b5a48',roughness:1});barkM.color.convertSRGBToLinear();
 function treesAt(list,parent,ctx){if(!list.length)return null;const G=new THREE.Group();parent.add(G);const tr=[],cr=[],co=[];
  list.forEach((t,i)=>{const sp=TREE[t.tur==='karisik'?['cinar','ihlamur','akcaagac','servi'][(hsh(i,3)*4)|0]:t.tur]||TREE.ihlamur;const s=t.s||1;const H2=sp.cone?2.2*s:sp.h*s;tr.push([t.x,0,H2+(sp.cone?0.4:0),t.z,0.12*s+0.04]);
   for(let k=0;k<sp.lumps;k++){const a=hsh(i,k)*6.28,d=sp.lumps>1?sp.r*0.45*s:0;const rr=sp.r*s*(0.75+0.3*hsh(k,i));const y=sp.cone?H2+3.2*s:H2+sp.r*s*0.8+k*0.35*s;
    cr.push({x:t.x+Math.cos(a)*d,y,z:t.z+Math.sin(a)*d,sx:rr,sy:sp.cone?6.5*s:rr*1.05,sz:rr,cone:sp.cone,c:sp.col[(hsh(i,k+5)*sp.col.length)|0]})}});
  const tm=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.7,1,1,8),barkM,tr.length);tr.forEach((a,i)=>{_o.position.set(a[0],a[2]/2,a[3]);_o.rotation.set(0,0,0);_o.scale.set(a[4],a[2],a[4]);_o.updateMatrix();tm.setMatrixAt(i,_o.matrix)});tm.castShadow=true;G.add(tm);
- const mk=(arr,geo)=>{if(!arr.length)return null;const im=new THREE.InstancedMesh(geo,leafM,arr.length);const col=new THREE.Color();arr.forEach((c,i)=>{_o.position.set(c.x,c.y,c.z);_o.rotation.set(0,hsh(i,9)*6,0);_o.scale.set(c.sx,c.sy,c.sz);_o.updateMatrix();im.setMatrixAt(i,_o.matrix);col.set(c.c);im.setColorAt(i,col)});im.castShadow=true;im.receiveShadow=true;G.add(im);return im};
+ const mk=(arr,geo)=>{if(!arr.length)return null;const im=new THREE.InstancedMesh(geo,leafM,arr.length);const col=new THREE.Color();arr.forEach((c,i)=>{_o.position.set(c.x,c.y,c.z);_o.rotation.set(0,hsh(i,9)*6,0);_o.scale.set(c.sx,c.sy,c.sz);_o.updateMatrix();im.setMatrixAt(i,_o.matrix);col.set(c.c).convertSRGBToLinear();im.setColorAt(i,col)});im.castShadow=true;im.receiveShadow=true;G.add(im);return im};
  const a=mk(cr.filter(c=>!c.cone),crownGeo),b=mk(cr.filter(c=>c.cone),coneGeo);G.userData={tm,a,b,n:tr.length,na:a?a.count:0,nb:b?b.count:0};return G}
 const curbM=SM({color:'#bdb9b0',roughness:0.7}),epdmM=SM({color:'#b4483a',roughness:0.95}),hedgeM=SM({map:TX.grass,color:'#5d7f45',roughness:1});
 function buildLandscape(){const pz=PRJ.peyzaj;if(!pz)return;const LG=newGrp('peyzaj');const sert=new THREE.Group(),yesil=new THREE.Group(),agac=new THREE.Group(),don=new THREE.Group();LG.add(sert,yesil,agac,don);

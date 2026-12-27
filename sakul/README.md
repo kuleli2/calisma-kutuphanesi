@@ -34,7 +34,7 @@ Depo herkese açık: gerçek iş, işveren, tutar koyma. Örnek projedeki her ş
 
 ## 4D model (`4d/`)
 Kalite: Hafif (telefonda kendiliğinden), Normal, Yüksek; görsel 8K'ya kadar iner.
-Her projede açılır (`4d/index.html?proje=ID`). Çizimler DXF olarak verilir; kat sayısı, oturum, kat yükseklikleri (kesitten), arsa ve yerleşim (vaziyetten) okunur, model buna göre kurulur. Çizim yoksa ölçü elle yazılır. Tarih ve ilerleme Şakül programından gelir. Çizimler yalnız tarayıcıda (IndexedDB `sakul-4d`) durur, Şakül yedeğine girmez. Bina dışı işlerin (şebeke, hat, arıtma havuzu, pist vb.) saha modeli henüz yok.
+Her projede açılır (`4d/index.html?proje=ID`). Çizimler DXF olarak verilir; kat sayısı ve oturum (kat planından), kolon, perde ve kiriş (kalıp planından), kat yükseklikleri (kesitten), pencere kotu (görünüşten), arsa ve yerleşim (vaziyetten) okunur, model buna göre kurulur. Baza üstünde kuleler çizimden ayrılır ya da ölçüyle tarif edilir (kule = `taban` alanı olan blok, `nb` eksi). Çizim yoksa ölçü elle yazılır. Tarih ve ilerleme Şakül programından gelir. Çizimler yalnız tarayıcıda (IndexedDB `sakul-4d`) durur, Şakül yedeğine girmez. Bina dışı işlerin (şebeke, hat, arıtma havuzu, pist vb.) saha modeli henüz yok.
 
 Okuyucu `035_oku.js`, bina kurucu `045_yapi.js`, hastaneye özgü parçalar `046_hastane.js`, kurulum ekranı ve program bağlantısı `095_kurulum.js`.
 
