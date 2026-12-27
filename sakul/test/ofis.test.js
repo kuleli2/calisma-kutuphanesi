@@ -1,6 +1,6 @@
 const test = require('node:test'), a = require('node:assert'), fs = require('fs'), vm = require('vm'), M = require('../js/motor.js');
 const c = vm.createContext({ Motor: M, console });
-for (const f of ['taslak', 'gruplar', 'ayak', 'ofis', 'hazir', 'veri']) vm.runInContext(fs.readFileSync(`${__dirname}/../js/${f}.js`, 'utf8'), c);
+for (const f of ['taslak', 'gruplar', 'yapim', 'ayak', 'ofis', 'hazir', 'veri']) vm.runInContext(fs.readFileSync(`${__dirname}/../js/${f}.js`, 'utf8'), c);
 const G = s => vm.runInContext(s, c), J = s => JSON.parse(G(`JSON.stringify(${s})`));
 const kur = () => { G(`p=bosProje('x');p.baslangic='2027-01-04';p.tatiller=[];p.isGunleri=[1,2,3,4,5];t=yeniIs('i',40,0);p.isler.push(t);p.kalemler.push({id:'k1',kod:'1',ad:'k',birim:'m²',miktar:100,maliyet:10,satis:12,gercek:0,isId:t.id});Object.assign(p.sozlesme,{yer:'2027-01-04',tarih:'2026-12-20',sure:30,ceza:10});h=Motor.hesapla(p)`); };
 test('sözleşme sonu, uzatım ve gecikme cezası', () => {

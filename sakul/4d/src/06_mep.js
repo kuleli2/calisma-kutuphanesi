@@ -9,6 +9,7 @@ const SYS={
  elektrik:{ad:'Kuvvetli akım',renk:'#e8b21a',tray:[0.3,0.06],malz:'Galvaniz kablo tavası 300 mm, NYY/N2XH kablo'},
  zayif_akim:{ad:'Zayıf akım / data',renk:'#8a54c8',tray:[0.15,0.05],malz:'Kablo tavası 150 mm, Cat6A / fiber'},
  havalandirma:{ad:'Temiz hava / egzoz',renk:'#5fb3a8',duct:[0.4,0.25],malz:'Galvaniz sac dikdörtgen kanal'},
+ medgaz:{ad:'Medikal gaz',renk:'#35a06a',r:0.014,malz:'Medikal bakır boru (EN 13348); oksijen, vakum, basınçlı hava'},
  klima:{ad:'Klima (VRF)',renk:'#c27a3e',r:0.011,malz:'Bakır boru (izoleli), kaset / duvar tipi iç ünite'}
 };
 const SYSM={},SYSOBJ=[],SYSON={};Object.entries(SYS).forEach(([k,s])=>{SYSM[k]=SM({color:s.renk,roughness:s.tray||s.duct?0.45:0.35,metalness:s.tray||s.duct?0.55:0.15});SYSON[k]=true});
@@ -47,6 +48,8 @@ function mepTemplate(PL,h,slab,hc,hs){const out={layers:[]};const fp=PL.foot,ux=
   if(!isCommon(r)){toSp('elektrik',r.c,yT-0.02);toSp('zayif_akim',[r.c[0]+0.2,r.c[1]],yT,0.38)}
   if(r.kind==='living'||r.kind==='bed'){const asma=r.fin&&(r.fin.tavan==='T-02'||r.fin.tavan==='T-03');const e=r.edges.find(e=>Math.hypot(e[2]-e[0],e[3]-e[1])>1.2)||r.edges[0];
    const pu=asma||!e?[r.c[0],r.c[1]]:[(e[0]+e[2])/2,(e[1]+e[3])/2];toSp('klima',pu,yK,-0.15);units.push({p:pu,asma,e,y:asma?hs:hc})}});
+ // hastane: medikal gaz omurgası ve oda kolları; ameliyathane ve yoğun bakıma temiz hava
+ if(PL.saglik){const md=rooms.filter(r=>r.med&&r.med!=='gor');if(md.length)[0,1,2].forEach(i=>{const o=0.62+i*0.07,of=horiz?[0,o]:[o,0],s0=[A[0]+of[0],yT,A[1]+of[1]];pipe('medgaz',s0,[B[0]+of[0],yT,B[1]+of[1]],'MEDGAZ');const p=proj(hs2);route('medgaz',[hs2[0]+i*0.07,hs2[1]],[p[0]+of[0],p[1]+of[1]],yT,'MEDGAZ');md.forEach(r=>{const c=[r.c[0]+i*0.07,r.c[1]+i*0.07],q=proj(c);horiz?route('medgaz',[c[0],c[1]],[c[0],q[1]+of[1]],yT-0.05,'MEDGAZ'):route('medgaz',[q[0]+of[0],c[1]],[c[0],c[1]],yT-0.05,'MEDGAZ')})});md.filter(r=>r.med!=='hasta').forEach(r=>toSp('havalandirma',r.c,yD,-0.45))}
  // son montaj: sprinkler başlıkları, klima iç üniteleri, yangın dolapları
  heads.forEach(([u,y,v])=>{const m=G('sprinkler','SONMONTAJ',chOf(u)).m;m.add(new THREE.CylinderGeometry(0.03,0.03,0.012,12).translate(u,y-0.012,v));m.add(new THREE.CylinderGeometry(0.008,0.008,0.05,6).translate(u,y-0.035,v))});
  units.forEach(({p,asma,e,y})=>{const m=G('klima','SONMONTAJ',chOf(p[0])).m;if(asma)m.box(p[0]-0.31,p[0]+0.31,y-0.03,y+0.2,p[1]-0.31,p[1]+0.31,1);else if(e){const d=e[4];const o=0.22;if(d[0]==='y'){const vy=d[1]==='-'?e[1]:e[1]-o;m.box(p[0]-0.45,p[0]+0.45,2.2,2.5,vy,vy+o,1)}else{const ux2=d[1]==='-'?e[0]:e[0]-o;m.box(ux2,ux2+o,2.2,2.5,p[1]-0.45,p[1]+0.45,1)}}});
@@ -59,7 +62,7 @@ function mepTemplate(PL,h,slab,hc,hs){const out={layers:[]};const fp=PL.foot,ux=
 function buildRisers(b){if(!b.PL||!b.INT||!b.INT.length)return;const R0=b._mepR;if(!R0)return;const{ws,hs2,ep,vents}=R0;const fp=b.PL.foot;
  const G=new THREE.Group();G.matrixAutoUpdate=false;G.matrix.copy(b.M);b.root.add(G);lay('tesisat',G);const segs=[];const bot=bodAlt(b);
  const list=[['temiz_su',ws,[-0.15,-0.1]],['sicak_su',ws,[-0.05,-0.1]],['sprinkler',ws,[0.08,-0.1]],['yangin_dolabi',ws,[0.2,-0.1]],['havalandirma',hs2,[0,0]],['klima',hs2,[0.3,0.2]],['elektrik',ep,[0,0]],['zayif_akim',ep,[0.35,0]]];
- vents.forEach(v=>{list.push(['pis_su',v,[0,0]]);list.push(['havalandirma',v,[0.12,0.12]])});
+ if(b.PL.saglik)list.push(['medgaz',hs2,[-0.3,0.2]]);vents.forEach(v=>{list.push(['pis_su',v,[0,0]]);list.push(['havalandirma',v,[0.12,0.12]])});
  [[fp[0]+0.4,fp[2]+0.4],[fp[1]-0.4,fp[2]+0.4],[fp[0]+0.4,fp[3]-0.4],[fp[1]-0.4,fp[3]-0.4]].forEach(p=>list.push(['yagmur',p,[0,0]]));
  const per=[];for(let k=b.kot?-b.nb:-1;k<b.n;k++){const y0=k<0&&!b.kot?bot:lvY(b,k),y1=k<0&&!b.kot?0:lvY(b,k)+lvH(b,k);const m={};list.forEach(([s,p,o])=>{const S2=SYS[s];const mm=m[s]||(m[s]=MB());const a=[p[0]+o[0],y0,p[1]+o[1]],c=[p[0]+o[0],y1,p[1]+o[1]];if(S2.duct)ductSeg(mm,a,c,S2.duct[0]*0.8,S2.duct[0]*0.8);else if(S2.tray)ductSeg(mm,a,c,S2.tray[0],S2.tray[1]);else pipeSeg(mm,a,c,S2.r*1.6,10)});
   const grp=new THREE.Group();G.add(grp);Object.entries(m).forEach(([s,mm])=>{const o=mm.mesh(SYSM[s],false);o.userData.sys=s;grp.add(o);SYSOBJ.push(o);info(o,{baslik:SYS[s].ad+' – düşey hat',satirlar:[SYS[s].malz],kod:b.kod+'.TES.DUSEY',sys:s})});per.push(grp)}

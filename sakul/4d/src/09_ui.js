@@ -46,7 +46,7 @@ function floorCam(m){if(!FLOORSEL){const b=BL.find(b=>b.PL);if(!b)return;FLOORSE
  else if(m==='tes'){MEPX=true;$('#mepx').checked=true;const c=W2((fp[0]+fp[1])/2,(fp[2]+fp[3])/2,y+2.6);camTo([c[0]-12,y+9,c[2]-10],c,45);update()}}
 function floorRooms(){if(!FLOORSEL)return;const{b,k}=FLOORSEL;if(k===0&&b.zemin_kat!=='plan'){$('#fRooms').innerHTML='<div class="mu">Zemin kat lobi olarak modellendi.</div>';return}
  const d=c=>MAH&&MAH.defs[c]?`${c} ${MAH.defs[c].marka&&MAH.defs[c].marka!=='–'?MAH.defs[c].marka:''} ${MAH.defs[c].urun&&MAH.defs[c].urun!=='–'?MAH.defs[c].urun:''}`:c||'–';
- const kk=katKod(k);$('#fRooms').innerHTML=`<div class="mu">${b.ad} ${katAd(k)} · ${STAGES.map(s=>`${STAGE_TR[s]} %${Math.round(PR(`${b.kod}.${kk}.${s}`)*100)}`).slice(0,12).join(' · ')}</div>`+
+ const kk=katKod(k);$('#fRooms').innerHTML=`<div class="mu">${b.ad} ${katAd(k)} · ${asama(b).map(s=>`${STAGE_TR[s]} %${Math.round(PR(`${b.kod}.${kk}.${s}`)*100)}`).join(' · ')}</div>`+
   '<table class="k">'+katPL(b,k).rooms.map(r=>`<tr><td>${r.mahal?r.mahal.mahal:r.name}</td><td>${r.area.toFixed(1)} m²<br><span class="mu">Zemin: ${d(r.fin.zemin)}<br>Duvar: ${d(r.fin.duvar)}<br>Tavan: ${d(r.fin.tavan)}</span></td></tr>`).join('')+'</table>'}
 /* --- bilgi kartı (tıklama) --- */
 const RC=new THREE.Raycaster(),MP=new THREE.Vector2();let downAt=null;
@@ -123,7 +123,7 @@ function initUI(){if(CAPTURE)return;$('#tabs').innerHTML=$$('.tab').map(t=>`<but
  $$('[data-ly]').forEach(c=>c.onchange=()=>{LAYVIS[c.dataset.ly]=c.checked;if(c.dataset.ly==='zemin'){soilG.visible=innerG.visible=c.checked}update()});
  $('#shadows').onchange=e=>{sun.castShadow=e.target.checked};$('#xray').onchange=e=>{GXRAY=e.target.checked;[...soilM,YARD,MT.grass,MT.paver,MT.granite].forEach(m=>{m.transparent=GXRAY;m.opacity=GXRAY?0.28:1;m.depthWrite=!GXRAY;m.needsUpdate=true});update()};
  // tesisat
- $('#syss').innerHTML=Object.entries(SYS).map(([k,s])=>`<div class="row"><label><input type="checkbox" data-sy="${k}" checked> <span class="chip" style="background:${s.renk}"></span> ${s.ad}</label></div>`).join('');
+ $('#syss').innerHTML=Object.entries(SYS).filter(([k])=>k!=='medgaz'||ozSag()).map(([k,s])=>`<div class="row"><label><input type="checkbox" data-sy="${k}" checked> <span class="chip" style="background:${s.renk}"></span> ${s.ad}</label></div>`).join('');
  $$('[data-sy]').forEach(c=>c.onchange=()=>{SYSON[c.dataset.sy]=c.checked;update()});$('#sAll').onclick=()=>{$$('[data-sy]').forEach(c=>{c.checked=true;SYSON[c.dataset.sy]=true});update()};$('#sNone').onclick=()=>{$$('[data-sy]').forEach(c=>{c.checked=false;SYSON[c.dataset.sy]=false});update()};
  $('#mepx').onchange=e=>{MEPX=e.target.checked;update()};$('#solo').onchange=e=>{LAYSOLO=e.target.checked;LAYVIS.cephe=!LAYSOLO;const c=$('[data-ly=cephe]');if(c)c.checked=!LAYSOLO;update()};
  // güneş
@@ -155,4 +155,4 @@ function loop(now){if(CEKIM){lastF=lastT=now;return requestAnimationFrame(loop)}
 /* iç mekân ışığı: kamera bir yapının içindeyse yumuşak bir dolgu ışığı açılır */
 const HL=new THREE.PointLight('#fff1dc',0,22,1.6);S.add(HL);const HL2=new THREE.HemisphereLight('#fffaf0','#b8a890',0);S.add(HL2);
 function inside(){const p=C.position;return BL.some(b=>{if(!b.PL)return false;const fp=b.PL.foot,inv=new THREE.Matrix4().copy(b.M).invert(),q=p.clone().applyMatrix4(inv);return q.x>fp[0]-0.3&&q.x<fp[1]+0.3&&q.z>fp[2]-2&&q.z<fp[3]+0.3&&q.y>-5&&q.y<(b.TOP||0)})}
-let HEADIN=false;function headlamp(){const inn=inside();HEADIN=inn;HL.position.copy(C.position);HL.intensity=inn?(NIGHT?1.4:1.0):0;HL2.intensity=inn?(NIGHT?0.35:0.55):0}
+let HEADIN=false;function headlamp(){R.toneMappingExposure=pozlama();const inn=inside();HEADIN=inn;HL.position.copy(C.position);HL.intensity=inn?(NIGHT?1.4:1.0):0;HL2.intensity=inn?(NIGHT?0.35:0.55):0}

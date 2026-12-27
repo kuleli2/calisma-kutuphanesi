@@ -1,6 +1,6 @@
 const test = require('node:test'), a = require('node:assert'), fs = require('fs'), vm = require('vm'), M = require('../js/motor.js');
 const c = vm.createContext({ Motor: M, console });
-for (const f of ['taslak', 'gruplar', 'ayak', 'ofis', 'hazir', 'veri']) vm.runInContext(fs.readFileSync(`${__dirname}/../js/${f}.js`, 'utf8'), c);
+for (const f of ['taslak', 'gruplar', 'yapim', 'ayak', 'ofis', 'hazir', 'veri']) vm.runInContext(fs.readFileSync(`${__dirname}/../js/${f}.js`, 'utf8'), c);
 const G = s => vm.runInContext(s, c);
 const kontrol = p => { const h = M.hesapla(p); a.equal(h.hata, null); a.equal(h.uyarilar.length, 0); for (const b of ['tasarim', 'izin']) for (const r of p[b]) { const t = p.isler.find(x => x.id === r.gorev); a.ok(t && t.kayit === b && t.ad === r.ad); } return h; };
 const kur = (g, n, m) => G(`(()=>{const p=bosProje('x');p.tip='${g}';p.nitelik='${n}';p.model='${m}';taslakUygula(p);return p})()`);
@@ -12,7 +12,9 @@ test('360 birleşimin hepsinde bağlantılar tam, döngü yok, adlar tekil', () 
     let bag = 2 + new Set(T.basla.split(' ')).size;
     for (const o of T.basla.split(' ')) a.ok(an.includes(o), ad + ' basla ' + o);
     for (const x of hep) { a.equal(x.length, 6, ad + x[1]); a.ok(Number.isInteger(x[3])); for (const o of x[4].split(' ').filter(Boolean)) { bag++; a.ok(an.includes(o.split(':')[0]) || o.startsWith('YAPIM'), ad + ' ' + o); } }
-    const p = kur(g, n, m); kontrol(p); a.equal(p.isler.reduce((k, t) => k + t.oncul.length, 0), bag, ad + ': bağlantı kaybolmuş');
+    const p = kur(g, n, m); kontrol(p); const Y = (n === 'yeni' || n === 'ilave') && G('YAPIM')[g];
+    if (Y) { const on = Y.flatMap(x => x[3].split(' ').filter(Boolean)), fs = new Set(on.filter(o => !o.includes(':'))); bag += on.length + Y.filter(x => !fs.has(x[0])).length - 1; }
+    a.equal(p.isler.reduce((k, t) => k + t.oncul.length, 0), bag, ad + ': bağlantı kaybolmuş');
     c.q = p; const y = G('duzenle(JSON.parse(JSON.stringify(q)))'); a.deepEqual(JSON.parse(JSON.stringify(y.isler)), JSON.parse(JSON.stringify(p.isler))); a.deepEqual([y.tip, y.nitelik, y.model], [g, n, m]);
   }
   a.equal(say, 360);
@@ -34,3 +36,11 @@ test('eski sürüm kaydı programa taşınır', () => {
   const p = G('duzenle(e)'), h = kontrol(p); a.equal(p.izin[0].durum, 'Başvuruldu'); a.equal(h.son[p.izin[0].gorev].bit, '2027-01-15'); a.equal(h.son.kaaaa.bas, '2027-01-18');
 });
 test('örnek proje sağlam', () => { kontrol(G('ornekProje()')); });
+test('hastane yapım işleri: sıra doğru, süre taslağa yakın, eski projede sonradan bölünür', () => {
+  const p = kur('saglik', 'yeni', 'kamu'), h = kontrol(p), z = ad => h.son[p.isler.find(t => t.ad.startsWith(ad)).id], y = z('Yapım işleri');
+  a.ok(y.ozet); a.ok(y.sure > 480 && y.sure < 660, 'süre ' + y.sure); a.ok(z('Radye').bit < z('Sismik izolatör montajı').bas); a.ok(z('Sismik izolatör montajı').bit < z('Betonarme').bas); a.ok(z('Medikal gaz boruları').bit < z('Asma tavan').bas);
+  a.ok(y.bit <= z('Yapım tamamlandı').bas || y.bit === z('Yapım tamamlandı').bas); a.equal(G('yapimBol')(p), 0);
+  c.q = G(`(()=>{const p=bosProje('x');p.tip='saglik';const b=yeniIs('Başla',0,0),y=yeniIs(YAPIM_ADI,600,0),t=yeniIs('Bitti',0,0);y.oncul=[{id:b.id,tip:'FS',fark:0}];t.oncul=[{id:y.id,tip:'FS',fark:0}];p.isler.push(b,y,t);return p})()`);
+  a.equal(G('yapimBol(q)'), G('YAPIM.saglik.length')); const s = kontrol(c.q); a.ok(s.son[c.q.isler.at(-1).id].bas >= s.son[c.q.isler[1].id].bit); a.equal(G('yapimBol(q)'), 0);
+  c.q = kur('konut', 'yeni', 'ozel'); a.equal(G('yapimBol(q)'), 0);
+});

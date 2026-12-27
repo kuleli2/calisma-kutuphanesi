@@ -13,6 +13,12 @@ Motor, bir projenin dosyalarını okuyup iş programına bağlı 4D yapım simü
 
 Kat yüksekliği yalnız kesitten ya da elle girilir. Temel kalınlığı, cephe ayrıntısı, tesisat, tefriş ve peyzaj temsilîdir.
 
+### Hastane projeleri
+
+Proje tipi “Sağlık” ise şunlar da modele girer: sismik izolatör, radyasyon zırhlaması, medikal gaz, ameliyathane ve yoğun bakım temiz odası, tıbbi cihazlar, çatı klima santralleri, helikopter pisti, trafo, jeneratör ve oksijen tankı. İzolatör ve pist, programda satırı varsa kendiliğinden gelir; kurulum ekranından da açılıp kapanır.
+
+Odalar plandaki mahal adından tanınır (AMELİYATHANE, YOĞUN BAKIM, MR, TOMOGRAFİ, RÖNTGEN, HASTA ODASI). Plan verilmezse örnek bir hastane düzeni kurulur. Cihaz, yatak, izolatör sayısı ve teknik sahanın yeri temsilîdir.
+
 Aşağısı, örnekteki gibi elle hazırlanan ayrıntılı proje paketi içindir.
 
 ## 1. Proje paketi

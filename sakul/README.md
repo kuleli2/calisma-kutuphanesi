@@ -18,7 +18,7 @@ Canlı: https://kuleli2.github.io/calisma-kutuphanesi/sakul/
 ## Çalıştırma ve test
 Derleme yok; klasörü herhangi bir web sunucusuyla aç. Testler: `node --test test/*.test.js`
 
-Dosyalar: `motor.js` takvim, kritik yol, hakediş, fiyat farkı · `ofis.js` sözleşme, metraj, ilerleme, nakit, ajanda hesapları · `veri.js` bölüm tanımları, örnek proje, yedek doğrulama (**yeni alan eklersen `duzenle` / `ofisDuzenle` içine de ekle, yoksa kaybolur**) · `taslak.js`, `gruplar.js` iş grupları · `ayak.js` karbon ve su · `hazir.js` hazır listeler · `uygulama.js`, `ekran.js` ekranlar · `grafik.js` · `baski.js` · `msp.js`. Yayında dosya değişince `sw.js` içindeki sürümü artır.
+Dosyalar: `motor.js` takvim, kritik yol, hakediş, fiyat farkı · `ofis.js` sözleşme, metraj, ilerleme, nakit, ajanda hesapları · `veri.js` bölüm tanımları, örnek proje, yedek doğrulama (**yeni alan eklersen `duzenle` / `ofisDuzenle` içine de ekle, yoksa kaybolur**) · `taslak.js`, `gruplar.js` iş grupları · `yapim.js` hazır yapım işleri (şimdilik hastane) · `ayak.js` karbon ve su · `hazir.js` hazır listeler · `uygulama.js`, `ekran.js` ekranlar · `grafik.js` · `baski.js` · `msp.js`. Yayında dosya değişince `sw.js` içindeki sürümü artır.
 
 ## Bilinen sınırlar
 - Veriler yalnız tarayıcıda durur, hiçbir yere gönderilmez. Yedek almak kullanıcıya kalır. Giriş şifresi ve ortak kullanım yok.
@@ -36,6 +36,6 @@ Depo herkese açık: gerçek iş, işveren, tutar koyma. Örnek projedeki her ş
 Kalite: Hafif (telefonda kendiliğinden), Normal, Yüksek; görsel 8K'ya kadar iner.
 Her projede açılır (`4d/index.html?proje=ID`). Çizimler DXF olarak verilir; kat sayısı, oturum, kat yükseklikleri (kesitten), arsa ve yerleşim (vaziyetten) okunur, model buna göre kurulur. Çizim yoksa ölçü elle yazılır. Tarih ve ilerleme Şakül programından gelir. Çizimler yalnız tarayıcıda (IndexedDB `sakul-4d`) durur, Şakül yedeğine girmez. Bina dışı işlerin (şebeke, hat, arıtma havuzu, pist vb.) saha modeli henüz yok.
 
-Okuyucu `035_oku.js`, bina kurucu `045_yapi.js`, kurulum ekranı ve program bağlantısı `095_kurulum.js`.
+Okuyucu `035_oku.js`, bina kurucu `045_yapi.js`, hastaneye özgü parçalar `046_hastane.js`, kurulum ekranı ve program bağlantısı `095_kurulum.js`.
 
 İş programına bağlı 3B yapım simülasyonu. Kaynak `4d/src/`; değiştirince `python3 4d/build.py` çalıştır, `4d/index.html` yeniden üretilir ve depoya girer. Kütüphaneler `4d/vendor/` içinde, internet gerekmez. Paket biçimi: `4d/KULLANIM.md`. Örnek proje uydurmadır. Tesisat ve tefriş plandan türetilir, temsilîdir; BIM modeli değildir.

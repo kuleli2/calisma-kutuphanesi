@@ -136,12 +136,13 @@ function taslakUygula(p, sec) {
     const r = gorevEkle(p, b, Object.assign({ ad, not }, b === 'tasarim' ? { disiplin: kim } : { kurum: kim }), gun); k[a] = r.gorev; yeni.push([r.gorev, onc]);
   }
   if (ilk) {
-    const g = yeniIs('Yapım', 1, 0), b = yeniIs('İşe başlama', 0, 1), y = yeniIs('Yapım işleri (kendi işlerine böl)', T.yapim, 1), t = yeniIs('Yapım tamamlandı', 0, 1);
+    const g = yeniIs('Yapım', 1, 0), b = yeniIs('İşe başlama', 0, 1), y = yeniIs(YAPIM_ADI, T.yapim, 1), t = yeniIs('Yapım tamamlandı', 0, 1);
     p.isler.push(g, b, y, t); k.BASLA = b.id; k.YAPIM = t.id; k.YAPIMISI = y.id;
     yeni.push([b.id, T.basla], [y.id, 'BASLA'], [t.id, 'YAPIMISI']);
   }
   for (const [id, onc] of yeni) { const t = p.isler.find(x => x.id === id);
     for (const o of onc.split(' ').filter(Boolean)) { const [a, tp, f] = o.split(':'), h = a === 'YAPIM' && tp === 'SS' ? k.YAPIMISI : k[a]; if (!h) continue; t.oncul.push({ id: h, tip: tp || 'FS', fark: +(f || 0) }); if (Motor.dongu(p.isler)) t.oncul.pop(); } }
+  if (ilk) yapimBol(p);
   esle(p); return k;
 }
 

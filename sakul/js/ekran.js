@@ -100,6 +100,7 @@ function cizDort() {
   return baslik('4D Model', 'Yapımı iş programının tarihlerine göre üç boyutlu gösterir.') + `<section class="kutu">
     <p>Mimari projeyi DXF olarak verirsen kat sayısını, oturum alanını, arsayı ve kat yüksekliklerini çizimden okur; binayı bu ölçülerle kurar. Çizim yoksa ölçüleri elle yazabilirsin. Tarihler ve ilerleme yüzdeleri bu projenin iş programından gelir.</p>
     <p><a class="dugme" href="4d/index.html?proje=${encodeURIComponent(P.id)}">4D modeli aç</a></p>
+    ${yapimSatiri(P) >= 0 ? `<p>Programında yapım tek satır duruyor. Örnek ${K(GRUP[P.tip].ad.toLocaleLowerCase('tr'))} programı bunu ${YAPIM[P.tip].length} işe böler; modelde hangi işin ne zaman yapıldığı o zaman görünür. <button data-eylem="yapimBol">Örnek işlere böl</button></p>` : ''}
     <p class="bilgi">Çizim dosyaları internete gönderilmez, yalnız bu tarayıcıda durur ve Şakül yedeğine girmez. Tesisat, cephe ayrıntısı ve peyzaj temsilîdir, uygulama projesinin yerine geçmez.</p></section>`;
 }
 function cizIlerleme() {

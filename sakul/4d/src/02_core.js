@@ -101,7 +101,7 @@ const FIN={};
 function colorWord(t){t=norm(t);const W=[['bone','#d8ccb8'],['kemik','#d6cbb8'],['cold grey','#8f9396'],['grey','#8d9092'],['gri','#8a8d8f'],['antrasit','#3e4144'],['siyah','#222'],['beyaz','#eeebe5'],['white','#eeebe5'],
  ['soil','#6f6253'],['bej','#cdbb9c'],['krem','#e3d7bf'],['metallo','#b6aea2'],['marmo','#d9d4cc'],['kahve','#6b4a32'],['yesil','#62735a'],['mavi','#5a6f86']];for(const[k,c]of W)if(t.includes(k))return c;return null}
 /* mahal listesi yoksa kullanılan genel malzemeler (varsayım) */
-const GENEL_FIN={'D-01':['meşe laminat parke','#a27c54'],'D-02':['porselen karo 60×60','#b5aea2'],'D-03':['seramik karo 30×30','#9aa0a3'],'D-04':['mat porselen karo 60×60','#97928a'],'D-05':['granit','#a9a49c'],'D-06':['epoksi',''],'D-08':['perdahlı şap',''],'D-09':['granit',''],'DV-11a':['seramik karo 30×60','#cfd3d2'],'DV-12':['boya','#d9d3c6']};
+const GENEL_FIN={'D-01':['meşe laminat parke','#a27c54'],'D-02':['porselen karo 60×60','#b5aea2'],'D-03':['seramik karo 30×30','#9aa0a3'],'D-04':['mat porselen karo 60×60','#97928a'],'D-05':['granit','#a9a49c'],'D-06':['epoksi',''],'D-08':['perdahlı şap',''],'D-09':['granit',''],'D-10':['hijyenik PVC','#7f9793'],'DV-11a':['seramik karo 30×60','#cfd3d2'],'DV-12':['boya','#d9d3c6']};
 function finishMat(code,def){if(!def&&PRJ&&PRJ.uretilen&&GENEL_FIN[code])def={tanim:GENEL_FIN[code][0],renk:GENEL_FIN[code][1]||null};if(!code||code==='–')return null;if(FIN[code])return FIN[code];const t=norm(def?(def.tanim+' '+(def.urun||'')):code);let m;const col=def&&def.renk||colorWord(t);
  const sz=(def&&def.tanim||'').match(/(\d{2,3})\s*[×x]\s*(\d{2,3})/);const tw=sz?+sz[1]/100:0.6,th=sz?+sz[2]/100:0.6;
  if(/parke|mese|laminat|ahsap/.test(t))m=SM({map:tex(oakCanvas(col||'#b88a57'),1/2.2),roughness:0.55});
@@ -144,6 +144,7 @@ function setSun(el,az,force){R.shadowMap.needsUpdate=true;SUN={el,az};const key=
   S.fog=new THREE.Fog(NIGHT?'#141822':hor0(el),380,1350);
   const env=NIGHT?0.15:0.35+0.25*day;mats.forEach(m=>{if(m.isMeshStandardMaterial)m.envMapIntensity=(m.userData.env||env)})}
  MT.lightOn.color.setScalar(NIGHT?1:0);MT.lampOn.color.set(NIGHT?'#ffd9a0':'#9a9a96');MT.fixture.color.set(NIGHT?'#fff7e6':'#dcdcd8')}
+const pozlama=()=>(NIGHT?1.55:0.82+0.12*(1-clamp((SUN.el+0.05)/0.35)))*(FLOORSEL&&!NIGHT?0.6:1);// kat seçiliyken tavansız iç mekân güneşte patlamasın
 let SITEC=null;
 
 /* --- geometri yardımcıları --- */

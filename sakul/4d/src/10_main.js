@@ -29,7 +29,7 @@ async function loadPackage(F,ornek,gun,hazir){SONF=[F,ornek,hazir];LOG.length=0;
   BL=(PRJ.bloklar||[]).map(b=>Object.assign({},b,{n:b.kat_sayisi||1,h0:b.zemin_kat_yuksekligi||b.kat_yuksekligi||3,h:b.kat_yuksekligi||3,slab:b.doseme||0.22,PL:b.plan?PLANS[b.plan]:null,zemin_kat:b.zemin_kat||'lobi'}));
   BL.forEach(b=>b.M=blockM(b))}
   log('Sahne kuruluyor…');await new Promise(r=>setTimeout(r,10));
-  if(!hazir)buildContext();buildSite();buildGeo();if(hazir){BL.forEach(b=>{buildYapi(b);buildInteriors(b);buildRisers(b);buildLifts(b)});buildArsa()}
+  if(!hazir)buildContext();buildSite();buildGeo();if(hazir){BL.forEach(b=>{buildYapi(b);buildInteriors(b);buildRisers(b);buildLifts(b);buildHastaneCati(b)});buildTeknikSaha();buildArsa()}
   else BL.filter(b=>b.tip!=='basit'&&b.PL).forEach(b=>{buildTower(b);buildInteriors(b);buildRisers(b);buildLifts(b)});BL.filter(b=>b.tip==='basit').forEach(buildSimple);
   buildBasement();if(KALITE[KAL].ic&&!hazir)buildPlant();buildLandscape();buildInfra();buildFlags();
   lay('zemin',soilG);lay('zemin',innerG);

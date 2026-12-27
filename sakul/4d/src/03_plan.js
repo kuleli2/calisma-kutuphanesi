@@ -43,7 +43,7 @@ function buildPlan(ents,cfg,MAH){
  if(DIS)DIS.forEach(p=>p.forEach((a,i)=>line(a,p[(i+1)%p.length],0)));else [[fp[0],fp[2],fp[1],fp[2]],[fp[0],fp[3],fp[1],fp[3]],[fp[0],fp[2],fp[0],fp[3]],[fp[1],fp[2],fp[1],fp[3]]].forEach(([a,b,c,d])=>line([a,b],[c,d],0));
  // oda tohumları: mahal listesindeki ya da bilinen oda adları
  const known=new Set();(MAH?MAH.rows:[]).forEach(r=>known.add(norm(r.mahal).replace(/ \d+$/,'')));
- const isRoom=t=>{const n=norm(t);if(!n||/m2|^\d|rev|olcek|plan|simulasyon|kapi|kol |sedyeli|^[a-z]\d?$/.test(n))return false;if(roomKind(t)!=='other'||(DIS&&n.length>2))return true;return [...known].some(k=>k&&(n===k||n.startsWith(k)))};
+ const isRoom=t=>{const n=norm(t);if(!n||/m2|^\d|rev|olcek|plan|simulasyon|kapi|kol |sedyeli|^[a-z]\d?$/.test(n))return false;if(roomKind(t)!=='other'||(medTur(t)&&DIS)||(DIS&&n.length>2))return true;return [...known].some(k=>k&&(n===k||n.startsWith(k)))};
  let rid=0;PL.merdiven=DIS?merdivenBul(PL.stairLines):[];PL.merdiven.forEach(m=>fillP(m.p));const seeds=PL.texts.filter(t=>isRoom(t.text)&&!PL.merdiven.some(m=>inPoly(t.x,t.y,m.p)));
  seeds.forEach(t=>{let si=ci(t.x+(t.h||0.25)*0.25*Math.min(8,t.text.length)/2),sj=cj(t.y+(t.h||0.25)/2);let found=null;
   for(let r=0;r<14&&!found;r++)for(let dj=-r;dj<=r&&!found;dj++)for(let di=-r;di<=r&&!found;di++){const i=si+di,j=sj+dj;if(i>=0&&j>=0&&i<NX&&j<NY&&G[j*NX+i]>=0)found=[i,j]}

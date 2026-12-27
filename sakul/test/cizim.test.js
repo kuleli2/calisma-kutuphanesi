@@ -2,12 +2,13 @@
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), vm = require('vm'), path = require('path');
 const S = path.join(__dirname, '../4d/src/'), oku = f => fs.readFileSync(S + f, 'utf8');
 const lib = oku('01_lib.js').split('\n').filter(x => !/^const (CAPTURE|\$\$?)=/.test(x)).join('\n');
+const has = oku('046_hastane.js'), hast = has.split('\n').filter(x => /^function medTur/.test(x)).join('\n') + has.slice(has.indexOf('function hastaneKat'), has.indexOf('/* mahal içi'));
 const yapi = oku('045_yapi.js'), ort = { Motor: require('../js/motor.js'), console, performance };
 vm.createContext(ort);
 vm.runInContext('const CAPTURE=false,window={},document={};' + lib + oku('035_oku.js') + oku('03_plan.js').split('/* --- mahal listesi')[0] +
   oku('04_model.js').split('\n').filter(x => /^const katKod=/.test(x)).join('\n').replace(/,bodAlt=.*|,\s*$/, '') + "\n;" + yapi.split('\n').filter(x => /^const (icinde|uzaklik)=/.test(x)).join('\n') +
-  yapi.slice(yapi.indexOf('/* ---- iş programı'), yapi.indexOf('const MODEL_KOD')) + oku('095_kurulum.js').split('/* --- saklama')[0] +
-  ';this.X={cizimAc,kurulumCoz,kodBul,buildPlan,polyBB,programCevir,baslikCoz,parseDXF,katCozYazi};', ort);
+  yapi.slice(yapi.indexOf('/* ---- iş programı'), yapi.indexOf('const MODEL_KOD')) + hast + oku('095_kurulum.js').split('/* --- saklama')[0] +
+  ';this.X={cizimAc,kurulumCoz,kodBul,buildPlan,polyBB,programCevir,baslikCoz,parseDXF,katCozYazi,medTur};', ort);
 const X = ort.X, duz = x => JSON.parse(JSON.stringify(x)), yakin = (a, b, t) => assert.ok(Math.abs(a - b) <= t, `${a} ≠ ${b}`);
 const C = X.cizimAc([['bina.dxf', require('./ornek-cizim.js')]]), K = X.kurulumCoz(C, {}, 'konut'), b = K.R.bloklar[0];
 test('paftadaki beş çizim ayrılır, birim bulunur', () => { assert.strictEqual(C.dosya[0].birim, .01); assert.deepStrictEqual(duz(C.parca.map(p => p.baslik.tur)).sort(), ['kat', 'kat', 'kat', 'kesit', 'vaziyet']); });
@@ -20,3 +21,11 @@ test('pafta başlıkları', () => { const t = s => duz(X.baslikCoz(s)); assert.d
 test('iş adından model parçası', () => { const t = (a, c) => assert.strictEqual(X.kodBul(a, [{ kod: 'A' }]), c, a); t('Kazı işleri', 'KAZI.1'); t('3. kat betonu', 'A.03.KABA'); t('Dış cephe mantolama', 'A.CEPHE'); t('Statik proje', ''); t('Elektrik tesisatı', 'A.*.TESKABA'); t('Yapım', 'YAPIM'); });
 test('blok içindeki ve aynalanmış kapı doğru yere açılır', () => { const d = ['0', 'SECTION', '2', 'BLOCKS', '0', 'BLOCK', '8', '0', '2', 'K', '10', '0', '20', '0', '0', 'ARC', '8', '0', '10', '0', '20', '0', '40', '1', '50', '0', '51', '90', '0', 'ENDBLK', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', '0', 'INSERT', '8', 'KAPI', '2', 'K', '10', '5', '20', '0', '41', '-1', '0', 'ENDSEC', '0', 'EOF'].join('\n') + '\n'; const e = X.parseDXF(d, 1); assert.strictEqual(e.length, 1); assert.strictEqual(e[0].layer, 'KAPI'); yakin(((e[0].a0 % 360) + 360) % 360, 90, .01); yakin(((e[0].a1 % 360) + 360) % 360, 180, .01); });
 test('program: ilerleme ve belge satırları', () => { const is = (id, ad, sure, on, y, kayit) => ({ id, ad, sure, seviye: 0, oncul: on, yuzde: y, enErken: '', kayit }); const r = X.programCevir({ baslangic: '2026-06-01', isGunleri: [1, 2, 3, 4, 5], tatiller: [], isler: [is('ka', 'Ruhsat', 5, [], 100, 'izin'), is('kb', 'Kaba yapı', 20, [], 40, '')] }, {}, [{ kod: 'A' }]); assert.strictEqual(r.toplam, 1); assert.strictEqual(r.eslesen, 1); assert.strictEqual(r.T[1].act, .4); assert.strictEqual(r.T[0].belge, true); });
+test('hastane: mahal türleri', () => { const t = (a, c) => assert.strictEqual(X.medTur(a), c, a); t('AMELİYATHANE 2', 'amel'); t('Ameliyathane koridoru', ''); t('GENEL YOĞUN BAKIM', 'ybu'); t('MR', 'gor'); t('BT ODASI', 'gor'); t('MR KUMANDA', ''); t('HASTA ODASI 104', 'hasta'); t('ULTRASON', ''); });
+test('hastane: örnek düzen, izolatör ve pist programdan', () => {
+  const y = X.kurulumCoz(null, {}, 'saglik', [{ ad: 'Sismik izolatör montajı' }, { ad: 'Helikopter pisti izni', kayit: 'izin' }]), q = y.R.bloklar[0];
+  assert.strictEqual(q.oz.izo, true); assert.strictEqual(y.KY.izo, 'programdan'); assert.strictEqual(q.oz.heli, false); assert.ok(q.EX < -3); assert.ok(y.uyari.some(u => /örnek hastane/.test(u)));
+  for (const [k, ad, n] of [[0, 'MR ODASI', 1], [1, 'AMELİYATHANE', 8], [2, 'HASTA ODASI', 32]]) { const K = q.KAT[k], P = X.buildPlan(K.ents, { dis: K.dis, ayak_izi: K.bb }, null); assert.strictEqual(P.rooms.filter(r => r.name === ad).length, n, ad); assert.strictEqual(P.warn.length, 0); assert.ok(P.rooms.every(r => !r.adsiz), 'adsız mahal'); assert.strictEqual(P.merdiven.length, 4); }
+  assert.strictEqual(X.kurulumCoz(null, {}, 'konut').R.bloklar[0].oz, undefined);
+});
+test('hastane: iş adları doğru parçaya gider', () => { const bl = [{ kod: 'A', oz: { saglik: true, izo: true, heli: true } }], t = (a, c) => assert.strictEqual(X.kodBul(a, bl), c, a); t('Sismik izolatör montajı', 'IZOLATOR'); t('2. kat medikal gaz boruları', 'A.02.MEDGAZ'); t('Kurşun levha zırhlama', 'A.*.ZIRH'); t('Çatı klima santralleri', 'A.CATI.EKIPMAN'); t('Helikopter pisti', 'A.HELIPORT'); t('Isı merkezi, trafo, jeneratör ve oksijen tankı', 'TEKNIK.SAHA'); t('Medikal gaz projesi', ''); t('Islak hacim seramikleri', 'A.*.DSERAMIK'); assert.strictEqual(X.kodBul('Sismik izolatör montajı', [{ kod: 'A' }]) === 'IZOLATOR', false); });
