@@ -1,0 +1,114 @@
+{
+  "_aciklama": "4D Yapım Simülasyon Motoru – proje tanım dosyası. Birim: metre. Saha koordinatı: x doğu, z güney (planda yukarısı kuzey). Plan koordinatı: DXF'teki (u, v).",
+  "proje": {
+    "ad": "Karma Proje (örnek)",
+    "kod": "KRM",
+    "yer": "Adapazarı",
+    "enlem": 40.78,
+    "boylam": 30.40,
+    "saat_dilimi": 3,
+    "baslangic": "2027-03-01",
+    "not": "Simülasyon / öğrenme çalışmasıdır, uygulama projesi değildir."
+  },
+  "saha": {
+    "parsel": [[-1, -1], [81, -1], [81, 76], [-1, 76]],
+    "santiye_kapisi": [62, 72],
+    "yollar": [
+      {"x0": -300, "x1": 380, "z0": -14, "z1": -2.5},
+      {"x0": -24, "x1": -14, "z0": -300, "z1": 380},
+      {"x0": 94, "x1": 104, "z0": -300, "z1": 380}
+    ],
+    "komsular": [[-110, -70, 60, 96, 24], [-100, -62, 120, 160, 31], [130, 170, -30, 4, 18], [134, 176, 40, 80, 27], [-30, 20, 122, 152, 22], [40, 90, 126, 150, 16], [110, 150, 160, 200, 40]],
+    "santiye_tesisleri": {"ofis": [3, 50, 77.5, 84], "stok": [52, 72, 78, 80]},
+    "sehir_cevresi": true
+  },
+  "zemin": {
+    "yeraltisuyu": -0.87,
+    "tabakalar": [
+      {"ad": "Dolgu", "ust": 0, "alt": -1.5, "renk": "#8d7d66"},
+      {"ad": "Kil", "ust": -1.5, "alt": -3, "renk": "#9a7652"},
+      {"ad": "Siltli kum (sıvılaşabilir)", "ust": -3, "alt": -9, "renk": "#cdb67b"},
+      {"ad": "Kil", "ust": -9, "alt": -16, "renk": "#76624f"},
+      {"ad": "Sıkı kum", "ust": -16, "alt": -24, "renk": "#b89c62"},
+      {"ad": "Çok sıkı çakıl", "ust": -24, "alt": -36, "renk": "#8f887d"}
+    ]
+  },
+  "geoteknik": {
+    "kazi_alani": [5, 75, 5, 72],
+    "kazi_kademeleri": [-2.5, -5.3],
+    "radye_ust": -4.5,
+    "radye_alt": -5.3,
+    "kule_alti_alt": -6.5,
+    "iksa": {"tip": "kesisen_fore_kazik", "cap": 0.8, "aralik": 0.6, "alt": -15, "baslik_kirisi": true},
+    "jet_grout": {"cap": 0.8, "aralik": 1.4, "alt": -10},
+    "ankraj": {"kot": -2, "aralik": 2.4, "boy": 13, "egim": 15},
+    "su_cekme": {"aralik": 11.5, "derinlik": -14},
+    "cekme_kazigi": {"cap": 0.65, "aralik": 4.6, "alt": -20},
+    "radye_dokum_bolgeleri": {"x": [5, 28.4, 51.6, 75], "z": [5, 36, 72]}
+  },
+  "bodrum": {"alan": [5, 75, 5, 72], "alt": -4.5, "kolon_aks": [8.1, 8.0],
+    "makine_dairesi": {"x0": 8, "x1": 22, "z0": 8, "z1": 18},
+    "rampa": {"x": 68.5, "z": 36, "uzunluk": 22, "genislik": 4}},
+  "planlar": {
+    "normal": {"dosya": "plan_normal.dxf", "ayak_izi": [0, 32.4, 0, 17.4]}
+  },
+  "bloklar": [
+    {
+      "kod": "A", "ad": "A blok", "tip": "kule", "plan": "normal",
+      "yerlesim": {"x0": 5, "z0": 37, "aci": -90, "ayna": false},
+      "kat_sayisi": 14, "zemin_kat_yuksekligi": 4.5, "kat_yuksekligi": 3.1, "doseme": 0.22,
+      "cephe": "giydirme", "cati": {"parapet": 1.1, "makine": [9.3, 23.1, 9.6, 17.4], "depo": [3, 7, 4, 9], "gunes_paneli": true},
+      "kazik": {"cap": 1.0, "alt": -30, "satir": 8, "sutun": 8, "alan": [5, 22.4, 35.5, 70.9]},
+      "vinc": [26, 53]
+    },
+    {
+      "kod": "B", "ad": "B blok", "tip": "kule", "plan": "normal",
+      "yerlesim": {"x0": 75, "z0": 37, "aci": -90, "ayna": true},
+      "kat_sayisi": 14, "zemin_kat_yuksekligi": 4.5, "kat_yuksekligi": 3.1, "doseme": 0.22,
+      "cephe": "giydirme", "cati": {"parapet": 1.1, "makine": [9.3, 23.1, 9.6, 17.4], "depo": [3, 7, 4, 9], "gunes_paneli": true},
+      "kazik": {"cap": 1.0, "alt": -30, "satir": 8, "sutun": 8, "alan": [57.6, 75, 35.5, 70.9]},
+      "vinc": [54, 53]
+    },
+    {
+      "kod": "T", "ad": "Ticari yapı", "tip": "basit",
+      "alan": [19.6, 60.4, 4.6, 30.4], "kat_sayisi": 1, "kat_yuksekligi": 4.6,
+      "kolon_aks": [8, 8.33], "cephe": "vitrin", "mahal": "Satış alanı"
+    }
+  ],
+  "peyzaj": {
+    "alanlar": [
+      {"tip": "sert", "alan": [5, 75, 5, 72], "doku": "kilit_parke"},
+      {"tip": "cim", "alan": [24, 56, 34, 71]},
+      {"tip": "yol", "alan": [38.5, 41.5, 34, 71], "doku": "granit"},
+      {"tip": "yol", "alan": [24, 56, 51, 54], "doku": "granit"},
+      {"tip": "oyun", "alan": [45, 54, 58, 67]}
+    ],
+    "agac_dizileri": [
+      {"tur": "cinar", "x0": 8, "x1": 72, "z": 1.6, "aralik": 8},
+      {"tur": "ihlamur", "x": 1.6, "z0": 8, "z1": 34, "aralik": 8},
+      {"tur": "ihlamur", "x": 78.4, "z0": 8, "z1": 34, "aralik": 8}
+    ],
+    "agac_alani": {"tur": "karisik", "alan": [26, 54, 36, 70], "aralik": 5.2, "bosluk": [[38, 42, 34, 71], [24, 56, 50.5, 54.5], [44.5, 54.5, 57.5, 67.5]]},
+    "aydinlatma": {"aralik": 8, "yollar": true},
+    "banklar": [[30, 53.8, 0], [34, 51.2, 0], [46, 53.8, 0], [50, 51.2, 0]]
+  },
+  "altyapi": {
+    "baglanti_noktalari": {
+      "kanalizasyon": [20, -8], "yagmur_suyu": [60, -8], "icme_suyu": [10, -8], "yangin_hidrant": [30, -8],
+      "dogalgaz": [-19, 20], "enerji": [99, 20], "telekom": [-19, 40]
+    },
+    "trafo": [76, 70],
+    "hidrantlar": [[2, 20], [78, 50], [40, 74]]
+  },
+  "tesisat": {
+    "otomatik": true,
+    "sistemler": ["temiz_su", "sicak_su", "pis_su", "yagmur", "sprinkler", "yangin_dolabi", "elektrik", "zayif_akim", "havalandirma", "klima"],
+    "bodrum_ekipman": true, "cati_ekipman": true
+  },
+  "olaylar": [
+    {"kod": "HT-001", "tarih": "2027-03-24", "baslik": "Hak talebi: yeraltı suyu (4.12)", "konum": [40, 0, 20], "ozet": "Öngörülemeyen yüksek yeraltı suyu. 12 Mayıs anlaşması: 2 gün + 574.000 ₺."},
+    {"kod": "VO-001", "tarih": "2027-04-20", "baslik": "Değişiklik: +30 çekme kazığı", "konum": [30, 0, 25], "ozet": "Kaldırma kuvveti kontrolü sonucu 30 ek çekme kazığı, 2.916.000 ₺."},
+    {"kod": "NCR-002", "tarih": "2027-04-28", "baslik": "Uygunsuzluk: jet grout çapı", "konum": [55, 0, 15], "ozet": "Karot testlerinde kolon çapı tasarımın altında; düzeltici faaliyet planlandı."},
+    {"kod": "HT-002", "tarih": "2027-04-25", "baslik": "Hak talebi: susuzlaştırma", "konum": [70, 0, 40], "ozet": "Ek su çekme kuyuları. Tam detaylı talep son günü 19 Temmuz."}
+  ]
+}
