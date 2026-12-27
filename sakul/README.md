@@ -33,4 +33,5 @@ Logo, çengeli şakül olan “Ş” harfidir (`logo.svg`). Renkler: grafit, pir
 Depo herkese açık: gerçek iş, işveren, tutar koyma. Örnek projedeki her şey uydurmadır.
 
 ## 4D model (`4d/`)
+Kalite: Hafif (telefonda kendiliğinden), Normal, Yüksek; görsel 8K'ya kadar iner.
 İş programına bağlı 3B yapım simülasyonu. Kaynak `4d/src/`; değiştirince `python3 4d/build.py` çalıştır, `4d/index.html` yeniden üretilir ve depoya girer. Kütüphaneler `4d/vendor/` içinde, internet gerekmez. Paket biçimi: `4d/KULLANIM.md`. Örnek proje uydurmadır. Tesisat ve tefriş plandan türetilir, temsilîdir; BIM modeli değildir.

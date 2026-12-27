@@ -71,8 +71,8 @@ body.cap header,body.cap aside,body.cap .ctl,body.cap #strip,body.cap #ov,body.c
   <label class="tog"><input type="checkbox" id="fol" checked> Aktif işi takip et</label><button id="refol" hidden>Takibe dön</button>
   <label class="tog"><input type="checkbox" id="orb"> Kamera dönsün</label>
   <label class="tog">Görünüm <select id="view"><option value="genel">Genel</option><option value="kus">Kuş bakışı</option><option value="yaya">Yaya</option><option value="cephe">Cephe</option><option value="kesit">Kesit</option></select></label>
-  <label class="tog"><input type="checkbox" id="hq"> Yüksek kalite</label>
-  <button id="shot">4K görsel</button>
+  <label class="tog">Kalite <select id="kal"><option value="hafif">Hafif (telefon)</option><option value="normal">Normal</option><option value="yuksek">Yüksek (güçlü bilgisayar)</option></select></label>
+  <label class="tog">Görsel <select id="shotB"><option value="1920x1080">1920 × 1080</option><option value="3840x2160" selected>4K</option><option value="7680x4320">8K (baskı)</option></select></label><button id="shot">Görsel indir</button>
  </div>
  <div id="strip"></div>
 </div>
@@ -89,8 +89,8 @@ body.cap header,body.cap aside,body.cap .ctl,body.cap #strip,body.cap #ov,body.c
  <section class="tab" data-t="Katlar"><div class="row">Blok <select id="fBlk"></select><button id="fAll">Tüm katlar</button></div><div class="flgrid" id="fBtns"></div>
   <p class="mu sm" id="fInfo">Bir kat seçince üstündeki katlar, o katın döşemesi ve cephesi gizlenir; iç mekân görünür.</p>
   <h4>Kamera</h4><div class="row" style="flex-wrap:wrap"><button data-fc="ust">Kata yukarıdan bak</button><button data-fc="ic">Daireye gir</button><button data-fc="islak">Islak hacim</button><button data-fc="tes">Tesisatı göster</button></div>
-  <h4>Bu katın mahalleri</h4><div id="fRooms" class="sm"></div></section>
- <section class="tab" data-t="Tesisat"><div class="row"><button id="sAll">Tümü</button><button id="sNone">Hiçbiri</button></div><div id="syss"></div>
+  <p class="mu sm">Tefriş plandaki çizimden türetilir, temsilîdir.</p><h4>Bu katın mahalleri</h4><div id="fRooms" class="sm"></div></section>
+ <section class="tab" data-t="Tesisat"><p id="hafifNot" hidden>Hafif kalitede tesisat ve tefriş gösterilmez; döşeme ve tavan kaplamaları yalnız seçtiğin katta görünür. Hepsini görmek için kaliteyi Normal yap.</p><div class="row"><button id="sAll">Tümü</button><button id="sNone">Hiçbiri</button></div><div id="syss"></div>
   <h4>Görünüm</h4><div class="row"><label><input type="checkbox" id="mepx"> Röntgen: tavan kapandıktan sonra da göster</label></div><div class="row"><label><input type="checkbox" id="solo"> Yalnız tesisat (cephe ve kaplamaları gizle)</label></div>
   <p class="mu sm">Bir boruya ya da kanala tıklayınca sistem, malzeme ve bağlı iş kalemi görünür. Kat içi güzergâhlar tesisat projesi olmadığında plandan otomatik ve temsilî üretilir.</p></section>
  <section class="tab" data-t="Güneş"><div class="row"><label><input type="radio" name="sunm" value="cal" checked> 4D tarihi</label><label><input type="radio" name="sunm" value="fix"> Sabit gün</label></div>

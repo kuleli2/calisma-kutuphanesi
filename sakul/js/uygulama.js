@@ -11,7 +11,7 @@ const IKON = {
 const MENU = [
   ['genel', 'Genel', [['pano', 'Pano'], ['ajanda', 'Ajanda'], ['projeler', 'Projelerim']]],
   ['proje', 'Sözleşme', [['sozlesme', 'Sözleşme'], ['teminat'], ['surec'], ['degisiklik'], ['yazisma'], ['rfi'], ['toplanti']]],
-  ['plan', 'Planlama', [['program', 'İş Programı'], ['tasarim'], ['izin'], ['kaynak', 'İşgücü Planı'], ['ilerleme', 'İlerleme Eğrisi']]],
+  ['plan', 'Planlama', [['program', 'İş Programı'], ['dort', '4D Model'], ['tasarim'], ['izin'], ['kaynak', 'İşgücü Planı'], ['ilerleme', 'İlerleme Eğrisi']]],
   ['para', 'Maliyet', [['maliyet', 'Maliyet Kalemleri'], ['metraj', 'Metraj'], ['analiz', 'Birim Fiyat Analizi'], ['hakedis', 'Hakediş'], ['fiyatfarki', 'Fiyat Farkı'], ['nakit', 'Nakit Akışı']]],
   ['tedarik', 'Tedarik', [['malzeme'], ['satinalma'], ['depo', 'Depo'], ['taseron', 'Taşeronlar']]],
   ['saha', 'Şantiye', [['gunluk', 'Günlük Rapor'], ['kalite'], ['denetim'], ['isg']]],
@@ -69,7 +69,7 @@ function ciz() {
     <button class="yeni" data-eylem="yeniProje">Yeni proje</button><button class="arad" data-eylem="ara" aria-label="Ara"><span>Ara</span><kbd>Ctrl K</kbd></button><span class="bosluk"></span><button class="ikon" data-eylem="tema" title="Açık / koyu görünüm" aria-label="Görünümü değiştir"><svg viewBox="0 0 20 20" width="18" aria-hidden="true" style="vertical-align:middle"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 010 14z" fill="currentColor"/></svg></button>
     <button class="ikon" data-eylem="geri" ${geri.length ? '' : 'disabled'} title="Geri al (Ctrl+Z)" aria-label="Geri al">↶</button>
     <button class="ikon" data-eylem="ileri" ${ileri.length ? '' : 'disabled'} title="Yinele (Ctrl+Y)" aria-label="Yinele">↷</button>`;
-  const f = { pano: cizPano, program: cizProgram, maliyet: cizMaliyet, hakedis: cizHakedis, ayak: cizAyak, alistirma: cizAlistirma, ayar: cizAyar, projeler: cizProjeler, ajanda: cizAjanda, sozlesme: cizSozlesme, metraj: cizMetraj, analiz: cizAnaliz, fiyatfarki: cizFiyatFarki, ilerleme: cizIlerleme, nakit: cizNakit, kaynak: cizKaynak, gunluk: cizGunluk, depo: cizDepo, taseron: cizTaseron, rapor: cizRapor }[sayfa];
+  const f = { pano: cizPano, program: cizProgram, dort: cizDort, maliyet: cizMaliyet, hakedis: cizHakedis, ayak: cizAyak, alistirma: cizAlistirma, ayar: cizAyar, projeler: cizProjeler, ajanda: cizAjanda, sozlesme: cizSozlesme, metraj: cizMetraj, analiz: cizAnaliz, fiyatfarki: cizFiyatFarki, ilerleme: cizIlerleme, nakit: cizNakit, kaynak: cizKaynak, gunluk: cizGunluk, depo: cizDepo, taseron: cizTaseron, rapor: cizRapor }[sayfa];
   $('#ana').className = 's-' + sayfa;
   ciziyor = true;
   $('#ana').innerHTML = H.hata && !['program', 'ayar', 'projeler'].includes(sayfa) ? baslik(P.ad, K(H.hata)) : f ? f() : cizBolum(sayfa);

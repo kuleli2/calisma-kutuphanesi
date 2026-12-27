@@ -1,7 +1,11 @@
 /* ===== 02 ÇEKİRDEK: renderer, dokular, malzemeler, gökyüzü, geometri yardımcıları ===== */
 const cv=$('#cv'),box3=$('#stage3d');
 const R=(()=>{try{return new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true})}catch(e){$('#load').textContent='Bu tarayıcı 3B görüntü açamıyor. Başka bir tarayıcı veya cihaz dene.';throw e}})();
-R.setPixelRatio(Math.min(devicePixelRatio,2));R.localClippingEnabled=true;
+/* Kalite: hafif = tefriş ve kat tesisatı kurulmaz, gölge yalnız model değişince yenilenir */
+const KALITE={hafif:{pr:1.25,golge:1024,ic:false},normal:{pr:2,golge:4096,ic:true},yuksek:{pr:3,golge:8192,ic:true}};
+let KAL=CAPTURE?'normal':'';if(!KAL){try{KAL=localStorage.getItem('sakul-4d-kalite')}catch(e){}if(!Object.prototype.hasOwnProperty.call(KALITE,KAL))KAL=matchMedia('(pointer:coarse)').matches||innerWidth<760||(navigator.deviceMemory||8)<4?'hafif':'normal'}
+const kalPR=()=>Math.min(KAL==='yuksek'?devicePixelRatio*1.5:devicePixelRatio,KALITE[KAL].pr);
+R.setPixelRatio(kalPR());R.localClippingEnabled=true;
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.9;R.physicallyCorrectLights=false;
 const S=new THREE.Scene();
@@ -113,7 +117,9 @@ const soilM=[];
 
 /* --- gökyüzü, güneş, ortam --- */
 const pm=new THREE.PMREMGenerator(R);
-const sun=new THREE.DirectionalLight('#fff4e2',3);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+const sun=new THREE.DirectionalLight('#fff4e2',3);sun.castShadow=true;
+function golgeAyar(){const n=Math.min(KALITE[KAL].golge,R.capabilities.maxTextureSize);sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}R.shadowMap.autoUpdate=KAL!=='hafif';R.shadowMap.needsUpdate=true}
+golgeAyar();
 Object.assign(sun.shadow.camera,{left:-130,right:130,top:130,bottom:-130,near:5,far:700});sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.025;S.add(sun,sun.target);
 const hemi=new THREE.HemisphereLight('#cfe3f3','#6a5a48',0.4);S.add(hemi);
 let envRT=null,NIGHT=false;
@@ -125,7 +131,7 @@ function skyTex(el,az){const day=clamp((el+0.1)/0.5),dusk=clamp(1-Math.abs(el-0.
   if(day<0.4){for(let i=0;i<900;i++){g.fillStyle=`rgba(255,255,255,${(0.4-day)*rnd()})`;g.fillRect(rnd()*w,rnd()*h*0.45,1.2,1.2)}}
   for(let i=0;i<34;i++){const cx=rnd()*w,cy=h*0.1+rnd()*h*0.32,r=40+rnd()*110;const cg=g.createRadialGradient(cx,cy,0,cx,cy,r);cg.addColorStop(0,`rgba(255,255,255,${(0.12+rnd()*0.22)*(0.3+day*0.7)})`);cg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=cg;g.beginPath();g.ellipse(cx,cy,r*1.9,r*0.5,0,0,7);g.fill()}})}
 let SUN={el:0.8,az:3.6},lastSky='';const hor0=el=>{const day=clamp((el+0.1)/0.5),dusk=clamp(1-Math.abs(el-0.05)/0.25);return hexMix('#2a2c3a',hexMix('#dbe7ee','#f2b27c',dusk),day)};
-function setSun(el,az,force){SUN={el,az};const key=(el*20|0)+'_'+(az*10|0);const CEN=SITEC||new THREE.Vector3();
+function setSun(el,az,force){R.shadowMap.needsUpdate=true;SUN={el,az};const key=(el*20|0)+'_'+(az*10|0);const CEN=SITEC||new THREE.Vector3();
  const d=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),-Math.cos(az)*Math.cos(el));
  sun.position.copy(CEN).addScaledVector(d,320);sun.target.position.copy(CEN);
  const day=clamp((el+0.05)/0.35);NIGHT=el<0.02;

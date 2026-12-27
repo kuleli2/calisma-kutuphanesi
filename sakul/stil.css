@@ -125,3 +125,4 @@ td input[type=date]{min-height:34px;padding:0 8px;border:1px solid var(--cizgi);
 small{font-size:12px}
 .s-metraj .hesap th:nth-child(n+2):nth-child(-n+5):not([colspan]),.s-analiz .hesap th:nth-child(4),.s-analiz .hesap th:nth-child(5),.s-depo .hesap th:nth-child(3),.s-kaynak .hesap th:nth-child(4),.s-fiyatfarki .hesap thead th:nth-child(n+2),.s-taseron .hesap th:nth-child(4),.s-taseron .hesap th:nth-child(5),.s-taseron .hesap th:nth-child(7),.s-taseron .hesap th:nth-child(8){text-align:right}
 .s-kaynak .hesap input,.s-depo .hesap input[data-tip],.s-analiz .hesap input[data-tip],.s-fiyatfarki .hesap input{display:block;width:120px;margin-left:auto;border-color:var(--cizgi)}
+a.dugme{display:inline-block;padding:9px 16px;border-radius:6px;background:var(--ana);color:var(--anay);font-weight:600;text-decoration:none}

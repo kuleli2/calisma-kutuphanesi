@@ -96,6 +96,12 @@ function cizFiyatFarki() {
 }
 
 /* ---------- ilerleme ---------- */
+function cizDort() {
+  return baslik('4D Model', 'Yapımı iş programının tarihlerine göre üç boyutlu gösterir.') + `<section class="kutu">
+    <p>Şimdilik uydurma bir örnek proje açılır. Seçili projenin iş programı henüz modele bağlı değil.</p>
+    <p><a class="dugme" href="4d/index.html?proje=${encodeURIComponent(P.id)}">Örnek modeli aç</a></p>
+    <p class="bilgi">Telefonda model Hafif kalitede açılır, tefriş ve tesisat gösterilmez. Kaliteyi model ekranından değiştirebilirsin. Tesisat ve tefriş temsilîdir, uygulama projesinin yerine geçmez.</p></section>`;
+}
 function cizIlerleme() {
   const bg = bugun(), i = ilerleme(P, H, bg); if (!i) return baslik('İlerleme Eğrisi') + bosYer('Hesaplanacak iş yok', 'İş programına süreli işler ekle.');
   const f = i.evYuzde - i.planYuzde, b = x => '%' + sf(x, 1), bi = i.ay.indexOf(bg.slice(0, 7)), y = x => x == null ? '–' : sf(x, 2);

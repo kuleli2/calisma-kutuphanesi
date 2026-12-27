@@ -65,6 +65,14 @@ async function save(name,data,mime='application/octet-stream'){const u8=typeof d
  const url=URL.createObjectURL(new Blob([u8],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
 function shot(W=3840,Hh=2160,q=0.93){headlamp();const pr0=R.getPixelRatio(),sz=R.getSize(new THREE.Vector2()),asp=C.aspect;R.setPixelRatio(1);R.setSize(W,Hh,false);C.aspect=W/Hh;C.updateProjectionMatrix();R.render(S,C);const url=cv.toDataURL('image/jpeg',q);
  R.setPixelRatio(pr0);R.setSize(sz.x,sz.y,false);C.aspect=asp;C.updateProjectionMatrix();return url}
+/* Büyük görsel: ekran kartı sınırına takılmasın diye kare kare çizilip birleştirilir; 8K altında iki kat örneklenir */
+let CEKIM=false;
+async function cekim(W,Hh,bilgi=()=>{}){const k=W>4000?1:2,tw=1280,th=720,c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');if(!g)throw new Error('tuval');g.imageSmoothingQuality='high';
+ const pr0=R.getPixelRatio(),sz=R.getSize(new THREE.Vector2()),asp=C.aspect;CEKIM=true;try{headlamp();O.update();C.aspect=W/Hh;R.setPixelRatio(1);R.setSize(tw,th,false);const nx=Math.ceil(W*k/tw),ny=Math.ceil(Hh*k/th);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){C.setViewOffset(W*k,Hh*k,i*tw,j*th,tw,th);R.render(S,C);g.drawImage(cv,i*tw/k,j*th/k,tw/k,th/k);bilgi(Math.round(100*(j*nx+i+1)/(nx*ny)));if(i%3===2)await new Promise(r=>setTimeout(r,0))}}
+ finally{C.clearViewOffset();C.aspect=asp;R.setPixelRatio(pr0);R.setSize(sz.x,sz.y,false);C.updateProjectionMatrix();CEKIM=false}
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('görsel')),'image/jpeg',0.94))}
+async function kaliteSec(k){const once=KALITE[KAL].ic;KAL=k;try{localStorage.setItem('sakul-4d-kalite',k)}catch(e){}golgeAyar();R.setPixelRatio(kalPR());size();$('#hafifNot').hidden=KALITE[k].ic;if(once!==KALITE[k].ic&&SONF)await loadPackage(SONF[0],SONF[1],Math.round(DAYN()))}
 const b64u8=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
 function templates(k){if(k==='proje')return save('proje.json',JSON.stringify(PRJ,null,2),'application/json');if(k==='blender')return save('render_4d.py',BLENDER_PY,'text/x-python');
  const wb=XLSX.utils.book_new();if(k==='program'){const rows=[['WBS','Görev','Başlangıç','Bitiş','Eleman Kodu','Gerçekleşen %','Gerçekleşen başlangıç','Gerçekleşen bitiş','Not'],
@@ -106,8 +114,8 @@ function initUI(){if(CAPTURE)return;$('#tabs').innerHTML=$$('.tab').map(t=>`<but
  $('#spd').onchange=e=>SPD=+e.target.value;$('#day').oninput=e=>setDay(+e.target.value);
  $('#fol').onchange=e=>{follow=e.target.checked;fPaused=false;$('#refol').hidden=true;tw=null};$('#refol').onclick=()=>{follow=true;fPaused=false;$('#fol').checked=true;$('#refol').hidden=true;tw=null};$('#orb').onchange=e=>orbit=e.target.checked;
  $('#view').onchange=e=>{userMoved=true;if(follow){fPaused=true;$('#refol').hidden=false}if(e.target.value==='kesit'&&secMode==='none')setSection('z',55);cam(e.target.value)};
- $('#hq').onchange=e=>{R.setPixelRatio(e.target.checked?Math.min(devicePixelRatio*1.5,3):Math.min(devicePixelRatio,2));size()};
- $('#shot').onclick=async()=>{const b=$('#shot');b.disabled=true;b.textContent='Hazırlanıyor…';await new Promise(r=>setTimeout(r,40));const url=shot();await save(`4d-${fmtS(new Date(CUR)).replace(/\./g,'-')}-4K.jpg`,b64u8(url.split(',')[1]),'image/jpeg');b.disabled=false;b.textContent='4K görsel'};
+ $('#kal').value=KAL;$('#hafifNot').hidden=KALITE[KAL].ic;$('#kal').onchange=e=>kaliteSec(e.target.value);
+ $('#shot').onclick=async()=>{const b=$('#shot'),[w,h]=$('#shotB').value.split('x').map(Number);b.disabled=true;try{const im=await cekim(w,h,x=>b.textContent=`Hazırlanıyor %${x}`);await save(`4d-${fmtS(new Date(CUR)).replace(/\./g,'-')}-${w}x${h}.jpg`,await im.arrayBuffer(),'image/jpeg');b.textContent='Görsel indir'}catch(e){b.textContent='Olmadı, küçük boy dene'}b.disabled=false};
  O.addEventListener('start',()=>{userMoved=true;if(follow&&!fPaused){fPaused=true;$('#refol').hidden=false}});
  // katmanlar
  $('#lays').innerHTML=Object.keys(LAYNAMES).filter(k=>LAYERS[k]||k==='zemin').map(k=>`<div class="row"><label><input type="checkbox" data-ly="${k}" checked> ${LAYNAMES[k]}</label></div>`).join('');
@@ -131,17 +139,17 @@ function initUI(){if(CAPTURE)return;$('#tabs').innerHTML=$$('.tab').map(t=>`<but
  $('#ltab').innerHTML=Object.entries(LAYER_MAP).map(([k,v])=>`<tr><td>${v[0]}</td><td>${{duvar:'Duvarlar (kapalı çokgen)',perde:'Betonarme perdeler',kolon:'Kolonlar',kapi:'Kapı kanadı (çizgi) + açılım yayı',pencere:'Pencere çizgileri',merdiven:'Merdiven',asansor:'Asansör kuyusu',saft:'Tesisat şaftı',baca:'Havalandırma bacası',balkon:'Balkon döşemesi',tefris:'Tefriş ve vitrifiye',yazi:'Mahal adları (mahal listesindeki adlarla)'}[k]}<br><span class="mu">diğer adlar: ${v.slice(1).join(', ')}</span></td></tr>`).join('');
  $('#ctab').innerHTML=CODEDOC.map(([a,b])=>`<tr><td>${a.replace(/</g,'&lt;')}</td><td>${b}</td></tr>`).join('');
  floorUI()}
-function size(){if(CAPTURE)return;const w=box3.clientWidth,h=box3.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+function size(){if(CAPTURE||CEKIM)return;const w=box3.clientWidth,h=box3.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
 /* --- döngü: oynatma, takip kamerası, geçişler --- */
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-function loop(now){ANIM=now;const dt=lastF?Math.min(0.1,(now-lastF)/1000):0;lastF=now;
+function loop(now){if(CEKIM){lastF=lastT=now;return requestAnimationFrame(loop)}ANIM=now;const dt=lastF?Math.min(0.1,(now-lastF)/1000):0;lastF=now;
  if(playing){if(lastT){DAYF+=(now-lastT)/1000*SPD;if(DAYF>=NDAYS-1){setDay(NDAYS-1);playing=false;$('#play').textContent='Oynat'}else setDay(DAYF)}lastT=now}
  if(follow&&!fPaused&&FOC&&!tw){const off=C.position.clone().sub(O.target);let az=Math.atan2(off.x,off.z);if(orbit&&!reduce)az+=dt*0.06;const dist=Math.min(170,Math.max(28,22+FOC.r*1.5)),el=0.5;
   const want=new THREE.Vector3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(dist).add(FOC.c);const k=1-Math.exp(-dt*(playing?1.2:2.5));O.target.lerp(FOC.c,k);C.position.lerp(want,k)}
  else if(orbit&&!reduce&&!tw){const off=C.position.clone().sub(O.target);off.applyAxisAngle(UP,dt*0.06);C.position.copy(O.target).add(off)}
  if(tw){const f=Math.min(1,(now-tw.s)/1100),e=f*f*(3-2*f);C.position.lerpVectors(tw.p0,tw.p1,e);O.target.lerpVectors(tw.t0,tw.t1,e);if(f>=1)tw=null}
  if(!reduce){BL.forEach((b,i)=>{if(b.crane&&b.crane.visible)b.crane.userData.top.rotation.y=now*0.00008+DAYN()*0.41+i*2.1});animLifts(now)}
- headlamp();O.update();R.render(S,C);requestAnimationFrame(loop)}
+ if(!CEKIM){headlamp();O.update();R.render(S,C)}requestAnimationFrame(loop)}
 
 /* iç mekân ışığı: kamera bir yapının içindeyse yumuşak bir dolgu ışığı açılır */
 const HL=new THREE.PointLight('#fff1dc',0,22,1.6);S.add(HL);const HL2=new THREE.HemisphereLight('#fffaf0','#b8a890',0);S.add(HL2);

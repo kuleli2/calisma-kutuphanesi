@@ -18,7 +18,7 @@ function PR(code){if(code in PC)return PC[code];let v=null;const L=BYCODE[code];
  return PC[code]=v}
 /* --- güncelleme --- */
 let WORK=[],FOC=null,ACTIVE=[];const pumpT=pumpTruck(),mixT=[mixer(),mixer()];MACH.add(pumpT,...mixT);
-function update(){PC={};WORK=[];ACTIVE=[];let pour=null;const tops={};
+function update(){R.shadowMap.needsUpdate=true;PC={};WORK=[];ACTIVE=[];let pour=null;const tops={};
  REG.forEach(r=>{const p=PR(r.code);r.apply(p);if(r.work){const w=r.work(p);if(w&&w.length){WORK.push(...w.map(q=>({q,r})));if(!r.always&&!r.code.startsWith('_'))ACTIVE.push({r,p})}}
   if(r.pour&&!pour)pour=r.pour(p);if(r.top&&r.block){const t=r.top(p);if(t!==null&&t!==undefined)tops[r.block]=Math.max(tops[r.block]||0,t)}});
  // vinçler
