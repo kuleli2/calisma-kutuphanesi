@@ -1,4 +1,5 @@
 // Albüm paylaşma dosyası: sıkıştırmasız ZIP. Uygulaması olmayan da şarkıları içinden çıkarıp dinleyebilir.
+import { zamanTemiz } from './hesap.js';
 const TABLO = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 export async function crc(b) { let c = 0xFFFFFFFF; for (let y = 0; y < b.size; y += 4194304) for (const x of new Uint8Array(await b.slice(y, y + 4194304).arrayBuffer())) c = TABLO[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
 export const temizAd = s => s.replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').replace(/^[. ]+|[. ]+$/g, '').slice(0, 80).trim() || 'Adsız';
@@ -19,7 +20,7 @@ async function zip(dosyalar) { // {ad, blob}
   return new Blob([...p, ...son, e.buffer], { type: 'application/zip' });
 }
 export function albumDosyasi(album, sarkilar, sesler, kapak) {
-  const l = [], s = sarkilar.map((x, i) => { const ad = `${String(i + 1).padStart(2, '0')} - ${temizAd(x.ad)}`, dosya = `${ad}.${uzanti(sesler[i].type)}`; l.push({ ad: dosya, blob: sesler[i] }); if (x.soz?.trim()) l.push({ ad: `Sözler/${ad}.txt`, blob: new Blob([x.soz]) }); return { dosya, id: x.id, ad: x.ad, soz: x.soz || '', sure: x.sure }; });
+  const l = [], s = sarkilar.map((x, i) => { const ad = `${String(i + 1).padStart(2, '0')} - ${temizAd(x.ad)}`, dosya = `${ad}.${uzanti(sesler[i].type)}`; l.push({ ad: dosya, blob: sesler[i] }); if (x.soz?.trim()) l.push({ ad: `Sözler/${ad}.txt`, blob: new Blob([x.soz]) }); return { dosya, id: x.id, ad: x.ad, soz: x.soz || '', zaman: x.zaman, sure: x.sure }; });
   if (kapak) l.push({ ad: 'kapak.jpg', blob: kapak });
   l.push({ ad: 'muzigim.json', blob: new Blob([JSON.stringify({ surum: 1, album: { ad: album.ad, yil: album.yil, renk: album.renk }, sarkilar: s })]) }); return zip(l);
 }
@@ -38,6 +39,6 @@ export async function albumAc(f) {
   const al = async (ad, tur) => { const d = L.get(ad); if (!d || !d.boy) return null; const b = new DataView(await f.slice(d.yer, d.yer + 30).arrayBuffer()); if (b.byteLength < 30 || b.getUint32(0, true) !== 0x04034b50) throw hata(); const s = d.yer + 30 + b.getUint16(26, true) + b.getUint16(28, true); if (s + d.boy > my) throw hata(); return f.slice(s, s + d.boy, tur); };
   let j; try { const b = await al('muzigim.json'); if (b.size > 2e7) throw 0; j = JSON.parse(await b.text()); } catch { throw hata(); }
   if (!Array.isArray(j?.sarkilar)) throw hata(); const sarkilar = [];
-  for (const s of j.sarkilar.slice(0, 1000)) { const d = yaz(s?.dosya, 300), blob = await al(d, TUR[d.split('.').pop()] || 'audio/mpeg'); if (!blob) throw hata(); sarkilar.push({ ad: yaz(s.ad, 200) || 'Adsız şarkı', soz: yaz(s.soz, 50000), kaynak: 'paylasim:' + yaz(s.id, 64), blob }); }
+  for (const s of j.sarkilar.slice(0, 1000)) { const d = yaz(s?.dosya, 300), blob = await al(d, TUR[d.split('.').pop()] || 'audio/mpeg'); if (!blob) throw hata(); sarkilar.push({ ad: yaz(s.ad, 200) || 'Adsız şarkı', soz: yaz(s.soz, 50000), zaman: zamanTemiz(s.zaman), kaynak: 'paylasim:' + yaz(s.id, 64), blob }); }
   return { ad: yaz(j.album?.ad, 120) || 'Adsız albüm', yil: yaz(j.album?.yil, 4), renk: Number.isInteger(j.album?.renk) ? j.album.renk : 0, sarkilar, kapak: await al('kapak.jpg', 'image/jpeg') };
 }

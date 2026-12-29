@@ -8,6 +8,9 @@ Kendi şarkılarını albüm albüm dinlemek için telefon uygulaması (PWA). D�
 - Işığın ritmi, şarkı eklenince bir kez ölçülüp saklanır; çalma sırasında ses hattına girilmez. Böylece ekran kapalıyken çalma etkilenmez.
 - Çalarken sağa sola kaydırınca albümde önceki/sonraki şarkıya geçilir.
 - Albüm kapağı albüm sayfasında kare durur, küçük çalarda ve kilit ekranında da görünür. Işık dairesinin içine görsel konmaz (kullanıcı istemedi).
+- Karaoke: ortadaki vokal telefonda kısılır (`js/vokal.js`), sonuç yeni ses olarak çalınır; şarkıya sözsüz kayıt eklenmişse o kullanılır.
+- Akan sözler isteğe bağlıdır; dizeler dokunarak eşlenir, `zaman` dizisi dize sayısıyla uyuşuyorsa geçerlidir.
+- Favoriler lale simgesiyle işaretlenir (kullanıcı kalp istemedi). Uyku zamanlayıcısı var.
 - Albüm tek ZIP dosyası olarak paylaşılır (`js/paylas.js`); aynı uygulamada geri açılır.
 - İlmek'teki şarkılar aktarılabilir. İlmek'in kaydı yalnız okunur.
 - Veriler telefonda, IndexedDB `muzigim` içinde. Sunucu ve dış istek yok (CSP ile de kapalı). Yedek tek `.muzigim` dosyasıdır.
@@ -17,4 +20,4 @@ Yerelde: depo kökünde `python3 -m http.server`, sonra `/muzik/`. Testler: `nod
 Dosya listesi değişirse `sw.js` içindeki `KABUK` ve sürüm de değişmeli.
 
 ## Sıradaki (Atölye)
-- Ses kesme ve birleştirme, sözleri şarkıya eşleme, sözlü video.
+- Ses kesme ve birleştirme, sözlü video.
