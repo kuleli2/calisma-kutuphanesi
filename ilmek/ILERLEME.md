@@ -17,6 +17,7 @@ Bu proje claude.ai sohbetinde başladı; Claude Code'da buradan devam edilir. Ö
 - Detay sayfası: özet, sözler, prompt (Kopyala düğmeleri), notlar.
 - Cam görünümlü alt çalar (ileri-geri sarma, kilit ekranı bilgisi).
 - Yedek: tek `.json` dosyasına indir / geri yükle.
+- Ses yüklerken "yer yok" hatası: dosya saklanamazsa kopyası çıkarılıp yeniden deneniyor; kayıttan önce kalıcı depolama isteniyor ve boş yer kontrol ediliyor; hata mesajı dosya boyutunu ve kalan yeri gösteriyor (WAV ise MP3 öneriyor). Yedek ekranında kalan yer de görünüyor.
 
 ## Sıradaki fikirler (henüz onaylanmadı)
 - Şarkı çalarken sözlerin ekranda akması.

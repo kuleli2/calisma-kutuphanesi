@@ -199,7 +199,16 @@ const getAll=()=>tx('items','readonly',s=>s.getAll());
 const putItem=it=>tx('items','readwrite',s=>s.put(it));
 const delItem=id=>tx('items','readwrite',s=>s.delete(id));
 const getFile=id=>tx('files','readonly',s=>s.get(id));
-const putFile=(id,b)=>tx('files','readwrite',s=>s.put(b,id));
+const putFile0=(id,b)=>tx('files','readwrite',s=>s.put(b,id));
+/* Bazı telefonlar (özellikle iPhone Safari) seçilen dosyayı doğrudan saklayamıyor ve "yer yok" diyor.
+   Önce olduğu gibi dener, olmazsa dosyanın kopyasını çıkarıp onu saklar. */
+async function putFile(id,b){
+  try{return await putFile0(id,b)}catch(e1){
+    let copy;try{copy=new Blob([await b.arrayBuffer()],{type:b.type||'application/octet-stream'})}catch{throw e1}
+    return await putFile0(id,copy)}
+}
+const MB=n=>(n/1048576).toFixed(n<10485760?1:0)+' MB';
+async function freeSpace(){try{const e=await navigator.storage.estimate();return e.quota?Math.max(0,e.quota-(e.usage||0)):null}catch{return null}}
 const delFile=id=>{const u=urls.get(id);if(u){URL.revokeObjectURL(u);urls.delete(id)}return tx('files','readwrite',s=>s.delete(id))};
 async function url(id){if(!id)return'';if(!urls.has(id)){const b=await getFile(id);if(!b)return'';urls.set(id,URL.createObjectURL(b))}return urls.get(id)}
 async function reload(){items=await getAll();await Promise.all(items.map(i=>url(i.cover)));loaded=true;render()}
@@ -320,13 +329,21 @@ async function save(fm){
     if(kind==='book')Object.assign(rec,{series:fd.get('series')||'',status:fd.get('status'),summary:fd.get('summary')||''});
     else Object.assign(rec,{lyrics:fd.get('lyrics')||'',prompt:fd.get('prompt')||'',year:fd.get('year')||''});
     const cf=fd.get('cover'),af=fd.get('audio'),drop=[];
+    try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch{}
+    const need=(cf&&cf.size?Math.min(cf.size,3e6):0)+(kind==='song'&&af&&af.size?af.size:0),free=await freeSpace();
+    if(need&&free!==null&&need>free){const err=new Error('');err.name='QuotaExceededError';err.need=need;err.free=free;throw err}
     if(cf&&cf.size){const id=uid();await putFile(id,await coverBlob(cf));if(old&&old.cover)drop.push(old.cover);rec.cover=id}
     if(kind==='song'&&af&&af.size){const id=uid();await putFile(id,af);if(old&&old.audio)drop.push(old.audio);rec.audio=id;rec.dur=await duration(af)}
     rec.id=old?old.id:uid();rec.created=rec.created||Date.now();
     await putItem(rec);
     for(const d of drop)await delFile(d).catch(()=>{});
     await reload();close();toast(old?'Güncellendi':'İpe asıldı');
-  }catch(e){btn.disabled=false;$('#msg').textContent='Kaydedilemedi: '+(e&&e.name==='QuotaExceededError'?'telefonda yer kalmadı.':(e&&e.message||'bilinmeyen hata'))}
+  }catch(e){btn.disabled=false;
+    const af=fm.querySelector('[name=audio]'),f=af&&af.files[0];
+    if(e&&e.name==='QuotaExceededError'){const free=e.free!=null?e.free:await freeSpace();
+      $('#msg').textContent='Kaydedilemedi: uygulamaya ayrılan yer yetmedi.'+(f?` Dosya ${MB(f.size)}`:'')+(free!=null?`, kalan yer ${MB(free)}.`:'.')
+        +(f&&/wav|flac/i.test(f.type+f.name)?' WAV/FLAC çok yer kaplar; aynı şarkının MP3 hâlini dene.':' Telefonda biraz yer açıp ya da daha küçük bir dosyayla tekrar dene.')}
+    else $('#msg').textContent='Kaydedilemedi: '+(e&&e.message||e&&e.name||'bilinmeyen hata')+(f?` (dosya ${MB(f.size)})`:'')}
 }
 
 function confirmDel(id){
@@ -379,7 +396,7 @@ async function restore(file){
   }catch(e){m.textContent='Geri yüklenemedi: '+(e.message||e)}
 }
 async function bakSheet(){
-  let est='';try{const e=await navigator.storage.estimate();est=`Kullanılan alan: ${(e.usage/1048576).toFixed(1)} MB`}catch{}
+  let est='';try{const e=await navigator.storage.estimate();est=`Kullanılan alan: ${MB(e.usage||0)}`+(e.quota?` · Kalan: ${MB(Math.max(0,e.quota-(e.usage||0)))}`:'')}catch{}
   open(`<div class="shh"><h2>Yedek</h2><button class="x" data-close aria-label="Kapat">×</button></div>
   <p style="color:var(--m)">Eserlerin yalnızca bu telefonda duruyor. Telefon değişirse ya da tarayıcı verisi silinirse kaybolmasın diye ara ara yedek al.</p>
   <p class="cur">${esc(est)}</p>
