@@ -40,9 +40,9 @@ export const komsu = (l, id, yon, tekrar) => { if (!l.length) return null; const
 
 // Yedek: "MUZIGIM1" + 4 bayt başlık boyu + JSON + ses dosyaları art arda.
 const IMZA = 'MUZIGIM1';
-export function yedekYap(albumler, sarkilar, dosyalar, resimler = []) { // resimler: {id, blob}
+export function yedekYap(albumler, sarkilar, dosyalar, resimler = []) { // resimler: {id, blob, kapak}
   const s = sarkilar.map((x, i) => ({ id: x.id, ad: x.ad, soz: x.soz, sure: x.sure, kaynak: x.kaynak, tur: dosyalar[i].type, boy: dosyalar[i].size }));
-  const bas = new TextEncoder().encode(JSON.stringify({ albumler, sarkilar: s, resimler: resimler.map(r => ({ id: r.id, boy: r.blob.size })) })), uz = new DataView(new ArrayBuffer(4)); uz.setUint32(0, bas.length);
+  const bas = new TextEncoder().encode(JSON.stringify({ albumler, sarkilar: s, resimler: resimler.map(r => ({ id: r.id, kapak: !!r.kapak, boy: r.blob.size })) })), uz = new DataView(new ArrayBuffer(4)); uz.setUint32(0, bas.length);
   return new Blob([IMZA, uz.buffer, bas, ...dosyalar, ...resimler.map(r => r.blob)], { type: 'application/octet-stream' });
 }
 const yaz = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', kimlikMi = x => typeof x === 'string' && /^[\w-]{1,64}$/.test(x);
@@ -58,7 +58,7 @@ export async function yedekOku(f) {
     const tur = /^(audio|video)\/[\w.+-]+$/.test(s.tur) ? s.tur : 'audio/mpeg'; var_.add(s.id);
     sarkilar.push({ sarki: { id: s.id, ad: yaz(s.ad, 200) || 'Adsız şarkı', soz: yaz(s.soz, 50000), sure: Number.isFinite(s.sure) ? Math.max(0, s.sure) : 0, kaynak: yaz(s.kaynak, 100) }, blob: f.slice(yer, yer + s.boy, tur) }); yer += s.boy;
   }
-  const resimler = []; for (const r of Array.isArray(j.resimler) ? j.resimler : []) { if (!kimlikMi(r?.id) || !Number.isSafeInteger(r.boy) || r.boy < 1 || yer + r.boy > f.size) throw hata(); resimler.push({ id: r.id, blob: f.slice(yer, yer + r.boy, 'image/jpeg') }); yer += r.boy; }
+  const resimler = []; for (const r of Array.isArray(j.resimler) ? j.resimler : []) { if (!kimlikMi(r?.id) || !Number.isSafeInteger(r.boy) || r.boy < 1 || yer + r.boy > f.size) throw hata(); resimler.push({ id: r.id, kapak: r.kapak === true, blob: f.slice(yer, yer + r.boy, 'image/jpeg') }); yer += r.boy; }
   const konan = new Set(), albumler = j.albumler.filter(a => kimlikMi(a?.id)).map(a => ({ id: a.id, ad: yaz(a.ad, 120) || 'Adsız albüm', yil: yaz(a.yil, 4), renk: Number.isInteger(a.renk) && RENK[a.renk] ? a.renk : 0, zaman: Number.isFinite(a.zaman) ? a.zaman : 0,
     sira: (Array.isArray(a.sira) ? a.sira : []).filter(x => var_.has(x) && !konan.has(x) && konan.add(x)) }));
   return { albumler, sarkilar: sarkilar.filter(s => konan.has(s.sarki.id)), resimler };

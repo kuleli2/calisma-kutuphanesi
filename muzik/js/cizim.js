@@ -9,16 +9,18 @@ export function hazirla(c) { // tuvali ekrandaki boyuna uydurur
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const g = c.getContext('2d'); g.setTransform(o, 0, 0, o, 0, 0); g.clearRect(0, 0, w, h); return { g, w: w / o, h: h / o };
 }
-export function halka(c, renk, t, am) {
+const daire = (g, k, x, y, r) => { const s = Math.min(k.width, k.height); g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(k, (k.width - s) / 2, (k.height - s) / 2, s, s, x - r, y - r, 2 * r, 2 * r); g.restore(); };
+export function halka(c, renk, t, am, kapak) {
   const k = hazirla(c); if (!k) return; const { g, w, h } = k, S = Math.min(w / 284, h / 270, 1.7), x = w / 2, y = h / 2, R = (64 + am * 23) * S;
   const y1 = g.createRadialGradient(x, y, 2, x, y, R * 1.9); y1.addColorStop(0, '#fff'); y1.addColorStop(.07, renk); y1.addColorStop(.3, renk + '40'); y1.addColorStop(1, renk + '00');
   g.globalCompositeOperation = 'source-over'; g.fillStyle = y1; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'lighter';
   for (const p of P) { const a = p.a + t / (5200 + p.z * 1700), d = R + ((p.r - .5) * (30 + am * 75) + Math.sin(a * 5 + t / 700) * (3.5 + am * 10)) * S;
     g.globalAlpha = .3 + p.r * .7; g.fillStyle = p.z > 3 ? '#fff' : renk; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, (p.z * .3 + .3) * Math.sqrt(S), 0, 7); g.fill(); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  if (kapak) daire(g, kapak, x, y, (43 + am * 4) * S);
 }
 // Albüm ışığı: çevresindeki her nokta bir şarkıdır, çalan şarkı parlar. Çok şarkıda ikinci ve üçüncü yörünge açılır.
-export function yorunge(c, renk, n, calan) {
+export function yorunge(c, renk, n, calan, kapak) {
   const k = hazirla(c); if (!k) return; const { g, w, h } = k, x = w / 2, y = h / 2, B = Math.min(w, h) / 2, kat = Math.min(3, Math.ceil(n / 16) || 1);
   const y1 = g.createRadialGradient(x, y, 0, x, y, B * .74); y1.addColorStop(0, '#fff'); y1.addColorStop(.06, '#fff'); y1.addColorStop(.2, renk); y1.addColorStop(1, renk + '00');
   g.globalAlpha = n ? 1 : .5; g.fillStyle = y1; g.fillRect(0, 0, w, h); g.strokeStyle = renk; g.lineWidth = 1;
@@ -26,7 +28,7 @@ export function yorunge(c, renk, n, calan) {
   for (let i = 0; i < n; i++) { const q = i % kat, s = Math.ceil((n - q) / kat), a = -Math.PI / 2 + (Math.floor(i / kat) + q * .5) / s * 2 * Math.PI, R = B * (.88 - q * .13), px = x + Math.cos(a) * R, py = y + Math.sin(a) * R, r = B * .028 + .6;
     if (i === calan) { const p = g.createRadialGradient(px, py, 0, px, py, B * .12); p.addColorStop(0, '#fff'); p.addColorStop(.35, renk); p.addColorStop(1, renk + '00'); g.globalAlpha = 1; g.fillStyle = p; g.beginPath(); g.arc(px, py, B * .12, 0, 7); g.fill(); }
     g.globalAlpha = i === calan ? 1 : .8; g.fillStyle = i === calan ? '#fff' : renk; g.beginPath(); g.arc(px, py, i === calan ? r * 1.5 : r, 0, 7); g.fill(); }
-  g.globalAlpha = 1;
+  g.globalAlpha = 1; if (kapak) daire(g, kapak, x, y, B * (kat > 2 ? .52 : .62));
 }
 let onb = {}; const sut = (d, n) => onb.d === d && onb.n === n ? onb.s : (onb = { d, n, s: sutun(d, n) }).s;
 export function cizgi(c, renk, d, oran) {

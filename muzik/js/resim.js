@@ -3,8 +3,21 @@ import { hazirla } from './cizim.js';
 import { karma } from './hesap.js';
 
 // Uygulamayla gelen gerçek fotoğraflar ve tablolar (kaynakları resim/KAYNAKLAR.md içinde).
-export const HAZIR = [['gundogumu', 'Gün doğumu'], ['kartal', 'Kartal'], ['buyukdalga', 'Büyük Dalga, Hokusai'], ['kutupisigi', 'Kutup ışığı'], ['yagmur', 'Yağmurlu Paris, Caillebotte'], ['yunus', 'Yunus'], ['bulutsu', 'Karina Bulutsusu'], ['nilufer', 'Nilüfer Havuzu, Monet'], ['simsek', 'Şimşek'], ['kasikci', 'Pembe kaşıkçı kuşu'],
-  ['yatakodasi', 'Yatak Odası, Van Gogh'], ['dolunay', 'Dolunay ve köprü'], ['saturn', 'Satürn'], ['cicek', 'Çiçekler'], ['otoportre', 'Otoportre, Van Gogh'], ['himalaya', 'Himalayalar'], ['pazar', 'Pazar Öğleden Sonrası, Seurat'], ['samanyolu', 'Samanyolu'], ['gecekiyi', 'Uzaydan gece kıyısı']];
+// Sıcak olanlar rastgele de gelir; diğerleri yalnız galeriden seçilir.
+export const SICAK = [
+  ['ordekler', 'Ördek yavruları'], ['gulenkopek', 'Gülen köpek'], ['balon', 'Göl üstünde balon'], ['yavrukopek', 'Yavru köpek'], ['aycicegi', 'Ayçiçeği'],
+  ['kedi', 'Pencerede kedi'], ['ikikardes', 'İki Kız Kardeş, Renoir'], ['gokkusagi', 'Gökkuşağı'], ['kuzu', 'Kuzu ve annesi'], ['lale', 'Laleler'],
+  ['yavrukedi', 'Yavru kedi'], ['kiraz', 'Kiraz çiçekleri'], ['piyano', 'Piyano Çalan Kadın, Renoir'], ['somine', 'Şömine ateşi'], ['gunbatimi', 'Gün batımında kuzular'],
+  ['sonbahar', 'Sonbahar ağacı'], ['shiba', 'Mutlu Shiba'], ['gelincik', 'Gelincik Tarlası, Monet'], ['yilbasikedisi', 'Yılbaşı kedisi'], ['lavanta', 'Lavanta tarlası'],
+  ['at', 'At'], ['biarritz', 'Biarritz Kıyısı, Sorolla'], ['kitap', 'Kitap ve kuru çiçekler'], ['sahilkoyu', 'Sahil Köyü, Hassam'], ['basaklar', 'Buğday Yığınları, Monet'],
+  ['gundogumu', 'Gün doğumu'], ['yunus', 'Yunus'], ['cicek', 'Çiçekler'], ['nilufer', 'Nilüfer Havuzu, Monet'], ['yatakodasi', 'Yatak Odası, Van Gogh'],
+  ['pazar', 'Pazar Öğleden Sonrası, Seurat'], ['kasikci', 'Pembe kaşıkçı kuşu'],
+];
+export const HAZIR = [...SICAK, ...[
+  ['kartal', 'Kartal'], ['buyukdalga', 'Büyük Dalga, Hokusai'], ['kutupisigi', 'Kutup ışığı'], ['yagmur', 'Yağmurlu Paris, Caillebotte'], ['bulutsu', 'Karina Bulutsusu'],
+  ['simsek', 'Şimşek'], ['dolunay', 'Dolunay ve köprü'], ['saturn', 'Satürn'], ['otoportre', 'Otoportre, Van Gogh'], ['himalaya', 'Himalayalar'],
+  ['samanyolu', 'Samanyolu'], ['gecekiyi', 'Uzaydan gece kıyısı'],
+]];
 export async function hazirAl(ad) { const y = await fetch(`resim/${ad}.webp`); if (!y.ok) throw new Error('resim'); return y.blob(); }
 // İnternet yokken ve görsel daha önce açılmamışken çizilen üç manzara.
 const M = [[['#1c3560', 'M0 0h100v100H0z'], ['#f3e3b0', 'M60 26a12 12 0 1 0 24 0a12 12 0 1 0-24 0z'], ['#3c5f95', 'M0 62l26-24 20 17 24-21 30 25v41H0z'], ['#d8553c', 'M0 66h66q16 0 20 16H0z'], ['#f8ebc0', 'M6 70h11v6H6zM22 70h11v6H22zM38 70h11v6H38zM54 70h11l5 6H54z'], ['#27446f', 'M0 82h100v18H0z'], ['#9db4d6', 'M0 87h100v1.500H0z']],

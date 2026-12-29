@@ -26,10 +26,11 @@ export async function sarkiEkle(sarki, blob, album) {
 }
 export const sil = (sarkilar, album, albumSil) => islem(['sarki', 'dosya', 'album'], 'readwrite', t => {
   for (const id of sarkilar) { t.objectStore('sarki').delete(id); t.objectStore('dosya').delete(id); t.objectStore('dosya').delete('resim:' + id); }
-  if (albumSil) { t.objectStore('album').delete(album.id); t.objectStore('dosya').delete('resim:' + album.id); } else t.objectStore('album').put(album);
+  if (albumSil) { t.objectStore('album').delete(album.id); t.objectStore('dosya').delete('resim:' + album.id); t.objectStore('dosya').delete('kapak:' + album.id); } else t.objectStore('album').put(album);
 });
 // Resimler: şarkı ya da albüm kimliğiyle saklanır.
 export const resimYaz = (id, blob) => islem(['dosya'], 'readwrite', t => { const d = t.objectStore('dosya'); blob ? d.put(blob, 'resim:' + id) : d.delete('resim:' + id); });
+export const kapakYaz = (id, blob) => islem(['dosya'], 'readwrite', t => { const d = t.objectStore('dosya'); blob ? d.put(blob, 'kapak:' + id) : d.delete('kapak:' + id); });
 export async function kalanYer() {
   try { const e = await navigator.storage.estimate(); return e.quota ? Math.max(0, e.quota - (e.usage || 0)) : null; } catch { return null; }
 }

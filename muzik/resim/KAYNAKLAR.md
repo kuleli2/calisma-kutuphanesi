@@ -1,6 +1,6 @@
 # Hazır görsellerin kaynakları
 
-Hepsi kırpılıp küçültüldü. NASA görselleri kamu malıdır; NASA'nın uygulamayı desteklediği anlamına gelmez. Tablolar Chicago Sanat Enstitüsü'nün (Art Institute of Chicago) CC0 görüntüleridir.
+Hepsi kırpılıp küçültüldü. NASA görselleri kamu malıdır; NASA'nın uygulamayı desteklediği anlamına gelmez. Tablolar Chicago Sanat Enstitüsü'nün (Art Institute of Chicago) CC0 görüntüleridir. StockSnap fotoğraflarının hepsi CC0 lisanslıdır (stocksnap.io/license).
 
 | Dosya | Kaynak |
 |---|---|
@@ -23,3 +23,28 @@ Hepsi kırpılıp küçültüldü. NASA görselleri kamu malıdır; NASA'nın uy
 | yatakodasi | Vincent van Gogh, The Bedroom (AIC 28560) |
 | otoportre | Vincent van Gogh, Self-Portrait (AIC 80607) |
 | pazar | Georges Seurat, A Sunday on La Grande Jatte — 1884 (AIC 27992) |
+| gulenkopek | StockSnap, FJGTBRV4UI |
+| yavrukopek | StockSnap, TBA5BQMCQE |
+| shiba | StockSnap, DOTORLBDD7 |
+| kedi | StockSnap, ANDO7YTHVB |
+| yavrukedi | StockSnap, PP1NWE5XWK |
+| aycicegi | StockSnap, W4DJ6UC2CX |
+| balon | StockSnap, 2SFV3ZUNWZ |
+| lale | StockSnap, FQIXKWI9QU |
+| ordekler | StockSnap, LCHDX82YMH |
+| yilbasikedisi | StockSnap, R7RWYRIPB0 |
+| somine | StockSnap, UTZXI1LMBO |
+| lavanta | StockSnap, QPKKGYTSAK |
+| kiraz | StockSnap, V0SBQQPMEV |
+| sonbahar | StockSnap, UJVEAF3EDV |
+| at | StockSnap, L6NSMWOWPU |
+| gokkusagi | StockSnap, IZ8N7DMHGX |
+| kuzu | StockSnap, WWBV85ZQF5 |
+| gunbatimi | StockSnap, GESAAO0AP3 |
+| kitap | StockSnap, T3JHPSOT40 |
+| ikikardes | Pierre-Auguste Renoir, Two Sisters (On the Terrace) (AIC 14655) |
+| piyano | Pierre-Auguste Renoir, Woman at the Piano (AIC 25825) |
+| gelincik | Claude Monet, Poppy Field (Giverny) (AIC 4783) |
+| biarritz | Joaquín Sorolla, Rocks at the Lighthouse, Biarritz (AIC 66144) |
+| sahilkoyu | Childe Hassam, New England Headlands (AIC 5349) |
+| basaklar | Claude Monet, Stacks of Wheat (End of Summer) (AIC 64818) |
