@@ -1,0 +1,203 @@
+import * as D from './depo.js';
+import { RENK, sure, sureYazi, mb, dosyaAdi, olc, deger, karistir, komsu, yedekYap, yedekOku } from './hesap.js';
+import { halka, yorunge, cizgi, cubuk, tane } from './cizim.js';
+
+const $ = id => document.getElementById(id), ses = $('ses');
+const IK = { geri: 'M15.5 4 7.5 12l8 8 1.6-1.6L10.7 12l6.4-6.4z', asagi: 'M4 8.5l8 8 8-8L18.400 6.900 12 13.300 5.600 6.900z', arti: 'M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z', menu: 'M12 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  oynat: 'M7 4l14 8-14 8z', dur: 'M6 4h4v16H6zM14 4h4v16h-4z', once: 'M5 5h3v14H5zM20 5v14L9 12z', sonra: 'M16 5h3v14h-3zM4 5v14l11-7z', tut: 'M5 8h14v2H5zm0 6h14v2H5z',
+  karis: 'M16 3l5 4-5 4V8h-1.500L7.500 18H3v-2h3.400L13.400 6H16zM3 6h4.500l2 2.900-1.300 1.700L6.400 8H3zM16 13l5 4-5 4v-3h-2.500l-2.200-3.100 1.200-1.800L14.500 16H16z', tekrar: 'M17 2l4 4-4 4V7H6v5H4V5h13zM7 22l-4-4 4-4v3h11v-5h2v7H7z', tek: 'M17 2l4 4-4 4V7H6v5H4V5h13zM7 22l-4-4 4-4v3h11v-5h2v7H7zM11 9h2v6h-2z' };
+const ikon = ad => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IK[ad]); s.append(p); return s; };
+// Kullanıcıdan gelen yazılar hep metin olarak eklenir, HTML olarak yorumlanmaz.
+const h = (tag, oz = {}, ...c) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(oz)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'o') e.style.setProperty('--o', v); else if (v === true) e.setAttribute(k, ''); else if (v !== false && v != null) e.setAttribute(k, v); e.append(...c.flat().filter(x => x != null && x !== false)); return e; };
+const ik = (ad, etiket, fn, sinif = '') => h('button', { class: 'ik ' + sinif, 'aria-label': etiket, onclick: fn }, ikon(ad));
+const dug = (yazi, fn, sinif = '') => h('button', { class: 'd ' + sinif, type: 'button', onclick: fn }, yazi);
+const yor = a => { const c = h('canvas', { 'aria-hidden': 'true' }); c.ciz = () => yorunge(c, RENK[a.renk], a.sira.length, a.sira.indexOf(simdi)); return c; };
+const isik = renk => h('i', { class: 'isik', o: RENK[renk] || RENK[0] });
+const al = (k, v) => { try { if (v === undefined) return localStorage.getItem('muzigim.' + k); localStorage.setItem('muzigim.' + k, v); } catch { return null; } };
+let bz; const bildir = m => { $('bildirim').textContent = m; $('bildirim').classList.add('var'); clearTimeout(bz); bz = setTimeout(() => $('bildirim').classList.remove('var'), 4500); };
+
+let albumler = [], sarkilar = new Map();
+const albumu = id => albumler.find(a => a.sira.includes(id));
+
+/* ---------- pencere ---------- */
+const pen = $('pencere');
+const kapa = () => pen.close();
+function pencere(baslik, ...ic) { $('bildirim').classList.remove('var'); pen.replaceChildren(h('h2', { tabindex: '-1' }, baslik), ...ic.flat()); if (!pen.open) pen.showModal(); pen.scrollTop = 0; }
+pen.addEventListener('click', e => { if (e.target === pen) kapa(); });
+const alan = (ad, el) => h('label', { class: 'al' }, ad, el);
+function sor(baslik, metin, evet, fn) { const hata = h('p', { class: 'hata' }), b = dug(evet, async () => { b.disabled = true; try { await fn(); kapa(); } catch { hata.textContent = 'Silinemedi, tekrar dene.'; b.disabled = false; } }, 'sil'); pencere(baslik, h('p', { class: 'soluk' }, metin), hata, h('div', { class: 'sira' }, b, dug('Vazgeç', kapa))); }
+
+function albumPen(a, sonra) {
+  const ad = h('input', { id: 'aAd', maxlength: 120, autocomplete: 'off', value: a?.ad || '' }), yil = h('input', { id: 'aYil', inputmode: 'numeric', maxlength: 4, autocomplete: 'off', value: a ? a.yil : new Date().getFullYear() }), hata = h('p', { class: 'hata' });
+  const sec = a ? a.renk : albumler.length % RENK.length, adlar = ['Mavi', 'Turuncu', 'Sarı', 'Pembe', 'Turkuaz', 'Kırmızı', 'Beyaz', 'Yeşil'];
+  const renk = h('fieldset', {}, h('legend', {}, 'Işığın rengi'), h('div', { class: 'renk' }, RENK.map((_, i) => h('label', {}, h('input', { type: 'radio', name: 'renk', value: i, checked: i === sec, 'aria-label': adlar[i] }), isik(i)))));
+  const kaydet = async e => { e.preventDefault(); if (!ad.value.trim()) { hata.textContent = 'Albüme bir ad yaz.'; ad.focus(); return; }
+    const y = { ...(a || { id: D.kimlik(), sira: [], zaman: Date.now() }), ad: ad.value.trim(), yil: yil.value.replace(/\D/g, ''), renk: +renk.querySelector(':checked').value };
+    try { await D.yaz('album', y); } catch { hata.textContent = 'Kaydedilemedi, tekrar dene.'; return; }
+    if (a) Object.assign(a, y); else albumler.push(y); kapa(); goster(); calarYaz(); if (sonra) sonra(y); };
+  pencere(a ? 'Albümü düzenle' : 'Yeni albüm', h('form', { onsubmit: kaydet }, alan('Ad', ad), alan('Yıl', yil), renk, hata, h('div', { class: 'sira' }, h('button', { class: 'd dolu' }, 'Kaydet'), dug('Vazgeç', kapa),
+    a && dug('Albümü sil', () => sor('Albüm silinsin mi?', a.sira.length ? `“${a.ad}” ve içindeki ${a.sira.length} şarkı bu uygulamadan silinecek. Telefonundaki asıl dosyalara dokunulmaz.` : `“${a.ad}” silinecek.`, 'Evet, sil', async () => {
+      await D.sil(a.sira, a, true); if (a.sira.includes(simdi)) durdur(); a.sira.forEach(x => sarkilar.delete(x)); albumler = albumler.filter(x => x !== a); location.hash = ''; goster(); }), 'sil')))); ad.focus();
+}
+function sarkiPen(s) {
+  const a = albumu(s.id), ad = h('input', { id: 'sAd', maxlength: 200, autocomplete: 'off', value: s.ad }), soz = h('textarea', { id: 'sSoz', maxlength: 50000 }), hata = h('p', { class: 'hata' }), yer = h('select', { id: 'sAlb' }, albumler.map(x => h('option', { value: x.id, selected: x === a }, x.ad))); soz.value = s.soz || '';
+  const kaydet = async e => { e.preventDefault(); const y = { ...s, ad: ad.value.trim() || s.ad, soz: soz.value }, b = albumler.find(x => x.id === yer.value);
+    const as = a.sira.filter(x => x !== s.id), bs = b === a ? null : [...b.sira, s.id];
+    try { await D.islem(['sarki', 'album'], 'readwrite', t => { t.objectStore('sarki').put(y); if (bs) { t.objectStore('album').put({ ...a, sira: as }); t.objectStore('album').put({ ...b, sira: bs }); } }); } catch { hata.textContent = 'Kaydedilemedi, tekrar dene.'; return; }
+    Object.assign(s, { ad: y.ad, soz: y.soz }); if (bs) { a.sira = as; b.sira = bs; if (s.id === simdi) kuyrukKur(); } kapa(); goster(); calarYaz(); };
+  pencere('Şarkı', h('form', { onsubmit: kaydet }, alan('Ad', ad), alan('Albüm', yer), alan('Sözler', soz), hata, h('div', { class: 'sira' }, h('button', { class: 'd dolu' }, 'Kaydet'), dug('Vazgeç', kapa),
+    dug('Şarkıyı sil', () => sor('Şarkı silinsin mi?', `“${s.ad}” bu uygulamadan silinecek. Telefonundaki asıl dosyaya dokunulmaz.`, 'Evet, sil', async () => { const y = { ...a, sira: a.sira.filter(x => x !== s.id) }; await D.sil([s.id], y); if (simdi === s.id) durdur(); a.sira = y.sira; sarkilar.delete(s.id); if (simdi) kuyrukKur(); goster(); }), 'sil'))));
+}
+
+/* ---------- ekleme ---------- */
+const sureBul = b => new Promise((res, rej) => { const a = new Audio(), u = URL.createObjectURL(b), z = setTimeout(() => bit(rej), 15000); const bit = (f, v) => { clearTimeout(z); a.onloadedmetadata = a.onerror = null; a.removeAttribute('src'); a.load(); URL.revokeObjectURL(u); f(v); }; a.preload = 'metadata'; a.onloadedmetadata = () => bit(res, Number.isFinite(a.duration) ? a.duration : 0); a.onerror = () => bit(rej); a.src = u; });
+const yerHatasi = async (e, b) => { const k = await D.kalanYer(); return e?.name === 'QuotaExceededError' || (k !== null && b.size > k) ? `yer yetmedi (dosya ${mb(b.size)}${k !== null ? `, kalan ${mb(k)}` : ''})${/wav|flac/i.test(b.type) ? '. MP3 hâlini dene' : ''}` : 'kaydedilemedi'; };
+async function ekle(a, liste) { // liste: {blob, ad, soz, kaynak}
+  try { await navigator.storage?.persist?.(); } catch { /* izin verilmezse de çalışır */ }
+  let tamam = 0; const sorun = [];
+  for (const [i, x] of liste.entries()) {
+    bildir(`Ekleniyor: ${i + 1} / ${liste.length}`); let sn;
+    try { const b = await x.blob(); if (!b) throw 0; try { sn = await sureBul(b); } catch { sorun.push(`${x.ad}: bu ses dosyası açılamadı`); continue; }
+      const s = { id: D.kimlik(), ad: x.ad.slice(0, 200), soz: x.soz || '', sure: sn, kaynak: x.kaynak || '' };
+      try { await D.sarkiEkle(s, b, { ...a, sira: [...a.sira, s.id] }); } catch (e) { sorun.push(`${x.ad}: ${await yerHatasi(e, b)}`); continue; }
+      a.sira.push(s.id); sarkilar.set(s.id, s); tamam++; if (simdi && albumu(simdi) === a) kuyrukKur(); goster(); olcumSirasi();
+    } catch { sorun.push(`${x.ad}: dosya okunamadı`); }
+  }
+  if (sorun.length) pencere(tamam ? `${tamam} şarkı eklendi, ${sorun.length} tanesi eklenemedi` : 'Şarkı eklenemedi', sorun.map(m => h('p', {}, m)), h('div', { class: 'sira' }, dug('Tamam', kapa, 'dolu')));
+  else bildir(`${tamam} şarkı eklendi`);
+}
+function dosyaSec(a) { const g = h('input', { type: 'file', multiple: true, accept: 'audio/*,.mp3,.m4a,.wav,.aac,.ogg,.opus,.flac', hidden: true, id: 'dosyaSec' }); $('dosyaSec')?.remove(); document.body.append(g); g.onchange = () => { const l = [...g.files]; g.remove(); if (l.length) ekle(a, l.map(f => ({ blob: async () => f, ad: dosyaAdi(f.name) }))); }; g.click(); }
+async function ilmekPen() {
+  const il = await D.ilmek(); let l = []; try { l = il ? await il.sarkilar() : []; } catch { l = []; }
+  const alinan = new Set([...sarkilar.values()].map(s => s.kaynak)); const yeni = l.filter(x => !alinan.has('ilmek:' + x.id));
+  if (!yeni.length) { il?.kapat(); return pencere('İlmek’ten aktar', h('p', { class: 'soluk' }, l.length ? 'İlmek’teki sesli şarkıların hepsi zaten burada.' : 'Bu tarayıcıda İlmek’e yüklenmiş sesli şarkı bulunamadı. İlmek’i başka bir tarayıcıda kullanıyorsan bu uygulamayı da orada aç.'), h('div', { class: 'sira' }, dug('Tamam', kapa, 'dolu'))); }
+  const hedef = h('select', { id: 'iAlb' }, h('option', { value: '' }, 'Yeni albüm: İlmek'), albumler.map(a => h('option', { value: a.id }, a.ad)));
+  const kut = yeni.map(x => { const g = h('input', { type: 'checkbox', checked: true }); return { x, g, el: h('label', { class: 'sec' }, g, h('span', {}, String(x.title || 'Adsız şarkı'))) }; });
+  pencere('İlmek’ten aktar', h('p', { class: 'soluk' }, 'Şarkılar sözleriyle kopyalanır. İlmek’teki kayıtların yerinde kalır, bu yüzden telefonda iki kat yer tutar.'), alan('Hangi albüme', hedef), h('div', { class: 'sira' }), kut.map(k => k.el), h('div', { class: 'sira' }, dug('Aktar', async () => {
+    const sec = kut.filter(k => k.g.checked).map(k => k.x); if (!sec.length) return; let a = albumler.find(q => q.id === hedef.value);
+    if (!a) { a = { id: D.kimlik(), ad: 'İlmek', yil: '', renk: albumler.length % RENK.length, sira: [], zaman: Date.now() }; try { await D.yaz('album', a); } catch { return bildir('Albüm kaydedilemedi, tekrar dene.'); } albumler.push(a); }
+    kapa(); location.hash = 'a-' + a.id; await ekle(a, sec.map(x => ({ blob: () => il.ses(x.audio), ad: String(x.title || 'Adsız şarkı'), soz: typeof x.lyrics === 'string' ? x.lyrics : '', kaynak: 'ilmek:' + x.id }))); il.kapat(); }, 'dolu'), dug('Vazgeç', kapa)));
+}
+
+/* ---------- yedek ---------- */
+async function menuPen() {
+  const k = await D.kalanYer(), durum = h('p', { class: 'hata', role: 'status' });
+  const g = h('input', { type: 'file', hidden: true, id: 'yedekSec' }); g.onchange = async () => { const f = g.files[0]; if (!f) return; durum.textContent = 'Geri yükleniyor…';
+    try { const y = await yedekOku(f), var_ = new Set(sarkilar.keys()); let n = 0;
+      for (const a of y.albumler) { let m = albumler.find(x => x.id === a.id); if (!m) { m = { ...a, sira: [] }; await D.yaz('album', m); albumler.push(m); }
+        for (const id of a.sira) if (!var_.has(id)) { const { sarki, blob } = y.sarkilar.find(x => x.sarki.id === id); await D.sarkiEkle(sarki, blob, { ...m, sira: [...m.sira, id] }); m.sira.push(id); sarkilar.set(id, sarki); n++; } }
+      goster(); olcumSirasi(); durum.textContent = n ? `${n} şarkı geri yüklendi.` : 'Yedekteki şarkıların hepsi zaten burada.';
+    } catch (e) { goster(); durum.textContent = e?.name === 'QuotaExceededError' ? 'Yer yetmedi; bir kısmı yüklenmiş olabilir.' : e?.message || 'Geri yüklenemedi.'; } g.value = ''; };
+  pencere('Aktar ve yedekle', h('p', { class: 'soluk' }, 'Şarkıların yalnızca bu telefonda durur. Tarayıcı verisi silinirse kaybolur; ara ara yedek al.', k !== null ? ` Kalan yer: ${mb(k)}.` : ''), durum, h('div', { class: 'sira' }, dug('İlmek’ten şarkı aktar', ilmekPen), dug('Yedeği indir', async () => {
+    if (!sarkilar.size) { durum.textContent = 'Yedeklenecek şarkı yok.'; return; } durum.textContent = 'Yedek hazırlanıyor…';
+    try { const l = [...sarkilar.values()], f = []; for (const s of l) f.push(await D.dosya(s.id)); const t = new Date(), u = URL.createObjectURL(yedekYap(albumler, l, f)), p = n => String(n).padStart(2, '0');
+      const b = h('a', { href: u, download: `muzigim-yedek-${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}.muzigim` }); document.body.append(b); b.click(); b.remove(); setTimeout(() => URL.revokeObjectURL(u), 6e5); durum.textContent = 'Yedek İndirilenler klasörüne kaydediliyor.';
+    } catch { durum.textContent = 'Yedek alınamadı.'; } }), dug('Yedekten geri yükle', () => g.click()), dug('Kapat', kapa)), g);
+}
+
+/* ---------- ekranlar ---------- */
+const altYazi = a => [a.sira.length ? `${a.sira.length} şarkı` : 'Henüz boş', a.yil].filter(Boolean).join(', ');
+function goster() {
+  const y = location.hash.slice(1), a = y.startsWith('a-') && albumler.find(x => x.id === y.slice(2)), E = $('ekran'), cal = y === 'calan' && !!simdi;
+  $('calar').hidden = !cal; $('mini').hidden = cal || !simdi; E.inert = cal; document.body.style.overflow = cal ? 'hidden' : '';
+  if (cal) { calarYaz(); ciz(); return; }
+  if (a) E.replaceChildren(albumEkrani(a));
+  else if (!albumler.length) E.replaceChildren(h('div', { class: 'bas' }, h('h1', {}, 'Albümlerim'), ik('menu', 'Aktar ve yedekle', menuPen)), h('div', { class: 'bos' }, isik(0), h('h2', {}, 'İlk albümünü oluştur'), h('p', {}, 'Sonra telefonundaki şarkıları içine ekle ya da İlmek’tekileri aktar.'), h('div', { class: 'sira' }, dug('Yeni albüm', () => albumPen(null, git), 'dolu'), dug('İlmek’ten aktar', ilmekPen))));
+  else E.replaceChildren(h('div', { class: 'bas' }, h('h1', {}, 'Albümlerim'), ik('arti', 'Yeni albüm', () => albumPen(null, git)), ik('menu', 'Aktar ve yedekle', menuPen)), h('div', { class: 'kur' }, albumler.map(x => h('button', { class: x.sira.includes(simdi) ? 'calan' : '', onclick: () => git(x) }, yor(x), h('b', {}, x.ad), h('small', {}, altYazi(x))))));
+  yorCiz();
+}
+const yorCiz = () => document.querySelectorAll('main canvas').forEach(c => c.ciz()); addEventListener('resize', yorCiz);
+const git = a => { location.hash = 'a-' + a.id; };
+function albumEkrani(a) {
+  const ol = h('ol', {}, a.sira.map((id, i) => { const s = sarkilar.get(id); return h('li', { class: id === simdi ? 'calan' : '', o: RENK[a.renk], 'data-id': id }, h('button', { class: 'sark', 'aria-current': id === simdi ? 'true' : null, onclick: () => { if (id === simdi) location.hash = 'calan'; else cal(id, a.sira); } }, h('span', { class: 'no' }, i + 1), h('span', {}, h('b', {}, s.ad), h('small', {}, sure(s.sure)))),
+    ik('menu', `${s.ad}: düzenle`, () => sarkiPen(s)), a.sira.length > 1 && h('button', { class: 'ik tut', 'aria-label': `${s.ad}: sırasını değiştir, yukarı aşağı ok tuşları`, onpointerdown: e => suruk(e, a, ol), onkeydown: e => okla(e, a, id) }, ikon('tut'))); }));
+  return h('div', { class: 'alb' }, h('div', { class: 'bas' }, ik('geri', 'Albümlere dön', () => { location.hash = ''; }), h('h1', {}), ik('menu', 'Albümü düzenle', () => albumPen(a))), yor(a), h('h1', {}, a.ad), h('p', { class: 'soluk' }, [altYazi(a), a.sira.length && sureYazi(a.sira.reduce((t, x) => t + sarkilar.get(x).sure, 0))].filter(Boolean).join(', ')),
+    h('div', { class: 'sira' }, a.sira.length > 0 && dug('Çal', () => { cal(karisik ? a.sira[Math.floor(Math.random() * a.sira.length)] : a.sira[0], a.sira); location.hash = 'calan'; }, 'dolu'), dug('Şarkı ekle', () => dosyaSec(a), a.sira.length ? '' : 'dolu')), ol);
+}
+async function siraKaydet(a, sira) { const eski = a.sira; a.sira = sira; if (sira.includes(simdi)) kuyrukKur(); try { await D.yaz('album', a); } catch { a.sira = eski; bildir('Sıra kaydedilemedi.'); } goster(); }
+function suruk(e, a, ol) { // komşu satırlar yer değiştirir, tutulan satır yerinde kalır
+  e.preventDefault(); const li = e.currentTarget.closest('li'); li.classList.add('suruk');
+  const oyna = v => { if (v.pointerId !== e.pointerId) return; const o = li.previousElementSibling, s = li.nextElementSibling; if (o && v.clientY < o.getBoundingClientRect().top + o.offsetHeight / 2) li.after(o); else if (s && v.clientY > s.getBoundingClientRect().top + s.offsetHeight / 2) li.before(s); };
+  const bit = () => { for (const [t, f] of [['pointermove', oyna], ['pointerup', bit], ['pointercancel', bit]]) document.removeEventListener(t, f); li.classList.remove('suruk'); siraKaydet(a, [...ol.children].map(x => x.dataset.id)); };
+  for (const [t, f] of [['pointermove', oyna], ['pointerup', bit], ['pointercancel', bit]]) document.addEventListener(t, f);
+}
+async function okla(e, a, id) { const y = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!y) return; e.preventDefault(); const s = [...a.sira], i = s.indexOf(id), j = i + y; if (j < 0 || j >= s.length) return; [s[i], s[j]] = [s[j], s[i]]; await siraKaydet(a, s); document.querySelector(`li[data-id="${id}"] .tut`)?.focus(); }
+
+/* ---------- çalma ---------- */
+let simdi = null, kuyruk = [], karisik = al('karisik') === '1', tekrar = +al('tekrar') || 0, adresler = new Map(), sirano = 0, gorunum = ['olcu', 'isik', 'tane'].includes(al('gorunum')) ? al('gorunum') : 'olcu';
+function kuyrukKur() { const a = albumu(simdi); kuyruk = !a ? [] : karisik ? karistir(a.sira, simdi) : [...a.sira]; }
+async function adres(id) { if (!adresler.has(id)) { const b = await D.dosya(id); if (!b) return null; if (!adresler.has(id)) adresler.set(id, URL.createObjectURL(b)); } return adresler.get(id); }
+async function yukle(id, yer = 0) {
+  const no = ++sirano; simdi = id; calarYaz(); const u = await adres(id).catch(() => null); if (no !== sirano) return false;
+  if (!u) { bildir('Bu şarkının dosyası bulunamadı.'); return false; }
+  ses.src = u; if (yer) ses.currentTime = yer; al('son', id); const s = komsu(kuyruk, id, 1, tekrar);
+  for (const [k, v] of adresler) if (k !== id && k !== s) { URL.revokeObjectURL(v); adresler.delete(k); }
+  if (s) adres(s).catch(() => {}); // sıradaki hazır beklerse arada boşluk olmaz
+  return true;
+}
+async function cal(id, yeni) { if (yeni) { simdi = id; kuyrukKur(); } if (await yukle(id)) { try { await ses.play(); } catch (e) { if (e.name !== 'AbortError') bildir('Şarkı başlatılamadı, oynat tuşuna bas.'); } } if (location.hash !== '#calan') goster(); }
+function durdur() { sirano++; ses.pause(); ses.removeAttribute('src'); ses.load(); simdi = null; kuyruk = []; al('son', ''); if ('mediaSession' in navigator) navigator.mediaSession.metadata = null; }
+const degis = () => { if (!simdi) return; ses.paused ? ses.play().catch(() => bildir('Şarkı başlatılamadı.')) : ses.pause(); };
+const ileri = () => { const s = komsu(kuyruk, simdi, 1, true); if (s) cal(s); };
+const geri = () => { if (ses.currentTime > 3) { ses.currentTime = 0; return; } const s = komsu(kuyruk, simdi, -1, true); if (s) cal(s); };
+ses.addEventListener('ended', () => { if (tekrar === 2) { ses.currentTime = 0; ses.play().catch(() => {}); return; } const s = komsu(kuyruk, simdi, 1, tekrar === 1); if (s) cal(s); });
+ses.addEventListener('error', () => { if (simdi && ses.getAttribute('src')) bildir('Bu şarkı çalınamadı.'); });
+if ('mediaSession' in navigator) for (const [k, f] of Object.entries({ play: () => ses.play(), pause: () => ses.pause(), previoustrack: geri, nexttrack: ileri, seekto: e => { ses.currentTime = e.seekTime; } })) try { navigator.mediaSession.setActionHandler(k, f); } catch { /* desteklenmiyor */ }
+
+const uzunluk = () => Number.isFinite(ses.duration) && ses.duration > 0 ? ses.duration : sarkilar.get(simdi)?.sure || 0;
+function calarYaz() {
+  const s = sarkilar.get(simdi), a = simdi && albumu(simdi); if (!s || !a) return; document.documentElement.style.setProperty('--o', RENK[a.renk]);
+  $('cAd').textContent = $('mAd').textContent = s.ad; $('cAlbum').textContent = $('mAlbum').textContent = a.ad; $('cSure').textContent = sureYazi(uzunluk()); $('sozAc').disabled = !s.soz?.trim();
+  $('calar').className = 'g-' + gorunum; for (const b of document.querySelectorAll('[data-g]')) b.setAttribute('aria-pressed', b.dataset.g === gorunum);
+  $('karis').setAttribute('aria-pressed', karisik); $('tekrar').setAttribute('aria-pressed', tekrar > 0); $('tekrar').setAttribute('aria-label', ['Tekrar kapalı', 'Albümü tekrarla', 'Şarkıyı tekrarla'][tekrar]); $('tekrar').replaceChildren(ikon(tekrar === 2 ? 'tek' : 'tekrar'));
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: s.ad, album: a.ad, artwork: [{ src: new URL('icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
+  zamanYaz();
+}
+let sur = null; // dalgada sürüklenen yer (0-1)
+const oranim = () => sur ?? (uzunluk() ? Math.min(1, ses.currentTime / uzunluk()) : 0);
+function zamanYaz() { const u = uzunluk(), t = oranim() * u, d = $('dalga'); $('cSimdi').textContent = sure(t); $('cKalan').textContent = '-' + sure(u - t); $('mCubuk').style.transform = `scaleX(${oranim()})`; d.setAttribute('aria-valuemax', Math.round(u)); d.setAttribute('aria-valuenow', Math.round(t)); d.setAttribute('aria-valuetext', `${sure(t)} / ${sure(u)}`); }
+ses.addEventListener('timeupdate', () => { zamanYaz(); if (!don) ciz(); if (Math.abs(ses.currentTime - (+al('yer') || 0)) > 4) al('yer', ses.currentTime); });
+ses.addEventListener('loadedmetadata', calarYaz); ses.addEventListener('seeked', () => { zamanYaz(); ciz(); });
+const durum = () => { const on = !ses.paused; for (const b of [$('oynat'), $('mOynat')]) { b.replaceChildren(ikon(on ? 'dur' : 'oynat')); b.setAttribute('aria-label', on ? 'Duraklat' : 'Oynat'); } if (!on && simdi) al('yer', ses.currentTime); if (on) basla(); };
+ses.addEventListener('play', durum); ses.addEventListener('pause', durum);
+
+/* ---------- çizim döngüsü ---------- */
+const sakin = matchMedia('(prefers-reduced-motion:reduce)'); let don = 0, am = 0, saat = 0, onceki = 0;
+function ciz() { if ($('calar').hidden || !simdi) return; const s = sarkilar.get(simdi), r = RENK[albumu(simdi)?.renk || 0], o = oranim();
+  if (gorunum === 'tane') return tane($('dalga'), r, s.g, o, saat, am); halka($('sahne'), r, saat, am); gorunum === 'olcu' ? cizgi($('dalga'), r, s.g, o) : cubuk($('dalga'), r, o); }
+function basla() { if (!don && !sakin.matches && !$('calar').hidden) { onceki = performance.now(); don = requestAnimationFrame(kare); } }
+function kare(t) { const dt = Math.min(50, t - onceki); onceki = t; saat += dt; const s = sarkilar.get(simdi), c = !ses.paused && s; const hedef = c ? Math.min(1, deger(s.b, ses.currentTime) ** 1.5 * .75 + deger(s.g, ses.currentTime) ** 1.5 * .35) : 0;
+  am += (hedef - am) * (1 - Math.exp(-dt / (hedef > am ? 45 : 170))); ciz(); don = !$('calar').hidden && (c || am > .01) ? requestAnimationFrame(kare) : 0; }
+new ResizeObserver(() => ciz()).observe($('calar'));
+
+/* ---------- ses ölçümü (ışığın ritmi) ---------- */
+let olcuyor = false; const olmadi = new Set();
+async function olcumSirasi() { if (olcuyor) return; olcuyor = true;
+  for (let s; (s = [sarkilar.get(simdi), ...sarkilar.values()].find(x => x && !x.g && !olmadi.has(x.id)));) {
+    try { const b = await D.dosya(s.id); if (!b || b.size > 12e7 || s.sure > 1500) throw 0; const c = await new OfflineAudioContext(1, 1, 8000).decodeAudioData(await b.arrayBuffer());
+      const o = olc(Array.from({ length: Math.min(2, c.numberOfChannels) }, (_, i) => c.getChannelData(i)), c.sampleRate); if (!sarkilar.has(s.id)) continue; Object.assign(s, o); await D.yaz('sarki', s); if (!sarkilar.has(s.id)) await D.islem(['sarki'], 'readwrite', t => { t.objectStore('sarki').delete(s.id); }); if (s.id === simdi) ciz();
+    } catch { olmadi.add(s.id); } await new Promise(r => setTimeout(r, 60)); }
+  olcuyor = false; }
+
+/* ---------- tuşlar ---------- */
+for (const [id, i] of Object.entries({ kapat: 'asagi', once: 'once', sonra: 'sonra', karis: 'karis', tekrar: 'tekrar', oynat: 'oynat', mOynat: 'oynat' })) $(id).replaceChildren(ikon(i));
+$('oynat').onclick = $('mOynat').onclick = degis; $('once').onclick = geri; $('sonra').onclick = ileri; $('miniAc').onclick = () => { location.hash = 'calan'; };
+$('kapat').onclick = () => { const a = albumu(simdi); location.hash = a ? 'a-' + a.id : ''; };
+$('karis').onclick = () => { karisik = !karisik; al('karisik', karisik ? '1' : '0'); kuyrukKur(); calarYaz(); bildir(karisik ? 'Karışık çalıyor' : 'Albüm sırasıyla çalıyor'); };
+$('tekrar').onclick = () => { tekrar = (tekrar + 1) % 3; al('tekrar', tekrar); calarYaz(); bildir(['Tekrar kapalı', 'Albüm tekrarlanacak', 'Şarkı tekrarlanacak'][tekrar]); };
+$('sozAc').onclick = () => { const s = sarkilar.get(simdi); pencere(s.ad, h('p', { class: 'soz' }, s.soz), h('div', { class: 'sira' }, dug('Kapat', kapa))); };
+for (const b of document.querySelectorAll('[data-g]')) b.onclick = () => { gorunum = b.dataset.g; al('gorunum', gorunum); calarYaz(); ciz(); };
+const dl = $('dalga'), konum = e => { const r = dl.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
+dl.onpointerdown = e => { dl.setPointerCapture(e.pointerId); sur = konum(e); zamanYaz(); ciz(); }; dl.onpointermove = e => { if (sur !== null) { sur = konum(e); zamanYaz(); if (!don) ciz(); } };
+dl.onpointerup = () => { if (sur === null) return; const t = sur * uzunluk(); sur = null; ses.currentTime = Math.min(t, Math.max(0, uzunluk() - .2)); zamanYaz(); }; dl.onpointercancel = () => { sur = null; zamanYaz(); };
+dl.onkeydown = e => { const k = { ArrowRight: 5, ArrowLeft: -5, PageUp: 30, PageDown: -30 }[e.key]; if (k) { e.preventDefault(); ses.currentTime = Math.max(0, Math.min(uzunluk() - .2, ses.currentTime + k)); } };
+addEventListener('hashchange', () => { if (pen.open) kapa(); goster(); if (!ses.paused) basla(); scrollTo(0, 0); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !ses.paused) basla(); });
+
+/* ---------- açılış ---------- */
+try {
+  const [a, s] = await Promise.all([D.hepsi('album'), D.hepsi('sarki')]); sarkilar = new Map(s.map(x => [x.id, x])); albumler = a.sort((x, y) => x.zaman - y.zaman); for (const x of albumler) x.sira = x.sira.filter(i => sarkilar.has(i));
+  const son = al('son'); if (son && albumu(son)) { simdi = son; kuyrukKur(); yukle(son, +al('yer') || 0); }
+  goster(); durum(); olcumSirasi();
+} catch { $('ekran').append(h('div', { class: 'bos' }, h('h2', {}, 'Kayıtlar açılamadı'), h('p', {}, 'Gizli sekmedeysen normal sekmede aç. Olmazsa uygulamayı kapatıp yeniden dene.'))); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

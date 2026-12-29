@@ -1,0 +1,57 @@
+// Ekrana ve tarayıcıya bağlı olmayan hesaplar (test/hesap.test.js ile denenir).
+export const RENK = ['#7fb0ff', '#ff8f5a', '#ffcf52', '#ff8fb0', '#6fe0d2', '#ff6b5e', '#f3ead6', '#a8dc7a'];
+export const HIZ = 20; // saniyedeki ölçüm sayısı
+
+export const sure = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, n = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${n}` : `${m}:${n}`; };
+export const sureYazi = s => { s = Math.round(s || 0); const m = Math.floor(s / 60); return m ? `${m} dk ${s % 60} sn` : `${s} sn`; };
+export const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace('.', ',') + ' MB';
+export const dosyaAdi = ad => ad.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_+/g, ' ').replace(/^\d{1,3}\s*[-.)]\s*/, '').trim() || 'Adsız şarkı';
+
+// Ses örneklerinden 0-255 arası gürlük (g) ve bas (b) dizileri çıkarır.
+export function olc(kanallar, oran) {
+  const boy = kanallar[0].length, adim = oran / HIZ, n = Math.max(1, Math.ceil(boy / adim)), g = new Float32Array(n), b = new Float32Array(n);
+  const k = 1 - Math.exp(-2 * Math.PI * 150 / oran); let al = 0;
+  for (let i = 0; i < n; i++) {
+    const s = Math.floor(i * adim), e = Math.min(boy, Math.floor((i + 1) * adim)); let t = 0, u = 0;
+    for (let j = s; j < e; j++) { let x = 0; for (const c of kanallar) x += c[j]; x /= kanallar.length; al += (x - al) * k; t += x * x; u += al * al; }
+    const m = Math.max(1, e - s); g[i] = Math.sqrt(t / m); b[i] = Math.sqrt(u / m);
+  }
+  const olcekle = d => { let m = 0; for (const x of d) if (x > m) m = x; return Uint8Array.from(d, x => m > .0005 ? Math.round(x / m * 255) : 0); };
+  return { g: olcekle(g), b: olcekle(b) };
+}
+export const deger = (d, t) => { if (!d || !d.length) return 0; const x = Math.max(0, Math.min(d.length - 1, t * HIZ)), i = Math.floor(x), y = d[Math.min(d.length - 1, i + 1)]; return (d[i] + (y - d[i]) * (x - i)) / 255; };
+export function sutun(d, n) { // dalga çizimi için n sütuna indirger
+  const c = new Float32Array(n); if (!d || !d.length) return c;
+  for (let i = 0; i < n; i++) { const s = Math.floor(i * d.length / n), e = Math.max(s + 1, Math.floor((i + 1) * d.length / n)); let m = 0, t = 0;
+    for (let j = s; j < e; j++) { t += d[j]; if (d[j] > m) m = d[j]; } c[i] = (t / (e - s) * .6 + m * .4) / 255; }
+  return c;
+}
+export const karistir = (l, ilk, rast = Math.random) => { const a = l.filter(x => x !== ilk); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rast() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return l.includes(ilk) ? [ilk, ...a] : a; };
+// Sıradaki şarkı; albüm bitti ve tekrar kapalıysa null.
+export const komsu = (l, id, yon, tekrar) => { if (!l.length) return null; const i = l.indexOf(id) + yon; if (i >= 0 && i < l.length) return l[i]; return tekrar ? l[(i + l.length) % l.length] : null; };
+
+// Yedek: "MUZIGIM1" + 4 bayt başlık boyu + JSON + ses dosyaları art arda.
+const IMZA = 'MUZIGIM1';
+export function yedekYap(albumler, sarkilar, dosyalar) {
+  const s = sarkilar.map((x, i) => ({ id: x.id, ad: x.ad, soz: x.soz, sure: x.sure, kaynak: x.kaynak, tur: dosyalar[i].type, boy: dosyalar[i].size }));
+  const bas = new TextEncoder().encode(JSON.stringify({ albumler, sarkilar: s })), uz = new DataView(new ArrayBuffer(4)); uz.setUint32(0, bas.length);
+  return new Blob([IMZA, uz.buffer, bas, ...dosyalar], { type: 'application/octet-stream' });
+}
+const yaz = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', kimlikMi = x => typeof x === 'string' && /^[\w-]{1,64}$/.test(x);
+export async function yedekOku(f) {
+  const hata = () => new Error('Bu bir Müziğim yedeği değil ya da dosya eksik inmiş.');
+  if (f.size < 12 || await f.slice(0, 8).text() !== IMZA) throw hata();
+  const n = new DataView(await f.slice(8, 12).arrayBuffer()).getUint32(0); if (n > 5e7 || 12 + n > f.size) throw hata();
+  let j; try { j = JSON.parse(await f.slice(12, 12 + n).text()); } catch { throw hata(); }
+  if (!Array.isArray(j?.albumler) || !Array.isArray(j?.sarkilar)) throw hata();
+  let yer = 12 + n; const sarkilar = [], var_ = new Set();
+  for (const s of j.sarkilar) {
+    if (!kimlikMi(s?.id) || var_.has(s.id) || !Number.isSafeInteger(s.boy) || s.boy < 1 || yer + s.boy > f.size) throw hata();
+    const tur = /^(audio|video)\/[\w.+-]+$/.test(s.tur) ? s.tur : 'audio/mpeg'; var_.add(s.id);
+    sarkilar.push({ sarki: { id: s.id, ad: yaz(s.ad, 200) || 'Adsız şarkı', soz: yaz(s.soz, 50000), sure: Number.isFinite(s.sure) ? Math.max(0, s.sure) : 0, kaynak: yaz(s.kaynak, 100) }, blob: f.slice(yer, yer + s.boy, tur) }); yer += s.boy;
+  }
+  const konan = new Set(), albumler = j.albumler.filter(a => kimlikMi(a?.id)).map(a => ({ id: a.id, ad: yaz(a.ad, 120) || 'Adsız albüm', yil: yaz(a.yil, 4), renk: Number.isInteger(a.renk) && RENK[a.renk] ? a.renk : 0, zaman: Number.isFinite(a.zaman) ? a.zaman : 0,
+    sira: (Array.isArray(a.sira) ? a.sira : []).filter(x => var_.has(x) && !konan.has(x) && konan.add(x)) }));
+  return { albumler, sarkilar: sarkilar.filter(s => konan.has(s.sarki.id)) };
+}
