@@ -9,6 +9,7 @@ Kendi şarkılarını albüm albüm dinlemek için telefon uygulaması (PWA). D�
 - Çalarken sağa sola kaydırınca albümde önceki/sonraki şarkıya geçilir.
 - Albüm kapağı albüm sayfasında kare durur, küçük çalarda ve kilit ekranında da görünür. Işık dairesinin içine görsel konmaz (kullanıcı istemedi).
 - Karaoke: `model/` içindeki Spleeter modeli (MIT, ilk kullanımda bir kez iner, IndexedDB'de durur) vokali telefonda ayırır (`js/karaoke.js`, `js/ayir.js`). Son 5 şarkının sözsüz hâli saklanır; şarkıya sözsüz kayıt eklenmişse o kullanılır.
+- Vokal düğmesi yalnız ayrılan sesi çalar (asıl kayıt eksi sözsüz hâli); ayırmanın temizliğini duymak için.
 - Akan sözler isteğe bağlıdır; dizeler dokunarak eşlenir, `zaman` dizisi dize sayısıyla uyuşuyorsa geçerlidir.
 - Favoriler nota simgesiyle işaretlenir (kullanıcı kalp ve lale istemedi). Uyku zamanlayıcısı var.
 - Albüm tek ZIP dosyası olarak paylaşılır (`js/paylas.js`); aynı uygulamada geri açılır.
