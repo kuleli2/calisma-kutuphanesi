@@ -1,5 +1,5 @@
 import * as D from './depo.js';
-import { RENK, sure, sureYazi, mb, dosyaAdi, olc, deger, karistir, komsu, bolum, satirlar, zamanli, dizeNo, yedekYap, yedekOku } from './hesap.js';
+import { RENK, sure, sureYazi, mb, dosyaAdi, olc, deger, karistir, komsu, bolum, satirlar, zamanli, dizeNo, dizeSuresi, yedekYap, yedekOku } from './hesap.js';
 import { albumDosyasi, albumAc, zipMi, temizAd, uzanti } from './paylas.js';
 import { kazancOku, vokalKalan } from './vokal.js';
 import { BOY, modelVar, modelIndir, ayirma } from './karaoke.js';
@@ -176,8 +176,8 @@ const MOD = { k: ['karaoke', 'Karaoke'], v: ['vokal', 'Vokal'] }, bekleyen = new
 const dugYaz = (m, y = '') => { for (const k in MOD) $(MOD[k][0]).textContent = MOD[k][1] + (k === m ? y : ''); };
 const gerekli = id => mod && (id === simdi || id === komsu(kuyruk, simdi, 1, tekrar === 1));
 const isBak = () => { if (is && !gerekli(is.id)) is.dur(); };
-async function hazirAyrim(id, m) { // m: 'k' ise şarkının kendi sözsüz kaydı önce gelir; 'v' için kazancı yazılı kayıt gerekir
-  if (m === 'k') { const b = await D.dosya('muzik:' + id); if (b) return b; } const b = await D.dosya('kara:' + id); return b && (m === 'k' || kazancOku(await b.slice(-12).arrayBuffer())) ? b : null;
+async function hazirAyrim(id, m) { // m: 'k' ise şarkının kendi sözsüz kaydı önce gelir; eski ayarla ayrılmış kayıt sayılmaz, yeniden hazırlanır
+  if (m === 'k') { const b = await D.dosya('muzik:' + id); if (b) return b; } const b = await D.dosya('kara:' + id); return b && (kazancOku(await b.slice(-12).arrayBuffer())) ? b : null;
 }
 function ayrilmis(id, m) { const a = m + ':' + id; if (!bekleyen.has(a)) { const p = sira.then(() => ayrilmisYap(id, m)); sira = p.catch(() => {}); bekleyen.set(a, p); const at = () => bekleyen.delete(a); p.then(at, at); } return bekleyen.get(a); }
 const sesAc = async id => { const c = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(await (await D.dosya(id)).arrayBuffer()); return [c.getChannelData(0).slice(), c.getChannelData(c.numberOfChannels > 1 ? 1 : 0).slice(), c.sampleRate]; };
@@ -226,7 +226,7 @@ if ('mediaSession' in navigator) for (const [k, f] of Object.entries({ play: () 
 
 const uzunluk = () => Number.isFinite(ses.duration) && ses.duration > 0 ? ses.duration : sarkilar.get(simdi)?.sure || 0;
 function calarYaz() {
-  const s = sarkilar.get(simdi), a = simdi && albumu(simdi); if (!s || !a) return; document.documentElement.style.setProperty('--o', RENK[a.renk]);
+  const s = sarkilar.get(simdi), a = simdi && albumu(simdi); if (!s || !a) return; document.documentElement.style.setProperty('--o', RENK[a.renk]); document.documentElement.style.setProperty('--soz', RENK[a.renk === 6 ? 2 : a.renk]); /* krem, beyaz yazıdan ayırt edilmez */
   $('cAd').textContent = $('mAd').textContent = s.ad; $('cAlbum').textContent = $('mAlbum').textContent = a.ad; $('cSure').textContent = sureYazi(uzunluk()); for (const k in MOD) $(MOD[k][0]).setAttribute('aria-pressed', mod === k); $('sozAc').setAttribute('aria-pressed', akan && zamanli(s)); $('fav').setAttribute('aria-pressed', !!s.favori); $('fav').setAttribute('aria-label', s.favori ? 'Favorilerden çıkar' : 'Favorilere ekle'); akanNo = -2; akit();
   $('calar').className = 'g-' + gorunum; for (const b of document.querySelectorAll('[data-g]')) b.setAttribute('aria-pressed', b.dataset.g === gorunum);
   $('karis').setAttribute('aria-pressed', karisik); $('tekrar').setAttribute('aria-pressed', tekrar > 0); $('tekrar').setAttribute('aria-label', ['Tekrar kapalı', 'Albümü tekrarla', 'Şarkıyı tekrarla'][tekrar]); $('tekrar').replaceChildren(ikon(tekrar === 2 ? 'tek' : 'tekrar'));
@@ -243,10 +243,11 @@ const durum = () => { const on = !ses.paused; for (const b of [$('oynat'), $('mO
 ses.addEventListener('play', durum); ses.addEventListener('pause', durum);
 
 /* ---------- akan sözler ---------- */
-let akan = al('akan') !== '0', akanNo = -2, zamanliyor = null;
-function akit() { // yalnız dize değişince ekrana dokunur
+let akan = al('akan') !== '0', akanNo = -2, dizeSn = 1, dizeP = -1, zamanliyor = null;
+function akit() {
   const s = sarkilar.get(simdi), e = $('akan'), var_ = akan && zamanli(s); if (e.hidden === var_) { e.hidden = !var_; akanNo = -2; } if (!var_) return;
-  const n = dizeNo(s.zaman, ses.currentTime); if (n === akanNo) return; akanNo = n; const l = satirlar(s.soz); e.children[0].textContent = l[n] || ''; e.children[1].textContent = l[n + 1] || '';
+  const n = dizeNo(s.zaman, ses.currentTime), d = $('dize'); if (n !== akanNo) { akanNo = n; const l = satirlar(s.soz); d.textContent = l[n] || ''; e.children[1].textContent = l[n + 1] || ''; dizeSn = n < 0 ? 1 : dizeSuresi(s.zaman, l, n, uzunluk()); dizeP = -1; }
+  const p = n < 0 ? 0 : Math.round(Math.min(1, (ses.currentTime - s.zaman[n]) / dizeSn) * 500) / 5; if (p !== dizeP) { dizeP = p; d.style.setProperty('--p', p + '%'); } // söylenen kısım renklenir
 }
 function sozPen() {
   const s = sarkilar.get(simdi); if (!s) return; const l = satirlar(s.soz), z = zamanli(s), kaydir = d => async () => { const eski = s.zaman; s.zaman = s.zaman.map(x => x === null ? null : Math.max(0, x + d)); try { await D.yaz('sarki', s); akanNo = -2; akit(); bildir(d < 0 ? 'Sözler biraz erkene alındı' : 'Sözler biraz geciktirildi'); } catch { s.zaman = eski; } };

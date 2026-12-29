@@ -4,7 +4,7 @@ const N = 4096, A = 1024, T = 512, F = 1024, KENAR = 32, ADIM = T - 2 * KENAR; /
 const pen = Float64Array.from({ length: N }, (_, i) => .5 - .5 * Math.cos(2 * Math.PI * i / N));
 export const parcaSayisi = n => Math.max(1, Math.ceil(Math.ceil((n + N) / A) / ADIM));
 // calistir: Float32Array(2*512*1024) büyüklük → { v, a } aynı boyda tahminler
-export async function ayir(L, R, calistir, ilerle = () => {}, kuvvet = 12) { // kuvvet: vokalin payı büyütülür, 12'de vokal ~17 dB kısılır, müzik ~1 dB kaybeder
+export async function ayir(L, R, calistir, ilerle = () => {}, kuvvet = 120) { // kuvvet: vokalin payı büyütülür, 120'de vokal ~23 dB kısılır, müzik ~1,6 dB kaybeder
   const n = L.length, top = Math.ceil((n + N) / A), p = parcaSayisi(n), oL = new Float32Array(n), oR = new Float32Array(n), x = new Float64Array(N), y = new Float64Array(N), H = N / 2;
   const sx = new Float32Array(T * N), sy = new Float32Array(T * N), g = new Float32Array(2 * (H + 1)), k = 1 / (N * 1.5);
   for (let b = 0; b < p; b++) {

@@ -39,6 +39,12 @@ export const satirlar = soz => (soz || '').split('\n').map(x => x.trim()).filter
 export const zamanli = s => Array.isArray(s?.zaman) && s.zaman.length > 0 && s.zaman.length === satirlar(s.soz).length;
 export const zamanTemiz = z => Array.isArray(z) && z.length <= 3000 && z.every(x => x === null || Number.isFinite(x) && x >= 0) ? z : undefined;
 export function dizeNo(z, t) { let n = -1; for (let i = 0; i < z.length; i++) if (z[i] !== null && z[i] <= t) n = i; return n; }
+// Dizenin ne kadar sürede söylendiği: sonraki dizeye kadarki süre, ama arada çalgı bölümü varsa şarkının kendi hızına göre daha kısa.
+export function dizeSuresi(z, l, n, son) {
+  const ara = i => { let j = i + 1; while (j < z.length && z[j] === null) j++; return Math.max(.3, (j < z.length ? z[j] : Math.max(son || 0, z[i] + .3)) - z[i]); };
+  const h = z.map((x, i) => x === null || i + 1 >= z.length ? 0 : ara(i) / l[i].length).filter(x => x > 0).sort((a, b) => a - b), orta = h.length ? h[(h.length - 1) >> 1] : .09;
+  return Math.min(ara(n) * .94, Math.max(.6, l[n].length * orta * 1.1));
+}
 // Rastgele görseller yaklaşık 75 saniyede bir değişir. Hangi bölümde olunduğunu ve o bölümün doluluğunu (0-1) verir.
 export function bolum(d, oran, sure, tek) {
   const n = tek ? 1 : Math.max(1, Math.round(sure / 75)), no = Math.min(n - 1, Math.floor(oran * n)), a = dolum(d, no / n), b = dolum(d, (no + 1) / n);
