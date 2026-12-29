@@ -2,7 +2,11 @@
 import { hazirla } from './cizim.js';
 import { karma } from './hesap.js';
 
-// Fotoğraf seçilmemişse çizilen üç manzara.
+// Uygulamayla gelen gerçek fotoğraflar ve tablolar (kaynakları resim/KAYNAKLAR.md içinde).
+export const HAZIR = [['gundogumu', 'Gün doğumu'], ['kartal', 'Kartal'], ['buyukdalga', 'Büyük Dalga, Hokusai'], ['kutupisigi', 'Kutup ışığı'], ['yagmur', 'Yağmurlu Paris, Caillebotte'], ['yunus', 'Yunus'], ['bulutsu', 'Karina Bulutsusu'], ['nilufer', 'Nilüfer Havuzu, Monet'], ['simsek', 'Şimşek'], ['kasikci', 'Pembe kaşıkçı kuşu'],
+  ['yatakodasi', 'Yatak Odası, Van Gogh'], ['dolunay', 'Dolunay ve köprü'], ['saturn', 'Satürn'], ['cicek', 'Çiçekler'], ['otoportre', 'Otoportre, Van Gogh'], ['himalaya', 'Himalayalar'], ['pazar', 'Pazar Öğleden Sonrası, Seurat'], ['samanyolu', 'Samanyolu'], ['gecekiyi', 'Uzaydan gece kıyısı']];
+export async function hazirAl(ad) { const y = await fetch(`resim/${ad}.webp`); if (!y.ok) throw new Error('resim'); return y.blob(); }
+// İnternet yokken ve görsel daha önce açılmamışken çizilen üç manzara.
 const M = [[['#1c3560', 'M0 0h100v100H0z'], ['#f3e3b0', 'M60 26a12 12 0 1 0 24 0a12 12 0 1 0-24 0z'], ['#3c5f95', 'M0 62l26-24 20 17 24-21 30 25v41H0z'], ['#d8553c', 'M0 66h66q16 0 20 16H0z'], ['#f8ebc0', 'M6 70h11v6H6zM22 70h11v6H22zM38 70h11v6H38zM54 70h11l5 6H54z'], ['#27446f', 'M0 82h100v18H0z'], ['#9db4d6', 'M0 87h100v1.500H0z']],
   [['#f2b98a', 'M0 0h100v100H0z'], ['#e8613c', 'M30 46a20 20 0 1 0 40 0a20 20 0 1 0-40 0z'], ['#1f7f89', 'M0 48h100v52H0z'], ['#17616b', 'M0 66q25-9 50 0t50 0v34H0z'], ['#f6e6cb', 'M0 86q25-9 50 0t50 0v14H0z'], ['#ffffff', 'M30 54V28l17 26z'], ['#6b3322', 'M20 56h30l-6 7H26z']],
   [['#f0c55b', 'M0 0h100v100H0z'], ['#fbeec2', 'M54 24a9 9 0 1 0 18 0a9 9 0 1 0-18 0z'], ['#b84e30', 'M0 58q50-18 100 0v42H0z'], ['#f3dfae', 'M47 52h6l25 48H22z'], ['#5d3626', 'M14 22q9 18 0 44-9-26 0-44zM29 32q6 13 0 31-6-18 0-31zM86 18q10 20 0 50-10-30 0-50z']]];
@@ -16,10 +20,10 @@ export async function kucult(f) {
   const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height); b.close();
   return new Promise((a, r) => c.toBlob(x => x ? a(x) : r(new Error('resim')), 'image/jpeg', .9));
 }
-const rast = i => Math.abs(Math.sin(i * 78.233 + 1) * 43758.5453) % 1, W = 900;
+const rast = i => Math.abs(Math.sin(i * 78.233 + 1) * 43758.5453) % 1, W = 1300;
 let K = null; // hazırlanmış resim: noktalar ve yerine oturanların biriktiği katman
 function kur(kaynak, w, h, o) {
-  const s = Math.min((w - 4) / kaynak.width, (h - 24) / kaynak.height), rw = kaynak.width * s, rh = kaynak.height * s, x0 = (w - rw) / 2, y0 = (h - rh) / 2, a = Math.max(2.2, Math.sqrt(rw * rh / 15000)), nx = Math.max(1, Math.floor(rw / a)), ny = Math.max(1, Math.floor(rh / a));
+  const s = Math.min((w - 4) / kaynak.width, (h - 24) / kaynak.height), rw = kaynak.width * s, rh = kaynak.height * s, x0 = (w - rw) / 2, y0 = (h - rh) / 2, a = Math.max(1.7, Math.sqrt(rw * rh / 26000)), nx = Math.max(1, Math.floor(rw / a)), ny = Math.max(1, Math.floor(rh / a));
   const k = document.createElement('canvas'); k.width = nx; k.height = ny; const g = k.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(kaynak, 0, 0, nx, ny); const d = g.getImageData(0, 0, nx, ny).data, n = [];
   for (let i = 0; i < nx * ny; i++) { const [r, y, b] = d.subarray(i * 4), l = (r * .3 + y * .59 + b * .11) / 255; if (l < .035) continue;
     n.push({ x: x0 + (i % nx + .5 + (rast(i) - .5) * .5) * rw / nx, y: y0 + (Math.floor(i / nx) + .5 + (rast(i + .37) - .5) * .5) * rh / ny, r: a * (.4 + l * .22), c: `rgb(${[r, y, b].map(v => Math.min(255, Math.round(v * 1.2 + 14)))})`, s: rast(i * 1.7 + .11) }); }
@@ -36,5 +40,5 @@ export function resim(c, renk, kaynak, p, t, am) {
   g.drawImage(K.kat, 0, 0, w, h);
   for (let i = otur; i < Math.min(N, otur + W + 160); i++) { const m = n[i], f = Math.max(0, Math.min(1, (bas - i) / W)), e = f * f * (3 - 2 * f), a = i * 2.39996 + t / 5200, R = Math.min(w, h) * (.3 + rast(i + .7) * .24 + am * .05), sx = w / 2 + Math.cos(a) * R, sy = h / 2 + Math.sin(a) * R;
     g.globalAlpha = .35 + e * .65; g.fillStyle = f > .75 ? m.c : f > 0 ? renk : '#9aa3ab'; nokta(g, sx + (m.x - sx) * e, sy + (m.y - sy) * e, m.r * (1 + (1 - e) * am * .9)); }
-  const son = Math.max(0, Math.min(1, (p - .84) / .13)); if (son) { g.globalAlpha = son; g.imageSmoothingQuality = 'high'; g.drawImage(kaynak, ...K.yer); } g.globalAlpha = 1;
+  const son = Math.max(0, Math.min(1, (p - .55) / .42)) ** 2.2; if (son) { g.globalAlpha = son; g.imageSmoothingQuality = 'high'; g.drawImage(kaynak, ...K.yer); } g.globalAlpha = 1;
 }

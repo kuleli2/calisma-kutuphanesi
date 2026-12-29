@@ -1,6 +1,6 @@
 import * as D from './depo.js';
-import { RENK, sure, sureYazi, mb, dosyaAdi, olc, deger, karistir, komsu, dolum, yedekYap, yedekOku } from './hesap.js';
-import { resim, manzara, kucult } from './resim.js';
+import { RENK, sure, sureYazi, mb, dosyaAdi, olc, deger, karistir, komsu, dolum, karma, yedekYap, yedekOku } from './hesap.js';
+import { resim, manzara, kucult, HAZIR, hazirAl } from './resim.js';
 import { halka, yorunge, cizgi, cubuk, tane } from './cizim.js';
 
 const $ = id => document.getElementById(id), ses = $('ses');
@@ -172,15 +172,16 @@ let resimAnahtar = null, resimKaynak = null; // çalan şarkının resmi: önce 
 async function resimHazirla() {
   const id = simdi; if (resimAnahtar === id) return; resimAnahtar = id; resimKaynak = null; let k = null;
   for (const x of [id, albumu(id)?.id]) if (!k && x) try { const b = await D.dosya('resim:' + x); if (b) k = await createImageBitmap(b); } catch { /* okunamayan resim atlanır */ }
+  if (!k) try { const a = albumu(id); k = await createImageBitmap(await hazirAl(HAZIR[(karma(a.id) + a.sira.indexOf(id)) % HAZIR.length][0])); } catch { /* internet yoksa manzara çizilir */ }
   if (resimAnahtar !== id) { k?.close(); return; } resimKaynak = k || manzara(id); ciz();
 }
 async function resimPen() {
   const id = simdi, s = sarkilar.get(id), a = albumu(id), hata = h('p', { class: 'hata', role: 'status' }), [sv, av] = await Promise.all([D.dosya('resim:' + id), D.dosya('resim:' + a.id)]).catch(() => []);
-  const g = h('input', { type: 'file', accept: 'image/*', hidden: true, id: 'resimSec' }); let hedef = id;
+  const g = h('input', { type: 'file', accept: 'image/*', hidden: true, id: 'resimSec' }); const kime = h('select', { id: 'resimKime' }, h('option', { value: id }, 'Yalnız bu şarkıya'), h('option', { value: a.id }, 'Bütün albüme'));
   const yaz = async (kim, b) => { try { await D.resimYaz(kim, b); resimAnahtar = null; kapa(); ciz(); } catch { hata.textContent = 'Kaydedilemedi, telefonda yer kalmamış olabilir.'; } };
-  g.onchange = async () => { const f = g.files[0]; g.value = ''; if (!f) return; hata.textContent = 'Hazırlanıyor…'; let b; try { b = await kucult(f); } catch { hata.textContent = 'Bu fotoğraf açılamadı. JPEG ya da PNG dene.'; return; } await yaz(hedef, b); };
-  const sec = x => () => { hedef = x; g.click(); };
-  pencere('Resim', h('p', { class: 'soluk' }, 'Şarkı ilerledikçe seçtiğin fotoğraf tamamlanır. Fotoğraf telefonundan çıkmaz.'), hata, h('div', { class: 'sira' }, dug('Bu şarkıya fotoğraf seç', sec(id), 'dolu'), dug('Bütün albüme seç', sec(a.id)), sv && dug('Şarkının fotoğrafını kaldır', () => yaz(id, null), 'sil'), av && dug('Albümün fotoğrafını kaldır', () => yaz(a.id, null), 'sil'), dug('Kapat', kapa)), g);
+  g.onchange = async () => { const f = g.files[0]; g.value = ''; if (!f) return; hata.textContent = 'Hazırlanıyor…'; let b; try { b = await kucult(f); } catch { hata.textContent = 'Bu fotoğraf açılamadı. JPEG ya da PNG dene.'; return; } await yaz(kime.value, b); };
+  const hazirSec = ad => async () => { hata.textContent = 'Hazırlanıyor…'; let b; try { b = await hazirAl(ad); } catch { hata.textContent = 'Bu görsel için bir kez internete bağlanman gerekiyor.'; return; } await yaz(kime.value, b); };
+  pencere('Resim', h('p', { class: 'soluk' }, 'Şarkı ilerledikçe seçtiğin görsel tamamlanır. Kendi fotoğrafın telefonundan çıkmaz.'), alan('Nereye', kime), hata, h('div', { class: 'sira' }, dug('Telefondan fotoğraf seç', () => g.click(), 'dolu'), sv && dug('Şarkının fotoğrafını kaldır', () => yaz(id, null), 'sil'), av && dug('Albümün fotoğrafını kaldır', () => yaz(a.id, null), 'sil'), dug('Kapat', kapa)), h('h3', {}, 'Hazır görseller'), h('div', { class: 'galeri' }, HAZIR.map(([ad, yazi]) => h('button', { type: 'button', onclick: hazirSec(ad) }, h('img', { src: `resim/${ad}-k.webp`, alt: '', loading: 'lazy', width: 220, height: 220 }), h('small', {}, yazi)))), h('small', { class: 'kay' }, 'Fotoğraflar NASA, tablolar Chicago Sanat Enstitüsü arşivinden; kamu malı.'), g);
 }
 $('resimAc').onclick = resimPen;
 function basla() { if (!don && !sakin.matches && !$('calar').hidden) { onceki = performance.now(); don = requestAnimationFrame(kare); } }
