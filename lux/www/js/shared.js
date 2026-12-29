@@ -9,6 +9,11 @@ const GUNLER = 'pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar';
 const DAY_RE = new RegExp(`(?<![${HARF}])(?:\\d{1,2}\\s+(?:${AYLAR})(?:\\s+\\d{4})?|\\d{1,2}[./]\\d{1,2}[./]\\d{2,4}|(?:(?:haftaya|gelecek|önümüzdeki)\\s+)?(?:${GUNLER})(?:'?y?[ae]|\\s+günü)?(?![${HARF}])|bugün|yarın(?!dan)|öbür\\s*gün)`, 'g');
 const TIME_RE = /(?<!\d)([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d|[.:]\d)/g;
 
+// Türkçe harf kullanılmadan yazılmış zaman sözcükleri: "yarin", "persembe"…
+const DUZ = { persembe: 'perşembe', carsamba: 'çarşamba', sali: 'salı', yarin: 'yarın', bugun: 'bugün', obur: 'öbür', gun: 'gün', gunu: 'günü', onumuzdeki: 'önümüzdeki',
+  subat: 'şubat', mayis: 'mayıs', agustos: 'ağustos', eylul: 'eylül', kasim: 'kasım', aralik: 'aralık', aksam: 'akşam', ogle: 'öğle', oglen: 'öğlen', ogleden: 'öğleden', bucuk: 'buçuk', dun: 'dün', gecen: 'geçen' };
+const DUZ_RE = new RegExp(`(?<![a-zçğıöşü])(${Object.keys(DUZ).join('|')})(?=(?:'?(?:y?[ae]|[dt][ae]))?(?![a-zçğıöşü]))`, 'gi');
+
 const low = (s) => s.toLocaleLowerCase('tr-TR');
 
 // Saat sanılabilecek sayıları ve mesaj başlıklarını ayıklar
@@ -16,6 +21,7 @@ function clean(raw) {
   return raw
     .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
     .replace(/[’`´]/g, "'")
+    .replace(DUZ_RE, (w) => DUZ[w.toLowerCase()] || w)
     .replace(/^\s*\[[\d:., /]{8,24}\]\s*[^:\n]{1,40}:\s*/gm, '') // "[22:41, 29.12.2026] Ad: "
     .replace(/https?:\/\/\S+/gi, ' ')
     .replace(/(?:\+90|(?<!\d)0)[\s(]*\d{3}[\s)]*\d{3}[\s-]?\d{2}[\s-]?\d{2}(?!\d)/g, ' ')

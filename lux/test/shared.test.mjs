@@ -18,6 +18,11 @@ eq('iki seçenek', when('Pazartesi 10.00 ya da salı 14.00 uygun mu'), ['28.12 1
 eq('iki gün tek saat', when('Pazartesi veya perşembe 15:30 olur mu'), ['28.12 15:30', '24.12 15:30']);
 eq('seçenekli başlık', one('Pazartesi 10.00 ya da salı 14.00 uygun mu'), 'Pazartesi 10.00 ya da salı 14.00 uygun mu');
 eq('iki ayrı iş', readShared("Pazartesi 10.00 keşif, salı 14.00 toplantı", NOW).found.map((x) => x.title), ['Keşif', 'Toplantı']);
+eq('harfsiz perşembe', when('Persembe 14.00 toplanti var'), ['24.12 14:00']);
+eq('harfsiz yarın akşam', when("yarin aksam 7'de yemek"), ['23.12 19:00']);
+eq('harfsiz ay', when('5 Subat 10:00 teslim'), ['5.2 10:00']);
+eq('harfsiz dün', when("Dun 14.00'te gorustuk"), []);
+eq('harfsiz başka sözcük', when('Salih geldi, gundem yok'), []);
 eq('ay + gün adı tek', when('31 Aralık Perşembe 14.00 kapanış'), ['31.12 14:00']);
 eq('selam satırı', when("Merhaba,\nYarın saat 10:30'da şantiyede buluşalım.\nİyi çalışmalar"), ['23.12 10:30']);
 eq('aralık saat', when('Cuma 14.00-16.00 eğitim'), ['25.12 14:00']);

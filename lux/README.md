@@ -21,6 +21,9 @@ Hatırlatma, not, sayaç, liste ve iş/ev rutinleri. Ortadaki ışığa dokunup 
 - **Rutinler**: maddeli kontrol listesi; işaretler her tekrarda sıfırlanır.
 - **Geri sayım**: belirli bir tarihe kaç gün/saat kaldığını canlı gösterir ("yılbaşına geri sayım", "tatile kadar geri sayım 15 temmuz"); istenirse 1 gün / 1 hafta / 1 ay önce haber verir.
 - **Notlar, listeler, sayaçlar**, ana ekran **widget**'ı (sıradaki iş + mikrofon), **iki tema** (Altın / Gotik).
+- **Lux'a gönder**: başka uygulamada Paylaş listesinden ya da yazı seçme menüsünden metni Lux'a yolla; Lux gün ve saati bulur, sorar,
+  onaylayınca hatırlatma / not / liste yapar ve önceki uygulamaya döner. Paylaş çıkmayan yerde metni kopyala, Lux'ta **Kopyaladığımı ekle**'ye bas.
+  Metin telefondan çıkmaz. Pano yalnız düğmeye basınca okunur, şifre olarak işaretli içerik alınmaz. Mesajın tamamı bildirimde görünmez, yalnız başlık görünür.
 - **Yedek**: Ayarlar → Dışa aktar (dosyayı Drive'a ya da kendine gönder) / Geri yükle.
 
 Sınırlar (dürüstçe): ses tanıma telefonun kendi servisini kullanır; bazı telefonlarda bunun için internet ya da Google uygulaması gerekir.
@@ -34,6 +37,6 @@ Cümle çözümleyici kurallıdır; anlamadığı cümlede saati sana sorar. Bil
 - Arayüz: `www/` (düz HTML/CSS/JS, derleme yok). Tarayıcıda denemek için `www` klasöründe `python3 -m http.server` ve `index.html`.
 - Android kabuğu: `android/` (Kotlin; WebView + alarm + bildirim + ses + widget). Derleme: `cd android && ./gradlew assembleDebug`.
 - Tekrar kuralları iki yerde aynıdır: `www/js/rules.js` ve `android/.../Schedule.kt`. Birini değiştirince ötekini de değiştir.
-- Testler: `node test/parse.test.mjs`.
+- Testler: `node test/parse.test.mjs` ve `node test/shared.test.mjs`.
 - GitHub Actions (`.github/workflows/lux-android.yml`) her gönderimde APK'yı derler, `main`'de "lux-latest" sürümüne koyar.
 - `android/app/lux-debug.keystore` bilerek depoda: güncellemelerin eskisinin üstüne kurulması için sabit imza. Uygulama mağazaya konacaksa gerçek bir anahtar gerekir.
