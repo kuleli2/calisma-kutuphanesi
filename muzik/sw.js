@@ -1,6 +1,6 @@
 // İnternetsiz açılış. Önce ağ, olmazsa saklanan kopya. Yalnız kendi önbelleğini temizler; aynı adreste başka uygulamalar da var.
-const C = 'muzigim-v1';
-const KABUK = ['./', 'app.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'js/app.js', 'js/depo.js', 'js/hesap.js', 'js/cizim.js', 'font/figtree-latin-wght-normal.woff2', 'font/figtree-latin-ext-wght-normal.woff2'];
+const C = 'muzigim-v5';
+const KABUK = ['./', 'app.css', 'manifest.json', 'icon-192.png', 'icon-512.png', 'js/app.js', 'js/depo.js', 'js/hesap.js', 'js/cizim.js', 'js/resim.js', 'js/paylas.js', 'font/figtree-latin-wght-normal.woff2', 'font/figtree-latin-ext-wght-normal.woff2'];
 // Aynı adresteki başka bir uygulama önbelleği silmiş olabilir; sayfa açılınca eksik dosyalar yeniden alınır.
 const tamamla = async c => { const v = await Promise.all(KABUK.map(x => c.match(x))), e = KABUK.filter((_, i) => !v[i]); if (e.length) await c.addAll(e); };
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(KABUK))); self.skipWaiting(); });

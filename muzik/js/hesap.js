@@ -27,16 +27,23 @@ export function sutun(d, n) { // dalga çizimi için n sütuna indirger
     for (let j = s; j < e; j++) { t += d[j]; if (d[j] > m) m = d[j]; } c[i] = (t / (e - s) * .6 + m * .4) / 255; }
   return c;
 }
+export const karma = m => { let k = 7; for (const c of String(m)) k = (k * 31 + c.charCodeAt(0)) >>> 0; return k; };
+// Resmin ne kadarı tamam (0-1): yarısı süreye, yarısı müziğin gürlüğüne bağlı. Gür bölümlerde hızlanır.
+const birikim = new WeakMap();
+export function dolum(d, oran) {
+  if (!d || !d.length) return oran; let b = birikim.get(d); if (!b) { b = new Float64Array(d.length + 1); for (let i = 0; i < d.length; i++) b[i + 1] = b[i] + d[i]; birikim.set(d, b); }
+  const top = b[d.length]; if (!top) return oran; const x = Math.max(0, Math.min(1, oran)) * d.length, i = Math.min(d.length - 1, Math.floor(x)); return oran * .5 + (b[i] + d[i] * (x - i)) / top * .5;
+}
 export const karistir = (l, ilk, rast = Math.random) => { const a = l.filter(x => x !== ilk); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rast() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return l.includes(ilk) ? [ilk, ...a] : a; };
 // Sıradaki şarkı; albüm bitti ve tekrar kapalıysa null.
 export const komsu = (l, id, yon, tekrar) => { if (!l.length) return null; const i = l.indexOf(id) + yon; if (i >= 0 && i < l.length) return l[i]; return tekrar ? l[(i + l.length) % l.length] : null; };
 
 // Yedek: "MUZIGIM1" + 4 bayt başlık boyu + JSON + ses dosyaları art arda.
 const IMZA = 'MUZIGIM1';
-export function yedekYap(albumler, sarkilar, dosyalar) {
+export function yedekYap(albumler, sarkilar, dosyalar, resimler = []) { // resimler: {id, blob, kapak}
   const s = sarkilar.map((x, i) => ({ id: x.id, ad: x.ad, soz: x.soz, sure: x.sure, kaynak: x.kaynak, tur: dosyalar[i].type, boy: dosyalar[i].size }));
-  const bas = new TextEncoder().encode(JSON.stringify({ albumler, sarkilar: s })), uz = new DataView(new ArrayBuffer(4)); uz.setUint32(0, bas.length);
-  return new Blob([IMZA, uz.buffer, bas, ...dosyalar], { type: 'application/octet-stream' });
+  const bas = new TextEncoder().encode(JSON.stringify({ albumler, sarkilar: s, resimler: resimler.map(r => ({ id: r.id, kapak: !!r.kapak, boy: r.blob.size })) })), uz = new DataView(new ArrayBuffer(4)); uz.setUint32(0, bas.length);
+  return new Blob([IMZA, uz.buffer, bas, ...dosyalar, ...resimler.map(r => r.blob)], { type: 'application/octet-stream' });
 }
 const yaz = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', kimlikMi = x => typeof x === 'string' && /^[\w-]{1,64}$/.test(x);
 export async function yedekOku(f) {
@@ -51,7 +58,8 @@ export async function yedekOku(f) {
     const tur = /^(audio|video)\/[\w.+-]+$/.test(s.tur) ? s.tur : 'audio/mpeg'; var_.add(s.id);
     sarkilar.push({ sarki: { id: s.id, ad: yaz(s.ad, 200) || 'Adsız şarkı', soz: yaz(s.soz, 50000), sure: Number.isFinite(s.sure) ? Math.max(0, s.sure) : 0, kaynak: yaz(s.kaynak, 100) }, blob: f.slice(yer, yer + s.boy, tur) }); yer += s.boy;
   }
+  const resimler = []; for (const r of Array.isArray(j.resimler) ? j.resimler : []) { if (!kimlikMi(r?.id) || !Number.isSafeInteger(r.boy) || r.boy < 1 || yer + r.boy > f.size) throw hata(); resimler.push({ id: r.id, kapak: r.kapak === true, blob: f.slice(yer, yer + r.boy, 'image/jpeg') }); yer += r.boy; }
   const konan = new Set(), albumler = j.albumler.filter(a => kimlikMi(a?.id)).map(a => ({ id: a.id, ad: yaz(a.ad, 120) || 'Adsız albüm', yil: yaz(a.yil, 4), renk: Number.isInteger(a.renk) && RENK[a.renk] ? a.renk : 0, zaman: Number.isFinite(a.zaman) ? a.zaman : 0,
     sira: (Array.isArray(a.sira) ? a.sira : []).filter(x => var_.has(x) && !konan.has(x) && konan.add(x)) }));
-  return { albumler, sarkilar: sarkilar.filter(s => konan.has(s.sarki.id)) };
+  return { albumler, sarkilar: sarkilar.filter(s => konan.has(s.sarki.id)), resimler };
 }
