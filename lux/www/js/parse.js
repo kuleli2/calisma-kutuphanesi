@@ -204,7 +204,7 @@ export function parse(raw, now = Date.now(), mode = 'auto') {
     }
     if (rule.type === 'monthly') { rule.every = 1; rule.anchor = `${nowD.getFullYear()}-${nowD.getMonth() + 1}`; }
     if (rule.type === 'interval') rule.start = now + rule.everyMin * 60000;
-    return { kind: 'reminder', title, rule };
+    return { kind: 'reminder', title, rule, timed: hasTime || rule.type === 'interval' };
   }
 
   let t;
@@ -235,7 +235,7 @@ export function parse(raw, now = Date.now(), mode = 'auto') {
     }
     t = new Date(y, mo, d, H, M, 0, 0).getTime();
   }
-  return { kind: 'reminder', title, rule: { type: 'once', at: t } };
+  return { kind: 'reminder', title, rule: { type: 'once', at: t }, timed: hasTime || (relMin != null && relMin < 1440), dated: relMin != null || !!date || dayOffset != null || !!weekday };
 }
 
 // ---- Geri sayım: "yılbaşına geri sayım", "tatile kadar geri sayım 15 temmuz", "düğün 12.06.2027 saat 14 geri sayım"

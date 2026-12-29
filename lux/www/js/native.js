@@ -24,6 +24,12 @@ export const native = {
     a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     a.download = 'lux-yedek.json'; a.click();
   },
+  // Yalnız kullanıcı düğmeye basınca okunur. { text } ya da { secret: true } (şifre yöneticisinden kopyalanmış)
+  clip: async () => {
+    if (N) return safe(() => JSON.parse(N.clip()), { text: '' });
+    try { return { text: await navigator.clipboard.readText() }; } catch { return { text: '' }; }
+  },
+  leave: (msg) => N && safe(() => N.leave(msg || '')),
   version: () => (N ? safe(() => N.version(), '') : 'tarayıcı'),
 };
 

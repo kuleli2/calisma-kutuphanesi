@@ -27,7 +27,7 @@ jobs:
           node-version: 22
 
       - name: Cümle çözümleyici testleri
-        run: node lux/test/parse.test.mjs
+        run: node lux/test/parse.test.mjs && node lux/test/shared.test.mjs
 
       - uses: actions/setup-java@v4
         with:
