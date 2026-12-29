@@ -34,12 +34,13 @@ li b{font-weight:600;display:block}li.calan b,li.calan .no{color:var(--o)}li .tu
 .ad h1{font-size:clamp(24px,7.4vw,34px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ad p{color:var(--soluk);margin-top:4px}
 .g-isik .ad{text-align:center}
 .olcek{display:flex;align-items:center;gap:10px;margin-top:20px!important;font-size:15px;font-variant-numeric:tabular-nums}.olcek:before,.olcek:after{content:"";flex:1;height:9px;border:solid;border-width:0 0 0 1.5px;background:linear-gradient(currentColor,currentColor) 0 4px/100% 1.5px no-repeat}.olcek:after{border-width:0 1.5px 0 0}
-#calar.g-isik .olcek{display:none}
-#dalga{display:block;height:104px;flex:none;touch-action:none;cursor:pointer;margin-top:10px}.g-isik #dalga{height:34px;margin-top:18px}.g-tane #dalga{flex:1 1 0;height:0;min-height:120px}
+#calar.g-isik .olcek,#calar.g-resim .olcek{display:none}#calar.g-resim{background:#07080a}#resimAc{display:none}.g-resim #resimAc{display:block;width:auto!important;margin:12px 0 0 max(0px,calc(50% - 280px))!important;align-self:flex-start;flex:none}
+#dalga{display:block;height:104px;flex:none;touch-action:none;cursor:pointer;margin-top:10px}.g-isik #dalga,.g-resim #dalga{height:34px;margin-top:18px}.g-tane #dalga{flex:1 1 0;height:0;min-height:120px}
 .g-tane .olcek{order:-1;margin-top:12px!important}.g-tane .ust{order:-3}.g-tane #dalga{order:-1;margin-bottom:12px}
 .zaman{display:flex;justify-content:space-between;font-size:14px;color:var(--soluk);font-variant-numeric:tabular-nums;margin-top:4px}
 .tus{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.ana{width:68px;height:68px;border:1.5px solid;border-radius:50%}.ana svg{width:30px;height:30px}
 .tus [aria-pressed=false]{color:#8b9098}.tus [aria-pressed=true]{color:var(--o)}
+@media(max-width:400px){.gor button{padding:0 7px;font-size:14px}.yazi{padding:0 2px;font-size:14px}.ust .ik:first-child{width:40px}}
 @media(max-height:480px){#calar{padding-bottom:6px}#sahne{display:none}.ana{width:52px;height:52px}#dalga{height:60px}.olcek{margin-top:4px!important}}
 /* mini */
 #mini{position:fixed;z-index:3;left:0;right:0;bottom:0;background:#191d23;display:flex;align-items:center;padding:6px 10px calc(6px + var(--al)) 10px}

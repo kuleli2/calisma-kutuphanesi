@@ -3,7 +3,7 @@
 Kendi şarkılarını albüm albüm dinlemek için telefon uygulaması (PWA). Düz HTML/CSS/JS, derleme yok. "Müziğim" geçici addır.
 
 - Albüm oluşturma, telefondan şarkı ekleme, sürükleyerek sıralama, sözler, karışık çalma, tekrar, kilit ekranı tuşları.
-- Çalma ekranının üç görünümü var: Ölçülü (ışık halkası + ölçülü ses dalgası), Işık (yalnız halka), Dalga (ışık tanecikleri). Kullanıcının beğeni sırası da budur; görünümü koru.
+- Çalma ekranının dört görünümü var: Ölçülü (ışık halkası + ölçülü ses dalgası), Işık (yalnız halka), Dalga (ışık tanecikleri), Resim (şarkı ilerledikçe tamamlanan fotoğraf). Kullanıcının beğeni sırası da budur; görünümü koru.
 - Albüm ışığının çevresindeki her nokta bir şarkıdır.
 - Işığın ritmi, şarkı eklenince bir kez ölçülüp saklanır; çalma sırasında ses hattına girilmez. Böylece ekran kapalıyken çalma etkilenmez.
 - İlmek'teki şarkılar aktarılabilir. İlmek'in kaydı yalnız okunur.
