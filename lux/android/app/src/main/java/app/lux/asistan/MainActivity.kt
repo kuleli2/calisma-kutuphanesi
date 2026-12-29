@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -26,6 +27,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONArray
 import org.json.JSONObject
@@ -34,6 +36,9 @@ import java.io.File
 class MainActivity : Activity() {
     companion object {
         const val ACTION_VOICE = "app.lux.VOICE"
+        const val ACTION_SHARED = "app.lux.SHARED"
+        const val EXTRA_SHARED = "shared"
+        const val MAX_SHARED = 5000
         private const val REQ_AUDIO = 7
         private const val REQ_NOTIF = 8
         private const val REQ_FILE = 9
@@ -98,7 +103,9 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
         }
-        handleIntent(intent)
+        // Uygulama yeniden kurulurken (geçmişten açma, bellek boşalması) eski paylaşım tekrar açılmasın
+        val replay = savedInstanceState != null || (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+        if (!(replay && intent.action == ACTION_SHARED)) handleIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -125,6 +132,12 @@ class MainActivity : Activity() {
             i.removeExtra("alarmId")
         } else if (i.action == ACTION_VOICE) {
             js("window.Lux && Lux.onWidgetVoice()")
+            i.action = null
+        } else if (i.action == ACTION_SHARED) {
+            if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(false) // mesaj metni kilit ekranında görünmesin
+            val text = i.getStringExtra(EXTRA_SHARED)?.take(MAX_SHARED).orEmpty()
+            js("window.Lux && Lux.onShared(${JSONObject.quote(text)})")
+            i.removeExtra(EXTRA_SHARED)
             i.action = null
         }
     }
@@ -264,6 +277,20 @@ class MainActivity : Activity() {
                 .putExtra(Intent.EXTRA_STREAM, uri).putExtra(Intent.EXTRA_SUBJECT, title)
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             startActivity(Intent.createChooser(i, title))
+        }
+
+        // Panoyu yalnız "Kopyaladığımı ekle" düğmesine basılınca okur; şifre olarak işaretlenmiş içeriği almaz.
+        @JavascriptInterface fun clip(): String {
+            val clip = getSystemService(ClipboardManager::class.java)?.primaryClip
+            val o = JSONObject()
+            if (clip == null || clip.itemCount == 0) return o.put("text", "").toString()
+            if (clip.description?.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return o.put("secret", true).toString()
+            return o.put("text", clip.getItemAt(0).text?.toString()?.take(MAX_SHARED).orEmpty()).toString()
+        }
+        @JavascriptInterface fun leave(msg: String) = runOnUiThread {
+            if (msg.isNotEmpty()) Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
+            moveTaskToBack(true)
+            Unit
         }
 
         @JavascriptInterface fun version(): String = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
