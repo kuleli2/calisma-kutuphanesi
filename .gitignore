@@ -37,6 +37,11 @@ GIRIS-BILGILERI*
 *sifre*
 *şifre*
 credentials*.json
+*recovery-code*
+*recovery_code*
+*backup-code*
+*backup_code*
+*kurtarma-kod*
 .claude/settings.local.json
 
 # Yerel veritabanları, yedekler, test çıktıları
