@@ -70,7 +70,11 @@ export function readShared(raw, now = Date.now()) {
       const r = parse(p, now, 'reminder');
       if (!r.rule) continue;
       if (parts.length === 1 && r.rule.type === 'once' && r.timed !== r.dated) loose.push({ r, seg });
-      else add(r, seg);
+      else {
+        // "pazartesi ya da salı uygun mu" → geriye anlamlı bir ad kalmıyorsa cümlenin kendisi başlık olur
+        const rest = low(r.title).replace(/(?<![a-zçğıöşü])(?:ya da|ya|da|de|veya|yahut|ve|uygun|olur|mu|mü|mı|mi|saat)(?![a-zçğıöşü])/g, '').replace(/[^a-zçğıöşü]/g, '');
+        add(parts.length > 1 && rest.length < 3 ? { ...r, title: seg } : r, seg);
+      }
     }
   }
   // "Toplantı perşembeye alındı. Saat 14.00." → gün ve saat ayrı cümlelerde
