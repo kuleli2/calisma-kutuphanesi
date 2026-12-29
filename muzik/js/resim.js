@@ -44,7 +44,7 @@ function kur(kaynak, w, h, o) {
   return { kaynak, w, h, o, n, kat, kg, tamam: 0, yer: [x0, y0, rw, rh] };
 }
 const nokta = (g, x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-export function resim(c, renk, kaynak, p, t, am) {
+export function resim(c, renk, kaynak, p, t, am, eski) { // eski: yerini yenisine bırakan resim, başta kısa süre solar
   const q = hazirla(c); if (!q || !kaynak) return; const { g, w, h } = q, o = c.width / w;
   if (!K || K.kaynak !== kaynak || K.w !== w || K.h !== h || K.o !== o) K = kur(kaynak, w, h, o);
   const { n, kg } = K, N = n.length, bas = Math.min(1, p / .92) * (N + W), otur = Math.max(0, Math.min(N, Math.floor(bas - W)));
@@ -53,5 +53,6 @@ export function resim(c, renk, kaynak, p, t, am) {
   g.drawImage(K.kat, 0, 0, w, h);
   for (let i = otur; i < Math.min(N, otur + W + 160); i++) { const m = n[i], f = Math.max(0, Math.min(1, (bas - i) / W)), e = f * f * (3 - 2 * f), a = i * 2.39996 + t / 5200, R = Math.min(w, h) * (.3 + rast(i + .7) * .24 + am * .05), sx = w / 2 + Math.cos(a) * R, sy = h / 2 + Math.sin(a) * R;
     g.globalAlpha = .35 + e * .65; g.fillStyle = f > .75 ? m.c : f > 0 ? renk : '#9aa3ab'; nokta(g, sx + (m.x - sx) * e, sy + (m.y - sy) * e, m.r * (1 + (1 - e) * am * .9)); }
+  if (eski && p < .07) { const s = Math.min((w - 4) / eski.width, (h - 24) / eski.height), ew = eski.width * s, eh = eski.height * s; g.globalAlpha = 1 - p / .07; g.drawImage(eski, (w - ew) / 2, (h - eh) / 2, ew, eh); }
   const son = Math.max(0, Math.min(1, (p - .55) / .42)) ** 2.2; if (son) { g.globalAlpha = son; g.imageSmoothingQuality = 'high'; g.drawImage(kaynak, ...K.yer); } g.globalAlpha = 1;
 }

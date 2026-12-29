@@ -34,6 +34,11 @@ export function dolum(d, oran) {
   if (!d || !d.length) return oran; let b = birikim.get(d); if (!b) { b = new Float64Array(d.length + 1); for (let i = 0; i < d.length; i++) b[i + 1] = b[i] + d[i]; birikim.set(d, b); }
   const top = b[d.length]; if (!top) return oran; const x = Math.max(0, Math.min(1, oran)) * d.length, i = Math.min(d.length - 1, Math.floor(x)); return oran * .5 + (b[i] + d[i] * (x - i)) / top * .5;
 }
+// Rastgele görseller yaklaşık 75 saniyede bir değişir. Hangi bölümde olunduğunu ve o bölümün doluluğunu (0-1) verir.
+export function bolum(d, oran, sure, tek) {
+  const n = tek ? 1 : Math.max(1, Math.round(sure / 75)), no = Math.min(n - 1, Math.floor(oran * n)), a = dolum(d, no / n), b = dolum(d, (no + 1) / n);
+  return { no, n, p: b > a ? Math.max(0, Math.min(1, (dolum(d, oran) - a) / (b - a))) : 0 };
+}
 export const karistir = (l, ilk, rast = Math.random) => { const a = l.filter(x => x !== ilk); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rast() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return l.includes(ilk) ? [ilk, ...a] : a; };
 // Sıradaki şarkı; albüm bitti ve tekrar kapalıysa null.
 export const komsu = (l, id, yon, tekrar) => { if (!l.length) return null; const i = l.indexOf(id) + yon; if (i >= 0 && i < l.length) return l[i]; return tekrar ? l[(i + l.length) % l.length] : null; };

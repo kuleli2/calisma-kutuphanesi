@@ -3,11 +3,11 @@
 Kendi şarkılarını albüm albüm dinlemek için telefon uygulaması (PWA). Düz HTML/CSS/JS, derleme yok. "Müziğim" geçici addır.
 
 - Albüm oluşturma, telefondan şarkı ekleme, sürükleyerek sıralama, sözler, karışık çalma, tekrar, kilit ekranı tuşları.
-- Çalma ekranının dört görünümü var: Ölçülü (ışık halkası + ölçülü ses dalgası), Işık (yalnız halka), Dalga (ışık tanecikleri), Resim (şarkı ilerledikçe tamamlanan fotoğraf; `resim/` içinde 44 hazır görsel var, sıcak olanlar her çalışta rastgele gelir, kaynakları `KAYNAKLAR.md`'de). Kullanıcının beğeni sırası da budur; görünümü koru.
+- Çalma ekranının dört görünümü var: Ölçülü (ışık halkası + ölçülü ses dalgası), Işık (yalnız halka), Dalga (ışık tanecikleri), Resim (şarkı ilerledikçe tamamlanan fotoğraf; `resim/` içinde 44 hazır görsel var, sıcak olanlar rastgele gelir ve şarkı boyunca yaklaşık 75 saniyede bir değişir, kaynakları `KAYNAKLAR.md`'de). Kullanıcının beğeni sırası da budur; görünümü koru.
 - Albüm ışığının çevresindeki her nokta bir şarkıdır.
 - Işığın ritmi, şarkı eklenince bir kez ölçülüp saklanır; çalma sırasında ses hattına girilmez. Böylece ekran kapalıyken çalma etkilenmez.
 - Çalarken sağa sola kaydırınca albümde önceki/sonraki şarkıya geçilir.
-- Albüm kapağı ışığın ortasında ve kilit ekranında görünür.
+- Albüm kapağı albüm sayfasında kare durur, küçük çalarda ve kilit ekranında da görünür. Işık dairesinin içine görsel konmaz (kullanıcı istemedi).
 - Albüm tek ZIP dosyası olarak paylaşılır (`js/paylas.js`); aynı uygulamada geri açılır.
 - İlmek'teki şarkılar aktarılabilir. İlmek'in kaydı yalnız okunur.
 - Veriler telefonda, IndexedDB `muzigim` içinde. Sunucu ve dış istek yok (CSP ile de kapalı). Yedek tek `.muzigim` dosyasıdır.
