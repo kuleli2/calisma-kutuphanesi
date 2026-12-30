@@ -17,6 +17,7 @@ Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kö
 - `sakul/` — "Şakül": Türkçe şantiye teknik ofisi uygulaması; sözleşmeden kesin kabule iş programı, metraj, hakediş, fiyat farkı, tedarik, taşeron, saha, kabul, sürdürülebilirlik. Düz HTML PWA; testler `node --test test/*.test.js`. Gerçek iş/işveren/tutar koyma. Ayrıntılar README'de.
 - `muzik/` — "Tını": kullanıcının kendi şarkılarını albüm düzeninde dinlediği PWA (düz HTML, derleme yok). Koyu zemin, canlı ışık ve ölçülü ses dalgası tasarımı onaylı, görünümü koru. Sıradaki aşama ses kesme ve sözlü video. Ayrıntılar README'de.
 - `kontrol-listesi/` — Bina haftalık/aylık kontrol formları (Excel + PDF, `araclar/uret.py` üretir). Kurum, kişi ve gerçek sayı koyma. Ayrıntılar README'de.
+- `dokunulan-tas/` — "Dokunulan Taş": satranç tarihinde geçen 30 bölümlük metinli macera oyunu. Planlama aşamasında; kurgu, yollar ve bölümler `PLAN.md`'de, çalışırken önce onu oku.
 - `metrodan-kacis/` — Metrodan Kaçış'ın ilk tek oyunluk sürümü; artık `pattis/` içinde, bu klasör yedek.
 - Gelişim Dünyası bu depoda değil: ayrı depo `kuleli2/gelisimdunyas-` (main'e gönderim canlı siteyi günceller).
 
