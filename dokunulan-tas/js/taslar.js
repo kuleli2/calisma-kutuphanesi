@@ -28,7 +28,15 @@ const SOYUT = {
   5: ['M28 92V56Q28 34 50 30Q72 34 72 56V92Z', 'M42 32Q42 20 50 18Q58 20 58 32Z', 'M28 72H72V77H28Z'],
   6: ['M20 92V46Q20 18 50 13Q80 18 80 46V92Z', 'M40 18Q40 5 50 2Q60 5 60 18Z', 'M20 70H80V76H20Z', 'M34 60V44Q34 34 50 31Q66 34 66 44V60Z'],
 };
-const TAKIM = { hint: HINT, soyut: SOYUT };
+// Staunton öncesi ince tornalı taşlar
+const TORNA = {
+  ...SEKIL,
+  1: [ayna([[33, 92], [33, 86], [40, 82], [46, 70], [46, 62], [40, 60], [40, 56], [46, 54]]), 'M50 34a11 11 0 1 0 .01 0Z'],
+  3: [ayna([[30, 92], [30, 86], [38, 82], [46, 66], [46, 56], [36, 54], [36, 50], [46, 48], [46, 42], [39, 40], [39, 37]]), 'M50 8Q35 22 38 36H62Q65 22 50 8Z', 'M44 24L56 18L57 22L45 28Z'],
+  5: [ayna([[28, 92], [28, 86], [36, 82], [46, 66], [46, 54], [32, 52], [32, 48], [46, 46], [46, 38], [36, 36], [36, 32], [44, 30]]), 'M50 8a11 11 0 1 0 .01 0Z'],
+  6: [ayna([[28, 92], [28, 86], [36, 82], [46, 66], [46, 54], [30, 52], [30, 48], [46, 46], [46, 40], [34, 38], [34, 34], [40, 32], [36, 16]]), 'M47 1H53V6H58V10H53V16H47V10H42V6H47Z'],
+};
+const TAKIM = { hint: HINT, soyut: SOYUT, torna: TORNA };
 export function tasCiz(t, takim) {
   const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-2 -4 104 104'); s.setAttribute('aria-hidden', 'true');
   const a = Math.abs(t); (TAKIM[takim] || SEKIL)[a].forEach((d, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (i && (a === 2 || (a === 3 && takim === 'hint'))) p.setAttribute('class', 'goz'); s.append(p); });

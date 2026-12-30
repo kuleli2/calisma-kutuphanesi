@@ -21,6 +21,7 @@ const o = {
   adlandir: y => { const h = son.bul(y); return h ? son.soyle(h) : y; },
   goster: y => { tahta.temiz(); if (y) { const h = son.bul(y); tahta.isaret('niyet', nereden(h), nereye(h)); } },
   tasVer: (no, t) => { kayit.taslar[no] = t; sakla(); an.yazSatir(TAS[t] + '.'); }, tavsiyeEkle: n => { kayit.tavsiye.push(n); sakla(); },
+  bulKare: async (ad, yanlis) => { const kare = 'abcdefgh'.indexOf(ad[0]) + (ad[1] - 1) * 8; for (;;) { const k = await new Promise(r => { tahta.dokun = r; }); tahta.dokun = null; if (k === kare) { tahta.isaret('secili', k); await bekle(500); return; } an.yazSatir(yanlis); } },
   birTas: () => new Promise(r => { const b = tahta.konum.t; tahta.dokun = k => { if (b[k] <= 0 || b[k] === 6) return; tahta.dokun = null; tahta.isaret('secili', k); r(k); }; }),
   dagit: async tutulan => { for (const [k, d] of [...tahta.tas].sort(() => Math.random() - .5)) { if (Math.abs(tahta.konum.t[k]) === 6) continue; if (k === tutulan) { d.classList.add('ilk'); continue; } d.classList.add('ucan'); d.style.setProperty('--x', (Math.random() * 240 - 120) + '%'); if (!sakin()) await bekle(45); } await bekle(500); },
   bosalt: async () => { for (const d of tahta.tas.values()) d.classList.add('ucan'); await bekle(600); tahta.kur(null, false); },

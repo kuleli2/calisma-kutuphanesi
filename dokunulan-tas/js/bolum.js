@@ -1,4 +1,6 @@
 // Bölüm kalıbı: varış → oyun → sonuç (gerekirse yan yol) → kapanış → gerçekte ne oldu. Bölüm dosyası yalnız kendi içeriğini verir.
+// Kısa yazılmış sözleri konuşanlarıyla eşler: u usta, r rakip; geri kalanı anlatıdır
+export const sozler = (u, r, m) => { const k = (a, x) => x && [a + ': ', x], o = { ...m }; for (const x of ['sor', 'vazgec', 'ayni', 'red', 'kabul']) if (m[x]) o[x] = [].concat(m[x]).map(y => k(u, y)); for (const x of ['oneri', 'erken', 'olmaz']) if (m[x]) o[x] = k(r, m[x]); if (m.parlak) o.parlak = [m.parlak]; return o; };
 export const kur = v => async o => {
   const { mac, yan, sonuc, no } = v; o.sahne(v.cizim);
   if (!o.suren(mac.ad) && !o.suren(yan.mac.ad)) { o.diz(mac.fen, mac.ben < 0, mac.kural); if (v.once) await v.once(o); await o.anlat(v.giris); }

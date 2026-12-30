@@ -14,11 +14,11 @@ export async function mac(tahta, t, durum) {
   const m = eski || { ad: t.ad, hamleler: [], hak: t.hak ?? 3, guven: 1, fisilti: 1, oturdu: !!t.oturdu, yolda: t.hamleler.length > 0, kayip: [] };
   const k = new Konum(t.fen, t.kural), konum = () => ({ fen: t.fen, kural: t.kural, hamleler: m.hamleler });
   for (const y of m.hamleler) { const h = k.bul(y); if (!h) { kayit.mac = null; sakla(); return mac(tahta, t, durum); } k.oyna(h); }
-  tahta.kur(k, ben < 0); const kaydet = () => { kayit.mac = m; sakla(); };
+  tahta.kur(k, ben < 0); tahta.kutu.classList.toggle('gizli', !!t.kapali); const kaydet = () => { kayit.mac = m; sakla(); };
   const goster = () => durum(m.oturdu ? { fisilti: m.fisilti + kayit.tavsiye.length } : { hak: m.hak, guven: m.guven });
   let alinan = m.hamleler.length ? new Konum(t.fen, t.kural).t.filter(x => x * ben < 0).length - k.t.filter(x => x * ben < 0).length : 0;
   const oynat = async h => { const s = k.soyle(h), al = k.sira === ben && k.t[nereye(h)]; m.hamleler.push(yaz(h)); await tahta.oyna(h); durum({ hamle: s, sira: k.sira }); kaydet(); if (al && t.aldi) { const y = t.aldi(Math.abs(al), ++alinan); if (y) yazSatir(y); } };
-  const bitir = sonuc => { kayit.mac = null; sakla(); dugmeSil(); tahta.temiz('niyet'); durum(null); const kir = [...m.kayip].sort((a, b) => b.k - a.k)[0]; return { sonuc, hamle: m.kayip.length, kirilma: kir && { fen: t.fen, kural: t.kural, once: m.hamleler.slice(0, kir.n), oynanan: m.hamleler[kir.n], iyi: kir.iyi } }; };
+  const bitir = sonuc => { tahta.kutu.classList.remove('gizli'); kayit.mac = null; sakla(); dugmeSil(); tahta.temiz('niyet'); durum(null); const kir = [...m.kayip].sort((a, b) => b.k - a.k)[0]; return { sonuc, hamle: m.kayip.length, kirilma: kir && { fen: t.fen, kural: t.kural, once: m.hamleler.slice(0, kir.n), oynanan: m.hamleler[kir.n], iyi: kir.iyi } }; };
   const otur = async s => { m.oturdu = true; m.yolda = false; for (const x of s) yazSatir(x); kaydet(); goster(); await bekle(300); };
   const soyle = l => l && yazSatir(birinden(l));
   if (eski) yazSatir(t.metin.donus || 'Kaldığın yerdesin.'); goster();
@@ -44,6 +44,7 @@ export async function mac(tahta, t, durum) {
       const cik = v => { karar = v; iptal.abort(); };
       const dug = () => dugmeler([
         { ad: 'Fısıltı', kapali: m.fisilti + kayit.tavsiye.length < 1, is: async e => { e.target.disabled = true; const r = await sor('oyna', konum(), { sure: 900 }); if (karar || iptal.signal.aborted || n !== m.hamleler.length) return; if (m.fisilti) m.fisilti--; else kayit.tavsiye.pop(); kaydet(); goster(); tahta.temiz('ipucu'); tahta.isaret('ipucu', nereden(k.bul(r.hamle))); yazSatir(t.metin.fisilti); dug(); } },
+        ...(t.gizlenir ? [{ ad: tahta.kutu.classList.contains('gizli') ? 'Bak' : 'Gözünü kapat', is: () => { tahta.kutu.classList.toggle('gizli'); dug(); } }] : []),
         { ad: 'Beraberlik öner', is: () => cik('oneri') }, { ad: 'Masadan kalk', is: () => cik('kalk') }]);
       dug(); const h = await tahta.iste({ kilitli: kayit.ayar.dokunma, sinyal: iptal.signal });
       if (h === null) {
@@ -54,6 +55,7 @@ export async function mac(tahta, t, durum) {
       if (!k.bitti()) { durum({ dusunuyor: true }); const r = await sor('tart', once, { sure: 220, sor: [y] }); m.kayip.push({ k: Math.max(0, Math.min(900, r.en - r.p[0])), n, iyi: r.iyi }); kaydet(); }
       continue;
     }
+    if (m.yolda && n >= t.hamleler.length) { m.yolda = false; await otur(t.metin.bikti); continue; }
     // Usta bir hamleye uzanıyor
     const kritik = yazili && t.kritik?.[n]; let niyet = kritik?.niyet || yazili;
     if (!niyet) { durum({ dusunuyor: true }); niyet = (await sor('oyna', konum(), { sure: 350, tarz: t.usta })).hamle; durum({ dusunuyor: false }); }
@@ -68,7 +70,7 @@ export async function mac(tahta, t, durum) {
       if (h === null || h === nh) { m.guven = Math.max(0, m.guven - 1); soyle(h === null ? t.metin.vazgec : t.metin.ayni); }
       else {
         durum({ dusunuyor: true }); const r = await sor('tart', konum(), { sure: 700, sor: [yaz(h), niyet] }); durum({ dusunuyor: false }); const [p, q] = r.p;
-        const parlak = kritik ? p >= r.en - 70 : p - q >= 90 && p >= r.en - 60;
+        const parlak = kritik ? !!kritik.dogru?.includes(yaz(h)) || p >= r.en - 70 : p - q >= 90 && p >= r.en - 60;
         if (parlak || p - q >= -45) {
           m.yolda = false; m.guven = parlak ? 3 : Math.min(3, m.guven + 1); m.hak = Math.min(3, m.hak + 1); soyle(parlak ? t.metin.parlak : t.metin.kabul); await oynat(h); goster();
           if (m.guven >= 3) await otur(t.metin.otur); continue;

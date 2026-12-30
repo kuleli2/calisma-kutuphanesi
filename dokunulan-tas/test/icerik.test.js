@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
-import { Konum } from '../js/kurallar.js'; import { temizle } from '../js/kayit.js'; import { MAC } from '../bolumler/22-gemi.js'; import { MAC as HINT, DERSLER, bugday } from '../bolumler/01-dort-kol.js'; import { MASA } from '../bolumler/00-ev.js'; import { YOL } from '../js/yol.js';
+import { Konum } from '../js/kurallar.js'; import { temizle } from '../js/kayit.js'; import { MAC } from '../bolumler/22-gemi.js'; import { MAC as HINT, DERSLER, bugday } from '../bolumler/01-dort-kol.js'; import { MASA } from '../bolumler/00-ev.js'; import { OYUN } from '../js/kayitlar.js'; import { YOL } from '../js/yol.js';
 test('gemi kaydı kurallara uygun, kritik an gerçek konum', () => {
   const k = new Konum(MAC.fen); MAC.hamleler.forEach((y, n) => { const h = k.bul(y); assert.ok(h, y);
     const c = MAC.kritik[n]; if (c) { assert.equal(k.fen().split(' ')[0], '2r3k1/6p1/p2P4/8/4P3/B2n4/2p3PP/5RK1'); const q = k.kopya(); for (const z of [c.niyet, ...c.sonra]) { assert.ok(q.bul(z), z); q.oyna(q.bul(z)); } }
@@ -14,6 +14,12 @@ test('kalıptan bölümler: konumlar oynanır, metinler tam', async () => {
       for (const x of [...ORTAK, ...(m.sinir ? ['sinir'] : []), ...(m.oturdu ? [] : SOZ)]) assert.ok(m.metin[x]?.length, a + ' ' + x); if (!m.oturdu) for (const x of ['sor', 'red', 'kabul', 'otur', 'bikti']) assert.ok(Array.isArray(m.metin[x]), a + x);
       if (!m.oturdu) assert.ok(m.usta && (m.seyir || m.hamleler.length), a); }
     for (const x of ['kazandi', 'berabere', 'direndi', 'cabuk', 'terk']) assert.ok(v.sonuc[x]?.length, a + x); for (const x of ['giris', 'kapanis', 'gercek']) assert.ok(v[x].length, a + x); for (const x of ['giris', 'kazan', 'kayip']) assert.ok(v.yan[x].length, a + x); }
+});
+test('bütün gerçek kayıtlar ve kritik anlar kurala uygun', async () => {
+  for (const [ad, h] of Object.entries(OYUN)) { const k = new Konum(); for (const y of h.split(' ')) { assert.ok(k.bul(y), ad + y); k.oyna(k.bul(y)); } }
+  for (const y of YOL) { const { veri: v } = await y.yukle(); if (!v) continue; const m = v.mac, k = new Konum(m.fen, m.kural);
+    m.hamleler.forEach((h, n) => { for (const c of [m.kritik?.[n]]) if (c) { assert.equal(k.sira, m.ben, y.id); const q = k.kopya(); for (const z of [c.niyet, ...c.sonra]) { assert.ok(q.bul(z), y.id + z); q.oyna(q.bul(z)); } assert.ok(c.dogru?.length, y.id); for (const z of c.dogru) assert.ok(k.bul(z) && z !== c.niyet, y.id + z); assert.equal(q.sira === m.ben || !!q.bitti(), true, y.id); } k.oyna(k.bul(h)); });
+    for (const n of Object.keys(m.kritik || {})) assert.ok(m.hamleler[n], y.id); for (const n of Object.keys(m.araSoz || {})) assert.ok(m.hamleler[n], y.id + n); }
 });
 test('eski kayıt taşınır', () => { assert.equal(temizle({ adim: 2 }).adim, 'gemi'); assert.equal(temizle({ adim: 'hint' }).adim, 'hint'); assert.equal(temizle({ adim: '<b>' }).adim, 'ev'); });
 test('Dört Kol: dersler ve konumlar eski kurala uygun', () => {
