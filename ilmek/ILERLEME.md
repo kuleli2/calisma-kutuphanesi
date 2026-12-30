@@ -19,7 +19,8 @@ Bu proje claude.ai sohbetinde başladı; Claude Code'da buradan devam edilir. Ö
 - Yedek: tek `.json` dosyasına indir / geri yükle.
 - Ses yüklerken "yer yok" hatası: dosya saklanamazsa kopyası çıkarılıp yeniden deneniyor; kayıttan önce kalıcı depolama isteniyor ve boş yer kontrol ediliyor; hata mesajı dosya boyutunu ve kalan yeri gösteriyor (WAV ise MP3 öneriyor). Yedek ekranında kalan yer de görünüyor.
 
+- Kitaba PDF eklenir, "Oku" ile tam ekran okunur (büyüt/küçült, sayfa sayacı, kalınan sayfa hatırlanır, Android geri tuşu okuyucuyu kapatır). Kapak yoksa PDF'in ilk sayfası kapak olur. PDF yedeğe de girer. pdf.js `vendor/pdfjs/` içinde (6.5.438 legacy).
+
 ## Sıradaki fikirler (henüz onaylanmadı)
 - Şarkı çalarken sözlerin ekranda akması.
-- Kitap için PDF/metin ekleyip uygulama içinde okuma.
 - Seriye göre gruplama (ör. Ömer Asaf'ın Maceraları).

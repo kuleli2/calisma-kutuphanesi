@@ -174,6 +174,24 @@ input[type=file]::file-selector-button{border:0;border-radius:99px;padding:8px 1
 .cur{font-size:13px;color:var(--m);margin-top:6px}
 .msg{font-size:14px;color:var(--m);margin-top:10px;min-height:1.4em}
 </style>
+<style>
+/* PDF okuyucu: tam ekran grafit, üstte cam çubuk */
+.rd{position:fixed;inset:0;z-index:35;background:radial-gradient(120% 60% at 50% 0%,#2d2f34 0%,var(--g1) 45%,var(--g0) 100%);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s}
+.rd.on{opacity:1;pointer-events:auto}
+.rbar{flex:none;display:flex;align-items:center;gap:8px;margin:calc(8px + env(safe-area-inset-top)) 10px 0;padding:6px 8px 6px 16px;border-radius:20px}
+.rbar b{flex:1;font:400 19px/1.1 Fraunces,Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbar span{font-size:12px;color:var(--m);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rbar button{flex:none;width:40px;height:40px;border-radius:50%;font-size:19px;color:var(--t);background:rgba(255,255,255,.06)}
+.rsc{position:relative;flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 0 calc(40px + env(safe-area-inset-bottom))}
+.rpg{position:relative;margin:0 auto 14px;background:#f3f1ec;border-radius:3px;box-shadow:0 18px 30px -14px #000,0 2px 6px rgba(0,0,0,.5)}
+.rpg canvas{display:block;width:100%;height:100%;border-radius:3px}
+.rpg i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;color:#9a968e;font-size:13px}
+.rmsg{margin:40px auto;max-width:320px;text-align:center;color:var(--m)}
+</style>
+<div class="rd" id="rd" role="dialog" aria-modal="true" aria-label="Kitap okuyucu">
+  <div class="rbar glass"><b id="rtitle"></b><span id="rpage"></span><button id="rzo" aria-label="Küçült">−</button><button id="rzi" aria-label="Büyüt">+</button><button id="rclose" aria-label="Okuyucuyu kapat">×</button></div>
+  <div class="rsc" id="rsc"></div>
+</div>
 <div class="ov" id="ov"><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -207,7 +225,7 @@ async function putFile(id,b){
     let copy;try{copy=new Blob([await b.arrayBuffer()],{type:b.type||'application/octet-stream'})}catch{throw e1}
     return await putFile0(id,copy)}
 }
-const MB=n=>(n/1048576).toFixed(n<10485760?1:0)+' MB';
+const MB=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(n<10485760?1:0)+' MB';
 async function freeSpace(){try{const e=await navigator.storage.estimate();return e.quota?Math.max(0,e.quota-(e.usage||0)):null}catch{return null}}
 const delFile=id=>{const u=urls.get(id);if(u){URL.revokeObjectURL(u);urls.delete(id)}return tx('files','readwrite',s=>s.delete(id))};
 async function url(id){if(!id)return'';if(!urls.has(id)){const b=await getFile(id);if(!b)return'';urls.set(id,URL.createObjectURL(b))}return urls.get(id)}
@@ -276,6 +294,7 @@ function detail(id){
   open(`<div class="shh"><h2>${esc(it.title)}</h2><button class="x" data-close aria-label="Kapat">×</button></div>
   <div class="hero"><div class="stop in"><div class="obj"><span class="clip"></span>${objHTML(it)}<span class="shadow"></span></div></div></div>
   <div class="tags">${chips.map(c=>`<span class="tg">${esc(c)}</span>`).join('')}</div>
+  ${it.pdf?`<div class="acts" style="margin-top:14px"><button class="btn p metal" data-read="${esc(it.id)}">${it.readPage>1?'Okumaya devam et':'Oku'}</button>${it.pages?`<span class="cur" style="align-self:center;margin:0">${it.readPage>1?`${it.readPage}. sayfada kaldın · `:''}${it.pages} sayfa</span>`:''}</div>`:''}
   ${it.audio?`<div class="acts" style="margin-top:14px"><button class="btn p metal" data-play="${esc(it.id)}">▶ Çal</button></div>`:it.kind==='song'?'<p class="cur">Ses dosyası henüz eklenmedi.</p>':''}
   ${it.kind==='book'?sec('ÖZET',it.summary):sec('SÖZLER',it.lyrics,'lyrics')+sec('PROMPT',it.prompt,'prompt')}
   ${sec('NOTLAR',it.notes)}
@@ -294,6 +313,8 @@ function form(it){
     <label class="f">Seri <small>(isteğe bağlı)</small><input class="fld" name="series" value="${v('series')}" placeholder="Örn. Ömer Asaf'ın Maceraları · 1"></label>
     <label class="f">Durum<select class="fld" name="status">${Object.entries(STAT).map(([k,t])=>`<option value="${k}"${e.status===k?' selected':''}>${t}</option>`).join('')}</select></label>
     <label class="f">Özet<textarea class="fld" name="summary">${v('summary')}</textarea></label>
+    <label class="f">Kitabın PDF'i <small>(isteğe bağlı, uygulamada okunur)</small><input class="fld" type="file" name="pdf" accept="application/pdf,.pdf"></label>
+    ${e.pdf?`<div class="cur">Kayıtlı bir PDF var${e.pages?` (${e.pages} sayfa)`:''}; yenisini seçersen değişir.</div>`:''}
    </div>
    <div data-only="song">
     <label class="f">Ses dosyası <small>(MP3, WAV, M4A…)</small><input class="fld" type="file" name="audio" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg,.flac"></label>
@@ -328,18 +349,25 @@ async function save(fm){
     const rec={...(old||{}),kind,title:fd.get('title').trim(),tags:fd.get('tags')||'',notes:fd.get('notes')||'',updated:Date.now()};
     if(kind==='book')Object.assign(rec,{series:fd.get('series')||'',status:fd.get('status'),summary:fd.get('summary')||''});
     else Object.assign(rec,{lyrics:fd.get('lyrics')||'',prompt:fd.get('prompt')||'',year:fd.get('year')||''});
-    const cf=fd.get('cover'),af=fd.get('audio'),drop=[];
+    const cf=fd.get('cover'),af=fd.get('audio'),pf=fd.get('pdf'),drop=[];
     try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch{}
-    const need=(cf&&cf.size?Math.min(cf.size,3e6):0)+(kind==='song'&&af&&af.size?af.size:0),free=await freeSpace();
+    const need=(cf&&cf.size?Math.min(cf.size,3e6):0)+(kind==='song'&&af&&af.size?af.size:0)+(kind==='book'&&pf&&pf.size?pf.size:0),free=await freeSpace();
     if(need&&free!==null&&need>free){const err=new Error('');err.name='QuotaExceededError';err.need=need;err.free=free;throw err}
     if(cf&&cf.size){const id=uid();await putFile(id,await coverBlob(cf));if(old&&old.cover)drop.push(old.cover);rec.cover=id}
     if(kind==='song'&&af&&af.size){const id=uid();await putFile(id,af);if(old&&old.audio)drop.push(old.audio);rec.audio=id;rec.dur=await duration(af)}
+    if(kind==='book'&&pf&&pf.size){
+      if(!/pdf/i.test(pf.type)&&!/\.pdf$/i.test(pf.name))throw new Error('Seçilen dosya PDF değil.');
+      $('#msg').textContent='PDF hazırlanıyor…';
+      let info={};try{info=await pdfInfo(pf,!rec.cover)}catch(e){throw new Error('Bu PDF açılamadı'+(e&&e.name==='PasswordException'?' (şifreli).':'.'))}
+      const id=uid();await putFile(id,pf);if(old&&old.pdf)drop.push(old.pdf);rec.pdf=id;rec.pages=info.pages||0;rec.readPage=1;
+      if(info.cover){const cid=uid();await putFile(cid,info.cover);rec.cover=cid}
+    }
     rec.id=old?old.id:uid();rec.created=rec.created||Date.now();
     await putItem(rec);
     for(const d of drop)await delFile(d).catch(()=>{});
     await reload();close();toast(old?'Güncellendi':'İpe asıldı');
   }catch(e){btn.disabled=false;
-    const af=fm.querySelector('[name=audio]'),f=af&&af.files[0];
+    const fi=[...fm.querySelectorAll('input[type=file]')].filter(x=>x.files[0]&&x.offsetParent!==null).map(x=>x.files[0]).sort((a,b)=>b.size-a.size),f=fi[0];
     if(e&&e.name==='QuotaExceededError'){const free=e.free!=null?e.free:await freeSpace();
       $('#msg').textContent='Kaydedilemedi: uygulamaya ayrılan yer yetmedi.'+(f?` Dosya ${MB(f.size)}`:'')+(free!=null?`, kalan yer ${MB(free)}.`:'.')
         +(f&&/wav|flac/i.test(f.type+f.name)?' WAV/FLAC çok yer kaplar; aynı şarkının MP3 hâlini dene.':' Telefonda biraz yer açıp ya da daha küçük bir dosyayla tekrar dene.')}
@@ -353,7 +381,7 @@ function confirmDel(id){
 async function del(id){
   const it=items.find(i=>i.id===id);if(!it)return;
   if(cur===id)stop();
-  try{await delItem(id);for(const a of [it.cover,it.audio])if(a)await delFile(a).catch(()=>{});await reload();close();toast('Silindi')}catch{toast('Silinemedi')}
+  try{await delItem(id);for(const a of [it.cover,it.audio,it.pdf])if(a)await delFile(a).catch(()=>{});await reload();close();toast('Silindi')}catch{toast('Silinemedi')}
 }
 
 /* Çalar */
@@ -374,12 +402,75 @@ aud.addEventListener('timeupdate',()=>{const p=aud.duration?aud.currentTime/aud.
 seek.addEventListener('input',()=>{if(aud.duration)aud.currentTime=seek.value/1000*aud.duration});
 $('#pbtn').innerHTML=I_PLAY;
 
+/* PDF okuyucu — pdf.js uygulamanın içinde (vendor/pdfjs), internetsiz çalışır */
+let pdfjs=null;
+async function lib(){if(!pdfjs){pdfjs=await import('./vendor/pdfjs/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.mjs',location.href).href}return pdfjs}
+async function openPdf(blob){const L=await lib(),t=L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),standardFontDataUrl:new URL('vendor/pdfjs/standard_fonts/',location.href).href});return t.promise.then(d=>(d._t=t,d))}
+const kill=d=>{try{d&&(d.destroy?d.destroy():d._t&&d._t.destroy())}catch{}}
+/* Sayfa sayısı + (kapak yoksa) ilk sayfadan kapak görseli */
+async function pdfInfo(file,wantCover){
+  const doc=await openPdf(file);const out={pages:doc.numPages};
+  if(wantCover){try{const pg=await doc.getPage(1),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(3,900/v0.width)});
+    const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,canvas:c,viewport:vp}).promise;
+    out.cover=await new Promise(r=>c.toBlob(r,'image/jpeg',.85))}catch{}}
+  kill(doc);return out;
+}
+const R={doc:null,it:null,z:1,io:null,pages:[],ratio:1.414,t:0};
+async function readBook(id){
+  const it=items.find(i=>i.id===id);if(!it||!it.pdf)return;
+  const rd=$('#rd'),sc=$('#rsc');R.it=it;R.z=1;
+  $('#rtitle').textContent=it.title;$('#rpage').textContent='';sc.innerHTML='<p class="rmsg">Kitap açılıyor…</p>';
+  rd.classList.add('on');document.body.style.overflow='hidden';history.pushState({rd:1},'');
+  try{const b=await getFile(it.pdf);if(!b)throw 0;R.doc=await openPdf(b);
+    const v=(await R.doc.getPage(1)).getViewport({scale:1});R.ratio=v.height/v.width;
+    if(it.pages!==R.doc.numPages){it.pages=R.doc.numPages;putItem(it).catch(()=>{})}
+    layout();jump(Math.min(it.readPage||1,R.doc.numPages));
+  }catch(e){sc.innerHTML='<p class="rmsg">Bu PDF açılamadı. Kitabı düzenleyip PDF’i yeniden seçmeyi dene.</p>'}
+}
+function layout(){
+  const sc=$('#rsc'),n=R.doc.numPages,w=Math.round(Math.min(sc.clientWidth-24,760)*R.z);
+  if(R.io)R.io.disconnect();sc.innerHTML='';R.pages=[];
+  R.io=new IntersectionObserver(es=>{for(const e of es){const i=+e.target.dataset.n;e.isIntersecting?draw1(i):drop1(i)}},{root:sc,rootMargin:'150% 0px'});
+  for(let i=1;i<=n;i++){const d=document.createElement('div');d.className='rpg';d.dataset.n=i;d.style.width=w+'px';d.style.height=Math.round(w*R.ratio)+'px';d.innerHTML=`<i>${i}</i>`;sc.append(d);R.pages[i]={el:d,on:false};R.io.observe(d)}
+}
+async function draw1(i){
+  const p=R.pages[i];if(!p||p.on)return;p.on=true;const doc=R.doc;
+  try{const pg=await doc.getPage(i);if(doc!==R.doc||!p.on)return;
+    const w=p.el.clientWidth,v0=pg.getViewport({scale:1}),dpr=Math.min(devicePixelRatio||1,2.5),vp=pg.getViewport({scale:w/v0.width*dpr});
+    p.el.style.height=Math.round(w*v0.height/v0.width)+'px';
+    const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+    p.task=pg.render({canvasContext:c.getContext('2d'),canvas:c,viewport:vp});await p.task.promise;
+    if(p.on&&doc===R.doc){p.el.innerHTML='';p.el.append(c)}
+  }catch{if(p.on)p.on=false}
+}
+function drop1(i){const p=R.pages[i];if(!p||!p.on)return;p.on=false;try{p.task&&p.task.cancel()}catch{}const c=p.el.querySelector('canvas');if(c){c.width=c.height=0}p.el.innerHTML=`<i>${i}</i>`}
+function curPage(){const sc=$('#rsc'),mid=sc.scrollTop+sc.clientHeight*.35;let k=1;for(let i=1;i<R.pages.length;i++){if(R.pages[i].el.offsetTop<=mid)k=i;else break}return k}
+function showPage(){if(!R.doc)return;const k=curPage();$('#rpage').textContent=`${k} / ${R.doc.numPages}`;
+  if(R.it&&R.it.readPage!==k){R.it.readPage=k;clearTimeout(R.t);const it=R.it;R.t=setTimeout(()=>putItem(it).catch(()=>{}),600)}}
+function jump(k){const p=R.pages[k];if(p)$('#rsc').scrollTop=p.el.offsetTop-14;showPage()}
+function zoom(f){if(!R.doc)return;const k=curPage(),z=Math.max(1,Math.min(3,R.z*f));if(z===R.z)return;R.z=z;layout();jump(k)}
+function closeReader(fromPop){const rd=$('#rd');if(!rd.classList.contains('on'))return;rd.classList.remove('on');
+  if(R.it){clearTimeout(R.t);putItem(R.it).catch(()=>{})}
+  if(R.io)R.io.disconnect();kill(R.doc);R.doc=null;R.pages=[];setTimeout(()=>{if(!R.doc)$('#rsc').innerHTML=''},300);
+  document.body.style.overflow=$('#ov').classList.contains('on')?'hidden':'';
+  if(!fromPop&&history.state&&history.state.rd)history.back();
+  if(R.it&&$('#ov').classList.contains('on')&&$('#sh').dataset.id===R.it.id)detail(R.it.id);
+}
+$('#rsc').addEventListener('scroll',()=>{cancelAnimationFrame(R.raf);R.raf=requestAnimationFrame(showPage)},{passive:true});
+$('#rclose').addEventListener('click',()=>closeReader());
+$('#rzi').addEventListener('click',()=>zoom(1.25));
+$('#rzo').addEventListener('click',()=>zoom(1/1.25));
+addEventListener('popstate',()=>closeReader(true));
+let rw=0;addEventListener('resize',()=>{if(!R.doc)return;clearTimeout(rw);rw=setTimeout(()=>{const k=curPage();layout();jump(k)},250)});
+
 /* Yedek */
 const toB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function backup(){
   const m=$('#bmsg');m.textContent='Yedek hazırlanıyor…';
   try{const files={};
-    for(const it of items)for(const k of ['cover','audio'])if(it[k]){const b=await getFile(it[k]);if(b)files[it[k]]=await toB64(b)}
+    for(const it of items)for(const k of ['cover','audio','pdf'])if(it[k]){const b=await getFile(it[k]);if(b)files[it[k]]=await toB64(b)}
     const out=new Blob([JSON.stringify({app:'eserlerim',v:1,items,files})],{type:'application/json'});
     const a=document.createElement('a'),d=new Date();a.href=URL.createObjectURL(out);
     a.download=`ilmek-yedek-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
@@ -413,6 +504,7 @@ document.addEventListener('click',ev=>{
   if(d.t){tab=d.t;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b===t));render();scrollTo({top:0,behavior:'smooth'})}
   else if('close' in d)close();
   else if(d.play)play(d.play);
+  else if(d.read)readBook(d.read);
   else if(d.edit)form(items.find(i=>i.id===d.edit));
   else if(d.del)confirmDel(d.del);
   else if(d.delok)del(d.delok);
