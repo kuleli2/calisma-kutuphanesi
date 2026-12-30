@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Katman</title>
+<meta name="claude:search" content="Katman, cihazdaki dosyaları tek yerde açan görüntüleyici: Word, Excel, PowerPoint, PDF, DWG ve DXF çizimleri, e-posta, resim ve metin. ZIP, RAR ve 7Z arşivlerini listeler, içindeki dosyayı açar ya da çıkarır. Çizimlerde katman, pafta ve ölçme vardır. Belge okuyucu, dosya açıcı, CAD viewer, office viewer.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; media-src blob:; font-src 'self' blob: data:; style-src 'self' 'unsafe-inline' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffd400">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="kucuk.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--sari:#ffd400;--siyah:#111;--bg:light-dark(#fff,#161616);--ink:light-dark(#111,#f3f3f0);--mute:light-dark(#5c5c58,#a9a9a3);--rule:light-dark(#d6d6d0,#363634);--well:light-dark(#ecece8,#0b0b0b);--main:light-dark(#111,#ffd400);--on:light-dark(#fff,#111);--link:light-dark(#1d4fd8,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@font-face{font-family:Archivo;src:url(vendor/yazi/archivo-latin-ext.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:Archivo;src:url(vendor/yazi/archivo-latin.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--rule);border-radius:0;min-height:44px;padding:0 14px}
+button.main{background:var(--main);border-color:var(--main);color:var(--on);font-weight:600}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#home{overflow:auto;flex:1}
+.pickzone{background:var(--sari);color:var(--siyah);padding:clamp(32px,9vh,88px) max(20px,calc(50vw - 480px));display:grid;gap:24px;justify-items:start}
+.pickzone h1{font-size:clamp(60px,17vw,104px);line-height:.95;margin:0 0 0 -.04em;font-weight:800;font-stretch:112%;letter-spacing:-.04em}
+.pickzone .logo{width:clamp(120px,34vw,180px);height:auto;fill:initial;stroke:none}.pickzone p{margin:0;max-width:56ch}
+.pickzone label{background:var(--siyah);color:#fff;font-weight:650;font-size:18px;padding:15px 28px;border-radius:0;cursor:pointer}
+.pickzone input{position:absolute;opacity:0;width:1px;height:1px}
+.pickzone input:focus-visible+label{outline:3px solid #1d4fd8;outline-offset:3px}
+.drag .pickzone{box-shadow:inset 0 0 0 8px #111}
+.below{max-width:960px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:32px}
+.below h2{font-size:18px;margin:0 0 8px}
+dl{margin:0;display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr)}
+dt,dd{margin:0;padding:11px 0;border-top:1px solid var(--rule)}
+dt{font-weight:600}dd{color:var(--mute)}
+.files{list-style:none;margin:0;padding:0}
+.files li{display:flex;border-top:1px solid var(--rule)}
+.files .open{flex:1;display:flex;align-items:center;gap:12px;border:0;border-radius:0;padding:10px 4px;text-align:start;min-height:52px}
+.files .open span{flex:1;overflow-wrap:anywhere}.files small{color:var(--mute);white-space:nowrap;font-size:14px}
+.tur{flex:none!important;min-width:48px;text-align:center;padding:2px 6px;font-size:13px;font-weight:700;background:var(--sari);color:var(--siyah)}.tur.cizim{background:#2f6bff;color:#fff}.tur.zip{background:light-dark(#111,#f3f3f0);color:light-dark(#fff,#111)}
+.files svg{color:var(--link)}.files .get{border:0;padding:0 12px}.files .none{padding:20px 4px;color:var(--mute)}
+</style>
+<main id="home">
+  <section class="pickzone">
+    <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Katman logosu"><path d="M33 3h64v64H33z" fill="none" stroke="#111" stroke-width="6" stroke-linejoin="miter" stroke-linecap="butt"/><path d="M15 15h70v70H15z" fill="#2f6bff" stroke="#ffd400" stroke-width="4" stroke-linejoin="miter"/><path d="M-2 28h74v74H-2z" fill="#ffd400"/><path d="M0 30h70v70H0z" fill="#111"/><path d="M16 48h10v10H16zM44 48h10v10H44zM14 69h42a21 18 0 0 1-42 0z" fill="#ffd400"/></svg>
+    <h1>katman</h1>
+    <p>Belge, çizim ve arşivleri tek yerden aç. Dosyalar cihazında kalır, hiçbir yere yüklenmez.</p>
+    <input id="pick" type="file" multiple><label for="pick">Dosya seç</label>
+  </section>
+  <div class="below">
+    <section id="recent" hidden><h2>Bu oturumda açılanlar</h2><ul class="files" id="recentList"></ul></section>
+    <section><h2>Açılan türler</h2>
+      <dl>
+        <dt>Çizim</dt><dd>DWG, DXF</dd>
+        <dt>Belge</dt><dd>PDF, Word, RTF, ODT, HTML, metin</dd>
+        <dt>Tablo</dt><dd>Excel, ODS, CSV</dd>
+        <dt>Sunu</dt><dd>PowerPoint, ODP</dd>
+        <dt>Arşiv</dt><dd>ZIP, RAR, 7Z, TAR, GZ</dd>
+        <dt>E-posta</dt><dd>EML, MSG ve ekleri</dd>
+        <dt>Resim ve medya</dt><dd>JPG, PNG, TIFF, SVG, ses, video</dd>
+      </dl>
+    </section>
+  </div>
+</main>
+<style>
+#bar{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;border-bottom:1px solid var(--rule);padding:4px 6px}
+#bar button{border-color:transparent;padding:0 10px;min-width:44px;display:grid;place-items:center}
+#bar button:hover{background:var(--well)}#bar button[aria-pressed=true]{background:var(--main);color:var(--on)}
+#title{flex:1 1 40%;margin:0;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tools{display:flex;align-items:center;gap:2px;flex-wrap:wrap}#tools select{min-height:40px;max-width:44vw;border:1px solid var(--rule);border-radius:0;background:var(--bg);padding:0 8px}
+.count{padding:0 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:700px){#tools{order:4;flex-basis:100%;justify-content:center}#tools:empty{display:none}}
+#notes p{margin:0;display:flex;align-items:center;gap:8px;padding:4px 6px 4px 14px;font-size:14px;border-bottom:1px solid var(--rule);background:light-dark(#fff3b0,#3a3208)}
+#notes span{flex:1}#notes button{border:0;padding:0 10px;min-height:40px}#notes svg{width:18px}
+#viewer{flex:1;position:relative;overflow:hidden;background:var(--well)}
+.host{position:absolute;inset:0;overflow:auto;touch-action:pan-x pan-y}
+.wait{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute);pointer-events:none}
+.fail{max-width:34em;margin:12vh auto;padding:0 20px}.fail h2{margin:0 0 6px}
+.stage{width:max-content;min-width:100%;transform-origin:0 0}
+.paper .docx-wrapper{background:none!important;padding:12px!important}
+.paper section,.prose,.html{color:#111;color-scheme:light}
+.pdf{display:grid;gap:12px;padding:12px;justify-items:center}.page{background:#fff;color:#555;overflow:hidden}.page canvas{width:100%;height:100%;display:block}
+.slides{margin:0 auto;padding:12px 0;min-width:0}
+.img{display:grid;justify-items:center;gap:12px;padding:12px}.img img,.img canvas{display:block;background:#fff repeating-conic-gradient(#e6e6e6 0 25%,#fff 0 50%) 0/20px 20px}
+.media{display:grid;place-items:center;min-height:100%;padding:12px}.media video{max-width:100%;max-height:80vh}.media audio{width:min(100%,520px)}
+pre.text{margin:0;padding:16px;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);min-height:100%}
+.prose{background:#fff;max-width:800px;margin:12px auto;padding:clamp(18px,5vw,56px)}.prose p{margin:0 0 .5em;min-height:1em;white-space:pre-wrap;overflow-wrap:anywhere}.prose table{border-collapse:collapse;max-width:100%}.prose td{border:1px solid #bbb;padding:4px 8px}.prose img{max-width:100%}
+.html{background:#fff;padding:16px;overflow:auto;contain:paint;min-height:60%}
+.host:has(.mail){background:#fff}.mail{background:var(--bg);padding:16px;border-bottom:1px solid var(--rule)}.mail h2{margin:0 0 6px;font-size:20px}.mail p{margin:0;overflow-wrap:anywhere}.atts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.atts button{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere;text-align:start}
+.host.sheet{display:flex;flex-direction:column;overflow:hidden}.gridbox{flex:1;overflow:auto;background:#fff;color:#111;color-scheme:light}
+.cellbar{padding:9px 14px;font-size:14px;background:var(--bg);border-bottom:1px solid var(--rule);max-height:5.5em;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.tabs{display:flex;overflow-x:auto;background:var(--bg);border-top:1px solid var(--rule)}.tabs button{border:0;border-radius:0;white-space:nowrap;flex:none;border-top:3px solid transparent}.tabs button[aria-current=true]{border-top-color:light-dark(#111,#ffd400);font-weight:650}
+.grid{border-collapse:separate;border-spacing:0;table-layout:fixed;font:11pt Carlito,Calibri,Arial,sans-serif}
+.grid th{position:sticky;background:#eef1f1;color:#4a5557;font:12px system-ui,sans-serif;border:0 solid #c8d0d1;border-width:0 1px 1px 0;top:0;z-index:1;height:20px;padding:0}.grid tbody th{left:0;top:auto}.grid thead th:first-child{left:0;z-index:2}
+.grid td{border:0 solid #e1e5e5;border-width:0 1px 1px 0;padding:0 3px;height:20px;white-space:nowrap;overflow:hidden;vertical-align:bottom;line-height:1.25}.grid td.n{text-align:right}.grid td.m{text-align:center}.grid td.note{box-shadow:inset -5px 5px 0 -2px #d33}.grid td.sel{outline:2px solid #2f6bff;outline-offset:-2px}
+.more{margin:12px}
+.host.fixed{overflow:hidden;touch-action:none}.cad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.readout{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);background:var(--bg);padding:10px 14px;border-radius:0;font-variant-numeric:tabular-nums}
+.panel{position:absolute;right:8px;top:8px;width:min(340px,calc(100% - 16px));max-height:calc(100% - 16px);display:flex;flex-direction:column;background:var(--bg);border-radius:0;padding:12px;box-shadow:0 6px 24px #0005}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row b,.row input{flex:1}.list{overflow:auto;margin-top:8px}
+.list label{display:flex;align-items:center;gap:10px;min-height:42px;border-top:1px solid var(--rule);overflow-wrap:anywhere}.list input{width:20px;height:20px;flex:none;accent-color:var(--main)}.list i{width:26px;height:14px;flex:none;border:4px solid var(--cad,#1c2024)}
+.arc{background:var(--bg);min-height:100%;padding:12px max(14px,calc(50% - 480px))}.crumbs{display:flex;flex-wrap:wrap;margin-bottom:8px}.crumbs button{border:0;padding:0 6px;color:var(--link);text-align:start;overflow-wrap:anywhere}.crumbs button+button::before{content:"/";margin-inline-end:10px;color:var(--mute)}
+input[type=search],dialog input{min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:0;background:var(--bg);width:100%}.arc .row input{flex:1 1 220px}.acts{display:flex;gap:8px;flex-wrap:wrap}.status{color:var(--mute);margin:12px 0;font-size:15px}
+dialog{border:0;border-radius:0;background:var(--bg);color:var(--ink);padding:22px;width:min(92vw,380px)}dialog::backdrop{background:#000a}dialog p{margin:0 0 12px}dialog .row{justify-content:end;margin-top:16px}
+</style>
+<header id="bar" hidden><button id="back" type="button" aria-label="Geri"></button><h1 id="title"></h1><div id="tools"></div><button id="save" type="button" aria-label="Dosyayı kaydet" title="Dosyayı kaydet"></button></header>
+<div id="notes" role="status"></div>
+<section id="viewer" hidden></section>
+<script type="module" src="app.js"></script>
+</body>
+</html>
