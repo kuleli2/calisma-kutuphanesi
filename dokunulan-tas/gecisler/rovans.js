@@ -2,8 +2,8 @@
 import { YOL } from '../js/yol.js'; import { kayit } from '../js/kayit.js';
 // Rakibin adı, bölümde konuşan rakipten alınır; ikisinde rakip yerine başkası konuşur
 export const rakipAdi = m => ({ 13: 'Napolyon', 29: 'Makine' })[m.bilgi.no] || m.MAC.metin.oneri[0].replace(/:\s*$/, '');
-export const kalan = t => Object.keys(t).filter(n => t[n] === 'rakipte' && n < 30).map(Number).sort((a, b) => a - b);
-export const rovansMaci = m => ({ ...m.MAC, ad: 'rovans-' + m.bilgi.no, fen: m.veri?.kayitliOyun?.fen || m.MAC.fen, hamleler: [], oturdu: true, araSoz: null, kritik: null, aldi: null, seyirci: false, birak: null });
+export const kalan = t => Object.keys(t).filter(n => t[n] === 'rakipte' && n < 36 && +n !== 30).map(Number).sort((a, b) => a - b);
+export const rovansMaci = m => ({ ...m.MAC, ad: 'rovans-' + m.bilgi.no, fen: m.veri?.kayitliOyun?.fen || m.MAC.fen, hamleler: [], oturdu: true, araSoz: null, kritik: null, aldi: null, zarf: null, ara: null, kesif: 0, seyirci: false, birak: null });
 export async function gec(o) {
   let suren = +(/^rovans-(\d+)$/.exec(kayit.mac?.ad)?.[1] || 0), sayfa = 0;
   if (!suren) {

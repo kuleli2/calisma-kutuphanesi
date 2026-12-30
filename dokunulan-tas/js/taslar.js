@@ -36,9 +36,11 @@ const TORNA = {
   5: [ayna([[28, 92], [28, 86], [36, 82], [46, 66], [46, 54], [32, 52], [32, 48], [46, 46], [46, 38], [36, 36], [36, 32], [44, 30]]), 'M50 8a11 11 0 1 0 .01 0Z'],
   6: [ayna([[28, 92], [28, 86], [36, 82], [46, 66], [46, 54], [30, 52], [30, 48], [46, 46], [46, 40], [34, 38], [34, 34], [40, 32], [36, 16]]), 'M47 1H53V6H58V10H53V16H47V10H42V6H47Z'],
 };
-const TAKIM = { hint: HINT, soyut: SOYUT, torna: TORNA };
+// Timur'un sefer takımı: fillerin yerinde deve
+const DEVE = { ...HINT, 3: ['M14 90V66Q12 52 22 48Q28 30 38 46Q44 50 49 46Q58 28 66 48Q72 50 72 36Q72 22 80 20H92L94 28L84 31Q82 34 82 46Q82 62 74 66V90H64V68H26V90Z', 'M84 24a1.800 1.800 0 1 0 .01 0Z'] };
+const TAKIM = { deve: DEVE, hint: HINT, soyut: SOYUT, torna: TORNA };
 export function tasCiz(t, takim) {
   const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-2 -4 104 104'); s.setAttribute('aria-hidden', 'true');
-  const a = Math.abs(t); (TAKIM[takim] || SEKIL)[a].forEach((d, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (i && (a === 2 || (a === 3 && takim === 'hint'))) p.setAttribute('class', 'goz'); s.append(p); });
+  const a = Math.abs(t); (TAKIM[takim] || SEKIL)[a].forEach((d, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (i && (a === 2 || (a === 3 && (takim === 'hint' || takim === 'deve')))) p.setAttribute('class', 'goz'); s.append(p); });
   return s;
 }

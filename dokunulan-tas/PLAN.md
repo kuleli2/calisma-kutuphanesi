@@ -367,8 +367,24 @@ düşünme süresi. Eski kurallar için aynı motorun kural takımı değişir.
 
 Her adımdan sonra oynanır, sıkan yer düzeltilir, sonra devam edilir.
 
+## 10b. Rivayetli yol
+Tarih yolu olduğu gibi durur. İkinci yolda şu bölümler tarih sırasıyla araya girer:
+
+| No | Bölüm | Yeri | Yeni oynanış |
+|---|---|---|---|
+| 31 | Develi Tahta (Timur, Bayezid, 1402) | 7'den sonra | fil yerine deve |
+| 32 | Zarftaki Hamle (Fatih, Konstantinos, 1453) | 31'den sonra | mühürlü zarfı aç, hamleyi değiştir |
+| 33 | Mimarın Tahtası (Sinan, Kanuni) | 9'dan sonra | piyonun koruduğu taş alınamaz |
+| 34 | Siperler Arası (Arıburnu, 1915) | 21'den sonra | oyun ateşle kesilir, taşın yeri hatırlanır |
+| 35 | Uşak'ta Bir Gece (Mustafa Kemal, Trikupis, 1922) | 34'ten sonra | keşif |
+| 36 | Kalkıp Gezen Çocuk (Carlsen, Kasparov, 2004) | 29'dan sonra | gerçek kayıt |
+| 37 | Türk Ölümsüzü (Mittal, Erdoğmuş, 2025) | 36'dan sonra | gerçek kayıt |
+| 38 | Dede Dönmeseydi | finalden sonra | dede oynanır |
+
+31-35 ve 38 kurgudur. 36 ve 37 gerçektir; yaşayan oyunculara söz yazılmaz.
+
 ## 11. Açık konular
 - Karakterin adı, yaşı; adını oyuncu mu koyacak?
 - 24. bölümde Menchik - Becker oyununun tam kaydına ulaşılamadı; yalnız açılış gerçek, bölüm notunda yazıyor.
-- Satranç saati ve süreli oyun yapılmadı. Ses yok.
+- Satranç saati ve süreli oyun yapılmadı. 
 - Bölüm 2, 3, 4, 5, 9, 10 ve 14'ün ayrıntıları yazılmadan önce ikinci bir kaynaktan doğrulanacak.

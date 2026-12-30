@@ -1,5 +1,5 @@
 // Bir bölümün uzun oyunu: gerçek oyunu izle, söz al, devral, bitir.
-import { Konum, yaz, nereden, nereye } from './kurallar.js'; import { zorla } from './motor.js'; import { bekle } from './tahta.js'; import { yazSatir, sec, dugmeler, dugmeSil } from './anlati.js'; import { kayit, sakla } from './kayit.js';
+import { Konum, yaz, nereden, nereye, tasAdi } from './kurallar.js'; import { zorla } from './motor.js'; import { bekle } from './tahta.js'; import { yazSatir, sec, dugmeler, dugmeSil } from './anlati.js'; import { kayit, sakla } from './kayit.js';
 let isci, sayac = 0; const bekleyen = new Map();
 export function sor(is, konum, a) {
   if (!isci) { isci = new Worker(new URL('./isci.js', import.meta.url), { type: 'module' }); isci.onmessage = ({ data }) => { bekleyen.get(data.no)?.[0](data.c); bekleyen.delete(data.no); }; isci.onerror = () => { for (const [, r] of bekleyen.values()) r(new Error('motor')); bekleyen.clear(); isci = null; }; }
@@ -22,7 +22,23 @@ export async function mac(tahta, t, durum) {
   const otur = async s => { m.oturdu = true; m.yolda = false; for (const x of s) yazSatir(x); kaydet(); goster(); await bekle(300); };
   const soyle = l => l && yazSatir(birinden(l));
   if (eski) yazSatir(t.metin.donus || 'Kaldığın yerdesin.'); goster();
-  let zayif = 0, esit = 0, oneri = -9;
+  let zayif = 0, esit = 0, oneri = -9, araSay = -1, kesif = t.kesif || 0;
+  // Zarf: karşı hamle kapalı gelir. Mührü açan görür, isterse değiştirir; fazla kötüsü geri çevrilir.
+  const zarfAc = async y => {
+    yazSatir(birinden(t.zarf.gelen)); if (await sec([{ ad: 'Onun mührünü aç', kapali: !m.hak }, { ad: 'Zarfı götür', ana: true }])) return y;
+    m.hak--; kaydet(); goster(); const h = k.bul(y); tahta.temiz('niyet'); tahta.isaret('niyet', nereden(h), nereye(h)); durum({ niyet: k.soyle(h) }); yazSatir(birinden(t.zarf.acik));
+    if (await sec([{ ad: 'Hamleyi değiştir' }, { ad: 'Yeniden mühürle', ana: true }])) { tahta.temiz('niyet'); return y; }
+    yazSatir(t.zarf.degistir); const iptal = new AbortController(); dugmeler([{ ad: 'Vazgeç', is: () => iptal.abort() }]); const s = await tahta.iste({ sinyal: iptal.signal }); dugmeSil(); tahta.temiz('niyet');
+    if (s === null || s === h) return y; durum({ dusunuyor: true }); const r = await sor('tart', konum(), { sure: 450, sor: [yaz(s), y] }); durum({ dusunuyor: false });
+    if (r.p[1] - r.p[0] > 160) { m.guven = Math.max(0, m.guven - 1); goster(); yazSatir(t.zarf.yakalandi); return y; } yazSatir(t.zarf.gecti); return yaz(s);
+  };
+  // Ateş arası: her birkaç hamlede oyun kesilir; dönünce devrilen bir taşın yeri sorulur
+  const araVer = async () => {
+    const i = m.kayip.length / t.ara.her - 1; tahta.temiz(); for (const x of t.ara.metin[i % t.ara.metin.length]) { yazSatir(x); await sec(['Devam']); }
+    const aday = [...k.t.keys()].filter(q => k.t[q] * ben > 1 && k.t[q] * ben < 6), kare = birinden(aday); if (kare === undefined) return; const d = tahta.tas.get(kare); d.classList.add('devrik');
+    yazSatir(t.ara.soru(tasAdi(k.t[kare]))); const s = await new Promise(c => { tahta.dokun = c; }); tahta.dokun = null; d.classList.remove('devrik'); tahta.isaret('son', kare);
+    if (s === kare) { if (m.fisilti < 3) m.fisilti++; yazSatir(t.ara.dogru); } else yazSatir(t.ara.yanlis); kaydet(); goster();
+  };
 
   for (;;) {
     // Uzayan oyunu hikâye keser; üstünlük kimdeyse o kazanır
@@ -37,13 +53,15 @@ export async function mac(tahta, t, durum) {
         if (m.oturdu && zayif >= 3) return bitir('kazandi');
         if (m.oturdu && esit >= 7 && m.kayip.length >= 16 && m.kayip.length - oneri > 10) { oneri = m.kayip.length; yazSatir(t.metin.oneri); if (await sec(['Kabul et', 'Oynamaya devam']) === 0) return bitir('berabere'); }
       }
-      await oynat(k.bul(y)); if (yazili) for (const s of t.araSoz?.[n] || []) yazSatir(s); continue;
+      if (t.zarf && !m.oturdu && !yazili) y = await zarfAc(y); await oynat(k.bul(y)); if (yazili) for (const s of t.araSoz?.[n] || []) yazSatir(s); continue;
     }
     if (m.oturdu) {
+      if (t.ara && m.kayip.length && m.kayip.length % t.ara.her === 0 && araSay !== m.kayip.length) { araSay = m.kayip.length; await araVer(); }
       const iptal = new AbortController(); let karar = null;
       const cik = v => { karar = v; iptal.abort(); };
       const dug = () => dugmeler([
         { ad: 'Fısıltı', kapali: m.fisilti + kayit.tavsiye.length < 1, is: async e => { e.target.disabled = true; const r = await sor('oyna', konum(), { sure: 900 }); if (karar || iptal.signal.aborted || n !== m.hamleler.length) return; if (m.fisilti) m.fisilti--; else kayit.tavsiye.pop(); kaydet(); goster(); tahta.temiz('ipucu'); tahta.isaret('ipucu', nereden(k.bul(r.hamle))); yazSatir(t.metin.fisilti); dug(); } },
+        ...(t.kesif ? [{ ad: `Keşif ${kesif}`, kapali: !kesif || k.sahta(), is: async e => { e.target.disabled = true; const f = k.fen().split(' '); f[1] = ben > 0 ? 'b' : 'w'; f[3] = '-'; const q = new Konum(f.join(' '), t.kural), r = await sor('oyna', { fen: f.join(' '), kural: t.kural, hamleler: [] }, { sure: 700 }); if (karar || iptal.signal.aborted || n !== m.hamleler.length || !r) return; kesif--; const h = q.bul(r.hamle); tahta.temiz('niyet'); tahta.isaret('niyet', nereden(h), nereye(h)); yazSatir(t.metin.kesif(q.soyle(h))); dug(); } }] : []),
         ...(t.gizlenir ? [{ ad: tahta.kutu.classList.contains('gizli') ? 'Bak' : 'Gözünü kapat', is: () => { tahta.kutu.classList.toggle('gizli'); dug(); } }] : []),
         { ad: 'Beraberlik öner', is: () => cik('oneri') }, { ad: 'Masadan kalk', is: () => cik('kalk') }]);
       dug(); const h = await tahta.iste({ kilitli: kayit.ayar.dokunma, sinyal: iptal.signal });
@@ -62,7 +80,7 @@ export async function mac(tahta, t, durum) {
     if (!niyet) { durum({ dusunuyor: true }); niyet = (await sor('oyna', konum(), { sure: 350, tarz: t.usta })).hamle; durum({ dusunuyor: false }); }
     if (kritik) for (const s of kritik.once) yazSatir(s);
     const nh = k.bul(niyet); tahta.temiz('niyet'); tahta.isaret('niyet', nereden(nh), nereye(nh)); durum({ niyet: k.soyle(nh) });
-    const c = await sec([{ ad: 'Sus ve izle' }, { ad: '“Durun!”', ana: true, kapali: !m.hak }]);
+    const c = await sec([{ ad: t.dugme?.[0] || 'Sus ve izle' }, { ad: t.dugme?.[1] || '“Durun!”', ana: true, kapali: !m.hak }]);
     let oynanacak = nh;
     if (c === 1) {
       m.hak--; goster(); yazSatir(birinden(t.metin.sor)); tahta.temiz('niyet');

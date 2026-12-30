@@ -26,6 +26,9 @@ const BAS = {
   kasket: r => `<path d="M13.500 13.500Q12.500 5 24 5Q35.500 5 34.500 13.500Q24 10 13.500 13.500Z" fill="${r}"/><path d="M15.500 13Q24 9.500 32.500 13Q33 16 31 15.500Q24 13 17 15.500Q15 16 15.500 13Z" fill="#0006"/>`,
   sapka: r => `<path d="M15.500 11.500Q16 3 20 4.500Q24 6 28 4.500Q32 3 32.500 11.500Z" fill="${r}"/><path d="M9 13.500Q24 8.500 39 13.500Q24 13 9 13.500Z" fill="${r}" stroke="${r}" stroke-width="1.500"/>`,
   ortu: r => `<path d="M12.500 36Q9.500 6 24 5Q38.500 6 35.500 36L32.500 30Q36 12.500 24 12Q12 12.500 15.500 30Z" fill="${r}"/>`,
+  kalpak: r => `<path d="M15 13L16.500 1.500Q24 0 31.500 1.500L33 13Q24 9.500 15 13Z" fill="${r}"/>`,
+  kivrik: r => BAS.sapka(r) + '<path d="M33 13Q42 8 37 2Q32 4 32 11Z" fill="#6f6244"/>',
+  kabalak: r => `<path d="M13.500 15Q12 4 24 3.500Q36 4 34.500 15Q24 10.500 13.500 15Z" fill="${r}"/><path d="M14 11L33 6M15 14.500L34 10" stroke="#0004" fill="none"/>`,
   yazma: r => `<path d="M13.500 17.500Q13 6 24 5.500Q35 6 34.500 17.500Q24 9.500 13.500 17.500Z" fill="${r}"/><path d="M33 14L39 18L34 18Z" fill="${r}"/>`,
 };
 const SAKAL = {
@@ -66,6 +69,12 @@ export const YUZ = {
   'Çigorin': y(0, 'geriye', K, '', '', 'sivri', '#3f4a52', 'kravat'), 'Kulüp başkanı': y(1, 'geriye', KIR, '', '', 'pala', '#efe8d6', 'kravat'), 'Von Bardeleben': y(0, 'yana', SARI, '', '', 'pala', '#2b2a34', 'papyon'),
   'Marshall': y(0, 'kabarik', KUM, '', '', '', '#5a4632', 'papyon'), 'Levitsky': y(0, 'geriye', K, '', '', 'tam', '#2c2f38', 'kravat'), '20:Garson': y(0, 'yana', SARI, '', '', 'biyik', '#efe9dc', 'papyon'),
   'Lasker': y(0, 'kabarik', KIR, '', '', 'biyik', '#33312f', 'kravat'), 'Capablanca': y(1, 'geriye', K, '', '', '', '#3a4350', 'kravat'), 'Salon görevlisi': y(0, 'kisa', KUM, '', '', 'tam', '#6a2a2e'), 'Hakem': y(0, 'dokuk', KIR, '', '', 'biyik', '#262a30', 'kravat'),
+  'Timur': y(1, 'yok', KIZIL, 'kulah', '#7a2f28', 'sivri', '#8a5a2a'), 'Bayezid': y(1, 'yok', KUM, 'sarik', '#efe7d2', 'tam', '#3a4a6a'), 'Deveci': y(2, 'yok', K, 'sarik', '#b08a5a', 'biyik', '#6a4a30'),
+  'Sultan Mehmed': y(1, 'yok', KUM, 'sorguc', '#f1ead8', 'sivri', '#8a2f2f'), 'İmparator': y(1, 'dokuk', K, 'tac', '#d8b04a', 'tam', '#5a2a6a', '', 1), 'Bekçi': y(0, 'yok', KUM, 'migfer', '#7d8790', 'tam', '#5a3a3a'),
+  'Mimar Sinan': y(1, 'yok', AK, 'sarik', '#f3eee0', 'uzun', '#4a5a4a'), 'Kanuni': y(1, 'yok', K, 'sorguc', '#f3eee0', 'tam', '#1f4a5a'), 'Taşçı': y(2, 'yok', KIR, 'yazma', '#c9b48a', 'pala', '#7a6a52'),
+  'Tom': y(0, 'yok', KUM, 'kivrik', '#8a7a55', '', '#7a6f4a'), 'Mehmet Çavuş': y(1, 'yok', K, 'kabalak', '#8a7a58', 'pala', '#6f6545'),
+  'Mustafa Kemal': y(0, 'yok', SARI, 'kalpak', '#1f1a18', 'biyik', '#5a5a48', 'yaka'), 'Trikupis': y(1, 'geriye', KIR, '', '', 'biyik', '#5f5a42'), 'Telgrafçı': y(1, 'yok', K, 'kalpak', '#3a2c22', 'biyik', '#5a5a48'),
+  'Görevli': y(0, 'kisa', SARI, '', '', 'tam', '#2f5a7a'), 'Çinici': y(1, 'yok', KIR, 'bere', '#1f5f73', 'tam', '#e0d4b8'),
   'Tüccar': y(0, 'kisa', KIZIL, '', '', '', '#7a6a4a', 'kravat'), 'Emekli kaptan': y(1, 'yok', AK, 'kasket', '#f0ebdd', 'tam', '#1f2f48'), 'Kamarot': y(1, 'yok', K, 'kasket', '#8c2f2f', '', '#8c2f2f'), 'Şampiyon': y(0, 'geriye', KUM, '', '', '', '#2a2c33', 'papyon'),
   'Alekhine': y(0, 'geriye', SARI, '', '', '', '#2c2a2a', 'kravat'), 'Bandoneoncu': y(1, 'yok', K, 'sapka', '#26262b', 'biyik', '#5a2a34', 'kravat'),
   'Menchik': y(0, 'kut', K, '', '', '', '#3f5a6a', 'yaka'), 'Becker': y(0, 'yana', KUM, '', '', '', '#4a4038', 'gozluk kravat'),

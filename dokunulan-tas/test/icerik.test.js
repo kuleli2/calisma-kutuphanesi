@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
-import { Konum, yaz } from '../js/kurallar.js'; import { temizle } from '../js/kayit.js'; import { MAC } from '../bolumler/22-gemi.js'; import { MAC as HINT, DERSLER, bugday } from '../bolumler/01-dort-kol.js'; import { MASA } from '../bolumler/00-ev.js'; import { OYUN } from '../js/kayitlar.js'; import { YOL } from '../js/yol.js';
+import { Konum, yaz } from '../js/kurallar.js'; import { temizle } from '../js/kayit.js'; import { MAC } from '../bolumler/22-gemi.js'; import { MAC as HINT, DERSLER, bugday } from '../bolumler/01-dort-kol.js'; import { MASA } from '../bolumler/00-ev.js'; import { OYUN } from '../js/kayitlar.js'; import { YOL, yolu } from '../js/yol.js';
 test('gemi kaydı kurallara uygun, kritik an gerçek konum', () => {
   const k = new Konum(MAC.fen); MAC.hamleler.forEach((y, n) => { const h = k.bul(y); assert.ok(h, y);
     const c = MAC.kritik[n]; if (c) { assert.equal(k.fen().split(' ')[0], '2r3k1/6p1/p2P4/8/4P3/B2n4/2p3PP/5RK1'); const q = k.kopya(); for (const z of [c.niyet, ...c.sonra]) { assert.ok(q.bul(z), z); q.oyna(q.bul(z)); } }
@@ -30,7 +30,7 @@ test('Dört Kol: dersler ve konumlar eski kurala uygun', () => {
 test('dedenin masası geçerli', () => { const k = new Konum(MASA); assert.ok(k.hamleler().length); assert.ok(!k.sahta(-1)); });
 test('bozuk kayıt ayıklanır', () => {
   assert.deepEqual(temizle('x'), temizle(null)); const r = temizle({ adim: -3, taslar: { 22: '<img>', 4: 'saglam' }, tavsiye: ['a', 5], ayar: { dokunma: 1 }, mac: { ad: 'gemi', hamleler: ['zz'], kayip: [] } });
-  assert.deepEqual(r, { adim: 'ev', taslar: { 4: 'saglam' }, tavsiye: [5], ayar: { dokunma: false, zorluk: 'kolay', ses: true }, mac: null });
+  assert.deepEqual(r, { adim: 'ev', taslar: { 4: 'saglam' }, tavsiye: [5], ayar: { dokunma: false, zorluk: 'kolay', ses: true, yol: 'tarih' }, mac: null });
 });
 test('her parça internetsiz listede ve yolda', async () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); for (const d of ['bolumler', 'gecisler']) for (const f of readdirSync(new URL(`../${d}`, import.meta.url))) assert.ok(sw.includes(`${d}/${f}`), f);
@@ -55,7 +55,8 @@ test('rövanş her bölümden kurulabilir', async () => {
   assert.deepEqual(kalan({ 5: 'rakipte', 12: 'rakipte', 3: 'saglam', 30: 'rakipte' }), [5, 12]);
 });
 test('bütün bölümler sırayla, final taşsız da açılır', async () => {
-  assert.deepEqual(YOL.filter(x => x.no).map(x => x.no), Array.from({ length: 30 }, (_, i) => i + 1));
+  assert.deepEqual(yolu('tarih').filter(x => x.no).map(x => x.no), Array.from({ length: 30 }, (_, i) => i + 1)); const z = yolu('rivayet'); assert.deepEqual(z.filter(x => x.no).map(x => x.no).sort((a, b) => a - b), Array.from({ length: 38 }, (_, i) => i + 1));
+  for (const p of [yolu('tarih'), z]) for (let i = 1; i < p.length; i++) assert.notEqual(p[i].tur, p[i - 1].tur, p[i].id); assert.equal(new Set(YOL.map(x => x.id)).size, YOL.length);
   const { hazirlik } = await import('../bolumler/30-yarim-kalan-oyun.js'); assert.equal(hazirlik({}).fisilti, 1); assert.equal(hazirlik(Object.fromEntries(Array.from({ length: 29 }, (_, i) => [i + 1, 'saglam']))).fisilti, 5);
 });
 
@@ -63,4 +64,10 @@ test('her konuşanın portresi var', async () => {
   const { yuz } = await import('../js/yuzler.js'); const eksik = new Set();
   for (const f of readdirSync(new URL('../bolumler', import.meta.url))) { const no = +f.slice(0, 2), s = readFileSync(new URL('../bolumler/' + f, import.meta.url), 'utf8'); for (const [, a] of s.matchAll(/\['([^':\n]{2,28}): '/g)) if (!yuz(a, no)) eksik.add(no + ':' + a); for (const [, u, r] of s.matchAll(/sozler\('([^']*)', '([^']*)'/g)) for (const a of [u, r]) if (a && !yuz(a, no)) eksik.add(no + ':' + a); }
   assert.deepEqual([...eksik], []); assert.equal(yuz('constructor', 1), null);
+});
+
+test('kemer kuralı: piyonun koruduğu taş alınamaz; deve üç bir sıçrar', async () => {
+  const { DERS: d } = await import('../bolumler/33-mimarin-tahtasi.js'), k = new Konum(d.fen, 'kemer'), l = k.hamleler().map(yaz); assert.ok(!l.includes('b2b6')); assert.ok(l.includes(d.hedef));
+  const q = new Konum('6k1/8/8/2p5/3n4/8/8/3R2K1 w - - 0 1', 'kemer'); assert.ok(!q.bul('d1d4')); assert.ok(new Konum('6k1/8/8/2p5/3n4/8/8/3R2K1 w - - 0 1').bul('d1d4'));
+  const t = new Konum('7k/8/8/8/3r4/8/8/K1B5 w - - 0 1', 'timur'); assert.ok(t.bul('c1d4')); assert.deepEqual(t.hamleler().map(yaz).filter(x => x.startsWith('c1')).sort(), ['c1b4', 'c1d4', 'c1f2']);
 });

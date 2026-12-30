@@ -46,7 +46,7 @@ export const MAC = {
   },
 };
 
-const CIZIM = `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect width="400" height="120" fill="#24170f"/><g stroke="#170e09" stroke-width="1.500"><path d="M0 34H400M0 86H400M50 0V120M150 0V120M250 0V120M350 0V120"/></g>
+export const CIZIM = `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><rect width="400" height="120" fill="#24170f"/><g stroke="#170e09" stroke-width="1.500"><path d="M0 34H400M0 86H400M50 0V120M150 0V120M250 0V120M350 0V120"/></g>
 <defs><clipPath id="l1"><circle cx="100" cy="58" r="32"/></clipPath><clipPath id="l2"><circle cx="200" cy="58" r="32"/></clipPath><clipPath id="l3"><circle cx="300" cy="58" r="32"/></clipPath></defs>
 ${[100, 200, 300].map((x, i) => `<g clip-path="url(#l${i + 1})"><rect x="${x - 34}" y="22" width="68" height="72" fill="#16303b"/><g class="deniz"><path d="M${x - 80} 64q20 -7 40 0t40 0t40 0t40 0V130H${x - 80}Z" fill="#0a1a22"/><path d="M${x - 80} 74q20 -6 40 0t40 0t40 0t40 0" fill="none" stroke="#2c5260" stroke-width="1.500"/></g>${i === 1 ? '<circle cx="213" cy="42" r="6" fill="#d9d2b4"/>' : ''}</g><circle cx="${x}" cy="58" r="34" fill="none" stroke="#a37c38" stroke-width="6"/><circle cx="${x}" cy="58" r="37.500" fill="none" stroke="#5a421c" stroke-width="1.500"/>`).join('')}
 <path d="M0 104H400V120H0Z" fill="#120b07"/><g fill="#0d0805"><path d="M26 120V92q0-13 11-15a9 9 0 1 1 9 0q11 2 11 15V120ZM346 120V88q0-13 11-15a9 9 0 1 1 9 0q12 2 12 15V120Z"/><path d="M344 63h27v-3h-6v-9h-15v9h-6Z"/></g></svg>`;

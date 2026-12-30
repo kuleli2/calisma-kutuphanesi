@@ -15,7 +15,7 @@ export class Tahta {
   }
   ekle(t, k) { const d = document.createElement('div'); d.className = 'tas ' + (t > 0 ? 'beyaz' : 'siyah'); d.append(tasCiz(t, this.takim)); this.yer(d, k); this.ust.append(d); this.tas.set(k, d); return d; }
   yer(d, k) { const x = this.ters ? 7 - (k & 7) : k & 7, y = this.ters ? k >> 3 : 7 - (k >> 3); d.style.transform = `translate(${x * 100}%,${y * 100}%)`; }
-  adlar() { this.kare.forEach((b, k) => { const t = this.konum?.t[k]; b.setAttribute('aria-label', kareAdi(k) + (t ? (t > 0 ? ' beyaz ' : ' siyah ') + tasAdi(t) : ' boş')); }); }
+  adlar() { this.kare.forEach((b, k) => { const t = this.konum?.t[k]; b.setAttribute('aria-label', kareAdi(k) + (t ? (t > 0 ? ' beyaz ' : ' siyah ') + tasAdi(t, this.konum.kural) : ' boş')); }); }
   temiz(...s) { for (const b of this.kare) b.classList.remove(...(s.length ? s : ['secili', 'gider', 'alir', 'son', 'niyet', 'ipucu'])); }
   isaret(s, ...k) { for (const x of k) this.kare[x].classList.add(s); }
   // Konumda oynar ve taşı yürütür
@@ -35,7 +35,7 @@ export class Tahta {
         const git = l.filter(h => nereden(h) === sec && nereye(h) === k);
         if (sec >= 0 && git.length) { let h = git[0]; if (git.length > 1) { this.dokun = null; const t = await this.terfiSor(this.konum.sira); if (sinyal?.aborted) return; h = git.find(x => terfi(x) === t); } return birak(h); }
         if (kilitli && sec >= 0) return;
-        const tt = this.konum.t[k]; if (tt) this.dedi?.((tt * this.konum.sira > 0 ? 'Senin taşın: ' : 'Rakibin taşı: ') + tasAdi(tt));
+        const tt = this.konum.t[k]; if (tt) this.dedi?.((tt * this.konum.sira > 0 ? 'Senin taşın: ' : 'Rakibin taşı: ') + tasAdi(tt, this.konum.kural));
         this.temiz('secili', 'gider', 'alir'); if (sec === k) { sec = -1; return; } const c = l.filter(h => nereden(h) === k); sec = c.length ? k : -1; if (sec < 0) return;
         this.isaret('secili', k); for (const h of c) this.isaret(this.konum.t[nereye(h)] ? 'alir' : 'gider', nereye(h));
       };

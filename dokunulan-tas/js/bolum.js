@@ -8,7 +8,7 @@ export const kur = v => async o => {
   await o.anlat(sonuc[r.sonuc]);
   if (r.sonuc === 'kazandi') tas = 'saglam'; else if (r.sonuc === 'berabere') tas = 'yarim'; else if (r.sonuc === 'terk') tas = 'yok';
   else if (r.sonuc === 'direndi') { await o.kirilma(r, mac.ben < 0, v.kirilma); o.tavsiyeEkle(no); tas = 'catlak'; }
-  else { o.metniSil(); await o.anlat(yan.giris); const y = await o.mac({ ...mac, araSoz: null, kritik: null, aldi: null, hamleler: [], oturdu: true, ...yan.mac, metin: { ...mac.metin, ...yan.mac.metin } }); const k = y.sonuc === 'kazandi'; await o.anlat(k ? yan.kazan : yan.kayip); tas = k ? 'catlak' : 'rakipte'; }
+  else { o.metniSil(); await o.anlat(yan.giris); const y = await o.mac({ ...mac, araSoz: null, kritik: null, aldi: null, zarf: null, ara: null, kesif: 0, hamleler: [], oturdu: true, ...yan.mac, metin: { ...mac.metin, ...yan.mac.metin } }); const k = y.sonuc === 'kazandi'; await o.anlat(k ? yan.kazan : yan.kayip); tas = k ? 'catlak' : 'rakipte'; }
   o.tasVer(no, tas); o.metniSil(); await o.anlat(v.kapanis);
   if (await o.sec(['Geç', 'Gerçekte ne oldu?'])) { o.metniSil(); v.gercek.forEach(o.satir); if (v.kayitliOyun) await o.izlet({ ...v.kayitliOyun, kural: mac.kural, ters: mac.ben < 0, ara: 700 }); await o.sec(['Devam']); }
 };

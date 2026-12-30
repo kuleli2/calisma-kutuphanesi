@@ -7,7 +7,7 @@ export const MAC = {
   metin: { oneri: 'Karşıdaki sandalye hafifçe geri çekiliyor. Bu, onun berabere teklifiydi.', erken: 'Sandalye kımıldamıyor. Daha erken.', olmaz: 'Bir taş yerinde hafifçe dönüyor. Devam et, demek bu.', fisilti: 'Yolda duyduğun bir ses: önce karşındakinin ne istediğine bak. Gözün bir taşa gidiyor.', donus: 'Saat işliyor. Masa bıraktığın gibi.', sinir: 'Hava kararıyor. Lambayı yakıyorsun ve tahtaya uzun uzun bakıyorsun. Bu oyunun nereye vardığı belli.' },
 };
 // Toplanan taşlar yardım getirir, hiçbiri şart değildir
-export function hazirlik(taslar) { const l = Object.entries(taslar).filter(([n]) => n > 0 && n < 30).map(x => x[1]), say = x => l.filter(y => y === x).length, s = say('saglam'), c = say('catlak'), y = say('yarim'); return { s, c, y, eksik: 29 - s - c - y, fisilti: Math.min(5, 1 + Math.floor((s + y / 2) / 6)) }; }
+export function hazirlik(taslar) { const l = Object.entries(taslar).filter(([n]) => n > 0 && +n !== 30 && n < 38).map(x => x[1]), say = x => l.filter(y => y === x).length, s = say('saglam'), c = say('catlak'), y = say('yarim'); return { s, c, y, eksik: 29 - Object.entries(taslar).filter(([n, t]) => n > 0 && n < 30 && ['saglam', 'catlak', 'yarim'].includes(t)).length, fisilti: Math.min(5, 1 + Math.floor((s + y / 2) / 6)) }; }
 export async function oyna(o) {
   o.sahne(CIZIM); const h = hazirlik(kayit.taslar);
   if (!o.suren('dede')) {

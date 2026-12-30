@@ -2,12 +2,12 @@
 //  deger: taş değerleri; saldiri: rakip şaha yakınlık; degis: + taş değişmek ister, - kaçınır; gecer: geçer piyon sevgisi;
 //  vezirErken, vezirAvi: vezire dair düşkünlükler; pay: en iyiye bu kadar yakın hamlelerden de seçer (yüzde piyon); dalgin: seyrek hata olasılığı.
 import { nereden, nereye, terfi, P, A, F, K, V, S } from './kurallar.js';
-const DEGER = [0, 100, 320, 330, 500, 950, 0], ESKI = [0, 100, 350, 150, 520, 170, 0], MAT = 30000;
+const DEGER = [0, 100, 320, 330, 500, 950, 0], ESKI = [0, 100, 350, 150, 520, 170, 0], TIMUR = [0, 100, 350, 260, 520, 170, 0], MAT = 30000;
 const orta = k => { const x = k & 7, y = k >> 3; return 3 - Math.max(Math.abs(x - 3.5), Math.abs(y - 3.5)) + .5; }; // 0 kenar .. 3 orta
 const uzak = (a, b) => Math.max(Math.abs((a & 7) - (b & 7)), Math.abs((a >> 3) - (b >> 3)));
 
 export function puanla(k, z = {}) { // beyaz açısından
-  const t = k.t, eski = k.kural === 'eski', d = eski ? ESKI : DEGER; let s = 0, guc = 0;
+  const t = k.t, eski = k.eski, d = k.kural === 'timur' ? TIMUR : eski ? ESKI : DEGER; let s = 0, guc = 0;
   const pd = [[], []];
   for (let i = 0; i < 64; i++) { const x = t[i]; if (!x) continue; const a = x < 0 ? -x : x; if (a > P && a < S) guc += d[a]; if (a === P) pd[x > 0 ? 0 : 1].push(i); }
   const son = Math.max(0, 1 - guc / 4200); // 0 açılış .. 1 oyunsonu
@@ -32,7 +32,7 @@ export function puanla(k, z = {}) { // beyaz açısından
 }
 // Yalnız motorun kendi tarafına işleyen tercihler
 function huy(k, z, r) {
-  if (!z) return 0; const t = k.t, d = k.kural === 'eski' ? ESKI : DEGER; let s = 0, adet = 0;
+  if (!z) return 0; const t = k.t, d = k.eski ? ESKI : DEGER; let s = 0, adet = 0;
   for (let i = 0; i < 64; i++) {
     const x = t[i] * r; if (!x) continue; const a = Math.abs(x); if (a > P && a < S) adet++;
     if (x > 0) {
@@ -78,7 +78,7 @@ export function dusun(k, { sure = 500, derinlik = 30, dugum = Infinity, tarz = n
       if (p > en) { en = p; eh = h; } if (p > a) a = p;
       if (a >= b) { if (sakin) { katil[kat] = h; tarihce[h & 4095] += d * d; } break; }
     }
-    if (!c) return sah || k.kural === 'eski' ? -MAT + kat : 0;
+    if (!c) return sah || k.eski ? -MAT + kat : 0;
     tA[i] = k.h1; tB[i] = k.h2; tH[i] = eh; tP[i] = en; tD[i] = d; tT[i] = en >= b ? 2 : en > a0 ? 1 : 3; return en;
   };
   let l = sirala(k.hamleler(), 0, 0).map(h => ({ h, p: -MAT })); if (!l.length) return null;

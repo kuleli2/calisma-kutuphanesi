@@ -1,8 +1,9 @@
-// Satranç kuralları. kural: 'yeni' (bugünkü) ya da 'eski' (şatranc: vezir bir çapraz, fil iki çapraz atlar).
+// Satranç kuralları. kural: 'yeni' (bugünkü), 'eski' (şatranc: vezir bir çapraz, fil iki çapraz atlar),
+// 'timur' (şatranc, fillerin yerinde deve: üç düz bir yan sıçrar), 'kemer' (bugünkü; piyonun koruduğu taş alınamaz).
 // Kareler 0..63, a1 = 0. Taşlar: 1 piyon 2 at 3 fil 4 kale 5 vezir 6 şah; siyah eksi.
 export const P = 1, A = 2, F = 3, K = 4, V = 5, S = 6;
 const HARF = 'pnbrqk', ADLAR = ['', 'piyon', 'at', 'fil', 'kale', 'vezir', 'şah'], KISA = ['', '', 'A', 'F', 'K', 'V', 'Ş'];
-export const tasAdi = t => ADLAR[Math.abs(t)];
+export const tasAdi = (t, kural) => kural === 'timur' && Math.abs(t) === F ? 'deve' : ADLAR[Math.abs(t)];
 export const kareAdi = k => 'abcdefgh'[k & 7] + ((k >> 3) + 1);
 export const kareNo = a => 'abcdefgh'.indexOf(a[0]) + (a[1] - 1) * 8;
 
@@ -11,6 +12,7 @@ const isin = l => Array.from({ length: 64 }, (_, k) => l.map(([dx, dy]) => { con
 const CAP = [[1, 1], [1, -1], [-1, 1], [-1, -1]], DUZ = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ATLAR = adim([[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]]), SAHLAR = adim([...CAP, ...DUZ]);
 const CAPRAZ1 = adim(CAP), CAPRAZ2 = adim(CAP.map(([x, y]) => [2 * x, 2 * y])), CAPI = isin(CAP), DUZI = isin(DUZ);
+const DEVELER = adim([[1, 3], [3, 1], [-1, 3], [-3, 1], [1, -3], [3, -1], [-1, -3], [-3, -1]]);
 const PV = { 1: adim([[1, 1], [-1, 1]]), '-1': adim([[1, -1], [-1, -1]]) }; // piyonun vurduğu kareler
 
 // Konum anahtarı (iki 32 bitlik sayı); tohumlu, her açılışta aynı.
@@ -25,10 +27,10 @@ const ROKM = new Uint8Array(64).fill(15); ROKM[4] = 12; ROKM[7] = 14; ROKM[0] = 
 
 export class Konum {
   constructor(fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', kural = 'yeni') {
-    this.kural = kural; this.t = new Int8Array(64); this.gecmis = []; this.sah = { 1: -1, '-1': -1 };
+    this.kural = kural; this.eski = kural === 'eski' || kural === 'timur'; this.fl = kural === 'timur' ? DEVELER : CAPRAZ2; this.t = new Int8Array(64); this.gecmis = []; this.sah = { 1: -1, '-1': -1 };
     const [d, s, r = '-', g = '-', y = 0, n = 1] = fen.trim().split(/\s+/);
     let k = 56; for (const c of d) if (c === '/') k -= 16; else if (c > '0' && c < '9') k += +c; else { const t = (HARF.indexOf(c.toLowerCase()) + 1) * (c < 'a' ? 1 : -1); this.t[k] = t; if (Math.abs(t) === S) this.sah[t > 0 ? 1 : -1] = k; k++; }
-    this.sira = s === 'b' ? -1 : 1; this.rok = kural === 'yeni' ? 'KQkq'.split('').reduce((a, c, i) => a | (r.includes(c) ? 1 << i : 0), 0) : 0;
+    this.sira = s === 'b' ? -1 : 1; this.rok = !this.eski ? 'KQkq'.split('').reduce((a, c, i) => a | (r.includes(c) ? 1 << i : 0), 0) : 0;
     this.gk = g === '-' ? 64 : kareNo(g); this.yarim = +y; this.no = +n;
     let a = 0, b = 0; for (let i = 0; i < 64; i++) if (this.t[i]) { a ^= Z1[(this.t[i] + 6) * 64 + i]; b ^= Z2[(this.t[i] + 6) * 64 + i]; }
     this.h1 = a ^ ZR[this.rok] ^ ZG[this.gk] ^ (this.sira < 0 ? ZS : 0); this.h2 = b;
@@ -43,15 +45,15 @@ export class Konum {
     for (l = ATLAR[k], i = 0; i < l.length; i++) if (t[l[i]] === A * r) return true;
     for (l = SAHLAR[k], i = 0; i < l.length; i++) if (t[l[i]] === S * r) return true;
     for (l = PV[-r][k], i = 0; i < l.length; i++) if (t[l[i]] === P * r) return true;
-    const yeni = this.kural === 'yeni';
+    const yeni = !this.eski;
     for (l = DUZI[k], i = 0; i < l.length; i++) for (j = 0; j < l[i].length; j++) { const x = t[l[i][j]] * r; if (x) { if (x === K || (yeni && x === V)) return true; break; } }
     if (yeni) { for (l = CAPI[k], i = 0; i < l.length; i++) for (j = 0; j < l[i].length; j++) { const x = t[l[i][j]] * r; if (x) { if (x === F || x === V) return true; break; } } }
-    else { for (const x of CAPRAZ1[k]) if (t[x] === V * r) return true; for (const x of CAPRAZ2[k]) if (t[x] === F * r) return true; }
+    else { for (const x of CAPRAZ1[k]) if (t[x] === V * r) return true; for (const x of this.fl[k]) if (t[x] === F * r) return true; }
     return false;
   }
   sahta(r = this.sira) { return this.sah[r] >= 0 && this.tehdit(this.sah[r], -r); }
   sozde(yalnizAl = false) { // şahın açıkta kalıp kalmadığına bakmadan
-    const o = [], t = this.t, r = this.sira, yeni = this.kural === 'yeni';
+    const o = [], t = this.t, r = this.sira, yeni = !this.eski, FL = this.fl;
     const git = (k, l) => { for (let i = 0; i < l.length; i++) { const x = t[l[i]] * r; if (x < 0 || (!x && !yalnizAl)) o.push(k | l[i] << 6); } };
     const kay = (k, l) => { for (let i = 0; i < l.length; i++) for (let j = 0; j < l[i].length; j++) { const n = l[i][j], x = t[n] * r; if (x > 0) break; if (x < 0) { o.push(k | n << 6); break; } if (!yalnizAl) o.push(k | n << 6); } };
     const son = r > 0 ? 7 : 0, ilk = r > 0 ? 1 : 6;
@@ -69,10 +71,11 @@ export class Konum {
           if (this.rok >> m & 1 && !t[b + 5] && !t[b + 6] && !this.tehdit(b + 4, -r) && !this.tehdit(b + 5, -r)) o.push(k | (b + 6) << 6 | 2 << 15);
           if (this.rok >> m + 1 & 1 && !t[b + 1] && !t[b + 2] && !t[b + 3] && !this.tehdit(b + 4, -r) && !this.tehdit(b + 3, -r)) o.push(k | (b + 2) << 6 | 2 << 15); }
       } else if (x === K) kay(k, DUZI[k]);
-      else if (x === F) yeni ? kay(k, CAPI[k]) : git(k, CAPRAZ2[k]);
+      else if (x === F) yeni ? kay(k, CAPI[k]) : git(k, FL[k]);
       else if (yeni) { kay(k, CAPI[k]); kay(k, DUZI[k]); } else git(k, CAPRAZ1[k]);
     }
-    return o;
+    // Kemer: rakip piyonun arkasında durduğu taş yerinden sökülmez
+    return this.kural === 'kemer' ? o.filter(h => { const m = nereye(h); return !t[m] || !PV[r][m].some(v => t[v] === -P * r); }) : o;
   }
   koy(k, x) { const e = this.t[k]; if (e) { this.h1 ^= Z1[(e + 6) * 64 + k]; this.h2 ^= Z2[(e + 6) * 64 + k]; } this.t[k] = x; if (x) { this.h1 ^= Z1[(x + 6) * 64 + k]; this.h2 ^= Z2[(x + 6) * 64 + k]; } }
   oyna(h) { // kurala uygun değilse geri alır, false döner
@@ -107,15 +110,15 @@ export class Konum {
   // Oyun bittiyse { tur, kazanan }; sürüyorsa null
   bitti() {
     const h = this.hamleler();
-    if (!h.length) return this.sahta() ? { tur: 'mat', kazanan: -this.sira } : { tur: 'pat', kazanan: this.kural === 'eski' ? -this.sira : 0 };
-    if (this.kural === 'eski') { // tek kalan şah kaybeder; karşılığında o da rakibi tek bırakabiliyorsa berabere
+    if (!h.length) return this.sahta() ? { tur: 'mat', kazanan: -this.sira } : { tur: 'pat', kazanan: this.eski ? -this.sira : 0 };
+    if (this.eski) { // tek kalan şah kaybeder; karşılığında o da rakibi tek bırakabiliyorsa berabere
       const tek = r => this.t.every(x => x * r <= 0 || Math.abs(x) === S), ben = tek(this.sira), o = tek(-this.sira);
       if (ben && o) return { tur: 'tek', kazanan: 0 };
       if (ben || o) { if (o && !ben) return { tur: 'tek', kazanan: this.sira };
         const esit = h.some(m => { this.oyna(m); const e = tek(this.sira); this.geri(); return e; }); if (!esit) return { tur: 'tek', kazanan: -this.sira }; }
     } else if (this.yetersiz()) return { tur: 'yetersiz', kazanan: 0 };
     if (this.tekrar() >= 3) return { tur: 'tekrar', kazanan: 0 };
-    if (this.yarim >= (this.kural === 'eski' ? 140 : 100)) return { tur: 'elli', kazanan: 0 };
+    if (this.yarim >= (this.eski ? 140 : 100)) return { tur: 'elli', kazanan: 0 };
     return null;
   }
   // Türkçe yazım: Şh7, Ad3, cxd5, 0-0
@@ -125,7 +128,7 @@ export class Konum {
     else {
       const al = this.t[m] || ozel(h) === 1, es = a > P && a < S ? this.hamleler().filter(x => x !== h && nereye(x) === m && this.t[nereden(x)] === this.t[n]).map(nereden) : [];
       const ek = !es.length ? '' : es.every(e => (e & 7) !== (n & 7)) ? kareAdi(n)[0] : es.every(e => e >> 3 !== n >> 3) ? kareAdi(n)[1] : kareAdi(n);
-      y = (a === P ? (al ? kareAdi(n)[0] : '') : KISA[a] + ek) + (al ? 'x' : '') + kareAdi(m) + (terfi(h) ? '=' + KISA[terfi(h)] : '');
+      y = (a === P ? (al ? kareAdi(n)[0] : '') : (this.kural === 'timur' && a === F ? 'D' : KISA[a]) + ek) + (al ? 'x' : '') + kareAdi(m) + (terfi(h) ? '=' + KISA[terfi(h)] : '');
     }
     this.oyna(h); if (this.sahta()) y += this.hamleler().length ? '+' : '#'; this.geri(); return y;
   }

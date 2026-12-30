@@ -28,6 +28,13 @@
 [data-tema=moskova]{--zemin:#131019;--yazi:#ece6f0;--soluk:#9f94ab;--vurgu:#e2614f;--vurguYazi:#fff3ef;--cizgi:#352a42;--acik:#e6d6b0;--koyu:#7a4a52;--cerceve:#3b2430;--beyaz:#fff8e6;--siyah:#130e18;--bk:#755846;--sk:#bb9199}
 [data-tema=reykjavik]{--zemin:#0d161d;--yazi:#e4ecef;--soluk:#8fa3ae;--vurgu:#79b4cf;--vurguYazi:#08131a;--cizgi:#28404f;--acik:#e4e9e6;--koyu:#40627a;--cerceve:#12202b;--beyaz:#ffffff;--siyah:#0e1820;--bk:#5c6f79;--sk:#8fb2c6}
 [data-tema=makine]{--zemin:#080d12;--yazi:#dbe8ee;--soluk:#8199a6;--vurgu:#6fd0a8;--vurguYazi:#04140d;--cizgi:#20313d;--acik:#c9d8dd;--koyu:#33536a;--cerceve:#0b1218;--beyaz:#ffffff;--siyah:#070c10;--bk:#4f6672;--sk:#86aabf}
+[data-tema=otag]{--zemin:#21100d;--yazi:#f4e3cb;--soluk:#bd9a82;--vurgu:#dda24c;--vurguYazi:#221007;--cizgi:#4d2a21;--acik:#d9b27a;--koyu:#d9b27a;--cerceve:#8a2f27;--beyaz:#fbeecf;--siyah:#2a3d3a;--bk:#7a4a28;--sk:#14211f;--cz:#9a6a3c}
+[data-tema=zarf]{--zemin:#0f1628;--yazi:#eae6d8;--soluk:#98a0b8;--vurgu:#d9a94e;--vurguYazi:#17120a;--cizgi:#2b3654;--acik:#cbb387;--koyu:#cbb387;--cerceve:#5a2233;--beyaz:#fff8e4;--siyah:#3a1f3f;--bk:#6b5230;--sk:#d0b0cc;--cz:#8d7650}
+[data-tema=insaat]{--zemin:#1d211f;--yazi:#eeebe0;--soluk:#a7aca2;--vurgu:#d3a35e;--vurguYazi:#1b140a;--cizgi:#3c4540;--acik:#e4dcc8;--koyu:#9db0a8;--cerceve:#6b4a2c;--beyaz:#fffdf3;--siyah:#273a37;--bk:#7a6a50;--sk:#c4d3cc}
+[data-tema=siper]{--zemin:#1f1912;--yazi:#efe5d2;--soluk:#ad9c82;--vurgu:#c9a45c;--vurguYazi:#1c1408;--cizgi:#43382a;--acik:#cdb58a;--koyu:#7f6a48;--cerceve:#3a2c1c;--beyaz:#f6ecd2;--siyah:#1e1a13;--bk:#6b5636;--sk:#b6a27a}
+[data-tema=usak]{--zemin:#1c1510;--yazi:#f1e6d3;--soluk:#b09c83;--vurgu:#d8a552;--vurguYazi:#1d1307;--cizgi:#413225;--acik:#dcc191;--koyu:#855a37;--cerceve:#2c1e13;--beyaz:#fdf3dc;--siyah:#1a120c;--bk:#765631;--sk:#c09a70}
+[data-tema=genc]{--zemin:#11181e;--yazi:#e6eef2;--soluk:#93a5b0;--vurgu:#e0b25c;--vurguYazi:#1a1306;--cizgi:#2c3b46;--acik:#e9eceb;--koyu:#56788c;--cerceve:#1b2730;--beyaz:#ffffff;--siyah:#101a21;--bk:#5f717c;--sk:#9fbccb}
+[data-tema=semerkant]{--zemin:#0e2430;--yazi:#f3ead6;--soluk:#9bb3b6;--vurgu:#e2ab55;--vurguYazi:#1d1407;--cizgi:#26475a;--acik:#efdfba;--koyu:#2f8297;--cerceve:#8a5a2e;--beyaz:#fffaea;--siyah:#0d2029;--bk:#7a6338;--sk:#9ed0dc}
 *{box-sizing:border-box;margin:0}html,body{height:100%}[hidden]{display:none!important}
 body{background:var(--zemin);color:var(--yazi);font:17px/1.500 Georgia,'Noto Serif','Times New Roman',serif;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:background .6s}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--cizgi);border-radius:4px;min-height:48px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
@@ -66,3 +73,5 @@ dialog{margin:auto;max-width:340px;border:1px solid var(--cizgi);border-radius:6
 /* Konuşan portreleri ve baştan başlatma */
 #metin p.yuzlu{display:flex;gap:10px;align-items:flex-start}#metin p.yuzlu i{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;opacity:.6;box-shadow:0 0 0 1px var(--cizgi)}#metin p.yuzlu.yeni i{opacity:1;box-shadow:0 0 0 2px var(--vurgu)}#metin p.yuzlu i svg{display:block;width:100%;height:100%}#metin p.yuzlu span{flex:1;min-width:0;padding-top:2px}#metin p.yuzlu.ayni i{height:0;box-shadow:none}
 header #bastan{margin-left:auto;flex:none;width:44px;min-height:44px;border:1px solid var(--cizgi);display:grid;place-items:center}header #bastan[hidden]{display:none}#bastan svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}header #bastan:not([hidden])+#taslarDugme{margin-left:0}
+
+.tas.devrik{opacity:0}#dugmeler:has(button:nth-child(5)){display:grid;grid-template-columns:repeat(5,1fr)}

@@ -18,7 +18,7 @@ Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kö
 - `katman/` — "Katman": DWG, Office, PDF, arşiv ve başka dosyaları cihazda açan görüntüleyici PWA'sı (düz HTML, derleme yok). Sarı-siyah tasarım ve gülen kare logo onaylı, görünümü koru. Dosya değişince `python3 katman/araclar/surum.py` çalıştır. Ayrıntılar README'de.
 - `muzik/` — "Tını": kullanıcının kendi şarkılarını albüm düzeninde dinlediği PWA (düz HTML, derleme yok). Koyu zemin, canlı ışık ve ölçülü ses dalgası tasarımı onaylı, görünümü koru. Sıradaki aşama ses kesme ve sözlü video. Ayrıntılar README'de.
 - `kontrol-listesi/` — Bina haftalık/aylık kontrol formları (Excel + PDF, `araclar/uret.py` üretir). Kurum, kişi ve gerçek sayı koyma. Ayrıntılar README'de.
-- `dokunulan-tas/` — "Dokunulan Taş": satranç tarihinde geçen 30 bölümlük metinli macera oyunu (düz HTML PWA). 30 bölümün hepsi oynanıyor; her bölüm `bolumler/`, her geçiş `gecisler/` altında ayrı dosya. Kurgu `PLAN.md`'de, önce onu oku. Testler `npm test`.
+- `dokunulan-tas/` — "Dokunulan Taş": satranç tarihinde geçen 30 bölümlük (ikinci yolda 38) metinli macera oyunu (düz HTML PWA). 30 bölümün hepsi oynanıyor; her bölüm `bolumler/`, her geçiş `gecisler/` altında ayrı dosya. Kurgu `PLAN.md`'de, önce onu oku. Testler `npm test`.
 - `metrodan-kacis/` — Metrodan Kaçış'ın ilk tek oyunluk sürümü; artık `pattis/` içinde, bu klasör yedek.
 - Gelişim Dünyası bu depoda değil: ayrı depo `kuleli2/gelisimdunyas-` (main'e gönderim canlı siteyi günceller).
 
