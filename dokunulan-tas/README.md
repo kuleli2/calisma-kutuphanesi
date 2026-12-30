@@ -4,7 +4,7 @@ Satranç tarihinde geçen, metinle anlatılan macera oyunu. Karakter, ölen dede
 oyunda bir taşa dokunur ve geçmişe düşer. Efsane oyunlara karışır: yandan hamle söyler, oyunu devralır, kendi oynar.
 Adını "dokunulan taş oynanır" kuralından alır.
 
-Durum: **deneme sürümü**. Dedenin evi, 1-16 ve Gemi (22) oynanıyor. Kurgu, kurallar ve 30 bölüm: [PLAN.md](PLAN.md)
+Durum: **deneme sürümü**. Otuz bölümün hepsi, rövanş ve final oynanıyor. Kurgu, kurallar ve 30 bölüm: [PLAN.md](PLAN.md)
 
 ## Çalıştırma
 Derleme yok. Klasörde `python3 -m http.server`, sonra tarayıcıda aç. Testler: `npm test`.

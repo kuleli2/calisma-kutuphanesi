@@ -9,9 +9,10 @@
 <div class="sut"><button id="devam" class="ana" hidden>Devam et</button><button id="basla" class="ana">Başla</button></div>
 <label>Rakipler <select id="zorluk"><option value="kolay">Kolay</option><option value="orta">Orta</option><option value="zor">Zor</option></select></label>
 <label><input type="checkbox" id="kural"> Dokunulan taş oynanır <small>Bir taşa dokunursan onu oynamak zorundasın.</small></label></section>
-<main id="oyun"><header><button id="geri" aria-label="Ana ekran">‹</button><div><h2 id="ad"></h2><p id="yer"></p></div></header>
+<main id="oyun"><header><button id="geri" aria-label="Ana ekran">‹</button><div><h2 id="ad"></h2><p id="yer"></p></div><button id="taslarDugme">Taşlar</button></header>
 <div id="sahne" aria-hidden="true"></div><div id="masa"><div id="tahta" role="group" aria-label="Satranç tahtası"></div></div>
 <div id="bilgi"><span id="durum"></span><span id="hamle"></span></div><div id="metin" role="log" aria-live="polite" tabindex="0"></div><div id="dugmeler"></div></main>
+<dialog id="rehber" aria-label="Taşlar"><div class="liste"></div><p class="not">Buraya bakmak hamle sayılmaz.</p><div class="alt"><button id="rehberKapat" class="ana">Tahtaya dön</button></div></dialog>
 <dialog id="eminim"><p>Kayıtlı yolculuğun silinsin mi?</p><div><button id="hayir">Vazgeç</button><button id="evet" class="ana">Sil ve başla</button></div></dialog>
 <div id="perde" aria-hidden="true"></div><noscript>Bu oyun için JavaScript gerekli.</noscript>
 <script type="module" src="js/ana.js"></script></body></html>

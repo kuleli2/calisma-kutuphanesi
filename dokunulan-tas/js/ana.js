@@ -1,6 +1,6 @@
-import { Konum, nereden, nereye, yaz } from './kurallar.js'; import { Tahta, bekle, sakin } from './tahta.js'; import * as an from './anlati.js'; import { mac, izlet } from './mac.js'; import { kayit, oku, sakla, sifirla } from './kayit.js'; import { YOL } from './yol.js';
+import { Konum, nereden, nereye, yaz } from './kurallar.js'; import { Tahta, bekle, sakin } from './tahta.js'; import * as an from './anlati.js'; import { mac, izlet } from './mac.js'; import { kayit, oku, sakla, sifirla } from './kayit.js'; import { YOL } from './yol.js'; import { rehberAc } from './rehber.js';
 const $ = i => document.getElementById(i), kok = document.documentElement;
-oku(); const tahta = new Tahta($('tahta')); let son = null;
+oku(); const tahta = new Tahta($('tahta')); let son = null, donem;
 const TAS = { saglam: 'Taş sağlam', yarim: 'Taş yarım', catlak: 'Taş çatlak', rakipte: 'Taş rakipte kaldı', yok: 'Taşsız geçtin' };
 
 function durum(d) {
@@ -20,7 +20,8 @@ const o = {
   izlet: async t => { if (t.hizli || t.basla) { const k = new Konum(t.fen, t.kural), n = t.hizli ? t.hamleler.length : t.basla; for (const y of t.hamleler.slice(0, n)) k.oyna(k.bul(y)); tahta.kur(k, t.ters); son = k; for (const y of t.hamleler.slice(n)) { await bekle(t.ara); await tahta.oyna(k.bul(y)); } } else son = await izlet(tahta, t); },
   adlandir: y => { const h = son.bul(y); return h ? son.soyle(h) : y; },
   goster: y => { tahta.temiz(); if (y) { const h = son.bul(y); tahta.isaret('niyet', nereden(h), nereye(h)); } },
-  tasVer: (no, t) => { kayit.taslar[no] = t; sakla(); an.yazSatir(TAS[t] + '.'); }, tavsiyeEkle: n => { kayit.tavsiye.push(n); sakla(); },
+  donem: b => baslik(b),
+  tasVer: (no, t) => { const D = ['yok', 'rakipte', 'catlak', 'yarim', 'saglam']; if (D.indexOf(t) > D.indexOf(kayit.taslar[no])) kayit.taslar[no] = t; sakla(); an.yazSatir(TAS[t] + '.'); }, tavsiyeEkle: n => { kayit.tavsiye.push(n); sakla(); },
   bulKare: async (ad, yanlis) => { const kare = 'abcdefgh'.indexOf(ad[0]) + (ad[1] - 1) * 8; for (;;) { const k = await new Promise(r => { tahta.dokun = r; }); tahta.dokun = null; if (k === kare) { tahta.isaret('secili', k); await bekle(500); return; } an.yazSatir(yanlis); } },
   birTas: () => new Promise(r => { const b = tahta.konum.t; tahta.dokun = k => { if (b[k] <= 0 || b[k] === 6) return; tahta.dokun = null; tahta.isaret('secili', k); r(k); }; }),
   dagit: async tutulan => { for (const [k, d] of [...tahta.tas].sort(() => Math.random() - .5)) { if (Math.abs(tahta.konum.t[k]) === 6) continue; if (k === tutulan) { d.classList.add('ilk'); continue; } d.classList.add('ucan'); d.style.setProperty('--x', (Math.random() * 240 - 120) + '%'); if (!sakin()) await bekle(45); } await bekle(500); },
@@ -31,23 +32,32 @@ const o = {
 async function yuru() {
   document.body.dataset.ekran = 'oyun';
   // Kaldırılmış bir adımda kalan kayıt, elindeki son taşın bölümünden sürer
-  if (kayit.adim !== 'son' && !YOL.some(x => x.id === kayit.adim)) kayit.adim = YOL.findLast(x => kayit.taslar[x.no])?.id || 'ev';
+  kayit.adim = { 'endulus-gemi': 'endulus-kastilya', 'opera-gemi': 'opera-stlouis' }[kayit.adim] || kayit.adim;
+  if (kayit.adim === 'son' ? !kayit.taslar[30] : !YOL.some(x => x.id === kayit.adim)) kayit.adim = YOL.findLast(x => kayit.taslar[x.no])?.id || 'ev';
   let i = kayit.adim === 'son' ? YOL.length : Math.max(0, YOL.findIndex(x => x.id === kayit.adim));
   for (; i < YOL.length; i++) {
     kayit.adim = YOL[i].id; sakla(); const a = YOL[i], m = await a.yukle(); $('tahta').classList.remove('rihtim'); durum(null);
     if (a.tur === 'gecis') { if (i && !tahta.konum && YOL[i - 1].tur === 'bolum') baslik((await YOL[i - 1].yukle()).bilgi); await m.gec(o); }
-    else { an.metniSil(); baslik(m.bilgi); sakla(); await m.oyna(o); }
+    else { an.metniSil(); donem = m.MAC?.kural; baslik(m.bilgi); sakla(); await m.oyna(o); }
   }
-  kayit.adim = 'son'; sakla(); durum(null); an.metniSil(); an.yazSatir('Deneme sürümü burada bitiyor. Aradaki bölümler sırayla ekleniyor.');
-  const say = Object.values(kayit.taslar); an.yazSatir(`Yanındaki taşlar: ${say.filter(x => x === 'saglam').length} sağlam, ${say.filter(x => x === 'catlak').length} çatlak, ${say.filter(x => x === 'yarim').length} yarım.`);
-  if (await an.sec(['Gemiyi yeniden oyna', 'Ana ekran']) === 0) { kayit.adim = 'gemi'; sakla(); return yuru(); } ana();
+  kayit.adim = 'son'; sakla(); durum(null); an.metniSil(); tahta.kur(null); an.yazSatir('Yolculuk burada bitiyor.');
+  const say = Object.entries(kayit.taslar).filter(([n]) => n < 30).map(x => x[1]); an.yazSatir(`Yanındaki taşlar: ${say.filter(x => x === 'saglam').length} sağlam, ${say.filter(x => x === 'catlak').length} çatlak, ${say.filter(x => x === 'yarim').length} yarım.`);
+  if (await an.sec(['Bir bölüme dön', 'Ana ekran'])) return ana(); await geriDon(); return yuru();
 }
-const yolda = () => !!kayit.mac || !['ev', 'son'].includes(kayit.adim);
+// Bitirdikten sonra tek bir bölüme dönülür; taş ancak iyileşirse değişir
+async function geriDon() {
+  const D = [['1-6', 1, 6], ['7-11', 7, 11], ['12-16', 12, 16], ['17-24', 17, 24], ['25-29', 25, 29]]; an.metniSil(); an.yazSatir('Hangi dönem?');
+  const d = D[await an.sec(D.map(x => x[0]))]; an.metniSil(); const l = YOL.filter(x => x.no >= d[1] && x.no <= d[2]), ad = [];
+  for (const x of l) { const { bilgi: b } = await x.yukle(); ad.push(b); an.yazSatir([x.no + '. ', `${b.ad}, ${b.yer}`]); }
+  const i = await an.sec(l.map(x => String(x.no))), m = await l[i].yukle(); an.metniSil(); durum(null); donem = m.MAC?.kural; baslik(ad[i]); tahta.kur(null); await m.oyna(o);
+}
+const yolda = () => !!kayit.mac || kayit.adim !== 'ev';
 function baslik(b) { tahta.takim = b.takim; kok.dataset.tema = b.tema; $('ad').textContent = b.ad; $('yer').textContent = b.yer + ', ' + b.yil; }
 function ana() {
   document.body.dataset.ekran = 'ana'; kok.dataset.tema = 'ev'; const var_ = yolda();
   $('devam').hidden = !var_; $('basla').textContent = var_ ? 'Baştan başla' : 'Başla'; $('basla').className = var_ ? '' : 'ana'; $('kural').checked = kayit.ayar.dokunma; $('zorluk').value = kayit.ayar.zorluk;
 }
+$('taslarDugme').onclick = () => rehberAc($('rehber'), tahta.takim, tahta.konum?.kural || donem); $('rehberKapat').onclick = () => $('rehber').close(); tahta.dedi = t => { $('hamle').textContent = t; };
 $('devam').onclick = () => yuru(); $('basla').onclick = () => { if (yolda() && !$('eminim').open) { $('eminim').showModal(); return; } sifirla(); yuru(); };
 $('evet').onclick = () => { $('eminim').close(); sifirla(); yuru(); }; $('hayir').onclick = () => $('eminim').close();
 $('kural').onchange = e => { kayit.ayar.dokunma = e.target.checked; sakla(); }; $('zorluk').onchange = e => { kayit.ayar.zorluk = e.target.value; sakla(); }; $('geri').onclick = () => location.reload();

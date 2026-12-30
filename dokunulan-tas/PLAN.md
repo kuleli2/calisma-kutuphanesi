@@ -66,7 +66,6 @@ Tek düğmeyle bugünkü taşlara geçilir. Kare konumları hiçbir bölümde de
 | 1-7 | Vezir bir kare çapraz; fil iki kare çapraz atlar; piyon tek adım. 2-6 arasında pat eden kazanır, tek kalan şah kaybeder |
 | 8'den sonra | Bugünkü vezir ve fil |
 | 9-11 | Rok ve piyonun geçerken alınması yerleşmemiştir; oyunda bugünkü biçimi kullanılır, bölüm notunda söylenir |
-| 19'dan sonra | Satranç saati görünür, isteyen süreli oynar |
 
 1 ve 7. bölümün pat ve tek şah kuralları yazım sırasında kaynaktan kesinleştirilecek.
 
@@ -203,7 +202,7 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 **15. Ölümsüz** · Londra, 1851 · *Belgeli; 23 hamle ✔*
 - Olay: Anderssen iki kalesini, filini ve vezirini verip mat eder.
 - Oyuncu: Yenilen Kieseritzky'nin yanındadır.
-- **Durun anı:** 18. hamle. Siyah fille kaleyi alır ve kaybeder. Motor denemesinde vezirle öteki kaleyi almak siyahı kazançlı gösterdi. Efsane kurtarılabilir mi?
+- **Durun anı:** 11. hamle (18. hamle oyunu çok kısa kesiyordu): fili hemen almak yerine h5. Aşağıdaki not 18. hamle için: siyah fille kaleyi alır ve kaybeder. Motor denemesinde vezirle öteki kaleyi almak siyahı kazançlı gösterdi. Efsane kurtarılabilir mi?
 - Rakip: *Anderssen.* Feda eder, taş saymaz.
 - Yan yol: Kieseritzky oyunu telgrafla Paris'e bildirir; oyuncu eksik hamleyi bulur.
 - Tahta: Yeni çıkmış Staunton taşları. Dil: Viktorya dönemi, ince.
@@ -220,7 +219,7 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 
 ### Dördüncü dönem: Şampiyonlar
 
-**17. İlk Taç** · New York, St. Louis, New Orleans, 1886 · *Belgeli; oyun seçilecek*
+**17. İlk Taç** · St. Louis, 1886 · *Belgeli; maçın 9. oyunu ✔*
 - Olay: İlk resmî dünya şampiyonluğu. Zukertort iyi başlar, maç uzadıkça tükenir.
 - Oyuncu: Seyirciler için asılan büyük tahtanın görevlisidir, hamleleri herkesten önce görür.
 - Rakip: *Zukertort.* Açık, parlak oynar; uzayınca yorulur.
@@ -253,7 +252,7 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 - Tahta: Alman kahvehanesi. Dil: Amerikalı rahatlığı.
 - Geçiş: Yuvarlanan altın para Petersburg'da durur.
 
-**21. Sakin Savaş** · St. Petersburg, 1914 · *Belgeli, kayıt alınacak*
+**21. Sakin Savaş** · St. Petersburg, 1914 · *Belgeli*
 - Olay: Lasker öndeki Capablanca'yı yenmek zorundadır, vezirleri erkenden değişir.
 - Oyuncu: Lasker'in yanında. Vezirsiz oyunun da kanlı olabileceğini öğrenir.
 - Rakip: *Capablanca.* Sadeleştirir, küçük üstünlüğü büyütür.
@@ -271,7 +270,7 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 - Dönüm noktası: Dedenin yolculuğunun bittiği yer. Buradan sonrasını oyuncu ondan ileride yürür.
 - Geçiş: Kareler uzar, rıhtım taşı olur.
 
-**23. Otuz Dördüncü Oyun** · Buenos Aires, 1927 · *Belgeli, kayıt alınacak*
+**23. Otuz Dördüncü Oyun** · Buenos Aires, 1927 · *Belgeli*
 - Olay: Yenilmez sanılan Capablanca'ya karşı Alekhine'in bitmeyen maçı.
 - Oyuncu: Alekhine'in yanında; oyun günlere bölünür, araya gece çözümlemesi girer.
 - Rakip: *Yorgun Capablanca.* Doğal oynar, uzun hesaptan kaçar.
@@ -279,7 +278,7 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 - Tahta: Kulüp odası, kapalı zarf. Dil: gergin, uykusuz.
 - Geçiş: Zarf açılır, içinden bir üye kartı çıkar.
 
-**24. Kulübün İlk Üyesi** · Karlsbad, 1929 · *Belgeli, kayıt alınacak*
+**24. Kulübün İlk Üyesi** · Karlsbad, 1929 · *Belgeli*
 - Olay: Becker, Vera Menchik'e yenilenlerin bir "kulübe" yazılacağını söyleyip eğlenir. Kulübün ilk üyesi kendisi olur.
 - Oyuncu: Menchik'in yanında. Dönem sonu: tam oyun.
 - Rakip: *Becker.* Kendinden emindir, küçümsediği tehdidi atlar.
@@ -323,7 +322,7 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 - Tahta: 1972 sahne masası. Dil: soğuk savaş, basın toplantısı.
 - Geçiş: Kamera ekranı bilgisayar ekranına döner.
 
-**29. Makinenin İçinde Kim Var** · New York, 1997 · *Belgeli, kayıt alınacak*
+**29. Makinenin İçinde Kim Var** · New York, 1997 · *Belgeli*
 - Olay: Kasparov, Deep Blue'ya karşı ikinci oyunu bırakır. Sonradan konumun kurtulabileceği ileri sürülür.
 - Oyuncu: Seyirci salonundadır; Kasparov konuşturulmaz, uzaktan izlenir. Terk anında zaman durur, oyuncu konumu devralır.
 - **Durun anı:** "Bırakma!" Kurtuluşun kesinliği yazım sırasında ayrıca çözümlenecek.
@@ -337,7 +336,7 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 - Oyuncu: Tek başına. Yanında söz söyleyen yoktur.
 - Rakip: *Dede.* Karşı sandalye boştur, taşlar kendiliğinden oynar. Yalnız 1-22. bölümlerin ustalarından öğrendiklerini kullanır;
   23-29'da öğrenilenlere hazırlıksızdır. Oyuncu onu, onun göremediği dönemlerle yenebilir.
-- Taşlar: Çatlak taş bir ipucu eksiltir, eksik taş daha zor konumdan başlatır. Final her durumda kazanılabilir.
+- Taşlar: Çatlak taş bir ipucu eksiltir, sağlam taşlar fazladan fısıltı getirir. Final her durumda kazanılabilir.
 - Telgraf: Son taş yerine konunca takım kutusunun astarı açılır, içinden telgraf çıkar. Üzerinde tek satır ve oyuncunun
   doğduğu gün yazar. Oyun kazanılsa da kaybedilse de bulunur. Metin duyguyu açıklamaz, birkaç satırla biter.
 - Yan yol yok: kaybeden, tahtayı dedesi gibi masada bırakır. O da bir sondur.
@@ -361,7 +360,7 @@ düşünme süresi. Eski kurallar için aynı motorun kural takımı değişir.
 
 ## 10. Yapım sırası
 1. **Gemi (22)** (deneme sürümü hazır)**:** söz alma, güven, devralma, yan yol. Oyunun temeli tutuyor mu?
-   İlk üç dönem (1-16) hazır.
+   Otuz bölümün hepsi yazıldı ve oynanıyor.
 2. **Bağdat ve Valensiya (4, 8):** eski kurallar, dönem tahtaları, geçiş.
 3. **Havana ve Ölümsüz (18, 15):** uzun gerçek oyunlar, farklı tarzda rakipler.
 4. Dönem dönem kalan bölümler.
@@ -370,5 +369,6 @@ Her adımdan sonra oynanır, sıkan yer düzeltilir, sonra devam edilir.
 
 ## 11. Açık konular
 - Karakterin adı, yaşı; adını oyuncu mu koyacak?
-- Oyun 17 seçilmedi. 14, 21, 23, 24 ve 29'un kayıtları alınıp denenecek.
+- 24. bölümde Menchik - Becker oyununun tam kaydına ulaşılamadı; yalnız açılış gerçek, bölüm notunda yazıyor.
+- Satranç saati ve süreli oyun yapılmadı. Ses yok.
 - Bölüm 2, 3, 4, 5, 9, 10 ve 14'ün ayrıntıları yazılmadan önce ikinci bir kaynaktan doğrulanacak.

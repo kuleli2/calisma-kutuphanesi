@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync, readdirSync } from 'node:fs';
-import { Konum } from '../js/kurallar.js'; import { temizle } from '../js/kayit.js'; import { MAC } from '../bolumler/22-gemi.js'; import { MAC as HINT, DERSLER, bugday } from '../bolumler/01-dort-kol.js'; import { MASA } from '../bolumler/00-ev.js'; import { OYUN } from '../js/kayitlar.js'; import { YOL } from '../js/yol.js';
+import { Konum, yaz } from '../js/kurallar.js'; import { temizle } from '../js/kayit.js'; import { MAC } from '../bolumler/22-gemi.js'; import { MAC as HINT, DERSLER, bugday } from '../bolumler/01-dort-kol.js'; import { MASA } from '../bolumler/00-ev.js'; import { OYUN } from '../js/kayitlar.js'; import { YOL } from '../js/yol.js';
 test('gemi kaydı kurallara uygun, kritik an gerçek konum', () => {
   const k = new Konum(MAC.fen); MAC.hamleler.forEach((y, n) => { const h = k.bul(y); assert.ok(h, y);
     const c = MAC.kritik[n]; if (c) { assert.equal(k.fen().split(' ')[0], '2r3k1/6p1/p2P4/8/4P3/B2n4/2p3PP/5RK1'); const q = k.kopya(); for (const z of [c.niyet, ...c.sonra]) { assert.ok(q.bul(z), z); q.oyna(q.bul(z)); } }
@@ -11,14 +11,14 @@ test('kalıptan bölümler: konumlar oynanır, metinler tam', async () => {
   for (const y of YOL) { const { veri: v, bilgi } = await y.yukle(); if (!v) continue; const a = y.id; assert.equal(v.no, y.no, a); assert.equal(bilgi.no, y.no, a); assert.equal(v.kirilma('X', 'Y').length, 2);
     for (const m of [v.mac, { ...v.mac, hamleler: [], oturdu: true, ...v.yan.mac, metin: { ...v.mac.metin, ...v.yan.mac.metin } }]) {
       const k = new Konum(m.fen, m.kural); assert.ok(!k.sahta(-k.sira), a); assert.equal(k.bitti(), null, a); for (const h of m.hamleler) { assert.ok(k.bul(h), a + h); k.oyna(k.bul(h)); }
-      for (const x of [...ORTAK, ...(m.sinir ? ['sinir'] : []), ...(m.oturdu ? [] : SOZ)]) assert.ok(m.metin[x]?.length, a + ' ' + x); if (!m.oturdu) for (const x of ['sor', 'red', 'kabul', 'otur', 'bikti']) assert.ok(Array.isArray(m.metin[x]), a + x);
+      for (const x of [...ORTAK, ...(m.sinir ? ['sinir'] : []), ...(m.oturdu ? [] : m.seyirci ? ['bikti'] : SOZ)]) assert.ok(m.metin[x]?.length, a + ' ' + x); if (!m.oturdu && !m.seyirci) for (const x of ['sor', 'red', 'kabul', 'otur', 'bikti']) assert.ok(Array.isArray(m.metin[x]), a + x);
       if (!m.oturdu) assert.ok(m.usta && (m.seyir || m.hamleler.length), a); }
     for (const x of ['kazandi', 'berabere', 'direndi', 'cabuk', 'terk']) assert.ok(v.sonuc[x]?.length, a + x); for (const x of ['giris', 'kapanis', 'gercek']) assert.ok(v[x].length, a + x); for (const x of ['giris', 'kazan', 'kayip']) assert.ok(v.yan[x].length, a + x); }
 });
 test('bütün gerçek kayıtlar ve kritik anlar kurala uygun', async () => {
   for (const [ad, h] of Object.entries(OYUN)) { const k = new Konum(); for (const y of h.split(' ')) { assert.ok(k.bul(y), ad + y); k.oyna(k.bul(y)); } }
   for (const y of YOL) { const { veri: v } = await y.yukle(); if (!v) continue; const m = v.mac, k = new Konum(m.fen, m.kural);
-    m.hamleler.forEach((h, n) => { for (const c of [m.kritik?.[n]]) if (c) { assert.equal(k.sira, m.ben, y.id); const q = k.kopya(); for (const z of [c.niyet, ...c.sonra]) { assert.ok(q.bul(z), y.id + z); q.oyna(q.bul(z)); } assert.ok(c.dogru?.length, y.id); for (const z of c.dogru) assert.ok(k.bul(z) && z !== c.niyet, y.id + z); assert.equal(q.sira === m.ben || !!q.bitti(), true, y.id); } k.oyna(k.bul(h)); });
+    m.hamleler.forEach((h, n) => { for (const c of [m.kritik?.[n]]) if (c) { assert.equal(k.sira, m.ben, y.id); const q = k.kopya(); for (const z of [c.niyet, ...c.sonra]) { assert.ok(q.bul(z), y.id + z); q.oyna(q.bul(z)); } assert.ok(c.susmak || c.dogru?.length, y.id); for (const z of c.dogru) assert.ok(k.bul(z) && z !== c.niyet, y.id + z); assert.equal(q.sira === m.ben || !!q.bitti(), true, y.id); } k.oyna(k.bul(h)); });
     for (const n of Object.keys(m.kritik || {})) assert.ok(m.hamleler[n], y.id); for (const n of Object.keys(m.araSoz || {})) assert.ok(m.hamleler[n], y.id + n); }
 });
 test('eski kayıt taşınır', () => { assert.equal(temizle({ adim: 2 }).adim, 'gemi'); assert.equal(temizle({ adim: 'hint' }).adim, 'hint'); assert.equal(temizle({ adim: '<b>' }).adim, 'ev'); });
@@ -36,4 +36,24 @@ test('her parça internetsiz listede ve yolda', async () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); for (const d of ['bolumler', 'gecisler']) for (const f of readdirSync(new URL(`../${d}`, import.meta.url))) assert.ok(sw.includes(`${d}/${f}`), f);
   for (const [, f] of sw.match(/KABUK = \[([^;]*)\]/)[1].matchAll(/'([^'$]+\.\w+)'/g)) assert.ok(readFileSync(new URL('../' + f, import.meta.url)).length, f);
   for (const y of YOL) { const m = await y.yukle(); assert.equal(typeof (y.tur === 'bolum' ? m.oyna : m.gec), 'function'); }
+});
+
+test('taş rehberi kural motoruyla aynı gidişi gösterir', async () => {
+  const { gidis } = await import('../js/rehber.js');
+  for (const kural of ['yeni', 'eski']) for (const [t, h] of [[1, 'P'], [2, 'N'], [3, 'B'], [4, 'R'], [5, 'Q'], [6, 'K']]) {
+    const alt = t === 1 ? 'k7/8/8/8/8/8/3P4/7K w - - 0 1' : t === 6 ? 'k7/8/8/8/3K4/8/8/8 w - - 0 1' : `8/7k/8/8/3${h}4/8/8/6K1 w - - 0 1`.replace('/7k/', '/8/').replace('8/8/8/8', '8/8/7k/8');
+    const k = new Konum(alt, kural), y = t === 1 ? 1 : 3, bas = 'd' + (y + 1);
+    const var_ = new Set(k.hamleler().map(yaz).filter(x => x.startsWith(bas)).map(x => [x.charCodeAt(2) - 100, y + 1 - +x[3]].join()).filter(x => x.split(',').every(n => Math.abs(n) <= 2)));
+    const g = new Set(gidis(t, kural === 'eski').map(x => x.join())); assert.deepEqual([...g].sort(), [...var_].sort(), kural + h);
+  }
+});
+
+test('rövanş her bölümden kurulabilir', async () => {
+  const { rovansMaci, rakipAdi, kalan } = await import('../gecisler/rovans.js');
+  for (const y of YOL) if (y.no && y.no < 30) { const m = await y.yukle(), t = rovansMaci(m), k = new Konum(t.fen, t.kural); assert.ok(rakipAdi(m).length > 1 && !k.bitti(), y.id); assert.ok(Math.abs(t.ben) === 1 && t.metin.oneri, y.id); }
+  assert.deepEqual(kalan({ 5: 'rakipte', 12: 'rakipte', 3: 'saglam', 30: 'rakipte' }), [5, 12]);
+});
+test('bütün bölümler sırayla, final taşsız da açılır', async () => {
+  assert.deepEqual(YOL.filter(x => x.no).map(x => x.no), Array.from({ length: 30 }, (_, i) => i + 1));
+  const { hazirlik } = await import('../bolumler/30-yarim-kalan-oyun.js'); assert.equal(hazirlik({}).fisilti, 1); assert.equal(hazirlik(Object.fromEntries(Array.from({ length: 29 }, (_, i) => [i + 1, 'saglam']))).fisilti, 5);
 });

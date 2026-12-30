@@ -35,6 +35,7 @@ export class Tahta {
         const git = l.filter(h => nereden(h) === sec && nereye(h) === k);
         if (sec >= 0 && git.length) { let h = git[0]; if (git.length > 1) { this.dokun = null; const t = await this.terfiSor(this.konum.sira); if (sinyal?.aborted) return; h = git.find(x => terfi(x) === t); } return birak(h); }
         if (kilitli && sec >= 0) return;
+        const tt = this.konum.t[k]; if (tt) this.dedi?.((tt * this.konum.sira > 0 ? 'Senin taşın: ' : 'Rakibin taşı: ') + tasAdi(tt));
         this.temiz('secili', 'gider', 'alir'); if (sec === k) { sec = -1; return; } const c = l.filter(h => nereden(h) === k); sec = c.length ? k : -1; if (sec < 0) return;
         this.isaret('secili', k); for (const h of c) this.isaret(this.konum.t[nereye(h)] ? 'alir' : 'gider', nereye(h));
       };
