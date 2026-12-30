@@ -1,0 +1,42 @@
+# Çekirge
+
+Satranç eğitmeni ve turnuva oyunu. Hoca Ece on dokuz yaşında, üniversite kayıt parasını biriktiriyor, haklı olmaya alışık.
+Öğrenci kırk yaşında başlıyor ve bir sebebi var: okulda onu dört hamlede mat eden Koray artık büyükusta ve bunu televizyonda anlatıyor.
+
+Durum: **deneme sürümü**. Hikâye, 18 turnuva, 43 rakip ve 12 ders baştan sona çalışıyor.
+
+## Çalıştırma
+Derleme yok. Klasörde `python3 -m http.server`, sonra tarayıcıda aç. Testler: `npm test`.
+Yayın: depo Pages adresinin altında `/cekirge/`. Dosya değişince `sw.js` içindeki sürüm artırılır; yeni dosya oradaki listeye eklenir (test eksikleri bulur).
+
+## Nasıl işler
+- **Seviye oyunu:** ilk oyunda hamlelerin tartılır, başlangıç Elo’su çıkar. Ece beyaz üstüne kırmızı “Benim Elom …” yazılı tişörtü verir; hedefe gelene kadar maçlarda üstündedir, hedefte yenisi gelir.
+- **Elo:** her ekranda üstte durur. Glicko ile hesaplanır (chess.com’un kullandığı yöntem): yeni oyuncuda büyük, oturmuş oyuncuda küçük adım. Yalnız puanlı oyun ve turnuva sonucu değiştirir; Ece ile çalışma değiştirmez. Tişört hedefleri 3.000’e kadar sürer.
+- **Puanlı oyun:** Elo’na yakın rakip, saatli, yardımsız.
+- **Küslük:** hikâyenin bazı yerlerinde Ece masadan kalkar; birkaç puanlı oyun boyunca ipucu, uyarı ve yorum yoktur, sonra barışırsınız.
+- **Dinle:** konuşmaların yanındaki düğme metni okur.
+- **Ece ile oyun:** hatayı anında söyler, neden hata olduğunu taşlara bakarak açıklar, geri almayı önerir. Bu oyundaki elini canlı gösterir.
+- **Turnuva:** mahalle, ilçe, il, bölge, ülke, kıta, dünya. Klasik, hızlı ve yıldırım. Kademe, önceki kademede ilk iki ve yeterli puanla açılır. Oyun sırasında yardım yoktur.
+- **Rapor:** isabet, tahminî seviye, oyunun akışı, dönüm noktaları, ödev.
+- **Hata defteri:** kendi hatalı konumların bulmaca olarak geri gelir.
+- **Para:** yalnız oyun parası. Kayıt, yol, konaklama, ders, rakip dosyası, çay, fatura. Ece’nin kayıt parası ayrı birikir. Çınaraltı turnuvası bedavadır, parasız kalan orada sürdürür.
+
+## Yapı
+- `js/kurallar.js`, `js/motor.js`, `js/tahta.js`, `js/taslar.js`: Dokunulan Taş’tan alındı, burada ayrıca yaşar.
+- `js/seviye.js`: güç basamakları, puan ve kalite hesapları. `js/neden.js`: hatanın adı ve açıklaması. `js/rapor.js`: çözümleme.
+- `js/ece.js`: Ece’nin sözleri (`*` ile başlayan yaş şakasıdır, ayardan kapanır). `js/hikaye.js`: sahneler. `js/ders.js`: gerçek oyunlardan dersler.
+- `js/turnuva.js`, `js/rakipler.js`: yerler gerçek, turnuva ve kişiler kurgu. `js/mac.js`: masa. `js/ana.js`: ekranlar.
+- `araclar/olcum.mjs`: seviye tablosunu ölçer. `araclar/ikon.mjs`: ikonlar.
+
+## Seviye ne kadar doğru
+- Rakiplerin hepsi bilgisayardır. 1.350 altını kendi motorumuz oynar; gücü Stockfish’e ve kendine karşı yaklaşık 40’ar oyunla ayarlandı, 100–150 puan yanılabilir. 1.350 ve üstünü puanı sınırlanmış Stockfish oynar.
+- Hesap yöntemi chess.com ile aynı ailedendir ama rakip havuzu aynı değildir. Buradaki Elo, FIDE, UKD ya da chess.com puanı yerine geçmez; gerçek karşılığı ancak orada oynayınca görülür.
+- “Bu oyundaki elin” tahmini her güçte 16 örnekle ölçüldü. Tek oyunda birkaç yüz puan şaşar, 1.900 üstünü ayıramaz.
+
+## Stockfish ve lisans
+`motor/` içinde Stockfish 17.1’in tarayıcı sürümü durur (https://github.com/nmrugg/stockfish.js, GPL-3, lisans yanında). Uygulama ücretsiz ve kaynağı açık dağıtılırken sorun yok; satılacak ya da kapatılacaksa önce bu lisansın koşullarına bakılmalı.
+İlk açılışta yaklaşık 7 MB iner, sonra çevrimdışı çalışır. Açılamazsa kendi motorumuz devreye girer; o zaman güçlü rakipler 1.750 dolayında kalır.
+
+## Güvenlik
+Hesap, izleme ve dış bağlantı yok; sayfa kuralı (CSP) dışarı bağlantıyı kapatır. İlerleme yalnız cihazda durur, okunurken ve yedekten yüklenirken denetlenir.
+Metinler düz yazı olarak basılır. Yazı tipleri depodadır (SIL OFL, `yazi/`). Kendiliğinden okuma yalnız cihazda yüklü sesle çalışır; “Dinle” düğmesi, cihazda Türkçe ses yoksa tarayıcının sunduğu sesi kullanır (bazı tarayıcılar bunun için okunan cümleyi kendi hizmetine gönderir; cümleler oyunun kendi metnidir).

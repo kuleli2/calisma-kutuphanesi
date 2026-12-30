@@ -19,6 +19,7 @@ Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kö
 - `muzik/` — "Tını": kullanıcının kendi şarkılarını albüm düzeninde dinlediği PWA (düz HTML, derleme yok). Koyu zemin, canlı ışık ve ölçülü ses dalgası tasarımı onaylı, görünümü koru. Sıradaki aşama ses kesme ve sözlü video. Ayrıntılar README'de.
 - `kontrol-listesi/` — Bina haftalık/aylık kontrol formları (Excel + PDF, `araclar/uret.py` üretir). Kurum, kişi ve gerçek sayı koyma. Ayrıntılar README'de.
 - `dokunulan-tas/` — "Dokunulan Taş": satranç tarihinde geçen 30 bölümlük (ikinci yolda 38) metinli macera oyunu (düz HTML PWA). 30 bölümün hepsi oynanıyor; her bölüm `bolumler/`, her geçiş `gecisler/` altında ayrı dosya. Kurgu `PLAN.md`'de, önce onu oku. Testler `npm test`.
+- `cekirge/` — "Çekirge": satranç eğitmeni ve turnuva oyunu (düz HTML PWA). Hoca Ece, 19 yaşında, üniversite parası biriktiren iğneleyici bir dahi; öğrenci kırkında başlayan kullanıcı. Çalışmada hatayı anında söyler, turnuvada susar, maç sonunda rapor çıkarır. Kareli defter tasarımı. Testler `npm test`; dosya değişince `sw.js` sürümünü artır. Ayrıntılar README'de.
 - `metrodan-kacis/` — Metrodan Kaçış'ın ilk tek oyunluk sürümü; artık `pattis/` içinde, bu klasör yedek.
 - Gelişim Dünyası bu depoda değil: ayrı depo `kuleli2/gelisimdunyas-` (main'e gönderim canlı siteyi günceller).
 

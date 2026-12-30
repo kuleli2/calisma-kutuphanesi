@@ -1,0 +1,49 @@
+// Her şey yalnız bu cihazda durur. Okunan (ya da yedekten gelen) her alan denetlenir; bozuk olan atılır.
+import { turnuva } from './turnuva.js'; import { rakip } from './rakipler.js'; import { DERSLER } from './ders.js';
+const AD = 'cekirge-1', HAMLE = /^[a-h][1-8][a-h][1-8][nbrq]?$/;
+export const ESYA = {
+  ceviz: { ad: 'Ceviz tahta', fiyat: 400, tur: 'tahta', soz: 'Kareleri gerçek ahşap tonunda.' },
+  minder: { ad: 'Yeşil turnuva örtüsü', fiyat: 300, tur: 'tahta', soz: 'Turnuva salonlarındaki rulo örtü.' },
+  luletasi: { ad: 'Lületaşı tahta', fiyat: 1500, tur: 'tahta', soz: 'Eskişehir’den. Süt beyazı ve bal rengi.' },
+  torna: { ad: 'Eski torna takımı', fiyat: 900, tur: 'takim', soz: '1800’lerin ince tornalı taşları.' },
+  soyut: { ad: 'Suretsiz takım', fiyat: 1300, tur: 'takim', soz: 'Orta Çağ İslam takımlarının kubbeli biçimi.' },
+  cerceve: { ad: 'Ece’ye yeni çerçeve', fiyat: 750, tur: 'hediye', soz: 'Sol sapı bantlı olanı bırakması için.' },
+  atki: { ad: 'Ece’ye atkı', fiyat: 350, tur: 'hediye', soz: 'Kareli. Başka desen kabul etmiyor.' },
+};
+export const FON = 20000;
+const bos = () => ({ surum: 1, basladi: false, puan: 600, sapma: 220, enYuksek: 0, tisort: null, dolap: [], kus: null, kusSayisi: 0, macSayisi: 0, para: 500, fon: 0, fonSahne: 0, dereceler: [], kademeSahne: [], dersler: [], esya: [], tahta: '', takim: '', hatalar: [], raporlar: [], defter: [], gecmis: [], turnuva: null, mac: null, kupa: [], istat: {}, bitti: false, ayar: { ses: true, yas: true, konus: false, gece: 'oto' } });
+const sayi = (x, a, b, v) => Number.isFinite(x) ? Math.max(a, Math.min(b, x)) : v, metin = (x, n = 120) => typeof x === 'string' ? x.slice(0, n) : '';
+const hamleler = (l, n = 700) => Array.isArray(l) && l.length <= n && l.every(x => typeof x === 'string' && HAMLE.test(x));
+const FEN = /^[1-8pnbrqkPNBRQK/]{15,80} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d{1,3} \d{1,4}$/;
+export function temizle(v) {
+  const o = bos(); if (!v || typeof v !== 'object') return o;
+  o.basladi = v.basladi === true; o.bitti = v.bitti === true; o.puan = Math.round(sayi(v.puan, 100, 3400, 600)); o.sapma = sayi(v.sapma, 50, 350, 220); o.enYuksek = Math.round(sayi(v.enYuksek, 0, 3400, 0)); o.kusSayisi = Math.round(sayi(v.kusSayisi, 0, 3, 0));
+  const ts = x => x && Number.isFinite(x.no) && Number.isFinite(x.hedef) ? { no: Math.round(sayi(x.no, 100, 3400, 600)), hedef: Math.round(sayi(x.hedef, 100, 3400, 800)) } : null; o.tisort = ts(v.tisort); if (Array.isArray(v.dolap)) o.dolap = v.dolap.map(ts).filter(Boolean).slice(-20); if (v.kus && Number.isInteger(v.kus.no) && v.kus.no >= 1 && v.kus.no <= 3) o.kus = { no: v.kus.no, kalan: Math.round(sayi(v.kus.kalan, 0, 9, 3)) };
+  o.macSayisi = Math.round(sayi(v.macSayisi, 0, 1e6, 0)); o.para = Math.round(sayi(v.para, 0, 1e8, 500)); o.fon = Math.round(sayi(v.fon, 0, 1e8, 0)); o.fonSahne = Math.round(sayi(v.fonSahne, 0, 4, 0));
+  for (let i = 0; i < 7; i++) { const d = v.dereceler?.[i]; o.dereceler[i] = Math.round(sayi(d, 0, 2, 0)); }
+  if (Array.isArray(v.kademeSahne)) o.kademeSahne = [...new Set(v.kademeSahne.filter(x => Number.isInteger(x) && x > 0 && x < 7))];
+  if (Array.isArray(v.dersler)) o.dersler = v.dersler.filter(x => DERSLER.some(d => d.id === x?.id)).slice(0, 40).map(x => ({ id: x.id, bitti: x.bitti === true }));
+  if (Array.isArray(v.esya)) o.esya = [...new Set(v.esya.filter(x => typeof x === 'string' && Object.hasOwn(ESYA, x)))];
+  if (o.esya.includes(v.tahta)) o.tahta = v.tahta; if (o.esya.includes(v.takim)) o.takim = v.takim;
+  if (Array.isArray(v.hatalar)) o.hatalar = v.hatalar.filter(x => FEN.test(x?.fen) && HAMLE.test(x.oynanan) && HAMLE.test(x.iyi)).slice(-60).map(x => ({ fen: x.fen, oynanan: x.oynanan, iyi: x.iyi, tema: metin(x.tema, 20), metin: metin(x.metin, 200), cozuldu: Math.round(sayi(x.cozuldu, 0, 9, 0)) }));
+  if (Array.isArray(v.raporlar)) o.raporlar = v.raporlar.filter(x => hamleler(x?.hamleler) && Array.isArray(x.puan) && x.puan.length === x.hamleler.length + 1 && x.puan.every(Number.isFinite) && Array.isArray(x.iyi) && x.iyi.every(y => y === '' || HAMLE.test(y))).slice(-25).map(x => ({ t: sayi(x.t, 0, 1e14, 0), ben: x.ben === -1 ? -1 : 1, rakip: metin(x.rakip, 40), rakipPuan: Math.round(sayi(x.rakipPuan, 0, 3500, 0)), yer: metin(x.yer, 60), sonuc: [0, .5, 1].includes(x.sonuc) ? x.sonuc : 0, neden: metin(x.neden, 20), hamleler: [...x.hamleler], puan: [...x.puan], iyi: [...x.iyi], fark: Math.round(sayi(x.fark, -400, 400, 0)) }));
+  if (Array.isArray(v.defter)) o.defter = v.defter.filter(x => Number.isFinite(x?.m)).slice(-60).map(x => ({ a: metin(x.a, 60), m: Math.round(x.m), t: sayi(x.t, 0, 1e14, 0) }));
+  if (Array.isArray(v.gecmis)) o.gecmis = v.gecmis.filter(Number.isFinite).slice(-60).map(Math.round);
+  if (Array.isArray(v.kupa)) o.kupa = v.kupa.filter(x => turnuva(x?.id)).slice(-60).map(x => ({ id: x.id, derece: Math.round(sayi(x.derece, 1, 8, 8)), t: sayi(x.t, 0, 1e14, 0) }));
+  if (v.istat && typeof v.istat === 'object') for (const [a, n] of Object.entries(v.istat)) if (/^[a-z-]{1,20}$/.test(a)) o.istat[a] = sayi(n, 0, 1e6, 0);
+  const t = v.turnuva, tr = t && turnuva(t.id);
+  if (tr && Array.isArray(t.oyuncular) && t.oyuncular.length === tr.n && t.oyuncular[0]?.id === 'ben' && t.oyuncular.slice(1).every(x => rakip(x?.id)) && t.oyuncular.every(x => Number.isFinite(x.puan)) && Array.isArray(t.turlar) && t.turlar.length === tr.n - 1 && t.turlar.every(x => Array.isArray(x) && x.length === tr.n / 2 && x.every(c => Array.isArray(c) && c.length === 2 && c.every(q => Number.isInteger(q) && q >= 0 && q < tr.n))) && Number.isInteger(t.tur) && t.tur >= 0 && t.tur < tr.n && Array.isArray(t.sonuc) && t.sonuc.length === tr.n - 1 && t.sonuc.every((x, i) => Array.isArray(x) && x.length === (i < t.tur ? tr.n / 2 : 0) && x.every(s => [0, .5, 1].includes(s))))
+    o.turnuva = { id: t.id, oyuncular: t.oyuncular.map(x => ({ id: x.id, puan: Math.round(x.puan) })), turlar: t.turlar.map(x => x.map(c => [c[0], c[1]])), tur: t.tur, sonuc: t.sonuc.map(x => [...x]), bitti: t.tur >= tr.n - 1, dosya: t.dosya === true, cay: t.cay === true };
+  const m = v.mac; if (m && ['ece', 'turnuva', 'seviye', 'serbest'].includes(m.tur) && (m.tur !== 'serbest' || rakip(m.rakip)) && hamleler(m.hamleler) && (m.tur !== 'turnuva' || o.turnuva && !o.turnuva.bitti))
+    o.mac = { tur: m.tur, ben: m.ben === -1 ? -1 : 1, hamleler: [...m.hamleler], guc: sayi(m.guc, 100, 3190, 800), rakip: m.tur === 'serbest' ? m.rakip : '', tempo: ['klasik', 'hizli', 'yildirim'].includes(m.tempo) ? m.tempo : '', sure: Array.isArray(m.sure) && m.sure.length === 2 && m.sure.every(Number.isFinite) ? m.sure.map(x => sayi(x, 0, 1e8, 0)) : null, ek: sayi(m.ek, 0, 6e4, 0), geri: Math.round(sayi(m.geri, 0, 999, 0)), ipucu: Math.round(sayi(m.ipucu, 0, 999, 0)), kayip: Array.isArray(m.kayip) ? m.kayip.filter(Number.isFinite).slice(0, 400) : [] };
+  for (const a of ['ses', 'yas', 'konus']) if (typeof v.ayar?.[a] === 'boolean') o.ayar[a] = v.ayar[a]; if (['oto', 'acik', 'koyu'].includes(v.ayar?.gece)) o.ayar.gece = v.ayar.gece;
+  return o;
+}
+export let kayit = bos();
+export const oku = () => { try { kayit = temizle(JSON.parse(localStorage.getItem(AD))); } catch { kayit = bos(); } return kayit; };
+export const sakla = () => { try { localStorage.setItem(AD, JSON.stringify(kayit)); } catch { /* yer yoksa ya da gizli pencerede kayıtsız sürer */ } };
+export const sifirla = () => { const a = kayit.ayar; kayit = bos(); kayit.ayar = a; sakla(); };
+export const yedekten = v => { if (v?.surum !== 1 || v.basladi !== true) return false; kayit = temizle(v); sakla(); return true; };
+// Para hareketi: eksiye düşmez. Deftere yazılır.
+export function para(m, a) { m = Math.round(m); if (kayit.para + m < 0) m = -kayit.para; if (!m) return 0; kayit.para += m; kayit.defter.push({ a, m, t: Date.now() }); if (kayit.defter.length > 60) kayit.defter.shift(); return m; }
+export const eceye = m => { kayit.fon += Math.abs(Math.round(m)); };
