@@ -23,3 +23,5 @@ Yayın: depo Pages adresinin altında `/dokunulan-tas/`.
 ## Güvenlik
 Hesap, izleme ve dış bağlantı yok; sayfa kuralı (CSP) dışarı bağlantıyı kapatır. İlerleme yalnız cihazda durur,
 okunurken denetlenir. Metinler düz yazı olarak basılır.
+
+Taş sesi cihazda üretilir (`js/ses.js`), ses dosyası yoktur. Ana ekrandaki "26. bölümü dene" ayrı bir kayıtla çalışır, yolculuğa dokunmaz.
