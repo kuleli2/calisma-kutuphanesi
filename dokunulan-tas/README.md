@@ -25,3 +25,5 @@ Hesap, izleme ve dış bağlantı yok; sayfa kuralı (CSP) dışarı bağlantıy
 okunurken denetlenir. Metinler düz yazı olarak basılır.
 
 Taş sesi cihazda üretilir (`js/ses.js`), ses dosyası yoktur. Ana ekrandaki "26. bölümü dene" ayrı bir kayıtla çalışır, yolculuğa dokunmaz.
+
+Konuşanların portreleri `js/yuzler.js` içindedir; yeni bir konuşan eklenince oraya bir satır yazılır (test eksikleri bulur).

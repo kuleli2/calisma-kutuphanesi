@@ -58,3 +58,9 @@ test('bütün bölümler sırayla, final taşsız da açılır', async () => {
   assert.deepEqual(YOL.filter(x => x.no).map(x => x.no), Array.from({ length: 30 }, (_, i) => i + 1));
   const { hazirlik } = await import('../bolumler/30-yarim-kalan-oyun.js'); assert.equal(hazirlik({}).fisilti, 1); assert.equal(hazirlik(Object.fromEntries(Array.from({ length: 29 }, (_, i) => [i + 1, 'saglam']))).fisilti, 5);
 });
+
+test('her konuşanın portresi var', async () => {
+  const { yuz } = await import('../js/yuzler.js'); const eksik = new Set();
+  for (const f of readdirSync(new URL('../bolumler', import.meta.url))) { const no = +f.slice(0, 2), s = readFileSync(new URL('../bolumler/' + f, import.meta.url), 'utf8'); for (const [, a] of s.matchAll(/\['([^':\n]{2,28}): '/g)) if (!yuz(a, no)) eksik.add(no + ':' + a); for (const [, u, r] of s.matchAll(/sozler\('([^']*)', '([^']*)'/g)) for (const a of [u, r]) if (a && !yuz(a, no)) eksik.add(no + ':' + a); }
+  assert.deepEqual([...eksik], []); assert.equal(yuz('constructor', 1), null);
+});
