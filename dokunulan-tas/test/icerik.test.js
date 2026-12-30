@@ -30,7 +30,7 @@ test('Dört Kol: dersler ve konumlar eski kurala uygun', () => {
 test('dedenin masası geçerli', () => { const k = new Konum(MASA); assert.ok(k.hamleler().length); assert.ok(!k.sahta(-1)); });
 test('bozuk kayıt ayıklanır', () => {
   assert.deepEqual(temizle('x'), temizle(null)); const r = temizle({ adim: -3, taslar: { 22: '<img>', 4: 'saglam' }, tavsiye: ['a', 5], ayar: { dokunma: 1 }, mac: { ad: 'gemi', hamleler: ['zz'], kayip: [] } });
-  assert.deepEqual(r, { adim: 'ev', taslar: { 4: 'saglam' }, tavsiye: [5], ayar: { dokunma: false, zorluk: 'kolay' }, mac: null });
+  assert.deepEqual(r, { adim: 'ev', taslar: { 4: 'saglam' }, tavsiye: [5], ayar: { dokunma: false, zorluk: 'kolay', ses: true }, mac: null });
 });
 test('her parça internetsiz listede ve yolda', async () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); for (const d of ['bolumler', 'gecisler']) for (const f of readdirSync(new URL(`../${d}`, import.meta.url))) assert.ok(sw.includes(`${d}/${f}`), f);
@@ -48,6 +48,7 @@ test('taş rehberi kural motoruyla aynı gidişi gösterir', async () => {
   }
 });
 
+test('ses ayarı saklanır, varsayılan açık', () => { assert.equal(temizle({}).ayar.ses, true); assert.equal(temizle({ ayar: { ses: false } }).ayar.ses, false); assert.equal(temizle({ ayar: { ses: 'x' } }).ayar.ses, true); });
 test('rövanş her bölümden kurulabilir', async () => {
   const { rovansMaci, rakipAdi, kalan } = await import('../gecisler/rovans.js');
   for (const y of YOL) if (y.no && y.no < 30) { const m = await y.yukle(), t = rovansMaci(m), k = new Konum(t.fen, t.kural); assert.ok(rakipAdi(m).length > 1 && !k.bitti(), y.id); assert.ok(Math.abs(t.ben) === 1 && t.metin.oneri, y.id); }

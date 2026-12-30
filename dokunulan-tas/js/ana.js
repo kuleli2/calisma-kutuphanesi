@@ -1,4 +1,4 @@
-import { Konum, nereden, nereye, yaz } from './kurallar.js'; import { Tahta, bekle, sakin } from './tahta.js'; import * as an from './anlati.js'; import { mac, izlet } from './mac.js'; import { kayit, oku, sakla, sifirla } from './kayit.js'; import { YOL } from './yol.js'; import { rehberAc } from './rehber.js';
+import { Konum, nereden, nereye, yaz } from './kurallar.js'; import { Tahta, bekle, sakin } from './tahta.js'; import * as an from './anlati.js'; import { mac, izlet } from './mac.js'; import { kayit, oku, sakla, sifirla, denemeAc, denemeSil } from './kayit.js'; import { YOL } from './yol.js'; import { rehberAc } from './rehber.js'; import { sesAc, tasSesi } from './ses.js';
 const $ = i => document.getElementById(i), kok = document.documentElement;
 oku(); const tahta = new Tahta($('tahta')); let son = null, donem;
 const TAS = { saglam: 'Taş sağlam', yarim: 'Taş yarım', catlak: 'Taş çatlak', rakipte: 'Taş rakipte kaldı', yok: 'Taşsız geçtin' };
@@ -51,15 +51,20 @@ async function geriDon() {
   for (const x of l) { const { bilgi: b } = await x.yukle(); ad.push(b); an.yazSatir([x.no + '. ', `${b.ad}, ${b.yer}`]); }
   const i = await an.sec(l.map(x => String(x.no))), m = await l[i].yukle(); an.metniSil(); durum(null); donem = m.MAC?.kural; baslik(ad[i]); tahta.kur(null); await m.oyna(o);
 }
+async function dene(no) {
+  denemeAc(); document.body.dataset.ekran = 'oyun'; const m = await YOL.find(x => x.no === no).yukle(); durum(null); donem = m.MAC?.kural; baslik(m.bilgi); await m.oyna(o); denemeSil();
+  o.metniSil(); an.yazSatir('Deneme bitti. Yolculuğundaki taşlar ve kayıt değişmedi.'); await an.sec(['Ana ekran']); location.reload();
+}
 const yolda = () => !!kayit.mac || kayit.adim !== 'ev';
 function baslik(b) { tahta.takim = b.takim; kok.dataset.tema = b.tema; $('ad').textContent = b.ad; $('yer').textContent = b.yer + ', ' + b.yil; }
 function ana() {
   document.body.dataset.ekran = 'ana'; kok.dataset.tema = 'ev'; const var_ = yolda();
-  $('devam').hidden = !var_; $('basla').textContent = var_ ? 'Baştan başla' : 'Başla'; $('basla').className = var_ ? '' : 'ana'; $('kural').checked = kayit.ayar.dokunma; $('zorluk').value = kayit.ayar.zorluk;
+  $('devam').hidden = !var_; $('basla').textContent = var_ ? 'Baştan başla' : 'Başla'; $('basla').className = var_ ? '' : 'ana'; $('kural').checked = kayit.ayar.dokunma; $('zorluk').value = kayit.ayar.zorluk; $('ses').checked = kayit.ayar.ses;
 }
 $('taslarDugme').onclick = () => rehberAc($('rehber'), tahta.takim, tahta.konum?.kural || donem); $('rehberKapat').onclick = () => $('rehber').close(); tahta.dedi = t => { $('hamle').textContent = t; };
 $('devam').onclick = () => yuru(); $('basla').onclick = () => { if (yolda() && !$('eminim').open) { $('eminim').showModal(); return; } sifirla(); yuru(); };
 $('evet').onclick = () => { $('eminim').close(); sifirla(); yuru(); }; $('hayir').onclick = () => $('eminim').close();
+$('dene').onclick = () => dene(26); $('ses').onchange = e => { kayit.ayar.ses = e.target.checked; sakla(); sesAc(); setTimeout(tasSesi, 80); }; addEventListener('pointerup', sesAc); addEventListener('keyup', sesAc);
 $('kural').onchange = e => { kayit.ayar.dokunma = e.target.checked; sakla(); }; $('zorluk').onchange = e => { kayit.ayar.zorluk = e.target.value; sakla(); }; $('geri').onclick = () => location.reload();
 addEventListener('unhandledrejection', () => { an.metniSil(); an.yazSatir('Bir şey ters gitti. Oyun son hamlede kayıtlı.'); an.dugmeler([{ ad: 'Yeniden aç', ana: true, is: () => location.reload() }]); });
 ana(); if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js');

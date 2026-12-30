@@ -1,4 +1,4 @@
-import { tasCiz } from './taslar.js'; import { tasAdi, kareAdi, nereden, nereye, terfi } from './kurallar.js';
+import { tasCiz } from './taslar.js'; import { tasSesi } from './ses.js'; import { tasAdi, kareAdi, nereden, nereye, terfi } from './kurallar.js';
 export const bekle = ms => new Promise(r => setTimeout(r, ms));
 export const sakin = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export class Tahta {
@@ -21,7 +21,7 @@ export class Tahta {
   // Konumda oynar ve taşı yürütür
   async oyna(h) {
     const n = nereden(h), m = nereye(h), onceki = this.konum.t.slice(); this.konum.oyna(h); const d = this.tas.get(n); this.temiz(); this.isaret('son', n, m);
-    d.classList.add('yuruyen'); this.yer(d, m); await bekle(sakin() ? 30 : 330); d.classList.remove('yuruyen');
+    d.classList.add('yuruyen'); this.yer(d, m); await bekle(sakin() ? 30 : 330); d.classList.remove('yuruyen'); tasSesi(onceki.filter(Boolean).length > this.konum.t.filter(Boolean).length);
     this.tas.get(m)?.remove(); this.tas.delete(n); this.tas.set(m, d);
     for (let k = 0; k < 64; k++) if (k !== n && k !== m && onceki[k] !== this.konum.t[k]) { this.tas.get(k)?.remove(); this.tas.delete(k); if (this.konum.t[k]) this.ekle(this.konum.t[k], k); }
     if (terfi(h)) { d.remove(); this.ekle(this.konum.t[m], m); } this.adlar();
