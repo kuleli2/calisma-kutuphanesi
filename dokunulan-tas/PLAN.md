@@ -360,7 +360,7 @@ düşünme süresi. Eski kurallar için aynı motorun kural takımı değişir.
 - Dışarıdan alınan her oyun kaydı, ses ve görselin kullanım hakkı yazılır.
 
 ## 10. Yapım sırası
-1. **Gemi (22):** söz alma, güven, devralma, yan yol. Oyunun temeli tutuyor mu?
+1. **Gemi (22)** (deneme sürümü hazır)**:** söz alma, güven, devralma, yan yol. Oyunun temeli tutuyor mu?
 2. **Bağdat ve Valensiya (4, 8):** eski kurallar, dönem tahtaları, geçiş.
 3. **Havana ve Ölümsüz (18, 15):** uzun gerçek oyunlar, farklı tarzda rakipler.
 4. Dönem dönem kalan bölümler.
