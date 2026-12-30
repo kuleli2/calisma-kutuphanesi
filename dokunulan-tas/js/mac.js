@@ -16,7 +16,8 @@ export async function mac(tahta, t, durum) {
   for (const y of m.hamleler) { const h = k.bul(y); if (!h) { kayit.mac = null; sakla(); return mac(tahta, t, durum); } k.oyna(h); }
   tahta.kur(k, ben < 0); const kaydet = () => { kayit.mac = m; sakla(); };
   const goster = () => durum(m.oturdu ? { fisilti: m.fisilti + kayit.tavsiye.length } : { hak: m.hak, guven: m.guven });
-  const oynat = async h => { const s = k.soyle(h); m.hamleler.push(yaz(h)); await tahta.oyna(h); durum({ hamle: s, sira: k.sira }); kaydet(); };
+  let alinan = m.hamleler.length ? new Konum(t.fen, t.kural).t.filter(x => x * ben < 0).length - k.t.filter(x => x * ben < 0).length : 0;
+  const oynat = async h => { const s = k.soyle(h), al = k.sira === ben && k.t[nereye(h)]; m.hamleler.push(yaz(h)); await tahta.oyna(h); durum({ hamle: s, sira: k.sira }); kaydet(); if (al && t.aldi) { const y = t.aldi(Math.abs(al), ++alinan); if (y) yazSatir(y); } };
   const bitir = sonuc => { kayit.mac = null; sakla(); dugmeSil(); tahta.temiz('niyet'); durum(null); const kir = [...m.kayip].sort((a, b) => b.k - a.k)[0]; return { sonuc, hamle: m.kayip.length, kirilma: kir && { fen: t.fen, kural: t.kural, once: m.hamleler.slice(0, kir.n), oynanan: m.hamleler[kir.n], iyi: kir.iyi } }; };
   const otur = async s => { m.oturdu = true; m.yolda = false; for (const x of s) yazSatir(x); kaydet(); goster(); await bekle(300); };
   const soyle = l => l && yazSatir(birinden(l));
@@ -24,13 +25,15 @@ export async function mac(tahta, t, durum) {
   let zayif = 0, esit = 0, oneri = -9;
 
   for (;;) {
+    // Uzayan oyunu hikâye keser; üstünlük kimdeyse o kazanır
+    if (t.sinir && m.oturdu && m.kayip.length >= t.sinir && k.sira === ben && !k.bitti()) { const p = (await sor('oyna', konum(), { sure: 500 })).puan; yazSatir(t.metin.sinir); return bitir(p > 150 ? 'kazandi' : p > -150 ? 'berabere' : direndiMi(m.kayip) ? 'direndi' : 'cabuk'); }
     const b = k.bitti(); if (b) { if (!m.oturdu && !b.kazanan) return bitir('berabere'); return bitir(!b.kazanan ? 'berabere' : b.kazanan === ben ? 'kazandi' : direndiMi(m.kayip) ? 'direndi' : 'cabuk'); }
     const n = m.hamleler.length, yazili = m.yolda ? t.hamleler[n] : null;
     if (k.sira !== ben) {
       let y = yazili; if (y) await bekle(550);
       else {
         dugmeSil(); durum({ dusunuyor: true }); const bas = performance.now(), r = await sor('oyna', konum(), { sure: t.sure || 900, ...zorla(t.rakip, kayit.ayar.zorluk) }); await bekle(Math.max(0, 700 - (performance.now() - bas))); durum({ dusunuyor: false }); y = r.hamle;
-        zayif = r.puan < -600 ? zayif + 1 : 0; esit = Math.abs(r.puan) < 30 ? esit + 1 : 0;
+        zayif = r.puan < (t.pes || -600) ? zayif + 1 : 0; esit = Math.abs(r.puan) < 30 ? esit + 1 : 0;
         if (m.oturdu && zayif >= 3) return bitir('kazandi');
         if (m.oturdu && esit >= 7 && m.kayip.length >= 16 && m.kayip.length - oneri > 10) { oneri = m.kayip.length; yazSatir(t.metin.oneri); if (await sec(['Kabul et', 'Oynamaya devam']) === 0) return bitir('berabere'); }
       }

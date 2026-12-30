@@ -13,7 +13,7 @@ export class Tahta {
     for (let i = 0; i < 64; i++) { const x = i & 7, y = i >> 3, k = ters ? y * 8 + 7 - x : (7 - y) * 8 + x, b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.className = (x + y) & 1 ? 'koyu' : 'acik'; if (y === 7) b.dataset.harf = kareAdi(k)[0]; if (!x) b.dataset.sayi = kareAdi(k)[1]; this.kare[k] = b; this.zemin.append(b); }
     if (konum) konum.t.forEach((t, k) => t && this.ekle(t, k)); this.adlar();
   }
-  ekle(t, k) { const d = document.createElement('div'); d.className = 'tas ' + (t > 0 ? 'beyaz' : 'siyah'); d.append(tasCiz(t)); this.yer(d, k); this.ust.append(d); this.tas.set(k, d); return d; }
+  ekle(t, k) { const d = document.createElement('div'); d.className = 'tas ' + (t > 0 ? 'beyaz' : 'siyah'); d.append(tasCiz(t, this.takim)); this.yer(d, k); this.ust.append(d); this.tas.set(k, d); return d; }
   yer(d, k) { const x = this.ters ? 7 - (k & 7) : k & 7, y = this.ters ? k >> 3 : 7 - (k >> 3); d.style.transform = `translate(${x * 100}%,${y * 100}%)`; }
   adlar() { this.kare.forEach((b, k) => { const t = this.konum?.t[k]; b.setAttribute('aria-label', kareAdi(k) + (t ? (t > 0 ? ' beyaz ' : ' siyah ') + tasAdi(t) : ' boş')); }); }
   temiz(...s) { for (const b of this.kare) b.classList.remove(...(s.length ? s : ['secili', 'gider', 'alir', 'son', 'niyet', 'ipucu'])); }
@@ -40,5 +40,5 @@ export class Tahta {
       };
     });
   }
-  terfiSor(r) { return new Promise(bit => { const p = document.createElement('div'); p.className = 'terfi'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Piyon ne olsun?'); for (const t of [5, 4, 3, 2]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tas ' + (r > 0 ? 'beyaz' : 'siyah'); b.setAttribute('aria-label', tasAdi(t)); b.append(tasCiz(t)); b.onclick = () => { p.remove(); bit(t); }; p.append(b); } this.kutu.append(p); p.firstChild.focus(); }); }
+  terfiSor(r) { return new Promise(bit => { const p = document.createElement('div'); p.className = 'terfi'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Piyon ne olsun?'); for (const t of [5, 4, 3, 2]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tas ' + (r > 0 ? 'beyaz' : 'siyah'); b.setAttribute('aria-label', tasAdi(t)); b.append(tasCiz(t, this.takim)); b.onclick = () => { p.remove(); bit(t); }; p.append(b); } this.kutu.append(p); p.firstChild.focus(); }); }
 }

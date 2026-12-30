@@ -51,13 +51,6 @@ const CIZIM = `<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice"><
 ${[100, 200, 300].map((x, i) => `<g clip-path="url(#l${i + 1})"><rect x="${x - 34}" y="22" width="68" height="72" fill="#16303b"/><g class="deniz"><path d="M${x - 80} 64q20 -7 40 0t40 0t40 0t40 0V130H${x - 80}Z" fill="#0a1a22"/><path d="M${x - 80} 74q20 -6 40 0t40 0t40 0t40 0" fill="none" stroke="#2c5260" stroke-width="1.500"/></g>${i === 1 ? '<circle cx="213" cy="42" r="6" fill="#d9d2b4"/>' : ''}</g><circle cx="${x}" cy="58" r="34" fill="none" stroke="#a37c38" stroke-width="6"/><circle cx="${x}" cy="58" r="37.500" fill="none" stroke="#5a421c" stroke-width="1.500"/>`).join('')}
 <path d="M0 104H400V120H0Z" fill="#120b07"/><g fill="#0d0805"><path d="M26 120V92q0-13 11-15a9 9 0 1 1 9 0q11 2 11 15V120ZM346 120V88q0-13 11-15a9 9 0 1 1 9 0q12 2 12 15V120Z"/><path d="M344 63h27v-3h-6v-9h-15v9h-6Z"/></g></svg>`;
 
-async function kirilmaGoster(o, r) {
-  if (!r.kirilma) return;
-  await o.izlet({ ...r.kirilma, hamleler: r.kirilma.once, ters: true, ara: 0, hizli: true });
-  await o.anlat([['Şampiyon: ', 'Burası. Oyun burada kırıldı.'], ['Şampiyon: ', `Siz ${o.adlandir(r.kirilma.oynanan)} oynadınız.`]]);
-  o.goster(r.kirilma.iyi); await o.anlat([['Şampiyon: ', `${o.adlandir(r.kirilma.iyi)} sizi ayakta tutardı. Bir daha böyle bir yere gelirseniz, önce bana ne istediğimi sorun.`]]); o.goster(null);
-}
-
 async function guverte(o) {
   await o.anlat(['Dışarı çıkıyorsun. Güverte ıslak, müzik içeride kalıyor.', 'Kamarot filikanın dibine çömelmiş. Dizinde avuç içi kadar bir cep tahtası var.', ['Kamarot: ', 'Bunu bir yolcu bıraktı bana. Üç gündür çözemiyorum. Beyaz kazanıyormuş, ama nasıl?']]);
   for (let i = 0; i < 2; i++) {
@@ -84,7 +77,7 @@ export async function oyna(o) {
   let r = o.suren('gemi-guverte') ? { sonuc: 'cabuk' } : await o.mac(MAC), tas;
   if (r.sonuc === 'kazandi') { await o.anlat(['Şampiyon uzun süre bakıyor. Sonra şahını yatırıyor, sessizce.', ['Şampiyon: ', 'Bir daha oynamayız.'], 'Kendi taşlarından birini avucuna bırakıyor. Sapasağlam.']); tas = 'saglam'; }
   else if (r.sonuc === 'berabere') { await o.anlat(['Şampiyon elini uzatıyor. İlk kez yüzüne bakıyor.', ['Şampiyon: ', 'Ne siz, ne ben.'], 'Masada bir taş ikiye ayrılmış duruyor. Yarısını alıyor, yarısını sana itiyor.']); tas = 'yarim'; }
-  else if (r.sonuc === 'direndi') { await o.anlat([['Şampiyon: ', 'Beni iki kere düşündürdünüz. Alışık değilim.'], 'Herkes kalkarken o oturuyor. Taşları geriye doğru diziyor.']); await kirilmaGoster(o, r); await o.anlat(['Sana çatlak bir taş veriyor. Yanında da bir söz: sıkıştığında onu bir kez hatırlayacaksın.']); o.tavsiyeEkle(22); tas = 'catlak'; }
+  else if (r.sonuc === 'direndi') { await o.anlat([['Şampiyon: ', 'Beni iki kere düşündürdünüz. Alışık değilim.'], 'Herkes kalkarken o oturuyor. Taşları geriye doğru diziyor.']); await o.kirilma(r, true, (a, b) => [[['Şampiyon: ', 'Burası. Oyun burada kırıldı.'], ['Şampiyon: ', `Siz ${a} oynadınız.`]], [['Şampiyon: ', `${b} sizi ayakta tutardı. Bir daha böyle bir yere gelirseniz, önce bana ne istediğimi sorun.`]]]); await o.anlat(['Sana çatlak bir taş veriyor. Yanında da bir söz: sıkıştığında onu bir kez hatırlayacaksın.']); o.tavsiyeEkle(22); tas = 'catlak'; }
   else if (r.sonuc === 'cabuk') { await o.anlat(['Çabuk bitiyor. Şampiyon taşı cebine atıyor, tüccar sandalyesini geri istiyor.']); tas = await guverte(o); }
   else { await o.anlat(['Sandalyeyi itip çıkıyorsun. Arkandan biri gülüyor. Şampiyon gülmüyor, saatine bakıyor.']); tas = 'yok'; }
   o.tasVer(22, tas);

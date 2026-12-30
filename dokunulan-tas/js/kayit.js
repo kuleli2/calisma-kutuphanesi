@@ -1,9 +1,9 @@
 // İlerleme yalnız bu cihazda durur. Okunan her alan denetlenir; bozuksa yok sayılır.
 const AD = 'dokunulan-tas-1', TAS = ['saglam', 'yarim', 'catlak', 'rakipte', 'yok'];
-const bos = () => ({ adim: 0, taslar: {}, tavsiye: [], ayar: { dokunma: false, zorluk: 'kolay' }, mac: null });
+const bos = () => ({ adim: 'ev', taslar: {}, tavsiye: [], ayar: { dokunma: false, zorluk: 'kolay' }, mac: null });
 export function temizle(v) {
   const o = bos(); if (!v || typeof v !== 'object') return o;
-  if (Number.isInteger(v.adim) && v.adim >= 0 && v.adim < 200) o.adim = v.adim;
+  if (typeof v.adim === 'string' && /^[a-z0-9-]{1,40}$/.test(v.adim)) o.adim = v.adim; else if (Number.isInteger(v.adim)) o.adim = ['ev', 'ev-hint', 'gemi', 'gemi-rihtim', 'son'][v.adim] || 'ev'; // ilk sürümün sıra numarası
   for (const [b, t] of Object.entries(v.taslar || {})) if (/^\d{1,2}$/.test(b) && TAS.includes(t)) o.taslar[b] = t;
   if (Array.isArray(v.tavsiye)) o.tavsiye = v.tavsiye.filter(x => Number.isInteger(x) && x > 0 && x < 31).slice(0, 30);
   o.ayar.dokunma = v.ayar?.dokunma === true; if (['kolay', 'orta', 'zor'].includes(v.ayar?.zorluk)) o.ayar.zorluk = v.ayar.zorluk;

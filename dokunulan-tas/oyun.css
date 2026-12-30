@@ -1,5 +1,6 @@
 :root{--zemin:#1b1e1f;--yazi:#e6e3da;--soluk:#a3a69f;--vurgu:#c9b27a;--vurguYazi:#1b1a14;--cizgi:#3a4042;--acik:#b99a72;--koyu:#6d4b34;--cerceve:#3b281c;--beyaz:#efe6d2;--siyah:#231b17;--bk:#5b4a37;--sk:#a48a6d}
 [data-tema=gemi]{--zemin:#120d0a;--yazi:#eae0cd;--soluk:#a9987f;--vurgu:#c2964a;--vurguYazi:#1a1208;--cizgi:#3d2c1f;--acik:#c39a66;--koyu:#74382a;--cerceve:#2f1a10;--beyaz:#f3ead6;--siyah:#17201f;--bk:#6a4a2c;--sk:#8fa39c}
+[data-tema=hint]{--zemin:#241014;--yazi:#f3e2c7;--soluk:#bf9c86;--vurgu:#e0a03c;--vurguYazi:#24100c;--cizgi:#532a2c;--acik:#d8a348;--koyu:#d8a348;--cerceve:#7c2330;--beyaz:#fbeecb;--siyah:#1d4a45;--bk:#7c2330;--sk:#0d2422}
 *{box-sizing:border-box;margin:0}html,body{height:100%}[hidden]{display:none!important}
 body{background:var(--zemin);color:var(--yazi);font:17px/1.500 Georgia,'Noto Serif','Times New Roman',serif;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:background .6s}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--cizgi);border-radius:4px;min-height:48px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
@@ -17,6 +18,7 @@ header{display:flex;align-items:center;gap:6px;padding:2px 12px 4px 2px}header b
 .acik{background:var(--acik);color:var(--koyu)}.koyu{background:var(--koyu);color:var(--acik)}
 .kareler [data-harf]::before{content:attr(data-harf);position:absolute;right:3px;bottom:2px}.kareler [data-sayi]::after{content:attr(data-sayi);position:absolute;left:3px;top:3px}
 .kareler button:focus-visible{outline-offset:-3px;z-index:1}
+[data-tema=hint] .kareler button{background-image:linear-gradient(#8f3a2a,#8f3a2a),linear-gradient(#8f3a2a,#8f3a2a);background-size:100% 1.500px,1.500px 100%;background-repeat:no-repeat;color:#7c2330}
 [data-tema=gemi] .kareler button{background-image:radial-gradient(circle,#0009 0 6%,#0000 8%)}
 .kareler .son{box-shadow:inset 0 0 0 99px #d8b54a40}.kareler .secili{box-shadow:inset 0 0 0 99px #e6cf7a8c}.kareler .niyet{box-shadow:inset 0 0 0 4px #f0d98a,inset 0 0 0 99px #e6cf7a40}.kareler .ipucu{box-shadow:inset 0 0 0 5px #8fd0c0}
 .kareler .gider{background-image:radial-gradient(circle,#f5e9c4 0 15%,#0000 17%)!important}.kareler .alir{box-shadow:inset 0 0 0 5px #f5e9c4}

@@ -10,8 +10,18 @@ const SEKIL = {
   6: [ayna([...TABAN, [41, 66], [43, 46], [32, 43], [32, 39], [38, 37], [32, 21], [44, 18]]), 'M47 3H53V7H58V12H53V20H47V12H42V7H47Z'],
   2: ['M26 92V85L31 81Q31 70 41 61Q47 55 46 49Q37 55 31 56L24 52Q22 46 28 40Q35 30 38 23L36 12L45 19Q69 20 74 48Q76 66 70 81L75 85V92Z', 'M41 31a2.600 2.600 0 1 0 .01 0Z'],
 };
-export function tasCiz(t) {
+// Hint takımı: fil ve araba kendi suretinde, ötekiler kısa ve tombul
+const HINT = {
+  ...SEKIL,
+  1: [ayna([[27, 92], [27, 84], [36, 78], [36, 62], [42, 57]]), 'M50 34a13 13 0 1 0 .01 0Z'],
+  3: ['M12 90V70Q8 60 10 50Q14 34 34 34H54Q58 22 72 23Q88 25 89 44Q90 62 84 74Q80 82 90 80L92 86Q78 94 75 82Q73 74 76 62Q70 64 66 62V90H54V72H28V90Z', 'M74 38a2.800 2.800 0 1 0 .01 0Z'],
+  4: ['M20 66L26 32H74L80 66Z', 'M34 32V20H66V32Z', 'M30 60a15 15 0 1 0 .01 0Z', 'M70 60a15 15 0 1 0 .01 0Z'],
+  5: [ayna([[25, 92], [25, 84], [33, 78], [38, 52], [30, 48], [30, 42], [39, 38]]), 'M50 18a12 12 0 1 0 .01 0Z'],
+  6: [ayna([[22, 92], [22, 83], [30, 78], [35, 50], [25, 46], [25, 38], [34, 34], [30, 18], [41, 25], [45, 10]])],
+};
+const TAKIM = { hint: HINT };
+export function tasCiz(t, takim) {
   const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-2 -4 104 104'); s.setAttribute('aria-hidden', 'true');
-  const a = Math.abs(t); SEKIL[a].forEach((d, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (a === 2 && i) p.setAttribute('class', 'goz'); s.append(p); });
+  const a = Math.abs(t); (TAKIM[takim] || SEKIL)[a].forEach((d, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (i && (a === 2 || (a === 3 && takim === 'hint'))) p.setAttribute('class', 'goz'); s.append(p); });
   return s;
 }
