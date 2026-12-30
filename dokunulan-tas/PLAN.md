@@ -175,7 +175,7 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 
 ### Üçüncü dönem: Kahvehane ve makine
 
-**12. Gözü Kapalı** · Londra, 9 Mayıs 1783 · *Belgeli*
+**12. Gözü Kapalı** · Londra, Mayıs 1783 · *Belgeli*
 - Olay: Philidor aynı anda üç tahtada, tahtalara bakmadan oynar.
 - Oyuncu: Üçüncü tahtada ona karşıdır. İsterse kendisi de taşları gizleyip oynar.
 - Rakip: *Philidor.* Piyonlarını birlikte yürütür, acele etmez.

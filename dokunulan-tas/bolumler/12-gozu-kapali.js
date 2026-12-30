@@ -1,6 +1,6 @@
-// 12. bölüm: Gözü Kapalı. Belgeli gösteri (Londra, 9 Mayıs 1783); üçüncü tahtadaki oyun kurgu.
+// 12. bölüm: Gözü Kapalı. Belgeli gösteri (Londra, Mayıs 1783); üçüncü tahtadaki oyun kurgu.
 import { kur, sozler } from '../js/bolum.js';
-export const bilgi = { no: 12, ad: 'Gözü Kapalı', yer: 'Londra', yil: '9 Mayıs 1783', tema: 'kulup', takim: 'torna' };
+export const bilgi = { no: 12, ad: 'Gözü Kapalı', yer: 'Londra', yil: 'Mayıs 1783', tema: 'kulup', takim: 'torna' };
 export const MAC = {
   ad: 'philidor', fen: 'rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3', kural: 'yeni', ben: 1, hamleler: [], oturdu: true, gizlenir: true, sure: 900, sinir: 42,
   rakip: { deger: { 1: 135 }, gecer: 1.6, degis: -.3, pay: 28, dalgin: .05 }, // Philidor: piyonlarını birlikte yürütür
