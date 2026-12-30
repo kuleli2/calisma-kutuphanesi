@@ -1,8 +1,8 @@
 import * as D from './depo.js';
 import { RENK, sure, sureYazi, mb, dosyaAdi, olc, deger, karistir, komsu, bolum, satirlar, zamanli, dizeNo, dizeSuresi, yedekYap, yedekOku } from './hesap.js';
 import { albumDosyasi, albumAc, zipMi, temizAd, uzanti } from './paylas.js';
-import { kazancOku, vokalKalan } from './vokal.js';
-import { BOY, modelVar, modelIndir, ayirma } from './karaoke.js';
+import { kazancOku, yuksekMi, vokalKalan } from './vokal.js';
+import { eksikBoy, modelIndir, ayirma, ekranKarti } from './karaoke.js';
 import { resim, manzara, kucult, HAZIR, SICAK, hazirAl } from './resim.js';
 import { halka, yorunge, cizgi, cubuk, tane } from './cizim.js';
 
@@ -186,7 +186,8 @@ async function ayrilmisYap(id, m) {
     if (!gerekli(id)) throw new Error('bırakıldı'); const yaz = p => { if (id === simdi && mod) dugYaz(mod, ` %${Math.round(p * 100)}`); };
     if (sarkilar.get(id).sure > 600) throw new Error('10 dakikadan uzun şarkılarda vokal ayrılamıyor.');
     yaz(0); const [L, R, oran] = await sesAc(id); if (!gerekli(id)) throw new Error('bırakıldı'); is = { id, ...ayirma(L, R, oran, yaz) }; try { b = await is.soz; } finally { is = null; }
-    const l = (al('karalar') || '').split(',').filter(x => x && x !== id); try { while (l.length > 4) await D.hamYaz('kara:' + l.shift(), null); await D.hamYaz('kara:' + id, b); l.push(id); } catch { /* yer yoksa saklanmaz, yine çalınır */ } al('karalar', l.join(','));
+    const o = await D.dosya('kara:' + id); if (o && yuksekMi(await o.slice(-12).arrayBuffer())) b = o; // bu sırada temiz hâli hazırlanmış
+    else { const l = (al('karalar') || '').split(',').filter(x => x && x !== id); try { while (l.length > 4) await D.hamYaz('kara:' + l.shift(), null); await D.hamYaz('kara:' + id, b); l.push(id); } catch { /* yer yoksa saklanmaz, yine çalınır */ } al('karalar', l.join(',')); }
   }
   if (m === 'k') return b; const [L, R, oran] = await sesAc(id), v = vokalKalan(L, R, await b.arrayBuffer(), oran); if (!v) { await D.hamYaz('kara:' + id, null); throw new Error('uyuşmadı'); } return new Blob([v], { type: 'audio/wav' });
 }
@@ -199,11 +200,38 @@ let iniyor = false;
 async function modDegis(m) { // aynı düğmeye ikinci basış asıl kayda döner
   if (!simdi || iniyor) return; const id = simdi, no = sirano;
   if (mod === m) { mod = ''; isBak(); calarYaz(); dugYaz(); const u = await adres(id, ''); if (u && !mod && no === sirano && ses.src !== u) kaynakDegis(u); return; }
-  const hazir = adresler.has(m + ':' + id) || await hazirAyrim(id, m); if (!hazir && !await modelVar()) return indirPen(m); if (no !== sirano) return;
+  const hazir = adresler.has(m + ':' + id) || await hazirAyrim(id, m); const boy = hazir ? 0 : await eksikBoy(false); if (boy) return indirPen(m, boy); if (no !== sirano) return;
   mod = m; calarYaz(); dugYaz(); if (!hazir) bildir(m === 'k' ? 'Şarkıcının sesi ayrılıyor. Şarkı çalmaya devam eder, hazır olunca karaokeye geçer.' : 'Şarkıcının sesi ayrılıyor. Şarkı çalmaya devam eder, hazır olunca yalnız vokal çalar.'); else if (m === 'v') bildir('Karaokede çıkarılan ses çalıyor. İçinde çalgı duyuyorsan ayırma tam temiz değil.'); modGec();
 }
-function indirPen(m) {
-  pencere(m === 'k' ? 'Karaoke' : 'Yalnız vokal', h('p', { class: 'soluk' }, `Şarkıcının sesini müzikten ayıran bölüm bir kez indirilir (${mb(BOY)}). Wi-Fi'a bağlıyken indirmen iyi olur. Sonra internetsiz çalışır, şarkıların telefonundan çıkmaz.`), h('div', { class: 'sira' }, dug('İndir', async () => {
+/* daha temiz (yüksek kalite): istenen şarkı için bir kez, uzun sürer; sonucu kendiliğinden silinmez */
+let temiz = null; // { id, dur, yazi }
+const yuksekVar = async id => { const b = await D.dosya('kara:' + id); return !!b && yuksekMi(await b.slice(-12).arrayBuffer()); };
+async function temizYaz() { const e = $('temiz'), id = simdi; if (!mod || !id) { e.hidden = true; return; } const v = !temiz && await yuksekVar(id); if (id !== simdi || !mod) return; e.hidden = false; e.textContent = temiz ? (temiz.id === id ? temiz.yazi : 'Başka şarkı hazırlanıyor, ' + temiz.yazi) : v ? 'Temiz sürüm çalıyor' : 'Daha temiz hazırla'; }
+async function ayrimDegisti(id) { for (const m of ['k', 'v']) { const a = m + ':' + id, u = adresler.get(a); if (u) { adresler.delete(a); if (ses.src !== u) URL.revokeObjectURL(u); } } if (id === simdi && mod) await modGec(); temizYaz(); }
+async function temizPen() {
+  const id = simdi, s = sarkilar.get(id); if (!s) return;
+  if (temiz) return pencere('Hazırlanıyor', h('p', { class: 'soluk' }, `“${sarkilar.get(temiz.id)?.ad || ''}” ${temiz.yazi}. Bitene kadar uygulama açık kalsın.`), h('div', { class: 'sira' }, dug('Devam etsin', kapa, 'dolu'), dug('Durdur', () => { temiz?.dur(); kapa(); }, 'sil')));
+  if (await yuksekVar(id)) return pencere('Temiz sürüm', h('p', { class: 'soluk' }, 'Bu şarkının karaokesi yüksek kaliteyle hazırlandı ve telefonda saklanıyor.'), h('div', { class: 'sira' }, dug('Tamam', kapa, 'dolu'), dug('Sil', async () => { kapa(); await D.hamYaz('kara:' + id, null); ayrimDegisti(id); }, 'sil')));
+  if (!await ekranKarti()) return pencere('Daha temiz hazırla', h('p', { class: 'soluk' }, 'Bu, telefonun ekran kartını kullanır ve bu tarayıcı buna izin vermiyor. Chrome güncel değilse güncelleyip yeniden dene. Şarkının sözsüz kaydı varsa üç nokta menüsünden eklemek en temiz yoldur.'), h('div', { class: 'sira' }, dug('Tamam', kapa, 'dolu')));
+  if (s.sure > 600) return bildir('10 dakikadan uzun şarkılarda hazırlanamıyor.'); const boy = await eksikBoy(true);
+  pencere('Daha temiz hazırla', h('p', { class: 'soluk' }, `Daha güçlü bir yöntemle şarkıcı daha iyi ayrılır, müzik daha az bozulur. Uzun sürebilir; kalan süre ekranda yazar, istediğinde durdurursun. Telefonu şarja tak, uygulama açık kalsın.${boy ? ` İlk seferde ${mb(boy)} indirilir, Wi-Fi iyi olur.` : ''}`), h('div', { class: 'sira' }, dug('Başla', () => { kapa(); temizle(id, boy); }, 'dolu'), dug('Vazgeç', kapa)));
+}
+async function temizle(id, boy) {
+  let dur = false, kilit = null; const t = temiz = { id, yazi: 'başlıyor', dur: () => { dur = true; t.is?.dur(); } }, yaz = y => { t.yazi = y; temizYaz(); }, bak = () => { if (dur || !sarkilar.has(id)) throw new Error('bırakıldı'); }, uyanik = async () => { try { if (document.visibilityState === 'visible') kilit = await navigator.wakeLock?.request('screen'); } catch { /* izin yok */ } };
+  uyanik(); document.addEventListener('visibilitychange', uyanik);
+  try {
+    if (boy) await modelIndir(p => { bak(); yaz(`iniyor %${Math.floor(p * 100)}`); }, true);
+    let b; for (const T of [128, 64]) { // bellek yetmezse yarım parçayla bir kez daha
+      bak(); const [L, R, oran] = await sesAc(id); bak(); yaz('hazırlanıyor'); let b0 = 0, p0 = 0;
+      const ilerle = p => { const z = performance.now(); if (!b0) { b0 = z; p0 = p; } const kalan = p > p0 ? (z - b0) / (p - p0) * (1 - p) / 60000 : 0; yaz(`%${Math.floor(p * 100)}${kalan ? `, ${kalan < 1 ? '1 dakikadan az' : `yaklaşık ${Math.round(kalan)} dk`} kaldı` : ''}`); };
+      t.is = ayirma(L, R, oran, ilerle, T); try { b = await t.is.soz; break; } catch (e) { bak(); if (T === 64) throw e; }
+    }
+    bak(); await D.hamYaz('kara:' + id, b); al('karalar', (al('karalar') || '').split(',').filter(x => x && x !== id).join(',')); temiz = null; bildir(`“${sarkilar.get(id).ad}” temiz sürümü hazır`); await ayrimDegisti(id);
+  } catch (e) { if (e.message !== 'bırakıldı') bildir('Temiz sürüm hazırlanamadı. Telefonun belleği ya da boş yeri yetmemiş olabilir.'); }
+  finally { temiz = null; document.removeEventListener('visibilitychange', uyanik); kilit?.release().catch(() => {}); temizYaz(); }
+}
+function indirPen(m, boy) {
+  pencere(m === 'k' ? 'Karaoke' : 'Yalnız vokal', h('p', { class: 'soluk' }, `Şarkıcının sesini müzikten ayıran bölüm bir kez indirilir (${mb(boy)}). Wi-Fi'a bağlıyken indirmen iyi olur. Sonra internetsiz çalışır, şarkıların telefonundan çıkmaz.`), h('div', { class: 'sira' }, dug('İndir', async () => {
     kapa(); iniyor = true; bildir('İndiriliyor. Bu sırada uygulamayı kapatma.'); try { await modelIndir(p => dugYaz(m, ` %${Math.floor(p * 100)}`)); iniyor = false; dugYaz(); if (!mod) await modDegis(m); } catch { dugYaz(); bildir('İndirilemedi. İnterneti ve boş yeri denetleyip yeniden dene.'); } finally { iniyor = false; }
   }, 'dolu'), dug('Vazgeç', kapa)));
 }
@@ -227,7 +255,7 @@ if ('mediaSession' in navigator) for (const [k, f] of Object.entries({ play: () 
 const uzunluk = () => Number.isFinite(ses.duration) && ses.duration > 0 ? ses.duration : sarkilar.get(simdi)?.sure || 0;
 function calarYaz() {
   const s = sarkilar.get(simdi), a = simdi && albumu(simdi); if (!s || !a) return; document.documentElement.style.setProperty('--o', RENK[a.renk]); document.documentElement.style.setProperty('--soz', RENK[a.renk === 6 ? 2 : a.renk]); /* krem, beyaz yazıdan ayırt edilmez */
-  $('cAd').textContent = $('mAd').textContent = s.ad; $('cAlbum').textContent = $('mAlbum').textContent = a.ad; $('cSure').textContent = sureYazi(uzunluk()); for (const k in MOD) $(MOD[k][0]).setAttribute('aria-pressed', mod === k); $('sozAc').setAttribute('aria-pressed', akan && zamanli(s)); $('fav').setAttribute('aria-pressed', !!s.favori); $('fav').setAttribute('aria-label', s.favori ? 'Favorilerden çıkar' : 'Favorilere ekle'); akanNo = -2; akit();
+  $('cAd').textContent = $('mAd').textContent = s.ad; $('cAlbum').textContent = $('mAlbum').textContent = a.ad; $('cSure').textContent = sureYazi(uzunluk()); for (const k in MOD) $(MOD[k][0]).setAttribute('aria-pressed', mod === k); temizYaz(); $('sozAc').setAttribute('aria-pressed', akan && zamanli(s)); $('fav').setAttribute('aria-pressed', !!s.favori); $('fav').setAttribute('aria-label', s.favori ? 'Favorilerden çıkar' : 'Favorilere ekle'); akanNo = -2; akit();
   $('calar').className = 'g-' + gorunum; for (const b of document.querySelectorAll('[data-g]')) b.setAttribute('aria-pressed', b.dataset.g === gorunum);
   $('karis').setAttribute('aria-pressed', karisik); $('tekrar').setAttribute('aria-pressed', tekrar > 0); $('tekrar').setAttribute('aria-label', ['Tekrar kapalı', 'Albümü tekrarla', 'Şarkıyı tekrarla'][tekrar]); $('tekrar').replaceChildren(ikon(tekrar === 2 ? 'tek' : 'tekrar'));
   const mk = $('mKapak'), ku = kapaklar.get(a.id); mk.hidden = !ku; mk.nextElementSibling.hidden = !!ku; if (ku && mk.src !== ku) mk.src = ku;
@@ -325,7 +353,7 @@ $('oynat').onclick = $('mOynat').onclick = degis; $('once').onclick = geri; $('s
 $('kapat').onclick = () => { const a = albumu(simdi); location.hash = a ? 'a-' + a.id : ''; };
 $('karis').onclick = () => { karisik = !karisik; al('karisik', karisik ? '1' : '0'); kuyrukKur(); calarYaz(); bildir(karisik ? 'Karışık çalıyor' : 'Albüm sırasıyla çalıyor'); };
 $('tekrar').onclick = () => { tekrar = (tekrar + 1) % 3; al('tekrar', tekrar); calarYaz(); bildir(['Tekrar kapalı', 'Albüm tekrarlanacak', 'Şarkı tekrarlanacak'][tekrar]); };
-$('sozAc').onclick = sozPen; $('karaoke').onclick = () => modDegis('k'); $('vokal').onclick = () => modDegis('v'); $('uyku').onclick = uykuPen; $('fav').onclick = () => { const s = sarkilar.get(simdi); if (s) favDegis(s); }; $('fav').replaceChildren(ikon('nota'));
+$('sozAc').onclick = sozPen; $('karaoke').onclick = () => modDegis('k'); $('vokal').onclick = () => modDegis('v'); $('temiz').onclick = temizPen; $('uyku').onclick = uykuPen; $('fav').onclick = () => { const s = sarkilar.get(simdi); if (s) favDegis(s); }; $('fav').replaceChildren(ikon('nota'));
 for (const b of document.querySelectorAll('[data-g]')) b.onclick = () => { gorunum = b.dataset.g; al('gorunum', gorunum); calarYaz(); ciz(); };
 const dl = $('dalga'), konum = e => { const r = dl.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); };
 dl.onpointerdown = e => { dl.setPointerCapture(e.pointerId); sur = konum(e); zamanYaz(); ciz(); }; dl.onpointermove = e => { if (sur !== null) { sur = konum(e); zamanYaz(); if (!don) ciz(); } };

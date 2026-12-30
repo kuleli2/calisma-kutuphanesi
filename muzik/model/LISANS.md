@@ -2,6 +2,8 @@
 
 - vokal.onnx, muzik.onnx: Spleeter 2stems (Deezer, MIT), ONNX hâli k2-fsa/sherpa-onnx "source-separation-models" sürümünden (fp16).
 - ort.wasm ve js/ort.mjs: ONNX Runtime Web 1.31.1 (Microsoft, MIT).
+- yuksek.onnx: UVR-MDX-NET-Inst_HQ_3 (Ultimate Vocal Remover ekibi, github.com/TRvlvr/model_repo), aynı sherpa-onnx sürümünden; ağırlıklar fp16'ya çevrildi, süre boyutu serbest bırakıldı.
+- ort-gpu.wasm ve js/ort-gpu.mjs: ONNX Runtime Web 1.31.1, WebGPU yapısı (MIT).
 
 Dosyalar değişirse js/karaoke.js içindeki boy ve özet değerleri yenilenmeli.
 

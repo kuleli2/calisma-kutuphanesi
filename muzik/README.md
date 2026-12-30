@@ -9,6 +9,7 @@ Kendi şarkılarını albüm albüm dinlemek için telefon uygulaması (PWA). D�
 - Çalarken sağa sola kaydırınca albümde önceki/sonraki şarkıya geçilir.
 - Albüm kapağı albüm sayfasında kare durur, küçük çalarda ve kilit ekranında da görünür. Işık dairesinin içine görsel konmaz (kullanıcı istemedi).
 - Karaoke: `model/` içindeki Spleeter modeli (MIT, ilk kullanımda bir kez iner, IndexedDB'de durur) vokali telefonda ayırır (`js/karaoke.js`, `js/ayir.js`). Son 5 şarkının sözsüz hâli saklanır; şarkıya sözsüz kayıt eklenmişse o kullanılır.
+- "Daha temiz hazırla": MDX-Net Inst HQ 3 modeli ekran kartında (WebGPU) çalışır, sonuç hızlı modelle bir kez daha süzülür (`js/yuksek.js`). Sonuç kendiliğinden silinmez.
 - Vokal düğmesi yalnız ayrılan sesi çalar (asıl kayıt eksi sözsüz hâli); ayırmanın temizliğini duymak için.
 - Akan sözler isteğe bağlıdır, söylenen kısım albümün renginde dolar (dize içi hız tahminidir); dizeler dokunarak eşlenir, `zaman` dizisi dize sayısıyla uyuşuyorsa geçerlidir.
 - Favoriler nota simgesiyle işaretlenir (kullanıcı kalp ve lale istemedi). Uyku zamanlayıcısı var.
