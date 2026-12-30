@@ -64,3 +64,4 @@ fieldset{border:0;padding:0;margin:16px 0 0}legend{font-weight:600;padding:0}.re
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .hata[role=status]{color:var(--yazi)}
 #temiz{flex:none;min-height:44px;font-size:14px;font-weight:600;color:var(--o);text-decoration:underline;text-underline-offset:4px;font-variant-numeric:tabular-nums}#temiz[hidden]{display:none}
+.liste{margin-top:14px}.sec small{display:block;color:#a5a9af;font-size:13px;overflow-wrap:anywhere}.yapis{position:sticky;bottom:calc(-22px - var(--al));background:#191d23;padding:12px 0 4px;margin-bottom:0}

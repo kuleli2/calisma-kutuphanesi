@@ -6,6 +6,9 @@ export const sure = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.f
   return h ? `${h}:${String(m).padStart(2, '0')}:${n}` : `${m}:${n}`; };
 export const sureYazi = s => { s = Math.round(s || 0); const m = Math.floor(s / 60); return m ? `${m} dk ${s % 60} sn` : `${s} sn`; };
 export const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0).replace('.', ',') + ' MB';
+// Klasörden ekleme: ses dosyası mı, ve şarkı numarasına göre sıralama.
+export const sesMi = (ad, tur = '') => !ad.startsWith('.') && (/\.(mp3|m4a|wav|aac|ogg|opus|flac)$/i.test(ad) || /^audio\/(?!midi|x-mpegurl|mpegurl)/.test(tur));
+export const adSirasi = (a, b) => a.localeCompare(b, 'tr', { numeric: true });
 export const dosyaAdi = ad => ad.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_+/g, ' ').replace(/^\d{1,3}\s*[-.)]\s*/, '').trim() || 'Adsız şarkı';
 
 // Ses örneklerinden 0-255 arası gürlük (g) ve bas (b) dizileri çıkarır.
@@ -63,7 +66,7 @@ export function yedekYap(albumler, sarkilar, dosyalar, resimler = []) { // resim
 }
 const yaz = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', kimlikMi = x => typeof x === 'string' && /^[\w-]{1,64}$/.test(x);
 export async function yedekOku(f) {
-  const hata = () => new Error('Bu bir Müziğim yedeği değil ya da dosya eksik inmiş.');
+  const hata = () => new Error('Bu bir Tını yedeği değil ya da dosya eksik inmiş.');
   if (f.size < 12 || await f.slice(0, 8).text() !== IMZA) throw hata();
   const n = new DataView(await f.slice(8, 12).arrayBuffer()).getUint32(0); if (n > 5e7 || 12 + n > f.size) throw hata();
   let j; try { j = JSON.parse(await f.slice(12, 12 + n).text()); } catch { throw hata(); }

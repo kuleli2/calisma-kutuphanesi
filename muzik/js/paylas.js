@@ -27,7 +27,7 @@ export function albumDosyasi(album, sarkilar, sesler, kapak) {
 export const zipMi = async f => f.size > 22 && await f.slice(0, 4).text() === 'PK\u0003\u0004';
 const yaz = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
 export async function albumAc(f) {
-  const hata = m => new Error(m || 'Bu bir Müziğim albüm dosyası değil ya da eksik inmiş.');
+  const hata = m => new Error(m || 'Bu bir Tını albüm dosyası değil ya da eksik inmiş.');
   const e = new DataView(await f.slice(-22).arrayBuffer()); if (e.byteLength < 22 || e.getUint32(0, true) !== 0x06054b50) throw hata();
   const n = e.getUint16(10, true), mb = e.getUint32(12, true), my = e.getUint32(16, true); if (n > 5000 || mb > 5e6 || my + mb + 22 > f.size) throw hata();
   const m = new DataView(await f.slice(my, my + mb).arrayBuffer()), L = new Map(); let y = 0;

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Müziğim",
-  "short_name": "Müziğim",
+  "name": "Tını",
+  "short_name": "Tını",
   "description": "Kendi şarkılarım, albüm albüm",
   "start_url": "./",
   "scope": "./",
