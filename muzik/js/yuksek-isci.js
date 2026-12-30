@@ -9,6 +9,6 @@ onmessage = async ({ data: { L, R, oran, m, T } }) => { try {
   await H.release();
   // İki model farklı yerlerde yanılır: hızlı modelin bulduğu vokal, temiz sonuçtan da kısılır.
   const V = await kur(v, 'wasm'), S = await kur(a, 'wasm'), bir = async (s, x) => (await s.run({ x })).y.data;
-  const [oL, oR] = await ayir(L, R, async g => { const x = new ort.Tensor('float32', g, [2, 1, 512, 1024]); return { v: await bir(V, x), a: await bir(S, x) }; }, p => postMessage({ p: .8 + p * .2 }), 12, y);
-  const z = wav(oL, oR, oran, kazanc(L, R, oL, oR), 'kznY'); postMessage({ wav: z }, [z]);
+  const [oL, oR] = await ayir(L, R, async g => { const x = new ort.Tensor('float32', g, [2, 1, 512, 1024]); return { v: await bir(V, x), a: await bir(S, x) }; }, p => postMessage({ p: .8 + p * .2 }), .5, y);
+  const z = wav(oL, oR, oran, kazanc(L, R, oL, oR), 'kznZ'); postMessage({ wav: z }, [z]);
 } catch (e) { postMessage({ hata: String(e?.message || e).slice(0, 200) }); } };

@@ -14,7 +14,7 @@ export function fftKur(N) { // N: 2'nin kuvveti ya da onun 3 katı
 }
 // Şarkıcı çıkınca toplam ses azalır; tepe taşmayacak kadar, en çok 1,35 kat geri açılır.
 export function kazanc(L, R, oL, oR) { let g = 0, c = 0, t = 0; for (let i = 0; i < L.length; i++) { g += L[i] ** 2 + R[i] ** 2; c += oL[i] ** 2 + oR[i] ** 2; t = Math.max(t, Math.abs(oL[i]), Math.abs(oR[i])); } return t ? Math.min(1.35, Math.sqrt(g / Math.max(c, 1e-9)), .98 / t) : 1; }
-export function wav(L, R, oran, kz = 1, im = 'kzn2') {
+export function wav(L, R, oran, kz = 1, im = 'kzn3') {
   const n = L.length;
   const w = new DataView(new ArrayBuffer(44 + n * 4 + 12)), yz = (o, m) => [...m].forEach((h, i) => w.setUint8(o + i, h.charCodeAt(0)));
   yz(0, 'RIFF'); w.setUint32(4, 36 + n * 4 + 12, true); yz(8, 'WAVEfmt '); w.setUint32(16, 16, true); w.setUint16(20, 1, true); w.setUint16(22, 2, true); w.setUint32(24, oran, true); w.setUint32(28, oran * 4, true); w.setUint16(32, 4, true); w.setUint16(34, 16, true); yz(36, 'data'); w.setUint32(40, n * 4, true); yz(44 + n * 4, im); w.setUint32(48 + n * 4, 4, true); w.setFloat32(52 + n * 4, kz, true); // kazanç sona yazılır, vokali geri bulmak için gerekir
@@ -22,9 +22,9 @@ export function wav(L, R, oran, kz = 1, im = 'kzn2') {
   return w.buffer;
 }
 // Sözsüz hâlin sonundaki kazanç; yoksa null (eski ayarla hazırlanmış kayıt).
-const YUKSEK = 0x6B7A6E59; // 'kznY'
+const YUKSEK = 0x6B7A6E5A; // 'kznZ'; 'kznY' önceki ayarla yapılmış temiz sürüm, çalınır ama yenisi önerilir
 export const yuksekMi = son12 => son12.byteLength === 12 && new DataView(son12).getUint32(0) === YUKSEK;
-export function kazancOku(son12) { const w = new DataView(son12); return w.byteLength === 12 && [0x6B7A6E32, YUKSEK].includes(w.getUint32(0)) ? w.getFloat32(8, true) : null; }
+export function kazancOku(son12) { const w = new DataView(son12); return w.byteLength === 12 && [0x6B7A6E33, 0x6B7A6E59, YUKSEK].includes(w.getUint32(0)) ? w.getFloat32(8, true) : null; }
 // Asıl kayıttan sözsüz hâli çıkınca karaokenin ayırdığı sesin kendisi kalır. L ve R'nin üstüne yazar.
 export function vokalKalan(L, R, karaWav, oran) {
   const b = karaWav.byteLength, kz = kazancOku(karaWav.slice(b - 12)), d = new Int16Array(karaWav, 44, (b - 56) / 2); if (!kz || d.length !== 2 * L.length) return null; const k = 1 / (32767 * kz); let t = 0;

@@ -1,4 +1,4 @@
-import test from 'node:test'; import assert from 'node:assert/strict'; import { ayir, parcaSayisi } from '../js/ayir.js'; import { wav, kazanc, kazancOku, vokalKalan } from '../js/vokal.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import { ayir, pay, parcaSayisi } from '../js/ayir.js'; import { wav, kazanc, kazancOku, vokalKalan } from '../js/vokal.js';
 const O = 44100, n = O * 14, S = f => Float32Array.from({ length: n }, (_, i) => f(i / O)), L = S(t => .3 * Math.sin(2 * Math.PI * 440 * t)), R = S(t => .2 * Math.sin(2 * Math.PI * 15000 * t));
 const fark = (a, b) => { let m = 0; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m; };
 test('vokal yoksa ses hiç değişmez, parça ekleri dâhil', async () => { let c = 0; const [a, b] = await ayir(L, R, async g => { c++; return { v: new Float32Array(g.length), a: g }; }); assert.equal(c, parcaSayisi(n)); assert.ok(c > 1); assert.ok(fark(a, L) < 1e-4); assert.ok(fark(b, R) < 1e-4); });
@@ -8,4 +8,5 @@ test('vokal, asıl kayıttan sözsüz hâlin farkıdır', () => { const mL = L.m
 import { ayirYuksek } from '../js/yuksek.js'; import { yuksekMi } from '../js/vokal.js';
 test('yüksek kalite: model aynen verirse ses değişmez, kanal seçilir', async () => { for (const T of [128, 64]) { const [a, b] = await ayirYuksek(L, R, async g => g, () => {}, T); assert.ok(fark(a, L) < 1e-4 && fark(b, R) < 1e-4); } const [a, b] = await ayirYuksek(L, R, async (g, T) => { const y = g.slice(); y.fill(0, 0, 2 * 3072 * T); return y; }); assert.ok(Math.max(...a.slice(O, 2 * O)) < 1e-4); assert.ok(fark(b, R) < 1e-4); });
 test('pay başka kanallara uygulanır', async () => { const [a] = await ayir(L, R, async g => ({ v: new Float32Array(g.length), a: g }), () => {}, 12, [R, L]); assert.ok(fark(a, R) < 1e-3); });
-test('temiz sürüm işareti', () => { const w = wav(L.slice(0, 99), R.slice(0, 99), O, 1.2, 'kznY').slice(-12); assert.ok(yuksekMi(w)); assert.ok(Math.abs(kazancOku(w) - 1.2) < 1e-6); assert.ok(!yuksekMi(wav(L.slice(0, 99), R.slice(0, 99), O).slice(-12))); });
+test('temiz sürüm işareti', () => { const w = wav(L.slice(0, 99), R.slice(0, 99), O, 1.2, 'kznZ').slice(-12); assert.ok(yuksekMi(w)); assert.ok(Math.abs(kazancOku(w) - 1.2) < 1e-6); assert.ok(!yuksekMi(wav(L.slice(0, 99), R.slice(0, 99), O).slice(-12))); });
+test('müziğin payı: bas korunur, az vokal izi müziği kısmaz, baskın vokal kısılır', () => { assert.equal(pay(9, 1, 5, 2), 1); assert.ok(pay(.1, 1, 200, 2) > .99); assert.ok(pay(.3, 1, 200, 2) > .95); assert.ok(pay(3, 1, 200, 2) < .01); });
