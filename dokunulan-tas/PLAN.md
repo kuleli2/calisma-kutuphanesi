@@ -1,11 +1,27 @@
 # Dokunulan Taş: oyun planı
 
 ## 1. Çerçeve hikâye
-Karaktere bir yakınından satranç tahtası kalır. Üzerinde yarım bırakılmış bir oyun durmaktadır. Bir taşa dokunur;
-taşlar dağılır, kendini geçmişte bulur.
+Dedesi ölmüştür. Karakter, dedesinin evine gider ve masada satranç takımını bulur. Üzerinde bitmemiş bir oyun
+durmaktadır. Bir taşa dokunur; taşlar dağılır, kendini geçmişte bulur.
 
 32 taştan iki şah tahtada kalır. Dokunduğu ilk taş hep cebindedir. Kalan **29 taş, 29 döneme** dağılmıştır.
 30. bölümde eve döner, cebindeki taşı yerine koyar ve yarım kalan oyunu bitirir.
+
+### Dedenin sırrı
+Dede de o taşa dokunmuş, aynı yolu yürümüş ama bütün görevleri tamamlayamamıştır. Oyuncu bunu baştan bilmez.
+İzler azar azar gelir ve hepsi ana yoldadır, hangi yola sapılırsa sapılsın görülür:
+
+| Bölüm | İz |
+|---|---|
+| 4 | Yazmanın kenarında bugünkü Türkçeyle bir not. Oyuncu anlam veremez |
+| 9 | Matbaacı: "Bu açılışı bana yaşlı bir yabancı da oynamıştı." |
+| 13 | Dolabın iç tahtasına kazınmış bir işaret. Aynısı evdeki tahtanın altında vardır |
+| 16 | Morphy oyuncunun elini durduruşuna bakar: "Bunu birinden görmüşsünüz." |
+| 22 | Kamarot sandalyeyi gösterir: "O bey de burada otururdu. Bir akşam kalktı, dönmedi." Sır burada açılır |
+| 23-29 | Hiç iz yoktur, kimse oyuncuyu birine benzetmez. Dedenin gelemediği yerdedir |
+| 30 | Neden durduğu anlaşılır |
+
+İzler hiçbir zaman açıklanarak verilmez; oyuncu fark ederse eder, 22. bölümde parçalar birleşir.
 
 ## 2. Bir bölüm nasıl işler
 1. **Varış:** birkaç satır. Neredeyiz, kim oynuyor, ortada ne var.
@@ -248,6 +264,7 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 - Rakip: *Adsız şampiyon.* Kuru, hatasızı sever; beklenmedik hamlede duraksar.
 - Yan yol: Güvertede kamarotun cep tahtası.
 - Tahta: Delikli yolcu tahtası. Dil: kısa, kuru.
+- Dönüm noktası: Dedenin yolculuğunun bittiği yer. Buradan sonrasını oyuncu ondan ileride yürür.
 - Geçiş: Kareler uzar, rıhtım taşı olur.
 
 **23. Otuz Dördüncü Oyun** · Buenos Aires, 1927 · *Belgeli, kayıt alınacak*
@@ -312,11 +329,12 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 - Geçiş: Ekran kararır, camda oyuncunun kendi odası görünür.
 
 **30. Yarım Kalan Oyun** · Ev · *Kurgu*
-- Olay: Taşlar yerine döner. Tahtayı bırakanın yarım oyunu sürer; yolda kazanılan tavsiyeler burada kullanılır.
+- Olay: Dedenin masası. Taşlar yerine döner, onun yarım bıraktığı oyun sürer; yolda kazanılan tavsiyeler burada kullanılır.
 - Oyuncu: Tek başına. Yanında söz söyleyen yoktur.
-- Rakip: *Tahtayı bırakan.* Tarzı, oyuncunun yolda en çok zorlandığı rakiplerden oluşur.
+- Rakip: *Dede.* Karşı sandalye boştur, taşlar kendiliğinden oynar. Yalnız 1-22. bölümlerin ustalarından öğrendiklerini kullanır;
+  23-29'da öğrenilenlere hazırlıksızdır. Oyuncu onu, onun göremediği dönemlerle yenebilir.
 - Taşlar: Çatlak taş bir ipucu eksiltir, eksik taş daha zor konumdan başlatır. Final her durumda kazanılabilir.
-- Yan yol yok: kaybeden, tahtayı bir başkasına bırakır. O da bir sondur.
+- Yan yol yok: kaybeden, tahtayı dedesi gibi masada bırakır. O da bir sondur.
 
 ---
 
@@ -344,7 +362,7 @@ düşünme süresi. Eski kurallar için aynı motorun kural takımı değişir.
 Her adımdan sonra oynanır, sıkan yer düzeltilir, sonra devam edilir.
 
 ## 11. Açık konular
-- Tahtayı kim bıraktı, oyunu neden yarım kaldı?
+- Dede neden gemide durdu? (30. bölümde açıklanacak)
 - Karakterin adı, yaşı; adını oyuncu mu koyacak?
 - Oyun 17 seçilmedi. 14, 21, 23, 24 ve 29'un kayıtları alınıp denenecek.
 - Bölüm 2, 3, 4, 5, 9, 10 ve 14'ün ayrıntıları yazılmadan önce ikinci bir kaynaktan doğrulanacak.
