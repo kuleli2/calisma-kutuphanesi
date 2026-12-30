@@ -11,7 +11,7 @@ export const direndiMi = l => l.length >= 8 && l.reduce((a, x) => a + Math.min(3
 
 export async function mac(tahta, t, durum) {
   const ben = t.ben, eski = kayit.mac?.ad === t.ad ? kayit.mac : null;
-  const m = eski || { ad: t.ad, hamleler: [], hak: t.hak ?? 3, guven: 1, fisilti: 1, oturdu: !!t.oturdu, yolda: true, kayip: [] };
+  const m = eski || { ad: t.ad, hamleler: [], hak: t.hak ?? 3, guven: 1, fisilti: 1, oturdu: !!t.oturdu, yolda: t.hamleler.length > 0, kayip: [] };
   const k = new Konum(t.fen, t.kural), konum = () => ({ fen: t.fen, kural: t.kural, hamleler: m.hamleler });
   for (const y of m.hamleler) { const h = k.bul(y); if (!h) { kayit.mac = null; sakla(); return mac(tahta, t, durum); } k.oyna(h); }
   tahta.kur(k, ben < 0); const kaydet = () => { kayit.mac = m; sakla(); };
@@ -80,7 +80,7 @@ export async function mac(tahta, t, durum) {
     tahta.temiz('niyet'); await oynat(oynanacak);
     if (kritik) { m.yolda = false; for (const y of kritik.sonra) { await bekle(650); await oynat(k.bul(y)); } await otur(kritik.sustu); continue; }
     if (yazili) for (const s of t.araSoz?.[n] || []) yazSatir(s);
-    if (!m.yolda && !m.hak) await otur(t.metin.bikti);
+    if (!m.yolda && (!m.hak || (t.seyir && n >= t.seyir * 2))) await otur(t.metin.bikti);
   }
 }
 // Kaydı olduğu gibi oynatır (gerçekte ne oldu, kırılma anı)

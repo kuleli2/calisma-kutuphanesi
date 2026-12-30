@@ -19,7 +19,16 @@ const HINT = {
   5: [ayna([[25, 92], [25, 84], [33, 78], [38, 52], [30, 48], [30, 42], [39, 38]]), 'M50 18a12 12 0 1 0 .01 0Z'],
   6: [ayna([[22, 92], [22, 83], [30, 78], [35, 50], [25, 46], [25, 38], [34, 34], [30, 18], [41, 25], [45, 10]])],
 };
-const TAKIM = { hint: HINT };
+// Suretsiz İslam takımı: şah büyük kubbe, vezir küçüğü, fil çift çıkıntı, at tek çıkıntı, kale yarık
+const SOYUT = {
+  1: ['M34 92V72Q34 56 50 50Q66 56 66 72V92Z'],
+  2: ['M30 92V58Q30 36 50 34Q70 36 70 58V92Z', 'M33 54L16 38L24 28L44 40Z'],
+  3: ['M28 92V58Q28 40 50 38Q72 40 72 58V92Z', 'M32 44V20Q40 14 45 22V42Z', 'M68 44V20Q60 14 55 22V42Z'],
+  4: ['M24 92V28L36 20L50 42L64 20L76 28V92Z', 'M24 74H76V79H24Z'],
+  5: ['M28 92V56Q28 34 50 30Q72 34 72 56V92Z', 'M42 32Q42 20 50 18Q58 20 58 32Z', 'M28 72H72V77H28Z'],
+  6: ['M20 92V46Q20 18 50 13Q80 18 80 46V92Z', 'M40 18Q40 5 50 2Q60 5 60 18Z', 'M20 70H80V76H20Z', 'M34 60V44Q34 34 50 31Q66 34 66 44V60Z'],
+};
+const TAKIM = { hint: HINT, soyut: SOYUT };
 export function tasCiz(t, takim) {
   const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-2 -4 104 104'); s.setAttribute('aria-hidden', 'true');
   const a = Math.abs(t); (TAKIM[takim] || SEKIL)[a].forEach((d, i) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (i && (a === 2 || (a === 3 && takim === 'hint'))) p.setAttribute('class', 'goz'); s.append(p); });

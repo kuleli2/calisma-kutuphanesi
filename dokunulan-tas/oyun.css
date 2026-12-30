@@ -1,6 +1,11 @@
 :root{--zemin:#1b1e1f;--yazi:#e6e3da;--soluk:#a3a69f;--vurgu:#c9b27a;--vurguYazi:#1b1a14;--cizgi:#3a4042;--acik:#b99a72;--koyu:#6d4b34;--cerceve:#3b281c;--beyaz:#efe6d2;--siyah:#231b17;--bk:#5b4a37;--sk:#a48a6d}
 [data-tema=gemi]{--zemin:#120d0a;--yazi:#eae0cd;--soluk:#a9987f;--vurgu:#c2964a;--vurguYazi:#1a1208;--cizgi:#3d2c1f;--acik:#c39a66;--koyu:#74382a;--cerceve:#2f1a10;--beyaz:#f3ead6;--siyah:#17201f;--bk:#6a4a2c;--sk:#8fa39c}
 [data-tema=hint]{--zemin:#241014;--yazi:#f3e2c7;--soluk:#bf9c86;--vurgu:#e0a03c;--vurguYazi:#24100c;--cizgi:#532a2c;--acik:#d8a348;--koyu:#d8a348;--cerceve:#7c2330;--beyaz:#fbeecb;--siyah:#1d4a45;--bk:#7c2330;--sk:#0d2422}
+[data-tema=iran]{--zemin:#0c222a;--yazi:#eee6cf;--soluk:#93adab;--vurgu:#e0b45c;--vurguYazi:#14231f;--cizgi:#28474f;--acik:#3f8a8a;--koyu:#3f8a8a;--cerceve:#8a3a2c;--beyaz:#f6ecd2;--siyah:#7d2a22;--bk:#2a3f3c;--sk:#f0c9a0;--cz:#1d4f58}
+[data-tema=abbasi]{--zemin:#121a2e;--yazi:#ece4d2;--soluk:#98a2ba;--vurgu:#d9a04c;--vurguYazi:#1a1408;--cizgi:#2c3856;--acik:#a8693f;--koyu:#a8693f;--cerceve:#4a2119;--beyaz:#f4e9d3;--siyah:#1c2440;--bk:#5a2c1c;--sk:#c9b083;--cz:#6b3a22}
+[data-tema=bagdat]{--zemin:#081f1f;--yazi:#e8e6d2;--soluk:#8fb0a6;--vurgu:#cfa850;--vurguYazi:#13200f;--cizgi:#1f4442;--acik:#c9b48a;--koyu:#c9b48a;--cerceve:#1b4a45;--beyaz:#fffaea;--siyah:#16302f;--bk:#6d5a34;--sk:#4f7f76;--cz:#8a7650}
+[data-tema=konak]{--zemin:#1e0c19;--yazi:#f0dfd6;--soluk:#b392a5;--vurgu:#e08a52;--vurguYazi:#210d10;--cizgi:#482239;--acik:#8f5a62;--koyu:#8f5a62;--cerceve:#e3cdb8;--beyaz:#f7ead9;--siyah:#33132b;--bk:#5c2a35;--sk:#d9a8a8;--cz:#5e2f3a}
+[data-tema=endulus]{--zemin:#1d2016;--yazi:#ece8d6;--soluk:#a9ab90;--vurgu:#c65b4e;--vurguYazi:#fff5ec;--cizgi:#3f4430;--acik:#c79c68;--koyu:#c79c68;--cerceve:#2a1a14;--beyaz:#f6e6c8;--siyah:#231914;--bk:#7a5128;--sk:#b98a5c;--cz:#7a5128}
 *{box-sizing:border-box;margin:0}html,body{height:100%}[hidden]{display:none!important}
 body{background:var(--zemin);color:var(--yazi);font:17px/1.500 Georgia,'Noto Serif','Times New Roman',serif;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:background .6s}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--cizgi);border-radius:4px;min-height:48px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
@@ -14,11 +19,11 @@ header{display:flex;align-items:center;gap:6px;padding:2px 12px 4px 2px}header b
 #sahne{height:clamp(0px,calc(100dvh - 100vw - 330px),120px);overflow:hidden;flex:none}#sahne svg{width:100%;height:100%;display:block}
 #masa{flex:none;width:var(--en);margin:0 auto;padding:6px;background:var(--cerceve);perspective:700px}
 #tahta{position:relative;width:100%;aspect-ratio:1;transition:transform 1.600s ease-in,filter 1.600s}
-.kareler{display:grid;grid-template-columns:repeat(8,1fr);height:100%}.kareler button{border:0;border-radius:0;min-height:0;padding:0;position:relative;font:600 10px/1 system-ui,sans-serif}
+.kareler{display:grid;grid-template-columns:repeat(8,1fr);height:100%}.kareler button{border:0;border-radius:0;min-width:0;min-height:0;padding:0;position:relative;font:600 10px/1 system-ui,sans-serif}
 .acik{background:var(--acik);color:var(--koyu)}.koyu{background:var(--koyu);color:var(--acik)}
 .kareler [data-harf]::before{content:attr(data-harf);position:absolute;right:3px;bottom:2px}.kareler [data-sayi]::after{content:attr(data-sayi);position:absolute;left:3px;top:3px}
 .kareler button:focus-visible{outline-offset:-3px;z-index:1}
-[data-tema=hint] .kareler button{background-image:linear-gradient(#8f3a2a,#8f3a2a),linear-gradient(#8f3a2a,#8f3a2a);background-size:100% 1.500px,1.500px 100%;background-repeat:no-repeat;color:#7c2330}
+[data-tema=hint]{--cz:#8f3a2a}:is([data-tema=hint],[data-tema=iran],[data-tema=abbasi],[data-tema=bagdat],[data-tema=konak],[data-tema=endulus]) .kareler button{border:solid var(--cz);border-width:1.500px 0 0 1.500px;color:var(--cz)}
 [data-tema=gemi] .kareler button{background-image:radial-gradient(circle,#0009 0 6%,#0000 8%)}
 .kareler .son{box-shadow:inset 0 0 0 99px #d8b54a40}.kareler .secili{box-shadow:inset 0 0 0 99px #e6cf7a8c}.kareler .niyet{box-shadow:inset 0 0 0 4px #f0d98a,inset 0 0 0 99px #e6cf7a40}.kareler .ipucu{box-shadow:inset 0 0 0 5px #8fd0c0}
 .kareler .gider{background-image:radial-gradient(circle,#f5e9c4 0 15%,#0000 17%)!important}.kareler .alir{box-shadow:inset 0 0 0 5px #f5e9c4}

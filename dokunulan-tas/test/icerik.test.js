@@ -6,6 +6,15 @@ test('gemi kaydı kurallara uygun, kritik an gerçek konum', () => {
     k.oyna(h); });
   assert.ok(Object.keys(MAC.kritik).every(n => MAC.hamleler[n]));
 });
+test('kalıptan bölümler: konumlar oynanır, metinler tam', async () => {
+  const ORTAK = ['oneri', 'erken', 'olmaz', 'fisilti', 'donus'], SOZ = ['sor', 'vazgec', 'ayni', 'red', 'kabul', 'parlak', 'otur', 'bikti'];
+  for (const y of YOL) { const { veri: v, bilgi } = await y.yukle(); if (!v) continue; const a = y.id; assert.equal(v.no, y.no, a); assert.equal(bilgi.no, y.no, a); assert.equal(v.kirilma('X', 'Y').length, 2);
+    for (const m of [v.mac, { ...v.mac, hamleler: [], oturdu: true, ...v.yan.mac, metin: { ...v.mac.metin, ...v.yan.mac.metin } }]) {
+      const k = new Konum(m.fen, m.kural); assert.ok(!k.sahta(-k.sira), a); assert.equal(k.bitti(), null, a); for (const h of m.hamleler) { assert.ok(k.bul(h), a + h); k.oyna(k.bul(h)); }
+      for (const x of [...ORTAK, ...(m.sinir ? ['sinir'] : []), ...(m.oturdu ? [] : SOZ)]) assert.ok(m.metin[x]?.length, a + ' ' + x); if (!m.oturdu) for (const x of ['sor', 'red', 'kabul', 'otur', 'bikti']) assert.ok(Array.isArray(m.metin[x]), a + x);
+      if (!m.oturdu) assert.ok(m.usta && (m.seyir || m.hamleler.length), a); }
+    for (const x of ['kazandi', 'berabere', 'direndi', 'cabuk', 'terk']) assert.ok(v.sonuc[x]?.length, a + x); for (const x of ['giris', 'kapanis', 'gercek']) assert.ok(v[x].length, a + x); for (const x of ['giris', 'kazan', 'kayip']) assert.ok(v.yan[x].length, a + x); }
+});
 test('eski kayıt taşınır', () => { assert.equal(temizle({ adim: 2 }).adim, 'gemi'); assert.equal(temizle({ adim: 'hint' }).adim, 'hint'); assert.equal(temizle({ adim: '<b>' }).adim, 'ev'); });
 test('Dört Kol: dersler ve konumlar eski kurala uygun', () => {
   for (const d of DERSLER) assert.ok(new Konum(d.fen, 'eski').bul(d.hedef), d.hedef);

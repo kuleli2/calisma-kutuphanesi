@@ -29,6 +29,8 @@ const o = {
 };
 async function yuru() {
   document.body.dataset.ekran = 'oyun';
+  // Kaldırılmış bir adımda kalan kayıt, elindeki son taşın bölümünden sürer
+  if (kayit.adim !== 'son' && !YOL.some(x => x.id === kayit.adim)) kayit.adim = YOL.findLast(x => kayit.taslar[x.no])?.id || 'ev';
   let i = kayit.adim === 'son' ? YOL.length : Math.max(0, YOL.findIndex(x => x.id === kayit.adim));
   for (; i < YOL.length; i++) {
     kayit.adim = YOL[i].id; sakla(); const a = YOL[i], m = await a.yukle(); $('tahta').classList.remove('rihtim'); durum(null);
@@ -36,7 +38,7 @@ async function yuru() {
     else { an.metniSil(); baslik(m.bilgi); sakla(); await m.oyna(o); }
   }
   kayit.adim = 'son'; sakla(); durum(null); an.metniSil(); an.yazSatir('Deneme sürümü burada bitiyor. Aradaki bölümler sırayla ekleniyor.');
-  for (const [no, ad] of [[1, 'Hindistan'], [22, 'Gemi']]) if (kayit.taslar[no]) an.yazSatir(`${ad}: ${TAS[kayit.taslar[no]].toLocaleLowerCase('tr')}.`);
+  const say = Object.values(kayit.taslar); an.yazSatir(`Yanındaki taşlar: ${say.filter(x => x === 'saglam').length} sağlam, ${say.filter(x => x === 'catlak').length} çatlak, ${say.filter(x => x === 'yarim').length} yarım.`);
   if (await an.sec(['Gemiyi yeniden oyna', 'Ana ekran']) === 0) { kayit.adim = 'gemi'; sakla(); return yuru(); } ana();
 }
 const yolda = () => !!kayit.mac || !['ev', 'son'].includes(kayit.adim);
