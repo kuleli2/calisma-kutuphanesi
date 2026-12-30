@@ -17,9 +17,13 @@ Dede de o taşa dokunmuş, aynı yolu yürümüş ama bütün görevleri tamamla
 | 9 | Matbaacı: "Bu açılışı bana yaşlı bir yabancı da oynamıştı." |
 | 13 | Dolabın iç tahtasına kazınmış bir işaret. Aynısı evdeki tahtanın altında vardır |
 | 16 | Morphy oyuncunun elini durduruşuna bakar: "Bunu birinden görmüşsünüz." |
-| 22 | Kamarot sandalyeyi gösterir: "O bey de burada otururdu. Bir akşam kalktı, dönmedi." Sır burada açılır |
+| 22 | Kamarot sandalyeyi gösterir: "O bey de burada otururdu. Bir akşam telgraf geldi. Okudu, güldü, kalktı. Dönmedi." Telgrafta ne yazdığını bilmez. Dedenin de yolcu olduğu burada anlaşılır |
 | 23-29 | Hiç iz yoktur, kimse oyuncuyu birine benzetmez. Dedenin gelemediği yerdedir |
-| 30 | Neden durduğu anlaşılır |
+| 30 | Telgraf bulunur, neden durduğu anlaşılır |
+
+**Neden durdu:** Gemideki telgraf kendi zamanından gelmiştir: torunu doğmuştur. Dede oyunu bırakıp eve döner ve
+o taşa bir daha dokunmaz. Yenildiği için değil, eve dönmeyi seçtiği için bitirememiştir. Oyuncu 30. bölüme kadar
+onun yenildiğini sanabilir; metin bunu ne söyler ne yalanlar.
 
 İzler hiçbir zaman açıklanarak verilmez; oyuncu fark ederse eder, 22. bölümde parçalar birleşir.
 
@@ -334,6 +338,8 @@ Bütün konuşmalar kurgudur; bölüm notlarında söylenir. Hayatta olan kişil
 - Rakip: *Dede.* Karşı sandalye boştur, taşlar kendiliğinden oynar. Yalnız 1-22. bölümlerin ustalarından öğrendiklerini kullanır;
   23-29'da öğrenilenlere hazırlıksızdır. Oyuncu onu, onun göremediği dönemlerle yenebilir.
 - Taşlar: Çatlak taş bir ipucu eksiltir, eksik taş daha zor konumdan başlatır. Final her durumda kazanılabilir.
+- Telgraf: Son taş yerine konunca takım kutusunun astarı açılır, içinden telgraf çıkar. Üzerinde tek satır ve oyuncunun
+  doğduğu gün yazar. Oyun kazanılsa da kaybedilse de bulunur. Metin duyguyu açıklamaz, birkaç satırla biter.
 - Yan yol yok: kaybeden, tahtayı dedesi gibi masada bırakır. O da bir sondur.
 
 ---
@@ -362,7 +368,6 @@ düşünme süresi. Eski kurallar için aynı motorun kural takımı değişir.
 Her adımdan sonra oynanır, sıkan yer düzeltilir, sonra devam edilir.
 
 ## 11. Açık konular
-- Dede neden gemide durdu? (30. bölümde açıklanacak)
 - Karakterin adı, yaşı; adını oyuncu mu koyacak?
 - Oyun 17 seçilmedi. 14, 21, 23, 24 ve 29'un kayıtları alınıp denenecek.
 - Bölüm 2, 3, 4, 5, 9, 10 ve 14'ün ayrıntıları yazılmadan önce ikinci bir kaynaktan doğrulanacak.
