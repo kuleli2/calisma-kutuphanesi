@@ -1,0 +1,32 @@
+// Kayıtlar yalnız bu cihazda, IndexedDB içinde durur.
+let db; const ac = () => db ??= new Promise((ok, no) => { const r = indexedDB.open('mira', 1); r.onupgradeneeded = () => { r.result.createObjectStore('foto', { keyPath: 'id' }); r.result.createObjectStore('resim'); r.result.createObjectStore('el', { keyPath: 'id' }); }; r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); db = null; }; ok(r.result); }; r.onerror = () => { db = null; no(r.error); }; });
+const is = async (ad, kip, f) => { const d = await ac(); return new Promise((ok, no) => { const t = d.transaction(ad, kip), r = f(t); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error || new Error('Kayıt yapılamadı')); }); };
+const o = (t, a) => t.objectStore(a);
+export const fotolar = async () => (await is('foto', 'readonly', t => o(t, 'foto').getAll())).map(fotoDuzelt).filter(Boolean).sort((a, b) => b.olusma - a.olusma);
+export const foto = async id => fotoDuzelt(await is('foto', 'readonly', t => o(t, 'foto').get(id)));
+export const resim = id => is('resim', 'readonly', t => o(t, 'resim').get(id));
+export const kucuk = id => is('resim', 'readonly', t => o(t, 'resim').get(id + '-k'));
+export const fotoYaz = (f, r, k) => is(['foto', 'resim'], 'readwrite', t => { o(t, 'foto').put(f); if (r) o(t, 'resim').put(r, f.id); if (k) o(t, 'resim').put(k, f.id + '-k'); });
+export const fotoSil = id => is(['foto', 'resim'], 'readwrite', t => { o(t, 'foto').delete(id); o(t, 'resim').delete(id); o(t, 'resim').delete(id + '-k'); });
+export const eller = async () => (await is('el', 'readonly', t => o(t, 'el').getAll())).map(elDuzelt).filter(Boolean);
+export const elYaz = e => is('el', 'readwrite', t => o(t, 'el').put(e));
+export const elSil = id => is('el', 'readwrite', t => o(t, 'el').delete(id));
+export const kimlik = () => crypto.randomUUID();
+
+const A = 'mira-ayar', VARSAYILAN = { birim: 'oto', miknatis: true, dxf: 'cm', goz: 1.5, terazi: null, bakisKay: 0, gordu: false };
+export const ayar = () => { let a = {}; try { a = JSON.parse(localStorage.getItem(A)) || {}; } catch { /* bozuk ayar yok sayılır */ } const s = { ...VARSAYILAN }; if (['oto', 'cm', 'm'].includes(a.birim)) s.birim = a.birim; if (['cm', 'm', 'mm'].includes(a.dxf)) s.dxf = a.dxf; for (const k of ['miknatis', 'gordu']) if (typeof a[k] === 'boolean') s[k] = a[k]; if (a.goz > .3 && a.goz < 3) s.goz = a.goz; if (Math.abs(a.bakisKay) < .1) s.bakisKay = a.bakisKay; if (a.terazi && ['x', 'y', 'e'].every(k => Math.abs(a.terazi[k]) < 10)) s.terazi = { x: a.terazi.x, y: a.terazi.y, e: a.terazi.e }; return s; };
+export const ayarYaz = d => { const a = { ...ayar(), ...d }; try { localStorage.setItem(A, JSON.stringify(a)); } catch { /* yer yoksa ayar kalıcı olmaz */ } return a; };
+
+// Okunan her kayıt (yedekten gelenler dahil) tek tek denetlenir; tanınmayan alan atılır.
+const n = (v, a, b, y) => typeof v === 'number' && v >= a && v <= b ? v : y, m = (v, k) => typeof v === 'string' ? v.slice(0, k) : '';
+const pn = p => Array.isArray(p) && p.length === 2 && p.every(x => Number.isFinite(x) && Math.abs(x) < 1e5) ? [p[0], p[1]] : null, pl = (l, k) => Array.isArray(l) && l.length <= k && l.every(pn) ? l.map(pn) : null;
+const KIMLIK = /^[\w-]{1,60}$/, RENK = /^#[0-9a-f]{6}$/i;
+const giydirDuzelt = g => g && ['seramik', 'boya', 'dolgu'].includes(g.tur) ? { tur: g.tur, en: n(g.en, .01, 5, .3), boy: n(g.boy, .01, 5, .6), derz: n(g.derz, 0, .05, .002), desen: ['duz', 'yarim', 'ucte', 'dik', 'balik'].includes(g.desen) ? g.desen : 'duz', renk: RENK.test(g.renk) ? g.renk : '#e8e6e1', derzRenk: RENK.test(g.derzRenk) ? g.derzRenk : '#8f8f8c', kay: pn(g.kay) || [0, 0], fire: n(g.fire, 0, 100, 10), kutuda: n(g.kutuda, 0, 10000, 0), kat: n(g.kat, 1, 10, 2), verim: n(g.verim, .1, 100, 10), kalin: n(g.kalin, .0005, 2, .02), goster: g.goster !== false } : null;
+export function fotoDuzelt(f) {
+  if (!f || !KIMLIK.test(f.id) || !(f.w > 0 && f.w < 2e4 && f.h > 0 && f.h < 2e4)) return null; const r = f.ref, p = r && pl(r.p, 4); let ref = null;
+  if (p && r.tur === 'dortgen' && p.length === 4 && (r.en > 0 || r.boy > 0)) ref = { tur: 'dortgen', p, en: n(r.en, .005, 500, null), boy: n(r.boy, .005, 500, null), s: n(r.s, .1, 50, 1.5), ad: m(r.ad, 60) }; else if (p && r.tur === 'cizgi' && p.length === 2 && r.uz > 0) ref = { tur: 'cizgi', p, uz: n(r.uz, .005, 500, 1), s: n(r.s, .1, 50, 1.5), ad: m(r.ad, 60) };
+  if (ref && r.pay > 0 && r.pay < 5) ref.pay = r.pay;
+  const ol = (Array.isArray(f.olculer) ? f.olculer : []).slice(0, 500).map(o => { const p = o && pl(o.p, 2000); return p && KIMLIK.test(o.id) && ['uzunluk', 'alan', 'dikdortgen', 'say'].includes(o.tur) ? { id: o.id, tur: o.tur, ad: m(o.ad, 80) || 'Ölçü', p, s: p.map((_, i) => n(o.s?.[i], .1, 50, 1.5)), z: n(o.z, -20, 20, 0), carpan: n(o.carpan, 1, 1e4, 1), dus: o.dus === true, gercek: n(o.gercek, .001, 500, null), kat: o.kat === true, giydir: giydirDuzelt(o.giydir) } : null; }).filter(Boolean);
+  return { id: f.id, ad: m(f.ad, 80) || 'Fotoğraf', yer: m(f.yer, 80), tarih: m(f.tarih, 30), olusma: n(f.olusma, 0, 1e14, 0), w: Math.round(f.w), h: Math.round(f.h), f35: n(f.f35, 8, 500, 26), fGuven: n(f.fGuven, .001, 1, .15), fBilgi: f.fBilgi === true, ornek: f.ornek === true, ref, olculer: ol, ozet: m(f.ozet, 120) };
+}
+export const elDuzelt = e => e && KIMLIK.test(e.id) && ['uzunluk', 'alan', 'hacim', 'adet'].includes(e.tur) && e.v > 0 && e.v < 1e9 ? { id: e.id, ad: m(e.ad, 80) || 'Ölçü', yer: m(e.yer, 80), tur: e.tur, v: e.v, pay: n(e.pay, 0, 1e9, 0), carpan: n(e.carpan, 1, 1e4, 1), kaynak: e.kaynak === 'yukseklik' ? 'yukseklik' : 'el', olusma: n(e.olusma, 0, 1e14, 0) } : null;
