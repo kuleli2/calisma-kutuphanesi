@@ -19,7 +19,7 @@ export function dxf(satirlar, c, ref, birim = 'cm', etiket = r => r.o.ad) {
 const hucre = v => { if (typeof v === 'number') return (Math.round(v * 1000) / 1000).toString().replace('.', ','); let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 export function csv(kalemler) {
   const s = [['Kalem', 'Birim', 'Kaynak', 'Yer', 'Tek miktar', 'Düşülen boşluk', 'Çarpan', 'Miktar', 'Hata payı ±']];
-  for (const k of kalemler) { for (const r of k.satir) s.push([k.ad, k.birim, r.foto ? r.foto.ad : r.el.kaynak === 'yukseklik' ? 'Uzaktan yükseklik' : 'Elle girildi', (r.foto || r.el).yer || '', r.tek, r.bosluk ? r.brut - r.tek : 0, r.carpan, r.miktar, r.pay]); s.push([k.ad + ' toplamı', k.birim, '', '', '', '', '', k.toplam, k.pay]); }
+  for (const k of kalemler) { for (const r of k.satir) s.push([k.ad, k.birim, r.kaynakAdi ? r.kaynakAdi : r.foto ? r.foto.ad : r.el.kaynak === 'yukseklik' ? 'Uzaktan yükseklik' : 'Elle girildi', (r.foto || r.el).yer || '', r.tek, r.bosluk ? r.brut - r.tek : 0, r.carpan, r.miktar, r.pay]); s.push([k.ad + ' toplamı', k.birim, '', '', '', '', '', k.toplam, k.pay]); }
   return '\ufeff' + s.map(r => r.map(hucre).join(';')).join('\r\n') + '\r\n';
 }
 
