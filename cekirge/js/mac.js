@@ -1,6 +1,6 @@
 // Maç masası: Ece ile çalışma, seviye oyunu ve turnuva oyunu aynı masada döner.
 import { Konum, yaz, nereden, nereye, tasAdi, P } from './kurallar.js';
-import { Tahta, bekle } from './tahta.js'; import { incele } from './incele.js'; import { ustunluk } from './grafik.js'; import { yigin } from './yigin.js'; import { oynat, tart } from './beyin.js'; import { kayipYuzde, anlik } from './seviye.js';
+import { Tahta, bekle } from './tahta.js'; import { incele } from './incele.js'; import { ustunluk } from './grafik.js'; import { yigin } from './yigin.js'; import { gezinti, yanMasalar } from './gezinti.js'; import { oynat, tart } from './beyin.js'; import { kayipYuzde, anlik } from './seviye.js';
 import { neden, takas, hamleSoz } from './neden.js'; import { kitapHamlesi, acilisAdi } from './acilis.js'; import { soz, IFADE } from './ece.js';
 import { kayit, sakla, para, eceye } from './kayit.js'; import { e, dugme, dinle, saatYaz, pencere, tl } from './arac.js'; import { yuz, tisort } from './yuz.js'; import { TISORT_SOZ } from './hikaye.js'; import { saatSesi, oku as seslendir } from './ses.js'; import { rakip } from './rakipler.js'; import { TEMPO, turnuva, benimMac } from './turnuva.js';
 
@@ -36,19 +36,25 @@ export function macMasasi(kok, { son, cik }) {
   const elYaz = () => { el.textContent = m.kayip.length > 3 ? `bu oyunda elin ~${anlik(m.kayip, kayit.puan)}` : 'elin ölçülüyor'; };
   listele(); elYaz();
 
+  // Kalk, dolaş: hamlenden sonra salona çıkılır, rakip oynayınca masaya dönülür. Yıldırımda buna vakit yok.
+  let gez = null, kalkacak = false, donus = 0; const gezer = m.sure && tempo !== 'yildirim';
+  const kalk = () => { kalkacak = false; dugmeler(); if (gez || !canli) return; gez = gezinti({ masalar: yanMasalar(turnuvada ? kayit.turnuva : null, rk.id), bilgi: turnuvada ? tr.bilgi : [], kus: !!kayit.kus, takim: kayit.takim, tahtaAdi: kayit.tahta, kapaninca: () => { gez = null; donus = performance.now(); } }); ciz(); };
+
   // Saat
-  const ciz = () => { if (!m.sure) return; saatB.textContent = saatYaz(m.sure[0]); saatR.textContent = saatYaz(m.sure[1]); saatB.classList.toggle('isler', aktif === 1); saatR.classList.toggle('isler', aktif === 2); saatB.classList.toggle('az', m.sure[0] < 30000); };
+  const ciz = () => { if (!m.sure) return; saatB.textContent = saatYaz(m.sure[0]); saatR.textContent = saatYaz(m.sure[1]); saatB.classList.toggle('isler', aktif === 1); saatR.classList.toggle('isler', aktif === 2); saatB.classList.toggle('az', m.sure[0] < 30000); gez?.saat(`Rakip düşünüyor, saati ${saatYaz(m.sure[1])}. Seninki duruyor: ${saatYaz(m.sure[0])}.`); };
   const zaman = setInterval(() => { const s = performance.now(), g = s - sonAn; sonAn = s; if (!m.sure || !aktif || document.hidden || g > 3000) return; m.sure[aktif - 1] = Math.max(0, m.sure[aktif - 1] - g); if (aktif === 1 && m.sure[0] < 30000 && !uyari) { uyari = true; saatSesi(); } if (!m.sure[aktif - 1]) { istek = aktif === 1 ? 'suremBitti' : 'suresiBitti'; aktif = 0; iptal?.abort(); } ciz(); }, 200);
   const say = kim => { sonAn = performance.now(); aktif = kim; ciz(); }; ciz();
 
   const bitir = (sonuc, nd) => { if (!canli) return; kapat(); kayit.mac = null; son({ mac: m, sonuc, neden: nd, konum, tahta, kok }); };
-  function kapat() { canli = false; clearInterval(zaman); clearTimeout(uzunZ); iptal?.abort(); sakla(); globalThis.speechSynthesis?.cancel?.(); }
+  function kapat() { canli = false; gez?.kapat(); clearInterval(zaman); clearTimeout(uzunZ); iptal?.abort(); sakla(); globalThis.speechSynthesis?.cancel?.(); }
 
   const dugmeler = () => {
     const l = []; const bedel = m.geri ? Math.min(GERI_BEDEL, kayit.para) : 0;
     if (egitim) { l.push(dugme(bedel ? `Geri al · ${tl(bedel)}` : 'Geri al', () => { istek = 'geri'; iptal?.abort(); }, '', { disabled: m.hamleler.length < 2 }), dugme('İncele', () => { istek = 'incele'; iptal?.abort(); }, '', { disabled: !m.hamleler.length }), dugme('İpucu · ' + tl(Math.min(IPUCU_BEDEL, kayit.para)), () => ipucuVer())); }
     if (m.tur !== 'seviye') l.push(dugme('Berabere', async () => { istek = 'berabere'; iptal?.abort(); }, '', { disabled: m.hamleler.length < 30 }));
-    l.push(dugme('Bırak', async () => { if (await pencere({ baslik: 'Oyunu bırakıyor musun?', ic: e('p', {}, turnuvada ? 'Bu tur kaybedilmiş sayılır.' : 'Ece bunu bir yere yazacak.'), dugmeler: [['Devam et', false, true], ['Bırak', true]] }) && canli) { istek = 'birak'; iptal?.abort(); } }), dugme('Masadan kalk', () => { kapat(); cik(); }));
+    l.push(dugme('Bırak', async () => { if (await pencere({ baslik: 'Oyunu bırakıyor musun?', ic: e('p', {}, turnuvada ? 'Bu tur kaybedilmiş sayılır.' : 'Ece bunu bir yere yazacak.'), dugmeler: [['Devam et', false, true], ['Bırak', true]] }) && canli) { istek = 'birak'; iptal?.abort(); } }), dugme(m.sure ? 'Ara ver' : 'Masadan kalk', () => { kapat(); cik(); }, '', { 'data-hep': 1, title: 'Oyun kaydedilir, sonra kaldığın yerden sürer' }));
+    if (gezer) l.unshift(dugme(kalkacak ? 'Hamleni yap, kalkacaksın' : 'Kalk, dolaş', () => { if (konum.sira !== m.ben) return kalk(); kalkacak = !kalkacak; dugmeler(); }, '', { 'data-hep': 1, 'aria-pressed': String(kalkacak) }));
+    if (konum.sira !== m.ben) l.forEach(x => { x.disabled = !x.dataset.hep; });
     islem.replaceChildren(...l);
   };
   let ipucuKat = 0, bakis = null;
@@ -89,18 +95,22 @@ export function macMasasi(kok, { son, cik }) {
   async function rakipOynar() {
     say(2); const t0 = performance.now(), guc = m.guc, sever = rk ? rk.sever : ['İtalyan', 'İspanyol', 'Vezir Gambiti', 'Sicilya', 'Fransız']; let y = Math.random() < (guc < 700 ? .6 : .95) ? kitapHamlesi(m.hamleler, sever) : null;
     let r = null; if (!y || !konum.bul(y)) { r = await oynat(undefined, m.hamleler, { guc, tarz: rk ? rk.tarz : null }); y = r.hamle; sonPuan.push(r.puan); }
-    const ar = !m.sure ? [450, 1100] : tempo === 'klasik' ? [1200, 6500] : tempo === 'hizli' ? [800, 3800] : [400, 1700]; await bekle(Math.max(0, (r ? ar[0] + Math.random() * (ar[1] - ar[0]) : ar[0]) - (performance.now() - t0))); if (!canli) return;
+    const ar = !m.sure ? [450, 1100] : tempo === 'klasik' ? [1200, 6500] : tempo === 'hizli' ? [800, 3800] : [400, 1700]; const olagan = r ? ar[0] + Math.random() * (ar[1] - ar[0]) : ar[0];
+    // Sen salondayken rakip de acele etmez; ama saatinin onda birinden fazlasını harcamaz
+    const uzun = Math.min((m.sure?.[1] || 0) * .1, tempo === 'klasik' ? 18000 + Math.random() * 20000 : 9000 + Math.random() * 11000);
+    while (canli && istek !== 'suresiBitti') { const s = performance.now() - t0, hedef = gez ? Math.max(olagan, uzun) : Math.max(olagan, donus > t0 ? donus - t0 + 700 : 0); if (s >= hedef) break; await bekle(Math.min(150, hedef - s)); } if (!canli) return;
+    const salondaydi = !!gez; gez?.kapat();
     if (istek === 'suresiBitti') return bitir(1, 'sure');
     if (rk && guc >= 1200 && m.hamleler.length > 40 && sonPuan.length > 2 && sonPuan.slice(-3).every(p => p < -900)) return bitir(1, 'birakti');
-    if (m.sure) m.sure[1] += m.ek; aktif = 0; const h = konum.bul(y); await tahta.oyna(h); m.hamleler.push(y); listele(); sakla();
+    if (m.sure) m.sure[1] += m.ek; aktif = 0; const h = konum.bul(y); await tahta.oyna(h); m.hamleler.push(y); listele(); sakla(); if (salondaydi) de('Oynadım. Saat sende.');
     const ad = m.hamleler.length <= 12 ? acilisAdi(m.hamleler) : ''; if (egitim && ad && ad !== adSon && m.hamleler.length >= 4 && !/Piyonu|^Réti|^İngiliz Açılışı/.test(ad)) { adSon = ad; de(`Bunun adı var: ${ad}. Ezberleme, tanı yeter.`, 'ciddi'); }
   }
 
   (async () => {
-    if (!m.hamleler.length) { if (rk) de(kayit.tisort && rk.id !== 'koray' && Math.random() < .4 ? TISORT_SOZ[Math.floor(Math.random() * TISORT_SOZ.length)].replace('{no}', kayit.tisort.no) : rk.selam); else if (egitim) ece(m.ben > 0 ? 'baslaBeyaz' : 'baslaSiyah'); else de('Ben karışmayacağım, yalnız bakacağım. Bildiğin gibi oyna. Bilmediğin gibi de olur.', 'ciddi'); } else de(rk ? 'Kaldığın yerden. Saatler yeniden işliyor.' : 'Nerede kalmıştık? Ben biliyorum, sen hatırla.', 'imali');
+    dugmeler(); if (!m.hamleler.length) { if (rk) de(kayit.tisort && rk.id !== 'koray' && Math.random() < .4 ? TISORT_SOZ[Math.floor(Math.random() * TISORT_SOZ.length)].replace('{no}', kayit.tisort.no) : rk.selam); else if (egitim) ece(m.ben > 0 ? 'baslaBeyaz' : 'baslaSiyah'); else de('Ben karışmayacağım, yalnız bakacağım. Bildiğin gibi oyna. Bilmediğin gibi de olur.', 'ciddi'); } else de(rk ? 'Kaldığın yerden. Saatler yeniden işliyor.' : 'Nerede kalmıştık? Ben biliyorum, sen hatırla.', 'imali');
     while (canli) {
       const b = konum.bitti(); if (b) { await bekle(500); return bitir(b.kazanan === 0 ? .5 : b.kazanan === m.ben ? 1 : 0, b.tur); }
-      if (konum.sira !== m.ben) { islem.querySelectorAll('button').forEach(x => { if (x.textContent !== 'Masadan kalk') x.disabled = true; }); await rakipOynar(); continue; }
+      if (konum.sira !== m.ben) { dugmeler(); if (kalkacak) kalk(); await rakipOynar(); continue; }
       say(1); ipucuKat = 0; dugmeler(); bakis = egitim ? tart(undefined, m.hamleler, { dugum: 60000 }) : null; iptal = new AbortController(); istek = '';
       clearTimeout(uzunZ); if (egitim) uzunZ = setTimeout(() => canli && !document.hidden && ece('uzun'), 120000);
       const h = await tahta.iste({ sinyal: iptal.signal }); clearTimeout(uzunZ); if (!canli) return;
@@ -118,7 +128,7 @@ export function macMasasi(kok, { son, cik }) {
       aktif = 0; if (m.sure) m.sure[0] += m.ek; islem.querySelectorAll('button').forEach(x => { x.disabled = true; }); const once = bakis; await tahta.oyna(h); m.hamleler.push(yaz(h)); listele(); sakla();
       if (egitim) await yorumla(h, await once);
     }
-  })().catch(x => { console.error(x); if (canli) de('Taşlar karıştı. Masadan kalkıp dönersen kaldığın yerden devam eder.', 'saskin'); });
+  })().catch(x => { console.error(x); if (canli) de('Taşlar karıştı. Oyundan çıkıp dönersen kaldığın yerden sürer.', 'saskin'); });
   return { kapat: () => { sorVazgec?.(); kapat(); } };
 }
 export function yeniMac({ tur, ben, guc, tempo, rakip = '' }) { const t = tempo && TEMPO[tempo]; kayit.mac = { tur, ben, hamleler: [], guc, rakip, tempo: tempo || '', sure: t ? [t.dk * 60000, t.dk * 60000] : null, ek: t ? t.ek * 1000 : 0, geri: 0, ipucu: 0, kayip: [] }; sakla(); }

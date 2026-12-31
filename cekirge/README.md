@@ -15,6 +15,8 @@ Yayın: depo Pages adresinin altında `/cekirge/`. Dosya değişince `sw.js` iç
 - **Seviye oyunu:** ilk oyunda hamlelerin tartılır, başlangıç Elo’su çıkar. Ece beyaz üstüne kırmızı “Benim Elom …” yazılı tişörtü verir; hedefe gelene kadar maçlarda üstündedir, hedefte yenisi gelir.
 - **Elo:** her ekranda üstte durur. Glicko ile hesaplanır (chess.com’un kullandığı yöntem): yeni oyuncuda büyük, oturmuş oyuncuda küçük adım. Yalnız puanlı oyun ve turnuva sonucu değiştirir; Ece ile çalışma değiştirmez. Tişört hedefleri 3.000’e kadar sürer.
 - **Puanlı oyun:** Elo’na yakın rakip, saatli, yardımsız.
+- **Kalk, dolaş:** hızlı ve klasik oyunda hamleni yapınca salona çıkarsın: yan masalar (aynı turdaki gerçek eşleşmeler, adı bilinen açılış konumlarıyla), çevre, uzaktan Ece. Rakip bu sırada daha uzun düşünür, saati işler; oynayınca masaya kendiliğinden dönülür. Oyun yardımı içermez.
+- **Ara ver:** oyundan çıkar, saat durur. Ekran kapanınca ya da başka uygulamaya geçince de durur.
 - **Küslük:** hikâyenin bazı yerlerinde Ece masadan kalkar; birkaç puanlı oyun boyunca ipucu, uyarı ve yorum yoktur, sonra barışırsınız.
 - **Dinle:** konuşmaların yanındaki düğme metni okur. Cihazdaki en temiz Türkçe ses seçilir, Ayarlar’dan değiştirilebilir.
 - **Ece ile oyun:** hatayı anında söyler, neden hata olduğunu taşlara bakarak açıklar, geri almayı önerir. Bu oyundaki elini canlı gösterir.
