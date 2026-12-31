@@ -168,9 +168,9 @@ function itemRow(it, t, now) {
     : (once ? (it.body || 'Bir kez') : formatRule(it.rule));
   if (it.paused) sub = 'Duraklatıldı · ' + sub;
   const lead = once
-    ? `<span class="chk ${it.doneAt ? 'on' : ''}" data-act="toggleDone" data-id="${it.id}" role="checkbox" aria-checked="${!!it.doneAt}" aria-label="Tamamlandı"></span>`
+    ? `<span class="chk ${it.doneAt ? 'on' : ''}" data-act="toggleDone" data-id="${esc(it.id)}" role="checkbox" aria-checked="${!!it.doneAt}" aria-label="Tamamlandı"></span>`
     : `<span class="ic">${itemIcon(it)}</span>`;
-  return sw('item', it.id, `<div class="row ${past ? 'past' : ''} ${it.doneAt ? 'done' : ''}" data-act="openItem" data-id="${it.id}" role="button" tabindex="0">
+  return sw('item', it.id, `<div class="row ${past ? 'past' : ''} ${it.doneAt ? 'done' : ''}" data-act="openItem" data-id="${esc(it.id)}" role="button" tabindex="0">
     ${lead}<span class="bd"><span class="tt">${esc(it.title)}</span><span class="sb">${esc(sub)}</span></span>
     <span class="rt">${t != null ? esc(timeStr(t)) : ''}</span></div>`);
 }
@@ -178,10 +178,10 @@ function itemRow(it, t, now) {
 function timerRow(tm, now) {
   const left = (tm.end - now) / 1000;
   const p = Math.min(1, Math.max(0, 1 - left / tm.seconds));
-  return sw('timer', tm.id, `<div class="row" data-act="openTimer" data-id="${tm.id}" role="button">
+  return sw('timer', tm.id, `<div class="row" data-act="openTimer" data-id="${esc(tm.id)}" role="button">
     <span class="ic">${I.timer}</span>
-    <span class="bd"><span class="tt">${esc(tm.title)}</span><span class="progress"><i data-prog="${tm.id}" style="width:${(p * 100).toFixed(1)}%"></i></span></span>
-    <span class="rt" data-remain="${tm.id}">${left > 0 ? dur(left) : 'Bitti'}</span></div>`);
+    <span class="bd"><span class="tt">${esc(tm.title)}</span><span class="progress"><i data-prog="${esc(tm.id)}" style="width:${(p * 100).toFixed(1)}%"></i></span></span>
+    <span class="rt" data-remain="${esc(tm.id)}">${left > 0 ? dur(left) : 'Bitti'}</span></div>`);
 }
 
 function homeView() {
@@ -194,7 +194,7 @@ function homeView() {
     const title = nx.timer ? nx.timer.title : nx.task ? nx.task.text : nx.it.title;
     const rule = nx.task ? nx.task.rule : nx.it && nx.it.rule;
     const sub = nx.timer ? `Sayaç · ${dur((nx.t - now) / 1000)} kaldı` : `${nx.task ? projName(nx.task.pid) + ' · ' : ''}${formatWhen(nx.t, now)}${rule.type !== 'once' ? ' · ' + formatRule(rule) : ''}`;
-    next = `<div class="card next" data-act="${nx.timer ? 'openTimer' : nx.task ? 'openTask' : 'openItem'}" data-id="${src.id}" role="button">
+    next = `<div class="card next" data-act="${nx.timer ? 'openTimer' : nx.task ? 'openTask' : 'openItem'}" data-id="${esc(src.id)}" role="button">
       <i class="orb"></i><div class="eyebrow">Sıradaki</div><div class="t serif">${esc(title)}</div><div class="w">${esc(sub)}</div></div>`;
   } else {
     next = `<div class="card empty"><span class="serif">Işık bekliyor.</span>Ortadaki düğmeye dokun ve söyle:<br>“yarın 9'da dişçi”, “5 dakika sayaç”, “markete süt ekle”.</div>`;
@@ -210,9 +210,9 @@ function homeView() {
 
   const cds = state.countdowns.slice().sort((x, y) => x.at - y.at);
   const cdHtml = cds.length ? `<div class="section"><h2>Geri sayımlar</h2></div><div class="card rows" style="padding:4px 16px">${cds.map((c) =>
-    sw('cd', c.id, `<div class="row ${c.at <= now ? 'past' : ''}" data-act="openCountdown" data-id="${c.id}" role="button"><span class="ic">${I.hourglass}</span>
+    sw('cd', c.id, `<div class="row ${c.at <= now ? 'past' : ''}" data-act="openCountdown" data-id="${esc(c.id)}" role="button"><span class="ic">${I.hourglass}</span>
       <span class="bd"><span class="tt">${esc(c.title)}</span><span class="sb">${esc(shortWhen(c.at, now))}</span></span>
-      <span class="rt" style="text-align:right;line-height:1.15"><span data-cdd="${c.id}">${c.at > now ? cdParts(c.at - now).d : 'Geldi'}</span><span data-cdu="${c.id}" style="font-size:12px"> ${c.at > now ? 'gün' : ''}</span><br><small data-cdr="${c.id}" style="font-size:12px;color:var(--muted)">${c.at > now ? cdParts(c.at - now).rest : ''}</small></span></div>`)).join('')}</div>` : '';
+      <span class="rt" style="text-align:right;line-height:1.15"><span data-cdd="${esc(c.id)}">${c.at > now ? cdParts(c.at - now).d : 'Geldi'}</span><span data-cdu="${esc(c.id)}" style="font-size:12px"> ${c.at > now ? 'gün' : ''}</span><br><small data-cdr="${esc(c.id)}" style="font-size:12px;color:var(--muted)">${c.at > now ? cdParts(c.at - now).rest : ''}</small></span></div>`)).join('')}</div>` : '';
 
   const a = dayStart(now), b = a + DAY - 1;
   const today = [];
@@ -259,7 +259,7 @@ function notesHtml() {
   const q = lower(ui.q).trim();
   const ns = state.notes.filter((n) => !q || lower(n.text).includes(q)).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated);
   if (!ns.length) return `<div class="card empty"><span class="serif">${q ? 'Bulunamadı.' : 'Not yok.'}</span>${q ? '' : 'Mikrofona “not al …” de ya da Hızlı “Not” düğmesine bas.'}</div>`;
-  return ns.map((n) => sw('note', n.id, `<button class="note" data-act="openNote" data-id="${n.id}"><p>${esc(n.text)}</p><small>${n.pinned ? '★ ' : ''}${esc(formatWhen(n.updated))}</small></button>`)).join('');
+  return ns.map((n) => sw('note', n.id, `<button class="note" data-act="openNote" data-id="${esc(n.id)}"><p>${esc(n.text)}</p><small>${n.pinned ? '★ ' : ''}${esc(formatWhen(n.updated))}</small></button>`)).join('');
 }
 const notesSeg = () => `<div class="seg" style="margin:0 0 12px"><button class="${ui.notesSeg === 'isler' ? 'on' : ''}" data-act="nSeg" data-v="isler">İşler</button><button class="${ui.notesSeg === 'notlar' ? 'on' : ''}" data-act="nSeg" data-v="notlar">Notlar</button></div>`;
 function notesView() {
@@ -285,8 +285,8 @@ function taskSub(t, now) {
 function taskRow(t, now, at = null, withProj = false) {
   const sub = withProj ? `${projName(t.pid)}${t.rule && t.rule.type !== 'once' ? ' · ' + formatRule(t.rule) : ''}` : taskSub(t, now);
   const right = at != null ? esc(timeStr(at)) : t.rule && !t.done ? `<span class="bellmark" aria-label="Hatırlatmalı">${I.bell}</span>` : '';
-  return sw('task', t.id, `<div class="row ${t.done ? 'done' : ''} ${at != null && at < now ? 'past' : ''}" data-act="openTask" data-id="${t.id}" role="button">
-    <span class="chk ${t.done ? 'on' : ''}" data-act="toggleTask" data-id="${t.id}" role="checkbox" aria-checked="${!!t.done}" aria-label="Bitti"></span>
+  return sw('task', t.id, `<div class="row ${t.done ? 'done' : ''} ${at != null && at < now ? 'past' : ''}" data-act="openTask" data-id="${esc(t.id)}" role="button">
+    <span class="chk ${t.done ? 'on' : ''}" data-act="toggleTask" data-id="${esc(t.id)}" role="checkbox" aria-checked="${!!t.done}" aria-label="Bitti"></span>
     <span class="bd"><span class="tt">${esc(t.text)}</span>${sub ? `<span class="sb">${esc(sub)}</span>` : ''}</span><span class="rt">${right}</span></div>`);
 }
 
@@ -298,7 +298,7 @@ function islerView() {
     const ts = projTasks(p.id), o = ts.filter((t) => !t.done);
     const nxs = o.filter((t) => t.rule).map((t) => nextOccurrence(t.rule, now)).filter((x) => x != null).sort((a, b) => a - b);
     const sub = o.length ? `${o.length} açık iş${nxs.length ? ' · hatırlatma ' + shortWhen(nxs[0], now) : ''}` : ts.length ? 'Hepsi bitti' : 'Henüz iş yok';
-    return sw('proj', p.id, `<div class="row" data-act="openProject" data-id="${p.id}" role="button"><span class="ic">${I.folder}</span>
+    return sw('proj', p.id, `<div class="row" data-act="openProject" data-id="${esc(p.id)}" role="button"><span class="ic">${I.folder}</span>
       <span class="bd"><span class="tt">${esc(p.name)}</span><span class="sb">${esc(sub)}</span></span><span class="rt">${o.length || ''}</span></div>`);
   }).join('');
   const body = ps.length ? `<div class="card rows" style="padding:4px 16px">${rows}</div>`
@@ -329,7 +329,7 @@ function projectView() {
 function listsView() {
   const body = state.lists.length ? `<div class="card rows" style="padding:4px 16px">${state.lists.map((l) => {
     const open = l.items.filter((i) => !i.done).length;
-    return `<div class="row" data-act="openList" data-id="${l.id}" role="button"><span class="ic">${I.list}</span><span class="bd"><span class="tt">${esc(l.name)}</span><span class="sb">${open ? `${open} öğe bekliyor` : 'Boş'}</span></span><span class="rt">${open || ''}</span></div>`;
+    return `<div class="row" data-act="openList" data-id="${esc(l.id)}" role="button"><span class="ic">${I.list}</span><span class="bd"><span class="tt">${esc(l.name)}</span><span class="sb">${open ? `${open} öğe bekliyor` : 'Boş'}</span></span><span class="rt">${open || ''}</span></div>`;
   }).join('')}</div>` : `<div class="card empty"><span class="serif">Liste yok.</span>“Markete süt ve ekmek ekle” demen yeter.</div>`;
   return top('Listeler', 'Alışveriş ve yapılacaklar', '', `<button class="icon-btn" data-act="newList" aria-label="Yeni liste">${I.plus}</button>`) + `<main>${body}</main>`;
 }
@@ -463,8 +463,8 @@ function itemDraft(it) {
 
 const ALERTS = [[0, 'Tam zamanında'], [10, '10 dk'], [60, '1 saat'], [120, '2 saat'], [1440, '1 gün'], [2880, '2 gün'], [4320, '3 gün'], [10080, '1 hafta'], [20160, '2 hafta']];
 const RTYPES = [['once', 'Bir kez'], ['daily', 'Her gün'], ['weekly', 'Haftalık'], ['monthly', 'Aylık'], ['yearly', 'Yıllık'], ['interval', 'Aralıklı']];
-const chips = (arr, on, act, extra = '') => `<div class="chips">${arr.map(([v, l]) => `<button class="chip ${on(v) ? 'on' : ''}" data-act="${act}" data-v="${v}" ${extra}>${esc(l)}</button>`).join('')}</div>`;
-const sel = (f, opts, val) => `<select class="inp" data-f="${f}">${opts.map(([v, l]) => `<option value="${v}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+const chips = (arr, on, act, extra = '') => `<div class="chips">${arr.map(([v, l]) => `<button class="chip ${on(v) ? 'on' : ''}" data-act="${act}" data-v="${esc(v)}" ${extra}>${esc(l)}</button>`).join('')}</div>`;
+const sel = (f, opts, val) => `<select class="inp" data-f="${f}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
 
 function editSheet(d) {
   const timeF = `<div class="field"><label>Saat</label><input class="inp" type="time" data-f="time" value="${esc(d.time)}"></div>`;
@@ -564,7 +564,7 @@ function noteSheet(s) {
 
 function listSheet(l) {
   const open = l.items.filter((i) => !i.done), done = l.items.filter((i) => i.done);
-  const r = (i) => sw('li', i.id, `<div class="row ${i.done ? 'done' : ''}" data-act="toggleListItem" data-i="${i.id}" role="checkbox" aria-checked="${!!i.done}"><span class="chk ${i.done ? 'on' : ''}"></span><span class="bd"><span class="tt">${esc(i.t)}</span></span></div>`);
+  const r = (i) => sw('li', i.id, `<div class="row ${i.done ? 'done' : ''}" data-act="toggleListItem" data-i="${esc(i.id)}" role="checkbox" aria-checked="${!!i.done}"><span class="chk ${i.done ? 'on' : ''}"></span><span class="bd"><span class="tt">${esc(i.t)}</span></span></div>`);
   return `<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><input class="inp serif" data-f="name" value="${esc(l.name)}" style="font-size:26px;height:54px;background:transparent;border-color:transparent;padding:0"></div>
     <div style="display:flex;gap:8px;margin-bottom:12px"><input class="inp" id="newItem" placeholder="Ekle (virgülle birden çok)" autocomplete="off" enterkeyhint="done"><button class="btn" data-act="addListItem" style="height:50px">Ekle</button></div>
     <div class="card rows" style="padding:4px 16px;margin-bottom:12px">${open.map(r).join('') || '<div class="empty" style="padding:14px">Hepsi tamam.</div>'}${done.map(r).join('')}</div>
@@ -586,9 +586,9 @@ function countdownSheet(c) {
   const past = c.at <= Date.now();
   return `<h3 class="serif">${esc(c.title)}</h3>
     <div style="text-align:center;margin:6px 0 18px">
-      <div class="serif" style="font-size:84px;line-height:1" data-cdd="${c.id}">${past ? 'Geldi' : d}</div>
-      <div class="muted" style="font-size:15px;margin-top:2px" data-cdu="${c.id}">${past ? '' : 'gün'}</div>
-      <div style="font-size:26px;margin-top:10px;font-variant-numeric:tabular-nums;color:var(--accent)" data-cdr="${c.id}">${past ? '' : rest}</div>
+      <div class="serif" style="font-size:84px;line-height:1" data-cdd="${esc(c.id)}">${past ? 'Geldi' : d}</div>
+      <div class="muted" style="font-size:15px;margin-top:2px" data-cdu="${esc(c.id)}">${past ? '' : 'gün'}</div>
+      <div style="font-size:26px;margin-top:10px;font-variant-numeric:tabular-nums;color:var(--accent)" data-cdr="${esc(c.id)}">${past ? '' : rest}</div>
       <div class="muted" style="margin-top:10px;font-size:14px">${esc(fullDate(c.at))}</div></div>
     <div class="btns"><button class="btn ghost" data-act="editCountdown">Düzenle</button><button class="btn danger" data-act="deleteCountdown">Sil</button></div>
     <div class="btns"><button class="btn" data-act="closeSheet">Kapat</button></div>`;
@@ -607,7 +607,7 @@ function timerSheet(s) {
 
 function runningTimerSheet(tm) {
   return `<h3 class="serif">${esc(tm.title)}</h3>
-    <div style="text-align:center;margin:8px 0 18px"><div class="serif" style="font-size:72px;line-height:1;font-variant-numeric:tabular-nums" data-remain="${tm.id}">${dur((tm.end - Date.now()) / 1000)}</div>
+    <div style="text-align:center;margin:8px 0 18px"><div class="serif" style="font-size:72px;line-height:1;font-variant-numeric:tabular-nums" data-remain="${esc(tm.id)}">${dur((tm.end - Date.now()) / 1000)}</div>
     <div class="muted" style="margin-top:8px;font-size:14px">${esc(timeStr(tm.end))}'de bitecek</div></div>
     <div class="btns"><button class="btn ghost" data-act="timerAdd" data-v="1">+1 dk</button><button class="btn ghost" data-act="timerAdd" data-v="5">+5 dk</button></div>
     <div class="btns"><button class="btn danger" data-act="timerStop">Durdur</button><button class="btn" data-act="closeSheet">Kapat</button></div>`;

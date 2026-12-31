@@ -1,6 +1,6 @@
 // Metrodan Kaçış — service worker: tüm dosyaları önbelleğe alır, oyun internetsiz açılır.
 // Dosyalar değişince CACHE sürümünü artırın.
-const CACHE = "metrodan-kacis-v1";
+const CACHE = "metrodan-kacis-v2";
 const FILES = [
   "./",
   "./index.html",
@@ -18,7 +18,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("metrodan-kacis-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

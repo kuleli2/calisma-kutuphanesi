@@ -1,5 +1,5 @@
 // node test/aktar.test.mjs
-import { snapshot, stamp, pack, unpack, merge } from '../www/js/aktar.js';
+import { snapshot, stamp, pack, unpack, merge, cleanIncoming, safeId } from '../www/js/aktar.js';
 
 let pass = 0, fail = 0;
 const eq = (name, a, b) => {
@@ -73,6 +73,20 @@ let err = '';
 try { await unpack(txt.slice(0, txt.length / 2)); } catch (e) { err = e.message; }
 eq('yarım metin hata verir', /eksik|bozuk/.test(err), true);
 console.log(`metin uzunluğu (200 iş): ${txt.length} karakter`);
+
+// dışarıdan gelen kayıtların denetimi
+eq('Lux kimlikleri geçerli', ['alisveris', 'timer:mabc12', 'cd:mabc12', 'p:mabc12', 't:mabc12', 'mabc12x'].every(safeId), true);
+eq('geçersiz kimlikler', ['', 'a"b', 'a<b', "a'b", 'a b', 'x'.repeat(81), 5, null, '__proto__'].some(safeId), false);
+const kirli = cleanIncoming({ v: 1, at: 1, notes: [{ id: 'n1', text: 'kalır' }, { id: 'a"b', text: 'atılır' }, null], tasks: 'dizi değil',
+  lists: [{ id: 'l1', name: 'Pazar', items: [{ id: 'i1', t: 'elma' }, { id: 'a<b', t: 'x' }] }],
+  countdowns: [{ id: 'c1', at: 5 }, { id: 'c2', at: 'yarın' }], items: [{ id: 'h1', alerts: 'x', rule: { type: 'bilinmeyen' } }], deleted: { n9: 3, 'a"b': 3, n8: 'x' } });
+eq('yalnız geçerli notlar', kirli.notes.map((n) => n.id), ['n1']);
+eq('dizi olmayan alan boşalır', kirli.tasks, []);
+eq('liste maddeleri denetlenir', kirli.lists[0].items.map((i) => i.id), ['i1']);
+eq('tarihsiz geri sayım alınmaz', kirli.countdowns.map((c) => c.id), ['c1']);
+eq('bozuk uyarı ve kural düzelir', [kirli.items[0].alerts, kirli.items[0].rule], [[0], null]);
+eq('silme izleri denetlenir', kirli.deleted, { n9: 3 });
+eq('sağlam veri değişmeden geçer', cleanIncoming(clone({ v: 1, at: 7, ...start })), { v: 1, at: 7, ...start });
 
 console.log(`\n${pass} geçti, ${fail} kaldı`);
 process.exit(fail ? 1 : 0);

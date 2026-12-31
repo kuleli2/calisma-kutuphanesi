@@ -1,6 +1,7 @@
 // Veriler telefonda kalır: localStorage + Android tarafındaki yedek dosyası (lux-yedek.json).
 // Uygulama silinip yeniden kurulursa Android'in yedeği geri yüklenir; oradan kurtarılır.
 import { native } from './native.js';
+import { cleanIncoming } from './aktar.js';
 
 const KEY = 'lux.v1';
 
@@ -48,7 +49,7 @@ export function save(state) {
 export function importJSON(text) {
   const s = JSON.parse(text);
   if (!s || s.v !== 1) throw new Error('Bu dosya bir Lux yedeği değil.');
-  return clean(s);
+  return clean(cleanIncoming(s));
 }
 
 // Android'e gönderilecek zamanlı kayıtlar

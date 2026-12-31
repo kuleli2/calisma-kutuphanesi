@@ -6,6 +6,37 @@
 export const COLS = ['items', 'countdowns', 'notes', 'lists', 'projects', 'tasks'];
 const KEEP_DELETED = 120 * 86400000; // silme kaydı 120 gün tutulur
 
+// Dışarıdan gelen kayıtlar (aktarım metni, yedek dosyası) güvenilmezdir: başkası da hazırlamış olabilir.
+// Kimliği Lux'un ürettiği biçimde olmayan kayıt alınmaz, beklenen türde olmayan alan atılır.
+const ID = /^[\p{L}\p{N}_.:-]{1,80}$/u;
+export const safeId = (id) => typeof id === 'string' && ID.test(id) && id !== '__proto__';
+const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const num = (x) => typeof x === 'number' && Number.isFinite(x);
+const RULES = ['once', 'daily', 'weekly', 'monthly', 'yearly', 'interval'];
+
+function cleanRecord(r) {
+  if (!isObj(r) || !safeId(r.id)) return null;
+  const o = { ...r };
+  if ('alerts' in o) o.alerts = Array.isArray(o.alerts) ? o.alerts.filter(num) : [0];
+  if ('checklist' in o) o.checklist = Array.isArray(o.checklist) ? o.checklist.map(String) : [];
+  if ('items' in o) o.items = Array.isArray(o.items) ? o.items.filter((i) => isObj(i) && safeId(i.id)) : [];
+  if (o.rule != null && !(isObj(o.rule) && RULES.includes(o.rule.type))) o.rule = null;
+  if (o.rule && 'days' in o.rule) o.rule = { ...o.rule, days: Array.isArray(o.rule.days) ? o.rule.days.filter(num) : [] };
+  for (const k of ['at', 'u', 'end', 'seconds', 'pausedLeft']) if (o[k] != null && !num(o[k])) delete o[k];
+  return o;
+}
+
+export function cleanIncoming(data) {
+  const out = { ...data, deleted: {} };
+  for (const c of [...COLS, 'timers']) if (c in data) out[c] = Array.isArray(data[c]) ? data[c].map(cleanRecord).filter(Boolean) : [];
+  if (out.lists) out.lists = out.lists.map((l) => ({ ...l, items: l.items || [] }));
+  if (out.countdowns) out.countdowns = out.countdowns.filter((c) => num(c.at));
+  if (out.timers) out.timers = out.timers.filter((t) => num(t.end) && num(t.seconds));
+  for (const [id, t] of Object.entries(isObj(data.deleted) ? data.deleted : {})) if (safeId(id) && num(t)) out.deleted[id] = t;
+  if (!num(out.at)) delete out.at;
+  return out;
+}
+
 const body = (r) => { const { u, ...rest } = r; return JSON.stringify(rest); };
 
 // Şu anki kayıtların izi (değişiklik algılamak için)
@@ -70,7 +101,7 @@ export async function unpack(text) {
   let data;
   try { data = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new Error('Metin eksik ya da bozuk kopyalanmış.'); }
   if (!data || data.v !== 1) throw new Error('Bu bir Lux aktarım metni değil.');
-  return data;
+  return cleanIncoming(data);
 }
 
 // ---- Birleştirme: yerel durumu değiştirmez, yenisini ve özeti döndürür
