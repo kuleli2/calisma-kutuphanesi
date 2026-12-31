@@ -1,8 +1,7 @@
 // Deneme fotoğraflarına odak bilgisi ekler (yalnız geliştirme ve sınama için).
-export function exifYaz(jpeg, { f35, en, boy, tarih }) {
-  const t = new Uint8Array(26 + 2 + 4 * 12 + 4 + 20), d = new DataView(t.buffer), al = [[0x9003, 2, 20, 80], [0xA002, 4, 1, en], [0xA003, 4, 1, boy], [0xA405, 3, 1, f35]];
-  d.setUint16(0, 0x4949); d.setUint16(2, 42, true); d.setUint32(4, 8, true); d.setUint16(8, 1, true); d.setUint16(10, 0x8769, true); d.setUint16(12, 4, true); d.setUint32(14, 1, true); d.setUint32(18, 26, true);
-  d.setUint16(26, 4, true); al.forEach(([k, tip, n, v], i) => { const o = 28 + i * 12; d.setUint16(o, k, true); d.setUint16(o + 2, tip, true); d.setUint32(o + 4, n, true); tip === 3 ? d.setUint16(o + 8, v, true) : d.setUint32(o + 8, v, true); });
-  t.set([...tarih.padEnd(20, '\0')].map(c => c.charCodeAt(0)), 80);
-  const s = new Uint8Array(jpeg.length + t.length + 10); s.set([0xFF, 0xD8, 0xFF, 0xE1, (t.length + 8) >> 8, (t.length + 8) & 255, 0x45, 0x78, 0x69, 0x66, 0, 0]); s.set(t, 12); s.set(jpeg.subarray(2), 12 + t.length); return s;
+export function exifYaz(jpeg, { f35, en, boy, tarih, model, mm }) {
+  const yazi = s => [...s, '\0'].map(c => c.charCodeAt(0)), ust = [...(model ? [[0x110, 2, yazi(model)]] : []), [0x8769, 4, 0]], ic = [[0x9003, 2, yazi(tarih.padEnd(19).slice(0, 19))], ...(mm ? [[0x920A, 5, [Math.round(mm * 1000), 1000]]] : []), [0xA002, 4, en], [0xA003, 4, boy], [0xA405, 3, f35]];
+  const icYer = 8 + 2 + 12 * ust.length + 4; ust.at(-1)[2] = icYer; let son = icYer + 2 + 12 * ic.length + 4; const t = new Uint8Array(1024), d = new DataView(t.buffer); d.setUint16(0, 0x4949); d.setUint16(2, 42, true); d.setUint32(4, 8, true);
+  const dizin = (o, l) => { d.setUint16(o, l.length, true); l.forEach(([k, tip, v], i) => { const q = o + 2 + i * 12; d.setUint16(q, k, true); d.setUint16(q + 2, tip, true); d.setUint32(q + 4, tip === 2 ? v.length : 1, true); if (tip === 3) d.setUint16(q + 8, v, true); else if (tip === 4) d.setUint32(q + 8, v, true); else if (tip === 2 && v.length <= 4) t.set(v, q + 8); else { d.setUint32(q + 8, son, true); if (tip === 5) { d.setUint32(son, v[0], true); d.setUint32(son + 4, v[1], true); son += 8; } else { t.set(v, son); son += v.length + v.length % 2; } } }); }; dizin(8, ust); dizin(icYer, ic);
+  const b = t.subarray(0, son), s = new Uint8Array(jpeg.length + b.length + 10); s.set([0xFF, 0xD8, 0xFF, 0xE1, (b.length + 8) >> 8, (b.length + 8) & 255, 0x45, 0x78, 0x69, 0x66, 0, 0]); s.set(b, 12); s.set(jpeg.subarray(2), 12 + b.length); return s;
 }

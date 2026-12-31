@@ -1,5 +1,5 @@
 // Görüntüde köşe ve kenar bulma. Gri görüntü: {w, h, d}
-import { uzaklik, alan, sirala, disbukey } from './geo.js';
+import { uzaklik, alan, sirala, disbukey, tersN } from './geo.js';
 
 export function griYap(rgba, w, h) { const d = new Uint8ClampedArray(w * h); for (let i = 0, j = 0; i < d.length; i++, j += 4) d[i] = (rgba[j] * 77 + rgba[j + 1] * 150 + rgba[j + 2] * 29) >> 8; return { w, h, d }; }
 const al = (g, x, y) => { x = Math.max(0, Math.min(g.w - 1.001, x)); y = Math.max(0, Math.min(g.h - 1.001, y)); const a = x | 0, b = y | 0, u = x - a, v = y - b, i = b * g.w + a, d = g.d; return (d[i] * (1 - u) + d[i + 1] * u) * (1 - v) + (d[i + g.w] * (1 - u) + d[i + g.w + 1] * u) * v; };
@@ -28,19 +28,31 @@ const dogru = n => { // ağırlıklı en küçük kareler, aykırıları ayıkla
 };
 const kesis = (a, b) => { const d = a.n[0] * b.n[1] - a.n[1] * b.n[0]; return Math.abs(d) < 1e-6 ? null : [(a.c * b.n[1] - b.c * a.n[1]) / d, (a.n[0] * b.c - b.n[0] * a.c) / d]; };
 
-// Kabaca konmuş dörtgeni kenar çizgilerine oturtur; köşe, kenarların kesişimidir.
-export function kenaraOturt(g, q, ara) {
-  const m = [0, 1, 2, 3].map(i => {
-    const a = q[i], b = q[(i + 1) % 4], L = uzaklik(a, b); if (L < 12) return null; const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]], r = ara ?? Math.max(4, Math.min(24, L * .05)), N = Math.min(80, Math.max(12, L / 3 | 0)), s = [];
+// Bir kenar boyunca, çizgiye dik bakarak bulunan kenar noktaları (piksel altı)
+function kenarTara(g, a, b, ara) {
+    const L = uzaklik(a, b); if (L < 12) return null; const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], n = [-u[1], u[0]], r = ara ?? Math.max(4, Math.min(24, L * .05)), N = Math.min(80, Math.max(12, L / 3 | 0)), s = [];
     for (let k = 0; k < N; k++) {
       const t = .08 + .84 * k / (N - 1), x = a[0] + u[0] * L * t, y = a[1] + u[1] * L * t, v = []; for (let d = -r - 1; d <= r + 1; d++) { let o = 0; for (const e of [-1, 0, 1]) o += al(g, x + n[0] * d + u[0] * e, y + n[1] * d + u[1] * e); v.push(o / 3); }
       let en = 0, j = -1; for (let i = 1; i < v.length - 1; i++) { const e = Math.abs(v[i + 1] - v[i - 1]) * (1 - .35 * Math.abs(i - r - 1) / r); if (e > en) { en = e; j = i; } }
       if (en < 6 || j < 2 || j > v.length - 3) continue; const f = i => Math.abs(v[i + 1] - v[i - 1]), l = f(j - 1), c = f(j), h = f(j + 1), pay = l - 2 * c + h, d = j - r - 1 + (pay ? Math.max(-.5, Math.min(.5, .5 * (l - h) / pay)) : 0); s.push([x + n[0] * d, y + n[1] * d]);
     }
-    if (s.length < N * .45) return null; const e = dogru(s); return e && e.orta < 2.5 ? e : null;
-  });
+    return s.length < N * .45 ? null : s;
+}
+// Kabaca konmuş dörtgeni kenar çizgilerine oturtur; köşe, kenarların kesişimidir.
+export function kenaraOturt(g, q, ara) {
+  const m = [0, 1, 2, 3].map(i => { const s = kenarTara(g, q[i], q[(i + 1) % 4], ara), e = s && dogru(s); return e && e.orta < 2.5 ? e : null; });
   if (m.some(x => !x)) return null; const s = [0, 1, 2, 3].map(i => kesis(m[(i + 3) % 4], m[i])); const sinir = (ara ?? 24) * 2.5;
   return s.every((p, i) => p && uzaklik(p, q[i]) < sinir) && disbukey(s) ? s : null;
+}
+
+// Dört kenarın noktaları; kol, menteşe, gölge gibi kenardan sapanlar ayıklanır. Seçilemeyen kenar null döner.
+export function kenarNoktalari(g, q, ara) {
+  return [0, 1, 2, 3].map(i => {
+    let s = kenarTara(g, q[i], q[(i + 1) % 4], ara); if (!s) return null; const e = dogru(s); if (!e) return null; const f = p => e.n[0] * p[0] + e.n[1] * p[1] - e.c, t = [-e.n[1], e.n[0]], k = s.length, u = s.map(p => t[0] * p[0] + t[1] * p[1]), u0 = Math.min(...u), un = Math.max(...u) - u0 || 1;
+    // Mercek kenarı hafif bükebilir: sapma, ağırlıklı bir yaya göre ölçülür.
+    let w = Array(k).fill(1), r = null, o = 1; for (let d = 0; d < 8; d++) { const A = Array.from({ length: 3 }, () => [0, 0, 0]), B = [0, 0, 0]; s.forEach((p, j) => { const v = 2 * (u[j] - u0) / un - 1, z = [1, v, v * v]; for (let a = 0; a < 3; a++) { B[a] += w[j] * z[a] * f(p); for (let b = 0; b < 3; b++) A[a][b] += w[j] * z[a] * z[b]; } }); const T = tersN(A); if (!T) return null; const c = T.map(a => a[0] * B[0] + a[1] * B[1] + a[2] * B[2]); r = s.map((p, j) => { const v = 2 * (u[j] - u0) / un - 1; return Math.abs(f(p) - c[0] - c[1] * v - c[2] * v * v); }); o = Math.max(.3, [...r].sort((a, b) => a - b)[k >> 1] * 1.5); w = r.map(v => 1 / (1 + (v / o) ** 2) ** 2); }
+    s = s.filter((_, j) => r[j] < Math.max(1, 2.5 * o)); return o < 2 && s.length >= Math.max(8, k * .6) ? s : null;
+  });
 }
 
 const govde = n => { n.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const y = l => { const h = []; for (const p of l) { while (h.length > 1 && (h.at(-1)[0] - h.at(-2)[0]) * (p[1] - h.at(-2)[1]) - (h.at(-1)[1] - h.at(-2)[1]) * (p[0] - h.at(-2)[0]) <= 0) h.pop(); h.push(p); } h.pop(); return h; }; return [...y(n), ...y([...n].reverse())]; };

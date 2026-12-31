@@ -6,7 +6,7 @@ export const alanMi = o => o.tur === 'alan' || o.tur === 'dikdortgen';
 const kutu = ([a, b]) => { const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]); return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; };
 export const cokgen = (o, c) => { const p = o.p.map(a => c.duzleme(a, o.z || 0)); return o.tur === 'dikdortgen' ? (p.length > 1 ? kutu(p) : p) : p; };
 export const alani = (tur, p) => tur === 'dikdortgen' ? Math.abs((p[1][0] - p[0][0]) * (p[1][1] - p[0][1])) : alan(p);
-export const kamera = f => ({ w: f.w, h: f.h, f: pikselOdak(f.f35, f.w, f.h), fGuven: f.fGuven });
+export const kamera = f => { const t = f.tanim, p = pikselOdak(t ? t.f35 : f.f35, f.w, f.h); return t ? { w: f.w, h: f.h, f: p, fGuven: t.fGuven, k1: t.k1, k1Guven: t.k1Guven } : { w: f.w, h: f.h, f: p, fGuven: f.fGuven }; };
 export const ekOlculer = f => f.olculer.filter(o => o.tur === 'uzunluk' && o.p.length === 2 && o.gercek > 0 && o.kat).map(o => ({ p: o.p, s: o.s, z: o.z || 0, uz: o.gercek }));
 export const cozum = f => f.ref ? coz(kamera(f), f.ref, ekOlculer(f)) : null;
 // Fotoğrafın ortasında, ölçülen yüzeyde 1 metrelik uzunluğun payı (yatay ve dikeyin büyüğü)

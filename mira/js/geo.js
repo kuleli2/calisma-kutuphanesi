@@ -69,10 +69,10 @@ const NOKTA = 1.5;                                  // işaretin varsayılan şa
 const olcuPayi = (u, p) => p ?? Math.max(.001, u * .002);
 
 // Kameranın bir durumu: x = [dönme 3, konum 3, ln f oynaması, mercek, ln en, ln boy]
-function durum(foto, R0, x) {
+export function durum(foto, R0, x) {
   const cx = foto.w / 2, cy = foto.h / 2, R2 = cx * cx + cy * cy, f = foto.f * Math.exp(x[6]), k1 = x[7], R = carp3(don(x), R0), t = [x[3], x[4], x[5]];
   const duzelt = p => { const X = p[0] - cx, Y = p[1] - cy, s = 1 + k1 * (X * X + Y * Y) / R2; return [cx + X * s, cy + Y * s]; };
-  const boz = p => { const X = p[0] - cx, Y = p[1] - cy, s = 1 - k1 * (X * X + Y * Y) / R2; return [cx + X * s, cy + Y * s]; };
+  const boz = p => { const X = p[0] - cx, Y = p[1] - cy, u = k1 * (X * X + Y * Y) / R2; let s = 1; if (k1) for (let i = 0; i < 5; i++) s = 1 / (1 + u * s * s); return [cx + X * s, cy + Y * s]; };
   const bellek = new Map(), duzlem = z => {
     let c = bellek.get(z); if (c) return c; const q = [0, 1, 2].map(i => t[i] + z * R[3 * i + 2]);
     const G = [f * R[0] + cx * R[6], f * R[1] + cx * R[7], f * q[0] + cx * q[2], f * R[3] + cy * R[6], f * R[4] + cy * R[7], f * q[1] + cy * q[2], R[6], R[7], q[2]];
@@ -90,12 +90,13 @@ function durum(foto, R0, x) {
 
 /* Fotoğrafı çözer.
    foto: {w, h, f, fGuven}   f: piksel cinsinden odak, fGuven: göreli belirsizliği
+         {k1, k1Guven}       telefon tanıtılmışsa ölçülen mercek bükülmesi ve belirsizliği
    ref:  {tur:'dortgen', p:[4 köşe], en, boy, s, pay}   en ya da boy boş (null) olabilir
          {tur:'cizgi', p:[2 nokta], uz, s, pay}         karşıdan çekilmiş fotoğraf, tek ölçü
    ekler: elle ölçülmüş başka uzunluklar [{p:[2 nokta], uz, z, s, pay}]
    Bütün bilgiler belirsizlikleriyle tartılıp birlikte uydurulur; kalan belirsizlik ölçülere taşınır. */
 export function coz(foto, ref, ekler = []) {
-  const cx = foto.w / 2, cy = foto.h / 2, f = foto.f, d4 = ref.tur === 'dortgen', aday = [];
+  const cx = foto.w / 2, cy = foto.h / 2, f = foto.f, d4 = ref.tur === 'dortgen', aday = [], mercek = foto.k1 || 0, mercekGuven = foto.k1Guven || MERCEK;
   let acik; // serbest bırakılan bilinmeyenler
   if (d4) {
     const B = kareden(ref.p); if (!B) return null; let en = ref.en, by = ref.boy;
@@ -114,9 +115,9 @@ export function coz(foto, ref, ekler = []) {
   // Uzunlukların payı: hem şerit metre hem işaret şaşması
   const uzPay = (c, e) => { let v = olcuPayi(e.uz, e.pay) ** 2; const h = p => uzaklik(c.duzleme(p[0], e.z || 0), c.duzleme(p[1], e.z || 0)); for (const i of [0, 1]) for (const k of [0, 1]) { const s = e.s?.[i] ?? NOKTA, q = d => e.p.map((p, j) => j === i ? (k ? [p[0], p[1] + d] : [p[0] + d, p[1]]) : p); v += ((h(q(s)) - h(q(-s))) / 2) ** 2; } return Math.sqrt(v); };
   const uydur = ([R0, t0, en, by]) => {
-    let x = [0, 0, 0, ...t0, 0, 0, Math.log(en), Math.log(by)], pay = null;
+    let x = [0, 0, 0, ...t0, 0, mercek, Math.log(en), Math.log(by)], pay = null;
     const artik = x => {
-      const c = durum(foto, R0, x), r = [x[6] / foto.fGuven, x[7] / MERCEK];
+      const c = durum(foto, R0, x), r = [x[6] / foto.fGuven, (x[7] - mercek) / mercekGuven];
       if (d4) {
         [[0, 0], [c.en, 0], [c.en, c.boy], [0, c.boy]].forEach((q, i) => { const g = c.goruntuye(q); r.push((g[0] - ref.p[i][0]) / rs, (g[1] - ref.p[i][1]) / rs); if (c.derin(q) <= 0) r.push(1e3); });
         if (ref.en) r.push((c.en - ref.en) / olcuPayi(ref.en, ref.pay)); if (ref.boy) r.push((c.boy - ref.boy) / olcuPayi(ref.boy, ref.pay));
