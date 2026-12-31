@@ -1,5 +1,5 @@
-// Taş sesi cihazda üretilir; ses dosyası indirilmez. 
-import { kayit } from './kayit.js';
+// Taş sesi cihazda üretilir. 
+import { kayit } from './kayit.js'; import { kayitlar } from './ecesesi.js';
 const m = { f: 215, s: .055, t: 2300, g: .5 }; // f tok ses, s sönme, t tıkırtı süzgeci, g tıkırtı gücü
 let c, gurultu;
 function vur(m, an, guc) {
@@ -23,6 +23,17 @@ const deger = v => (v.localService ? 8 : 0) + (/natural|neural|premium|enhanced|
 export const sesler = () => (globalThis.speechSynthesis?.getVoices() || []).filter(v => /^tr\b/i.test(v.lang)).sort((a, b) => deger(b) - deger(a));
 export const turkceSes = () => { const l = sesler(); return l.find(v => v.voiceURI === kayit.ayar.okuyan) || l[0] || null; };
 export const sesVar = () => 'speechSynthesis' in globalThis;
-export const sus = () => { if (sesVar()) speechSynthesis.cancel(); };
+// Ece'nin sözleri hazır kayıttan çalınır; kaydı olmayan her söz (rakipler, anlatım) cihazın sesiyle okunur.
+let ortam, calan = [], sira = 0; const cozulmus = new Map();
+export function eceSesiAc() { const A = globalThis.AudioContext || globalThis.webkitAudioContext; if (!A) return; try { ortam ||= new A(); if (ortam.state !== 'running') ortam.resume().catch(() => {}); } catch { ortam = null; } }
+const kayitAl = ad => { if (!cozulmus.has(ad)) { if (cozulmus.size > 24) cozulmus.delete(cozulmus.keys().next().value); const s = fetch(`ses/${ad}.mp3`).then(r => { if (!r.ok) throw Error(ad); return r.arrayBuffer(); }).then(b => new Promise((t, h) => ortam.decodeAudioData(b, t, h))); s.catch(() => cozulmus.delete(ad)); cozulmus.set(ad, s); } return cozulmus.get(ad); };
+const kayitSus = () => { sira++; for (const x of calan) { x.onended = null; try { x.stop(); } catch { /* başlamamış */ } } calan = []; };
+export const sus = () => { kayitSus(); if (sesVar()) speechSynthesis.cancel(); };
+async function kayitCal(l, bitince, olmazsa) {
+  const bu = ++sira; try { eceSesiAc(); if (!ortam) throw Error('ses'); const b = await Promise.all(l.map(kayitAl)); if (bu !== sira) return; if (ortam.state !== 'running') await Promise.race([ortam.resume(), new Promise((_, h) => setTimeout(() => h(Error('ses')), 400))]); if (bu !== sira) return;
+    let an = ortam.currentTime + .03; calan = b.map(x => { const k = ortam.createBufferSource(); k.buffer = x; k.connect(ortam.destination); k.start(an); an += x.duration + .16; return k; }); calan.at(-1).onended = () => { calan = []; bitince?.(); };
+  } catch { if (bu === sira) olmazsa(); }
+}
 // Kendiliğinden okuma internetteki sesi ancak kullanıcı onu ayarlardan seçtiyse kullanır. Hız ve ton bozulmaz; oynanınca ses hışırdar.
-export function oku(metin, { zorla = false, bitince } = {}) { const v = sesVar() ? turkceSes() : null; if (!sesVar() || !zorla && !(kayit.ayar.konus && v && (v.localService || v.voiceURI === kayit.ayar.okuyan))) return false; sus(); const u = new SpeechSynthesisUtterance(metin.replace(/[“”]/g, '').replace(/…/g, '.')); if (v) u.voice = v; u.lang = 'tr-TR'; u.onend = u.onerror = () => bitince?.(); speechSynthesis.speak(u); return true; }
+function cihazOku(metin, zorla, bitince) { const v = sesVar() ? turkceSes() : null; if (!sesVar() || !zorla && !(v && (v.localService || v.voiceURI === kayit.ayar.okuyan))) { bitince?.(); return false; } const u = new SpeechSynthesisUtterance(metin.replace(/[“”]/g, '').replace(/…/g, '.')); if (v) u.voice = v; u.lang = 'tr-TR'; u.onend = u.onerror = () => bitince?.(); speechSynthesis.speak(u); return true; }
+export function oku(metin, { zorla = false, bitince } = {}) { if (!zorla && !kayit.ayar.konus) return false; sus(); const l = kayitlar(metin); if (!l) return cihazOku(metin, zorla, bitince); kayitCal(l, bitince, () => cihazOku(metin, zorla, bitince)); return true; }

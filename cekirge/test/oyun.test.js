@@ -2,6 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import { 
 import { Konum, yaz } from '../js/kurallar.js'; import { bak } from '../js/isci.js'; import { neden, takas, kareEk } from '../js/neden.js'; import { basamak, anlik, glicko, performans, hedefBul, kalitePuani, kazanma, basamakla } from '../js/seviye.js';
 import { eslesme, baslat, turBitir, cetvel, benimMac, TURNUVALAR, kademeAcik, giderToplam, BASAMAK } from '../js/turnuva.js'; import { RAKIPLER } from '../js/rakipler.js'; import { temizle, para, kayit, yedekten, ESYA, oku, sakla, oyunlar, oyunAc, sonOyun, yeniOyun, oyunSil, dolu, YER, arsiv, arsivle, yedek, ARSIV_SINIR } from '../js/kayit.js';
 import { SOZ, soz } from '../js/ece.js'; import { TEMA, cozumle, beyazca, duzelt } from '../js/rapor.js'; import { ACILISLAR, acilisAdi, kitapHamlesi } from '../js/acilis.js'; import { ders, DERSLER } from '../js/ders.js'; import { farkSoz } from '../js/grafik.js'; import { yanMasalar } from '../js/gezinti.js'; import { ornekAcilis } from '../js/acilis.js'; import { dizi } from '../js/incele.js'; import { Uci } from '../js/uci.js'; import { SAHNE, KUSLUK } from '../js/hikaye.js';
+import { parcala, sesAdi } from '../js/ecesesi.js'; import { KAYIT } from '../js/seslist.js'; import { metinler } from '../araclar/ses-metin.mjs';
 const kur = s => { const k = new Konum(); for (const y of s.split(' ')) k.oyna(k.bul(y)); return k; };
 const say = (k, d) => d ? k.hamleler().reduce((a, h) => { k.oyna(h); a += say(k, d - 1); k.geri(); return a; }, 0) : 1;
 test('kurallar: hamle sayımı', () => { assert.equal(say(new Konum(), 3), 8902); assert.equal(say(new Konum('r3k2r/p1ppqpb1/bn2pnp1/3PN2/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1'.replace('3PN2/', '3PN3/')), 2), 2039); });
@@ -73,4 +74,14 @@ test('içerik tamam', () => {
   for (const r of RAKIPLER) for (const s of r.sever) assert.ok(ACILISLAR.some(a => a.ad.startsWith(s)), r.id + ' ' + s);
   const kok = new URL('..', import.meta.url), sw = readFileSync(new URL('sw.js', kok), 'utf8'); for (const f of readdirSync(new URL('js', kok))) assert.ok(sw.includes(`'${f.slice(0, -3)}'`), f); assert.ok(existsSync(new URL('ikon-192.png', kok)) && ESYA.ceviz);
   for (const f of readdirSync(new URL('js', kok))) assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(readFileSync(new URL('js/' + f, kok), 'utf8')), f + ' dış adres içeriyor');
+});
+test('Ece sesi: her sabit söz ve oyundan kurulan her cümle kayıtlarla karşılanır', () => {
+  const l = metinler(), ad = new Set(l.map(x => x.ad)), var_ = x => ad.has(sesAdi(x)); assert.equal(ad.size, l.length); const olur = s => assert.ok(parcala(s, var_), s);
+  for (const [t, a] of Object.entries(SOZ)) for (const s of a) for (const n of ['', ' Vezirin f7’de karşılıksız gidiyor.', ' Rakip c7’ye gelip kaleni ve şahını aynı anda vuruyor.', ' e5’teki vezir alınabiliyordu.', ' f3’teki atın artık korunmuyor; bu hamle korumayı bozdu.', ' d4’te iki taşa birden vuran bir hamle vardı.', ' Bu hamleden sonra 4 hamlede mat geliyor.', ' 3 hamlede mat vardı.']) olur(s.replace(/^\*/, '') + n);
+  for (const a of Object.values(SAHNE)) for (const [k, s] of a) if (k === 'Ece') olur(s.replace(/\{\w+\}/g, 847));
+  for (const s of ['12. Sen: Axf7+. Gaf. Atın f7’de daha ucuz bir taşa gidiyor. Doğrusu: Kfe1. Geridesin.', '3. Ece: e4. En iyi. Durum dengede.', '9. Deneme: O-O. Hata. Şah yürüyünce rok hakkı gitti. Cevabı: Vxd8+. Mat oluyorsun.', 'Burada Vxf7+ oynamıştın. Vezirin f7’de karşılıksız gidiyor. Sıra yine sende.', 'Doğrusu Af3. Bunu silmiyorum, yine soracağım.', 'Tamam, ben söyleyeyim: atı f3’e sürmek.', 'Af3 oynamak vardı: atı f3’e sürmek. Senin hamlen Vh5.', 'Hayır. O gün de böyle düşünmüştün, sorun orada. Oynayacak taş: at.']) olur(s);
+  for (const r of RAKIPLER) assert.equal(parcala(r.selam, var_), null); // rakipler onun sesiyle konuşmaz
+});
+test('Ece sesi: listedeki her kaydın dosyası var, fazlası yok', () => {
+  const d = readdirSync(new URL('../ses/', import.meta.url)).filter(x => x.endsWith('.mp3')).map(x => x.slice(0, -4)).sort(); assert.deepEqual([...KAYIT].sort(), d); assert.deepEqual(d, metinler().map(x => x.ad).sort());
 });
