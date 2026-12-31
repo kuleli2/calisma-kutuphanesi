@@ -39,6 +39,9 @@ class MainActivity : Activity() {
         const val ACTION_SHARED = "app.lux.SHARED"
         const val EXTRA_SHARED = "shared"
         const val MAX_SHARED = 5000
+        const val MAX_PACK = 2_000_000
+        /** Cihazlar arası aktarım metni uzun olabilir; yalnız o kısaltılmaz. */
+        fun limit(s: String) = s.take(if (s.contains("LUX-AKTARIM:")) MAX_PACK else MAX_SHARED)
         private const val REQ_AUDIO = 7
         private const val REQ_NOTIF = 8
         private const val REQ_FILE = 9
@@ -135,7 +138,7 @@ class MainActivity : Activity() {
             i.action = null
         } else if (i.action == ACTION_SHARED) {
             if (Build.VERSION.SDK_INT >= 27) setShowWhenLocked(false) // mesaj metni kilit ekranında görünmesin
-            val text = i.getStringExtra(EXTRA_SHARED)?.take(MAX_SHARED).orEmpty()
+            val text = i.getStringExtra(EXTRA_SHARED)?.let { limit(it) }.orEmpty()
             js("window.Lux && Lux.onShared(${JSONObject.quote(text)})")
             i.removeExtra(EXTRA_SHARED)
             i.action = null
@@ -285,7 +288,16 @@ class MainActivity : Activity() {
             val o = JSONObject()
             if (clip == null || clip.itemCount == 0) return o.put("text", "").toString()
             if (clip.description?.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return o.put("secret", true).toString()
-            return o.put("text", clip.getItemAt(0).text?.toString()?.take(MAX_SHARED).orEmpty()).toString()
+            return o.put("text", clip.getItemAt(0).text?.toString()?.let { limit(it) }.orEmpty()).toString()
+        }
+        // Aktarım metnini WhatsApp vb. ile gönderme ve panoya kopyalama
+        @JavascriptInterface fun shareText(text: String, title: String) = runOnUiThread {
+            val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, title)
+            startActivity(Intent.createChooser(i, title))
+        }
+        @JavascriptInterface fun copy(text: String, label: String) = runOnUiThread {
+            getSystemService(ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText(label, text))
+            Unit
         }
         @JavascriptInterface fun leave(msg: String) = runOnUiThread {
             if (msg.isNotEmpty()) Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()

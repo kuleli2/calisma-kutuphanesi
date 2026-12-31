@@ -29,6 +29,16 @@ export const native = {
     if (N) return safe(() => JSON.parse(N.clip()), { text: '' });
     try { return { text: await navigator.clipboard.readText() }; } catch { return { text: '' }; }
   },
+  // Aktarım metni: telefonda paylaş menüsü (WhatsApp…), bilgisayarda panoya kopyala
+  shareText: async (text, title) => {
+    if (N) return safe(() => N.shareText(text, title));
+    if (navigator.share) { try { await navigator.share({ text, title }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; } }
+    return native.copy(text, title);
+  },
+  copy: async (text, label) => {
+    if (N) { safe(() => N.copy(text, label)); return 'copied'; }
+    try { await navigator.clipboard.writeText(text); return 'copied'; } catch { return 'fail'; }
+  },
   leave: (msg) => N && safe(() => N.leave(msg || '')),
   version: () => (N ? safe(() => N.version(), '') : 'tarayıcı'),
 };

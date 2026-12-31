@@ -9,7 +9,7 @@ export function uid() {
 }
 
 function blank() {
-  return { v: 1, theme: 'altin', items: [], timers: [], countdowns: [], notes: [], lists: [{ id: 'alisveris', name: 'Alışveriş', items: [] }], created: Date.now() };
+  return { v: 1, theme: 'altin', items: [], timers: [], countdowns: [], notes: [], projects: [], tasks: [], deleted: {}, lists: [{ id: 'alisveris', name: 'Alışveriş', items: [] }], created: Date.now() };
 }
 
 function clean(s) {
@@ -22,6 +22,9 @@ function clean(s) {
     countdowns: Array.isArray(s.countdowns) ? s.countdowns : [],
     notes: Array.isArray(s.notes) ? s.notes : [],
     lists: Array.isArray(s.lists) ? s.lists : [],
+    projects: Array.isArray(s.projects) ? s.projects : [],
+    tasks: Array.isArray(s.tasks) ? s.tasks : [],
+    deleted: s.deleted && typeof s.deleted === 'object' ? s.deleted : {},
   };
 }
 
@@ -61,6 +64,11 @@ export function entries(state, now = Date.now()) {
   }
   for (const c of state.countdowns) {
     if (c.at > now) out.push({ id: c.id, title: c.title, body: 'Geri sayım bitti', kind: 'countdown', rule: { type: 'once', at: c.at }, alerts: c.alerts && c.alerts.length ? c.alerts : [0] });
+  }
+  for (const t of state.tasks) {
+    if (t.done || !t.rule) continue;
+    const p = state.projects.find((x) => x.id === t.pid);
+    out.push({ id: t.id, title: t.text, body: p ? p.name : '', kind: 'task', rule: t.rule, alerts: [0] });
   }
   return out;
 }

@@ -20,6 +20,11 @@ Hatırlatma, not, sayaç, liste ve iş/ev rutinleri. Ortadaki ışığa dokunup 
   doğum günü, ilaç, kira/fatura; iş rutinleri (hafta başı planı, gün sonu, haftalık rapor, ay sonu, çeyrek dönem).
 - **Rutinler**: maddeli kontrol listesi; işaretler her tekrarda sıfırlanır.
 - **Geri sayım**: belirli bir tarihe kaç gün/saat kaldığını canlı gösterir ("yılbaşına geri sayım", "tatile kadar geri sayım 15 temmuz"); istenirse 1 gün / 1 hafta / 1 ay önce haber verir.
+- **İşler**: iş ve projelerin başlık olur, altına takip ettiğin işleri yazarsın (ekle, işaretle, sola kaydırıp sil). İstediğin işe bir kez, her gün,
+  haftalık, aylık ya da "her N günde bir" hatırlatma konur. "Toplu ekle" ile başlıklar tek seferde yapıştırılır (tireli satırlar işi olur).
+- **Telefon ↔ bilgisayar**: bilgisayarda aynı uygulama tarayıcıda açılır: https://kuleli2.github.io/calisma-kutuphanesi/lux/www/
+  Sunucu yok. İşler → "Telefon ↔ bilgisayar aktar" → Gönder (WhatsApp'ta kendine), öbür cihazda mesajı yapıştır → Birleştir.
+  İki tarafta yapılan değişiklikler birleşir; aynı kayıt iki yerde değiştiyse son değişen kalır. Bilgisayarda hatırlatma yalnız sekme açıkken çalar.
 - **Notlar, listeler, sayaçlar**, ana ekran **widget**'ı (sıradaki iş + mikrofon), **iki tema** (Altın / Gotik).
 - **Lux'a gönder**: başka uygulamada Paylaş listesinden ya da yazı seçme menüsünden metni Lux'a yolla; Lux gün ve saati bulur, sorar,
   onaylayınca hatırlatma / not / liste yapar ve önceki uygulamaya döner. Paylaş çıkmayan yerde metni kopyala, Lux'ta **Kopyaladığımı ekle**'ye bas.
