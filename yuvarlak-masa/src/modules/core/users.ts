@@ -20,29 +20,47 @@ export async function createOwner(
   if (input.password.length < MIN_PASSWORD_LENGTH) throw new ValidationError("password too short");
 
   const passwordHash = await hashPassword(input.password);
-  return db.transaction(async (tx) => {
-    const [existing] = await tx.select({ n: count() }).from(schema.users);
-    if ((existing?.n ?? 0) > 0) throw new ValidationError("a user already exists");
+  try {
+    // Serializable: the "no user yet" check and the insert count as one step.
+    return await db.transaction(
+      async (tx) => {
+        const [existing] = await tx.select({ n: count() }).from(schema.users);
+        if ((existing?.n ?? 0) > 0) throw new ValidationError("a user already exists");
 
-    const [user] = await tx
-      .insert(schema.users)
-      .values({ email, displayName: input.displayName.trim() || "Arthur", emailVerified: true })
-      .returning({ id: schema.users.id });
-    if (!user) throw new Error("user insert returned no row");
-    await tx.insert(schema.accounts).values({
-      userId: user.id,
-      accountId: user.id,
-      providerId: "credential",
-      password: passwordHash,
-    });
-    await tx.insert(schema.userSettings).values({ userId: user.id });
-    await recordAudit(tx, {
-      actor: SYSTEM_ACTOR,
-      action: "user.create_owner",
-      entityType: "user",
-      entityId: user.id,
-      after: { email },
-    });
-    return user;
-  });
+        const [user] = await tx
+          .insert(schema.users)
+          .values({ email, displayName: input.displayName.trim() || "Arthur", emailVerified: true })
+          .returning({ id: schema.users.id });
+        if (!user) throw new Error("user insert returned no row");
+        await tx.insert(schema.accounts).values({
+          userId: user.id,
+          accountId: user.id,
+          providerId: "credential",
+          password: passwordHash,
+        });
+        await tx.insert(schema.userSettings).values({ userId: user.id });
+        await recordAudit(tx, {
+          actor: SYSTEM_ACTOR,
+          action: "user.create_owner",
+          entityType: "user",
+          entityId: user.id,
+          after: { email },
+        });
+        return user;
+      },
+      { isolationLevel: "serializable" },
+    );
+  } catch (error) {
+    // Two setups at the same moment: PostgreSQL keeps one and cancels the other.
+    if (isSerializationFailure(error)) throw new ValidationError("a user already exists");
+    throw error;
+  }
+}
+
+/** SQLSTATE 40001; Drizzle may wrap the driver error in `cause`. */
+function isSerializationFailure(error: unknown): boolean {
+  for (let e = error; e instanceof Error; e = e.cause) {
+    if ("code" in e && e.code === "40001") return true;
+  }
+  return false;
 }

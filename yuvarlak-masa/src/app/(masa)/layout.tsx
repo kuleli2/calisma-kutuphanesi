@@ -4,7 +4,11 @@ import { requireSession } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-/** Every page in this group requires a signed-in user with two-factor enabled. */
+/**
+ * Every page in this group requires a signed-in user with two-factor enabled.
+ * This check alone is not enough: Next.js renders the page alongside the layout and streams its
+ * output even when the layout redirects. Each page must call requireSession() before reading data.
+ */
 export default async function MasaLayout({ children }: { children: React.ReactNode }) {
   await requireSession();
   return (

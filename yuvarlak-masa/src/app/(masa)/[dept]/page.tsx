@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
+import { requireSession } from "@/lib/auth";
 import { getDb, schema } from "@/lib/db";
 
 const ROUTES: Record<string, string> = { y: "Y", z: "Z", a: "A" };
@@ -11,6 +12,7 @@ const PLANNED: Record<string, string> = {
 };
 
 export default async function DepartmentPage({ params }: { params: Promise<{ dept: string }> }) {
+  await requireSession();
   const { dept } = await params;
   const code = ROUTES[dept];
   if (!code) notFound();

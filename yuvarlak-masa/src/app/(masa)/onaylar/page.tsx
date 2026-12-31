@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { listApprovals, type Approval } from "@/modules/approvals";
 import { findKnight } from "@/modules/core";
@@ -22,6 +23,7 @@ function title(a: Approval): string {
 }
 
 export default async function ApprovalsPage() {
+  await requireSession();
   const approvals = await listApprovals(getDb());
   const pending = approvals.filter((a) => a.status === "pending");
   const done = approvals.filter((a) => a.status !== "pending");

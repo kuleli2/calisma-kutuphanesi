@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { listTrashedProjects } from "@/modules/projects";
 import { restoreProjectAction } from "../projeler/actions";
@@ -9,6 +10,7 @@ const fmt = new Intl.DateTimeFormat("tr-TR", {
 });
 
 export default async function ArchivePage() {
+  await requireSession();
   const trashed = await listTrashedProjects(getDb());
   return (
     <div className="page">

@@ -52,6 +52,10 @@ export function createAuth({ db, secret, baseURL }: AuthOptions) {
     advanced: {
       database: { generateId: "uuid" },
       useSecureCookies: baseURL.startsWith("https://"),
+      // Sign-in limits are counted per client IP. Vercel overwrites X-Forwarded-For with the real
+      // address; anywhere else a client can send any value, so the header is ignored there and all
+      // requests share one counter. (trustedProxies would not help: it still accepts a forged value.)
+      ipAddress: { ipAddressHeaders: process.env.VERCEL ? ["x-forwarded-for"] : [] },
     },
     databaseHooks: {
       session: {

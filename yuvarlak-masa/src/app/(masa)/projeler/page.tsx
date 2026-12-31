@@ -1,3 +1,4 @@
+import { requireSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { listProjects } from "@/modules/projects";
 import { trashProjectAction } from "./actions";
@@ -6,6 +7,7 @@ import { NewProjectForm } from "./new-project-form";
 const fmt = new Intl.DateTimeFormat("tr-TR", { dateStyle: "medium", timeZone: "Europe/Istanbul" });
 
 export default async function ProjectsPage() {
+  await requireSession();
   const projects = await listProjects(getDb());
   return (
     <div className="page">

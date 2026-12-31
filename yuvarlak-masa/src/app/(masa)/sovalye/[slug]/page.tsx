@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { KnightIcon } from "@/components/knight-icon";
+import { requireSession } from "@/lib/auth";
 import { DEMO_RECORDS, findKnight, KNIGHT_PERMISSIONS, KNIGHT_PROFILES } from "@/modules/core";
 
 export default async function KnightCardPage({ params }: { params: Promise<{ slug: string }> }) {
+  await requireSession();
   const { slug } = await params;
   const knight = findKnight(slug);
   const profile = KNIGHT_PROFILES[slug];

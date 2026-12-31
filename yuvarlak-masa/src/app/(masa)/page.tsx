@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { DesktopTable, PhoneTable } from "@/components/round-table";
+import { requireSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { countPendingApprovals } from "@/modules/approvals";
 
@@ -11,6 +12,7 @@ const weekday = () =>
   );
 
 export default async function HomePage() {
+  await requireSession();
   // Real count from the approvals table. No motion yet: knights start working in Sprint 3.
   const pending = await countPendingApprovals(getDb());
 
