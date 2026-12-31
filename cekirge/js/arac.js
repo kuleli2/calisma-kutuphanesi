@@ -8,7 +8,7 @@ export function e(ad, oz = {}, ...ic) {
 }
 export const tl = n => Math.round(n).toLocaleString('tr-TR') + ' ₺';
 export const saatYaz = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-export const tarih = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+export const tarih = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', ...(new Date(t).getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
 export const dugme = (yazi, is, sinif = '', oz = {}) => e('button' + (sinif ? '.' + sinif : ''), { type: 'button', onclick: is, ...oz }, yazi);
 // Pencere: { baslik, ic, dugmeler: [[yazi, deger, ana]] } → basılan düğmenin değeri
 export function pencere({ baslik, ic = [], dugmeler = [['Tamam', true, true]], sinif = '' }) {

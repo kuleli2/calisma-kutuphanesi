@@ -1,5 +1,5 @@
 // Her şey yalnız bu cihazda durur. Okunan (ya da yedekten gelen) her alan denetlenir; bozuk olan atılır.
-import { turnuva } from './turnuva.js'; import { rakip } from './rakipler.js'; import { DERSLER } from './ders.js';
+import { turnuva } from './turnuva.js'; import { rakip } from './rakipler.js'; import { DERSLER } from './ders.js'; import { Konum } from './kurallar.js';
 const AD = 'cekirge-1', HAMLE = /^[a-h][1-8][a-h][1-8][nbrq]?$/;
 export const ESYA = {
   ceviz: { ad: 'Ceviz tahta', fiyat: 400, tur: 'tahta', soz: 'Kareleri gerçek ahşap tonunda.' },
@@ -10,11 +10,12 @@ export const ESYA = {
   cerceve: { ad: 'Ece’ye yeni çerçeve', fiyat: 750, tur: 'hediye', soz: 'Sol sapı bantlı olanı bırakması için.' },
   atki: { ad: 'Ece’ye atkı', fiyat: 350, tur: 'hediye', soz: 'Kareli. Başka desen kabul etmiyor.' },
 };
-export const FON = 20000;
+export const FON = 20000, ARSIV_SINIR = 300;
 const bos = () => ({ surum: 1, son: 0, basladi: false, puan: 600, sapma: 220, enYuksek: 0, tisort: null, dolap: [], kus: null, kusSayisi: 0, macSayisi: 0, para: 500, fon: 0, fonSahne: 0, dereceler: [], kademeSahne: [], dersler: [], esya: [], tahta: '', takim: '', hatalar: [], raporlar: [], defter: [], gecmis: [], turnuva: null, mac: null, kupa: [], istat: {}, bitti: false, ayar: { ses: true, yas: true, konus: false, gece: 'oto' } });
 const sayi = (x, a, b, v) => Number.isFinite(x) ? Math.max(a, Math.min(b, x)) : v, metin = (x, n = 120) => typeof x === 'string' ? x.slice(0, n) : '';
 const hamleler = (l, n = 700) => Array.isArray(l) && l.length <= n && l.every(x => typeof x === 'string' && HAMLE.test(x));
 const FEN = /^[1-8pnbrqkPNBRQK/]{15,80} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d{1,3} \d{1,4}$/;
+const oynanir = l => { const k = new Konum(); for (const y of l) { const h = k.bul(y); if (!h) return false; k.oyna(h); } return true; };
 export function temizle(v) {
   const o = bos(); if (!v || typeof v !== 'object') return o;
   o.son = Math.round(sayi(v.son, 0, 1e14, 0)); o.basladi = v.basladi === true; o.bitti = v.bitti === true; o.puan = Math.round(sayi(v.puan, 100, 3400, 600)); o.sapma = sayi(v.sapma, 50, 350, 220); o.enYuksek = Math.round(sayi(v.enYuksek, 0, 3400, 0)); o.kusSayisi = Math.round(sayi(v.kusSayisi, 0, 3, 0));
@@ -26,7 +27,8 @@ export function temizle(v) {
   if (Array.isArray(v.esya)) o.esya = [...new Set(v.esya.filter(x => typeof x === 'string' && Object.hasOwn(ESYA, x)))];
   if (o.esya.includes(v.tahta)) o.tahta = v.tahta; if (o.esya.includes(v.takim)) o.takim = v.takim;
   if (Array.isArray(v.hatalar)) o.hatalar = v.hatalar.filter(x => FEN.test(x?.fen) && HAMLE.test(x.oynanan) && HAMLE.test(x.iyi)).slice(-60).map(x => ({ fen: x.fen, oynanan: x.oynanan, iyi: x.iyi, tema: metin(x.tema, 20), metin: metin(x.metin, 200), cozuldu: Math.round(sayi(x.cozuldu, 0, 9, 0)) }));
-  if (Array.isArray(v.raporlar)) o.raporlar = v.raporlar.filter(x => hamleler(x?.hamleler) && Array.isArray(x.puan) && x.puan.length === x.hamleler.length + 1 && x.puan.every(Number.isFinite) && Array.isArray(x.iyi) && x.iyi.every(y => y === '' || HAMLE.test(y))).slice(-25).map(x => ({ t: sayi(x.t, 0, 1e14, 0), ben: x.ben === -1 ? -1 : 1, rakip: metin(x.rakip, 40), rakipPuan: Math.round(sayi(x.rakipPuan, 0, 3500, 0)), yer: metin(x.yer, 60), sonuc: [0, .5, 1].includes(x.sonuc) ? x.sonuc : 0, neden: metin(x.neden, 20), hamleler: [...x.hamleler], puan: [...x.puan], iyi: [...x.iyi], fark: Math.round(sayi(x.fark, -400, 400, 0)) }));
+  // puan boşsa oyun daha incelenmemiştir
+  if (Array.isArray(v.raporlar)) o.raporlar = v.raporlar.filter(x => hamleler(x?.hamleler) && x.hamleler.length && oynanir(x.hamleler) && Array.isArray(x.puan) && Array.isArray(x.iyi) && (!x.puan.length || x.puan.length === x.hamleler.length + 1 && x.iyi.length === x.puan.length && x.puan.every(Number.isFinite) && x.iyi.every(y => y === '' || HAMLE.test(y)))).slice(-ARSIV_SINIR).map(x => ({ t: sayi(x.t, 0, 1e14, 0), ben: x.ben === -1 ? -1 : 1, rakip: metin(x.rakip, 40), rakipPuan: Math.round(sayi(x.rakipPuan, 0, 3500, 0)), yer: metin(x.yer, 60), sonuc: [0, .5, 1].includes(x.sonuc) ? x.sonuc : 0, neden: metin(x.neden, 20), hamleler: [...x.hamleler], puan: x.puan.map(Math.round), iyi: x.puan.length ? [...x.iyi] : [], fark: Math.round(sayi(x.fark, -400, 400, 0)), isabet: Number.isFinite(x.isabet) ? Math.round(sayi(x.isabet, 0, 100, 0)) : null }));
   if (Array.isArray(v.defter)) o.defter = v.defter.filter(x => Number.isFinite(x?.m)).slice(-60).map(x => ({ a: metin(x.a, 60), m: Math.round(x.m), t: sayi(x.t, 0, 1e14, 0) }));
   if (Array.isArray(v.gecmis)) o.gecmis = v.gecmis.filter(Number.isFinite).slice(-60).map(Math.round);
   if (Array.isArray(v.kupa)) o.kupa = v.kupa.filter(x => turnuva(x?.id)).slice(-60).map(x => ({ id: x.id, derece: Math.round(sayi(x.derece, 1, 8, 8)), t: sayi(x.t, 0, 1e14, 0) }));
@@ -42,18 +44,30 @@ export function temizle(v) {
 export let kayit = bos();
 // Üç ayrı oyun tutulur. Birincisi eski sürümlerin kaydıdır, adı bu yüzden numarasızdır.
 export const YER = 3; const SECILI = 'cekirge-secili', yerAdi = n => n === 1 ? AD : `${AD}-${n}`, bellek = {}; let no = 1;
-const yaz = (a, v) => { bellek[a] = v; try { if (v === null) localStorage.removeItem(a); else localStorage.setItem(a, v); } catch { /* yer yoksa ya da gizli pencerede kayıtsız sürer */ } };
+const yaz = (a, v) => { bellek[a] = v; try { if (v === null) localStorage.removeItem(a); else localStorage.setItem(a, v); return true; } catch { return false; } }; // yer yoksa ya da gizli pencerede kayıtsız sürer
+// Arşiv: oynanan her oyun. Ayrı ve sıkışık durur ki her hamlede yeniden yazılmasın.
+export let arsiv = []; const arsivAdi = n => yerAdi(n) + '-arsiv';
+const sik = r => [r.t, r.ben, r.rakip, r.rakipPuan, r.yer, r.sonuc, r.neden, r.hamleler.join(' '), r.puan.join(' '), r.iyi.map(x => x || '-').join(' '), r.fark, r.isabet];
+const ac1 = x => { const bol = s => typeof s === 'string' && s ? s.split(' ') : []; return Array.isArray(x) ? { t: x[0], ben: x[1], rakip: x[2], rakipPuan: x[3], yer: x[4], sonuc: x[5], neden: x[6], hamleler: bol(x[7]), puan: bol(x[8]).map(Number), iyi: bol(x[9]).map(y => y === '-' ? '' : y), fark: x[10], isabet: x[11] } : null; };
+const arsivAl = n => { const a = arsivAdi(n); let v = null; try { v = localStorage.getItem(a); } catch { /* erişim yok */ } try { const l = JSON.parse(v ?? bellek[a] ?? '[]'); return Array.isArray(l) ? temizle({ raporlar: l.map(ac1) }).raporlar : []; } catch { return []; } };
+// Yer kalmadıysa en eskiler atılır
+export function arsivYaz() { arsiv = arsiv.slice(-ARSIV_SINIR); while (!yaz(arsivAdi(no), JSON.stringify(arsiv.map(sik))) && arsiv.length > 20) arsiv = arsiv.slice(Math.ceil(arsiv.length / 4)); }
+export function arsivle(r) { arsiv.push(r); arsivYaz(); }
+export const yedek = () => ({ ...kayit, raporlar: arsiv });
+const yukle = n => { no = n; kayit = al(n); arsiv = arsivAl(n); tasi(); };
+// Eski sürümde ve yedekte oyunlar kaydın içindedir; arşive taşınır
+function tasi() { if (!kayit.raporlar.length) return; const v = new Set(arsiv.map(r => r.t)); arsiv = [...arsiv, ...kayit.raporlar.filter(r => !v.has(r.t))].sort((a, b) => a.t - b.t); kayit.raporlar = []; arsivYaz(); yaz(yerAdi(no), JSON.stringify(kayit)); }
 const al = n => { const a = yerAdi(n); let v = null; try { v = localStorage.getItem(a); } catch { /* erişim yok */ } try { return temizle(JSON.parse(v ?? bellek[a] ?? null)); } catch { return bos(); } };
 export const dolu = k => k.basladi || !!k.mac;
 export const oyunlar = () => Array.from({ length: YER }, (_, i) => ({ no: i + 1, secili: i + 1 === no, k: i + 1 === no ? kayit : al(i + 1) }));
-export const sakla = () => { kayit.son = Date.now(); yaz(yerAdi(no), JSON.stringify(kayit)); };
-export function oyunAc(n) { if (dolu(kayit)) sakla(); no = n; kayit = al(n); yaz(SECILI, String(n)); return kayit; }
+export const sakla = () => { kayit.son = Date.now(); const s = JSON.stringify(kayit); while (!yaz(yerAdi(no), s) && arsiv.length > 20) { arsiv = arsiv.slice(Math.ceil(arsiv.length / 4)); arsivYaz(); } };
+export function oyunAc(n) { if (dolu(kayit)) sakla(); yukle(n); yaz(SECILI, String(n)); return kayit; }
 // Seçili yer boşsa en son oynanan açılır
 export function sonOyun() { if (dolu(kayit)) return kayit; const l = oyunlar().filter(x => dolu(x.k)).sort((a, b) => b.k.son - a.k.son)[0]; return l ? oyunAc(l.no) : kayit; }
-export const oku = () => { let n = 1; try { n = +localStorage.getItem(SECILI); } catch { /* erişim yok */ } no = Number.isInteger(n) && n >= 1 && n <= YER ? n : 1; kayit = al(no); return sonOyun(); };
-export function yeniOyun(n) { const a = { ...kayit.ayar }; if (n !== no) oyunAc(n); kayit = bos(); kayit.ayar = a; sakla(); }
-export const oyunSil = n => { if (n === no) { const a = kayit.ayar; kayit = bos(); kayit.ayar = a; } yaz(yerAdi(n), null); };
-export const yedekten = (v, n = no) => { if (v?.surum !== 1 || v.basladi !== true) return false; if (n !== no) oyunAc(n); kayit = temizle(v); sakla(); return true; };
+export const oku = () => { let n = 1; try { n = +localStorage.getItem(SECILI); } catch { /* erişim yok */ } yukle(Number.isInteger(n) && n >= 1 && n <= YER ? n : 1); return sonOyun(); };
+export function yeniOyun(n) { const a = { ...kayit.ayar }; if (n !== no) oyunAc(n); kayit = bos(); kayit.ayar = a; arsiv = []; yaz(arsivAdi(n), null); sakla(); }
+export const oyunSil = n => { if (n === no) { const a = kayit.ayar; kayit = bos(); kayit.ayar = a; arsiv = []; } yaz(yerAdi(n), null); yaz(arsivAdi(n), null); };
+export const yedekten = (v, n = no) => { if (v?.surum !== 1 || v.basladi !== true) return false; if (n !== no) oyunAc(n); kayit = temizle(v); arsiv = []; yaz(arsivAdi(no), null); tasi(); sakla(); return true; };
 // Para hareketi: eksiye düşmez. Deftere yazılır.
 export function para(m, a) { m = Math.round(m); if (kayit.para + m < 0) m = -kayit.para; if (!m) return 0; kayit.para += m; kayit.defter.push({ a, m, t: Date.now() }); if (kayit.defter.length > 60) kayit.defter.shift(); return m; }
 export const eceye = m => { kayit.fon += Math.abs(Math.round(m)); };

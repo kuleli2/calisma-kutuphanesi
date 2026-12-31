@@ -1,6 +1,6 @@
 // Maç masası: Ece ile çalışma, seviye oyunu ve turnuva oyunu aynı masada döner.
 import { Konum, yaz, nereden, nereye, tasAdi, P } from './kurallar.js';
-import { Tahta, bekle } from './tahta.js'; import { oynat, tart } from './beyin.js'; import { kayipYuzde, anlik } from './seviye.js';
+import { Tahta, bekle } from './tahta.js'; import { incele } from './incele.js'; import { ustunluk } from './grafik.js'; import { oynat, tart } from './beyin.js'; import { kayipYuzde, anlik } from './seviye.js';
 import { neden, takas, hamleSoz } from './neden.js'; import { kitapHamlesi, acilisAdi } from './acilis.js'; import { soz, IFADE } from './ece.js';
 import { kayit, sakla, para, eceye } from './kayit.js'; import { e, dugme, dinle, saatYaz, pencere, tl } from './arac.js'; import { yuz, tisort } from './yuz.js'; import { TISORT_SOZ } from './hikaye.js'; import { saatSesi, oku as seslendir } from './ses.js'; import { rakip } from './rakipler.js'; import { TEMPO, turnuva, benimMac } from './turnuva.js';
 
@@ -44,7 +44,7 @@ export function macMasasi(kok, { son, cik }) {
 
   const dugmeler = () => {
     const l = []; const bedel = m.geri ? Math.min(GERI_BEDEL, kayit.para) : 0;
-    if (egitim) { l.push(dugme(bedel ? `Geri al · ${tl(bedel)}` : 'Geri al', () => { istek = 'geri'; iptal?.abort(); }, '', { disabled: m.hamleler.length < 2 }), dugme('İpucu · ' + tl(Math.min(IPUCU_BEDEL, kayit.para)), () => ipucuVer())); }
+    if (egitim) { l.push(dugme(bedel ? `Geri al · ${tl(bedel)}` : 'Geri al', () => { istek = 'geri'; iptal?.abort(); }, '', { disabled: m.hamleler.length < 2 }), dugme('İncele', () => { istek = 'incele'; iptal?.abort(); }, '', { disabled: !m.hamleler.length }), dugme('İpucu · ' + tl(Math.min(IPUCU_BEDEL, kayit.para)), () => ipucuVer())); }
     if (m.tur !== 'seviye') l.push(dugme('Berabere', async () => { istek = 'berabere'; iptal?.abort(); }, '', { disabled: m.hamleler.length < 30 }));
     l.push(dugme('Bırak', async () => { if (await pencere({ baslik: 'Oyunu bırakıyor musun?', ic: e('p', {}, turnuvada ? 'Bu tur kaybedilmiş sayılır.' : 'Ece bunu bir yere yazacak.'), dugmeler: [['Devam et', false, true], ['Bırak', true]] }) && canli) { istek = 'birak'; iptal?.abort(); } }), dugme('Masadan kalk', () => { kapat(); cik(); }));
     islem.replaceChildren(...l);
@@ -104,6 +104,10 @@ export function macMasasi(kok, { son, cik }) {
       const h = await tahta.iste({ sinyal: iptal.signal }); clearTimeout(uzunZ); if (!canli) return;
       if (h === null) {
         if (istek === 'geri' && m.hamleler.length > 1) { geriOde(); telafi = true; await geriAl(2); ece('geri'); }
+        else if (istek === 'incele') { // yalnız süresiz çalışma oyununda; saatli oyunda ve turnuvada düğmesi hiç çıkmaz
+          tahta.oklar(); const cb = ustunluk(m.ben), mk = kutu.parentNode; mk.classList.add('cubuklu'); mk.prepend(cb.kutu); const s = await incele({ ustun: p => cb.kur(p), tahta, islem, soyle: (x, ara) => { portre.replaceChildren(eceYuz('ciddi')); balon.replaceChildren(x); if (!ara) seslendir(x); }, hamleler: m.hamleler, ben: m.ben, don: 'Oyuna dön', rakipAd: 'Ece', canli: () => canli }); if (!s || !canli) return; cb.kutu.remove(); mk.classList.remove('cubuklu');
+          tahta.kur(konum, m.ben < 0); sonIsaret(); if (s.buradan) { geriOde(); telafi = true; onceki = null; await geriAl(m.hamleler.length - s.yer); ece('geri'); } else de('Döndük. Sıra sende.', 'ciddi');
+        }
         else if (istek === 'birak') return bitir(0, 'biraktin');
         else if (istek === 'suremBitti') return bitir(konum.t.some(x => Math.abs(x) !== 6 && x * m.ben < 0) ? 0 : .5, 'sure');
         else if (istek === 'berabere') { const t = await tart(undefined, m.hamleler, { dugum: 60000 }); if (!canli) return; if (t.puan > -40) return bitir(.5, 'anlasma'); de(rk ? 'Rakibin başını iki yana salladı.' : 'Hayır. Ben buradan bir şey çıkarırım.', 'imali'); }

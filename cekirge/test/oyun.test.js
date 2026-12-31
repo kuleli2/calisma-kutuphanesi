@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { Konum, yaz } from '../js/kurallar.js'; import { bak } from '../js/isci.js'; import { neden, takas, kareEk } from '../js/neden.js'; import { basamak, anlik, glicko, performans, hedefBul, kalitePuani, kazanma, basamakla } from '../js/seviye.js';
-import { eslesme, baslat, turBitir, cetvel, benimMac, TURNUVALAR, kademeAcik, giderToplam, BASAMAK } from '../js/turnuva.js'; import { RAKIPLER } from '../js/rakipler.js'; import { temizle, para, kayit, yedekten, ESYA, oku, sakla, oyunlar, oyunAc, sonOyun, yeniOyun, oyunSil, dolu, YER } from '../js/kayit.js';
+import { eslesme, baslat, turBitir, cetvel, benimMac, TURNUVALAR, kademeAcik, giderToplam, BASAMAK } from '../js/turnuva.js'; import { RAKIPLER } from '../js/rakipler.js'; import { temizle, para, kayit, yedekten, ESYA, oku, sakla, oyunlar, oyunAc, sonOyun, yeniOyun, oyunSil, dolu, YER, arsiv, arsivle, yedek, ARSIV_SINIR } from '../js/kayit.js';
 import { SOZ, soz } from '../js/ece.js'; import { TEMA, cozumle, beyazca, duzelt } from '../js/rapor.js'; import { ACILISLAR, acilisAdi, kitapHamlesi } from '../js/acilis.js'; import { ders, DERSLER } from '../js/ders.js'; import { Uci } from '../js/uci.js'; import { SAHNE, KUSLUK } from '../js/hikaye.js';
 const kur = s => { const k = new Konum(); for (const y of s.split(' ')) k.oyna(k.bul(y)); return k; };
 const say = (k, d) => d ? k.hamleler().reduce((a, h) => { k.oyna(h); a += say(k, d - 1); k.geri(); return a; }, 0) : 1;
@@ -40,6 +40,16 @@ test('üç ayrı oyun: yeni oyun eskisini bozmaz, silinen gider, eski kayıt oku
   yeniOyun(2); kayit.basladi = true; kayit.puan = 500; sakla(); assert.equal(oku().puan, 500); assert.equal(JSON.parse(D['cekirge-1']).puan, 914); oyunAc(1); assert.equal(kayit.puan, 914); assert.equal(oku().puan, 914);
   assert.ok(yedekten({ surum: 1, basladi: true, puan: 1500 }, 3)); assert.equal(kayit.puan, 1500); assert.ok(!yedekten({ surum: 1 }, 2)); assert.deepEqual(oyunlar().map(x => x.k.puan), [914, 500, 1500]); assert.equal(oyunlar().length, YER);
   oyunSil(2); assert.deepEqual(oyunlar().map(x => dolu(x.k)), [true, false, true]); oyunSil(3); assert.equal(sonOyun().puan, 914); yeniOyun(1); assert.ok(!dolu(oku())); D['cekirge-1'] = '{bozuk'; D['cekirge-secili'] = '99'; assert.ok(!dolu(oku()));
+  delete globalThis.localStorage;
+});
+test('arşiv: eski raporlar taşınır, oyunlar karışmaz, yedekle gider gelir, bozuk satır atılır', () => {
+  const D = {}; let sinir = 1e9; globalThis.localStorage = { getItem: a => D[a] ?? null, setItem: (a, v) => { const o = Object.entries(D).reduce((n, [x, y]) => n + (x === a ? 0 : y.length), 0); if (o + String(v).length > sinir) throw new Error('dolu'); D[a] = String(v); }, removeItem: a => { delete D[a]; } };
+  const r = (t, ek) => ({ t, ben: 1, rakip: 'Defne', rakipPuan: 900, yer: 'Puanlı oyun', sonuc: 1, neden: 'mat', hamleler: ['e2e4', 'e7e5'], puan: [20, 30, 25], iyi: ['e2e4', '', 'g1f3'], fark: 8, isabet: null, ...ek });
+  D['cekirge-1'] = JSON.stringify({ surum: 1, basladi: true, puan: 800, raporlar: [r(1), r(2)] }); oku(); assert.deepEqual(arsiv, [r(1), r(2)]); assert.equal(JSON.parse(D['cekirge-1']).raporlar.length, 0); oku(); assert.deepEqual(arsiv, [r(1), r(2)], 'ikinci açılışta aynı');
+  arsivle(r(3, { puan: [], iyi: [] })); const y = JSON.parse(JSON.stringify(yedek())); yeniOyun(2); assert.equal(arsiv.length, 0); kayit.basladi = true; arsivle(r(9)); oyunAc(1); assert.deepEqual(arsiv.map(x => x.t), [1, 2, 3]); assert.deepEqual(arsiv[2].puan, []);
+  assert.ok(yedekten(y, 3)); assert.deepEqual(arsiv.map(x => x.t), [1, 2, 3]); oyunSil(3); assert.equal(D['cekirge-1-3-arsiv'], undefined);
+  D['cekirge-1-arsiv'] = JSON.stringify([null, 5, [1, 1, '<b>', 1, 'x', 1, 'mat', 'e2e5', '', '', 0], [4, -1, 'A', 1, 'x', 1, 'mat', 'e2e4', '1 2 3', 'e2e4 -', 0], [5, 1, 'A', 1, 'x', 0, 'mat', 'e2e4', '', '', 0, null]]); oyunAc(1); assert.deepEqual(arsiv.map(x => x.t), [5]);
+  for (let i = 0; i < ARSIV_SINIR + 20; i++) arsivle(r(100 + i)); assert.equal(arsiv.length, ARSIV_SINIR); sinir = Object.values(D).join('').length + 50; for (let i = 0; i < 30; i++) kayit.defter.push({ a: 'x'.repeat(50), m: 5, t: 1 }); sakla(); assert.equal(JSON.parse(D['cekirge-1']).defter.length, 30, 'yer dolunca ilerleme kaydı öncelikli'); assert.ok(arsiv.length < ARSIV_SINIR); assert.equal(arsiv.at(-1).t, 100 + ARSIV_SINIR + 19);
   delete globalThis.localStorage;
 });
 test('Stockfish dili: puan, mat ve sıra', async () => {

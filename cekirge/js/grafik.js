@@ -17,3 +17,13 @@ export function seyir(l) {
   const goster = i => { im.setAttribute('cx', x(i)); im.setAttribute('cy', y(l[i])); etiket.setAttribute('x', x(i) + 8); etiket.setAttribute('y', Math.max(12, y(l[i]) + 4)); etiket.textContent = l[i]; };
   s.addEventListener('pointermove', ev => { const b = s.getBoundingClientRect(); goster(Math.max(0, Math.min(son, Math.round(((ev.clientX - b.left) / b.width * G - 6) / (G - 60) * son)))); }); s.addEventListener('pointerleave', () => goster(son)); return s;
 }
+// Üstünlük çubuğu: tahtanın yanında durur. Açık bölüm beyazın, koyu bölüm siyahın payıdır; sayı önde olanın ucunda, piyon cinsinden yazar.
+export function ustunluk(ben) {
+  const pay = e('i.pay'), ust = e('b.ustUc'), alt = e('b.altUc'), kutu = e('div.ustunluk', { role: 'img' }, pay, ust, alt); kutu.dataset.ben = ben < 0 ? 'siyah' : 'beyaz';
+  // p: beyazın gözünden puan; null: gösterilmez
+  return { kutu, kur(p) {
+    const yok = p === null; kutu.classList.toggle('yok', yok); const w = yok ? 50 : Math.abs(p) > 25000 ? (p > 0 ? 100 : 0) : Math.max(4, Math.min(96, kazanma(p))), b = ben < 0 ? 100 - w : w; pay.style.transform = `scaleY(${b / 100})`;
+    const s = yok ? '?' : Math.abs(p) > 25000 ? 'Mat' : (Math.abs(p) / 100).toFixed(1).replace('.', ','), onde = yok || (ben < 0 ? p <= 0 : p >= 0); alt.textContent = onde ? s : ''; ust.textContent = onde ? '' : s;
+    kutu.setAttribute('aria-label', yok ? 'Üstünlük bu konumda gösterilmez' : Math.abs(p) < 30 ? 'Durum dengede' : `${p * ben > 0 ? 'Sen' : 'Rakip'} önde: ${s}`);
+  } };
+}

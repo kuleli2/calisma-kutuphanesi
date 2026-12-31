@@ -20,12 +20,16 @@ Yayın: depo Pages adresinin altında `/cekirge/`. Dosya değişince `sw.js` iç
 - **Ece ile oyun:** hatayı anında söyler, neden hata olduğunu taşlara bakarak açıklar, geri almayı önerir. Bu oyundaki elini canlı gösterir.
 - **Turnuva:** mahalle, ilçe, il, bölge, ülke, kıta, dünya. Klasik, hızlı ve yıldırım. Kademe, önceki kademede ilk iki ve yeterli puanla açılır. Oyun sırasında yardım yoktur.
 - **Rapor:** isabet, tahminî seviye, oyunun akışı, dönüm noktaları, ödev.
+- **Üstünlük çubuğu:** raporda ve incelemede tahtanın yanında durur, her hamlede kimin ne kadar önde olduğunu gösterir. Oyun sürerken gösterilmez.
+- **Oyun arşivi:** Defter’de. Bitmiş her oyun saklanır (oyun başına son 300), tür ve sonuca göre süzülür, raporuyla açılır. İncelenmeden kalan oyun açılınca incelenir. Raporda “Hamle dene” ile başka devam yolları denenir, kayıt değişmez.
+- **Oyun içi inceleme:** yalnız Ece ile süresiz çalışma oyununda. Geriye gidilir, hamle denenir, istenirse “Buradan oyna” ile o ana dönülür (geri alma sayılır). Henüz oynanmamış hamle tartılmaz. Puanlı oyunda, turnuvada ve seviye oyununda yoktur.
 - **Hata defteri:** kendi hatalı konumların bulmaca olarak geri gelir.
 - **Para:** yalnız oyun parası. Kayıt, yol, konaklama, ders, rakip dosyası, çay, fatura. Ece’nin kayıt parası ayrı birikir. Çınaraltı turnuvası bedavadır, parasız kalan orada sürdürür.
 
 ## Yapı
 - `js/kurallar.js`, `js/motor.js`, `js/tahta.js`, `js/taslar.js`: Dokunulan Taş’tan alındı, burada ayrıca yaşar.
 - `js/seviye.js`: güç basamakları, puan ve kalite hesapları. `js/neden.js`: hatanın adı ve açıklaması. `js/rapor.js`: çözümleme.
+- `js/incele.js`: hamlelerde gezme ve deneme. `js/kayit.js`: üç oyun ve arşivleri.
 - `js/ece.js`: Ece’nin sözleri (`*` ile başlayan yaş şakasıdır, ayardan kapanır). `js/hikaye.js`: sahneler. `js/ders.js`: gerçek oyunlardan dersler.
 - `js/turnuva.js`, `js/rakipler.js`: yerler gerçek, turnuva ve kişiler kurgu. `js/mac.js`: masa. `js/ana.js`: ekranlar.
 - `araclar/olcum.mjs`: seviye tablosunu ölçer. `araclar/ikon.mjs`: ikonlar.
