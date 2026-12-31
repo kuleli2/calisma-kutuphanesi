@@ -114,7 +114,7 @@ export function merge(local, incoming) {
   const norm = (x) => String(x || '').trim().toLocaleLowerCase('tr-TR');
   const localP = new Map((local.projects || []).map((p) => [norm(p.name), p.id]));
   const localIds = new Set((local.projects || []).map((p) => p.id));
-  const remap = {};
+  const remap = Object.create(null); // kalıtımsal özelliklere (constructor, __proto__) düşmesin
   for (const p of incoming.projects || []) {
     const same = localP.get(norm(p.name));
     if (!localIds.has(p.id) && same && same !== p.id) remap[p.id] = same;

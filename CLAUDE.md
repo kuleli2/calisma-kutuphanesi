@@ -30,6 +30,7 @@ Bu depo kullanıcının tüm Claude Code çalışmalarını tutar. Her proje kö
 - Yeni bir proje istenirse kökte kısa, anlaşılır adlı yeni bir klasör aç (Türkçe karakter ve boşluk kullanma,
   ör. `kelime-oyunu`); içinde ayrı `git init` yapma, bu depo zaten hepsini kapsar.
 - Projeye kısa bir `README.md` koy: ne olduğu, nasıl çalıştırılacağı.
+- Gizli bilgi taraması: `node .github/guvenlik/tara.mjs`. Bilinen bir örnek değere takılırsa istisna, gerekçesiyle `.github/guvenlik/istisnalar.json` içine yazılır.
 
 ## Bulutta (telefondan) çalışırken
 - İşin bittiğinde değişiklikleri kaydet ve gönder. Mümkünse doğrudan `main`'e gönder

@@ -1,0 +1,22 @@
+# Her gönderimde depoya parola, anahtar ya da kurtarma kodu girmiş mi bakar. Kurallar: .github/guvenlik/tara.mjs
+name: Güvenlik taraması
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Tarayıcının kendi testi
+        run: node --test .github/guvenlik/tara.test.mjs
+      - name: Depoyu tara
+        run: node .github/guvenlik/tara.mjs

@@ -168,6 +168,9 @@ check("Açık vakada ad değiştirmek serbest",
   (await as(BABA, `select detective_name from profiles where id = $1`, [BABA])).rows[0].detective_name === "Kartal Gözü");
 check("Ekibi olmayan vaka kapatamıyor",
   await fails(YABANCI, `select close_case()`, [], "EKIP_YOK"));
+check("Girişsiz ziyaretçi yalnız davet kodu türünü sorabiliyor",
+  (await db.query(`select string_agg(p.proname, ',' order by p.proname) as l from pg_proc p
+    where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')`)).rows[0].l === "invite_code_kind");
 await as(OGUL, `select close_case()`);
 check("Biten vaka kapatılınca yeni vaka başlatılabiliyor",
   (await as(BABA, `select start_case('deneme-01') as g`)).rows[0].g !== gameId);

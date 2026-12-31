@@ -1,6 +1,32 @@
 # Claude Çalışma Kütüphanesi — çatı depo (kuleli2/calisma-kutuphanesi)
 # Bu klasöre açılan her yeni proje otomatik olarak bu depoya girer.
 
+# Parola ve kurtarma kodu notları: adında bu sözcükler geçen dosya yedeğe girmez, uzantısı ne olursa olsun.
+# "!" ile başlayan satırlar, aynı sözcüğü taşıyan kaynak dosyalarının (ör. sifre-sifirla.tsx, parola-oyunu/)
+# yedekten sessizce düşmesini önler. Bölüm dosyanın başında kalmalı ki sonraki kurallar geçerli olsun.
+GIRIS-BILGILERI*
+*[Ss]ifre*
+*şifre*
+*Şifre*
+*[Pp]arola*
+!*/
+[Ss]ifreler/
+şifreler/
+Şifreler/
+[Pp]arolalar/
+*[Rr]ecovery*[Cc]ode*
+*[Bb]ackup*[Cc]ode*
+*[Kk]urtarma*[Kk]od*
+!*.[jt]s
+!*.[jt]sx
+!*.[cm][jt]s
+!*.css
+!*.html
+!*.sql
+!*.kt
+!*.py
+!*.svg
+
 # Kendi deposu olan projeler (Gelişim Dünyası: kuleli2/gelisimdunyas-, push = canlı site)
 /Gelişim Dünyası/
 
@@ -33,22 +59,12 @@ venv/
 *.key
 *.pfx
 *.p12
-*.keystore
 *.jks
+*.keystore
+!/lux/android/app/lux-debug.keystore
 *.token
-GIRIS-BILGILERI*
-*sifre*
-*şifre*
-*parola*
-*secret*.txt
-*secret*.json
 credentials*.json
-*recovery-code*
-*recovery_code*
-*recovery-codes*
-*backup-code*
-*backup_code*
-*kurtarma-kod*
+client_secret*.json
 .claude/settings.local.json
 
 # Yerel veritabanları, yedekler, test çıktıları

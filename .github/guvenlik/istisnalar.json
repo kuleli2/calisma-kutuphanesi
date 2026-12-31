@@ -1,0 +1,44 @@
+[
+  {
+    "dosya": "lux/android/app/lux-debug.keystore",
+    "tur": "anahtar dosyası",
+    "ozet": "71e8db6a03212d42ca2ca48a",
+    "gerekce": "Lux'un sabit deneme imzası. Güncellemeler eskisinin üstüne kurulabilsin diye bilerek depoda (lux/README.md). Mağazaya çıkarsa yenisi üretilir ve depoya konmaz."
+  },
+  {
+    "dosya": "IZ_SURUCULER/app/.env.example",
+    "tur": "örnek ortam dosyasında dolu gizli alan",
+    "ozet": "d07eca5bd6ac035791dc2ef9",
+    "gerekce": "\"Buraya yapıştır\" diyen yer tutucu yazı."
+  },
+  {
+    "dosya": "yuvarlak-masa/.env.example",
+    "tur": "örnek ortam dosyasında dolu gizli alan",
+    "ozet": "bc826b848e93e38af612b4bc",
+    "gerekce": "\"Değiştir\" diyen yer tutucu yazı."
+  },
+  {
+    "dosya": "yuvarlak-masa/.env.example",
+    "tur": "parolalı bağlantı adresi",
+    "ozet": "ecf2b848cb56f9d4f70383ab",
+    "gerekce": "Bilgisayarda çalışan deneme veritabanının varsayılan adresi (localhost)."
+  },
+  {
+    "dosya": "yuvarlak-masa/playwright.config.ts",
+    "tur": "parolalı bağlantı adresi",
+    "ozet": "ecf2b848cb56f9d4f70383ab",
+    "gerekce": "Aynı yerel deneme veritabanı adresi (localhost)."
+  },
+  {
+    "dosya": "yuvarlak-masa/tests/e2e/fixtures.ts",
+    "tur": "parolalı bağlantı adresi",
+    "ozet": "ecf2b848cb56f9d4f70383ab",
+    "gerekce": "Aynı yerel deneme veritabanı adresi (localhost)."
+  },
+  {
+    "dosya": "yuvarlak-masa/tests/unit/foundation.test.ts",
+    "tur": "parolalı bağlantı adresi",
+    "ozet": "51b97a95bba3b12b3a4dfb45",
+    "gerekce": "Günlükte parolanın gizlendiğini sınayan testin uydurma adresi (localhost)."
+  }
+]
