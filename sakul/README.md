@@ -27,6 +27,11 @@ Dosyalar: `motor.js` takvim, kritik yol, hakediş, fiyat farkı · `ofis.js` sö
 - Fiyat farkında her hakediş tek uygulama ayı sayılır; endeksleri kullanıcı girer.
 - Fotoğraf ve dosya eklenemez.
 
+## Çatı takip (`cati/`)
+Piramit cam çatıların ve çatı yalıtımının kademe kademe takibi. Aynı ölçülerden hem mimari plan hem ölçekli 3B model çizilir. Birden çok çatı modeli tutulur, yenisi ölçüyle eklenir. Çatıya dokunup kademesi (baza, karkas, etek yalıtımı, cam, silikon, su testi; buhar kesici, ısı, su, koruma) Bekliyor, Sürüyor ya da Bitti yapılır; cam dört yüz ayrı işaretlenir. Zaman çubuğu geçmiş günü gösterir, Rapor iki tarih arasındaki imalatı verir (Excel için CSV).
+
+`js/hesap.js` ölçü, metraj, durum, yedek denetimi (testi `test/cati.test.js`) · `js/sahne.js` 3B · `js/ekran.js` ekranlar ve plan. Kayıt tarayıcıda `sakul-cati-v1` altındadır, hiçbir yere gönderilmez; Şakül projesine ve yedeğine henüz bağlı değildir. DXF'ten çatı okumaz, her aks gözüne bir piramit koyar. Metraj model ölçüsündendir, profil yerleşimi temsilîdir. Örnek uydurmadır.
+
 ## Kimlik
 Logo, çengeli şakül olan “Ş” harfidir (`logo.svg`). Renkler: grafit, pirinç, petrol. Yazı tipi Archivo (SIL OFL, `font/OFL.txt`).
 
