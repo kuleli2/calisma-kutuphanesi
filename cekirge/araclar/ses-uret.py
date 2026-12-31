@@ -14,6 +14,7 @@ def okunus(s):
     for a, b in YUMUSAK.items(): s = s.replace(a, b)
     s = re.sub(r'\b([a-h])([1-8])(?:’([a-zçğıöşü]+))?', lambda m: f"{HARF[m[1]]} {SAYI[int(m[2])]}{m[3] or ''}", s)
     s = re.sub(r'(?<![\wçğıöşü’])([bcdfgh]) (sütun|piyon)', lambda m: f'{HARF[m[1]]} {m[2]}', s)
+    s = re.sub(r'\b[12]\d{3}\b', yil, s)
     s = s.replace('dörtü', 'dördü').replace('dörte', 'dörde')
     return re.sub(r'\s+', ' ', s.replace('...', '.').replace('…', '.').replace(';', ',').replace(':', ',').replace('“', '').replace('”', '').replace('’', '').replace('-', ' ')).strip()
 def parca(s, sinir=130):
@@ -29,7 +30,10 @@ def rakam(m):
     if n > 999: return m[0]
     y = (('' if n < 200 else (SAYI + ['dokuz'])[n // 100]) + 'yüz') if n > 99 else ''
     return y + b[n % 100 // 10] + (SAYI + ['dokuz'])[n % 10]
-def sade(s): return re.sub(r'[^a-zçğıöşü]', '', re.sub(r'\d+', rakam, s).replace('I', 'ı').replace('İ', 'i').lower().replace('â', 'a'))
+def yil(m):
+    n = int(m[0]); y = n // 100 % 10; o = n % 100; k = SAYI + ['dokuz']; b = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan']
+    return ' '.join(filter(None, ['iki bin' if n > 1999 else 'bin', k[y] if y > 1 else '', 'yüz' if y else '', b[o // 10], k[o % 10]]))
+def sade(s): return re.sub(r'[^a-zçğıöşü]', '', re.sub(r'\d+', rakam, re.sub(r'\b[12]\d{3}\b', yil, s)).replace('I', 'ı').replace('İ', 'i').lower().replace('â', 'a'))
 def lev(a, b):
     d = list(range(len(b) + 1))
     for i, x in enumerate(a, 1):
