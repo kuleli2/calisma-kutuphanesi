@@ -11,7 +11,7 @@ export const ESYA = {
   atki: { ad: 'Ece’ye atkı', fiyat: 350, tur: 'hediye', soz: 'Kareli. Başka desen kabul etmiyor.' },
 };
 export const FON = 20000, ARSIV_SINIR = 300;
-const bos = () => ({ surum: 1, son: 0, basladi: false, puan: 600, sapma: 220, enYuksek: 0, tisort: null, dolap: [], kus: null, kusSayisi: 0, macSayisi: 0, para: 500, fon: 0, fonSahne: 0, dereceler: [], kademeSahne: [], dersler: [], esya: [], tahta: '', takim: '', hatalar: [], raporlar: [], defter: [], gecmis: [], turnuva: null, mac: null, kupa: [], istat: {}, bitti: false, ayar: { ses: true, yas: true, konus: false, gece: 'oto' } });
+const bos = () => ({ surum: 1, son: 0, basladi: false, puan: 600, sapma: 220, enYuksek: 0, tisort: null, dolap: [], kus: null, kusSayisi: 0, macSayisi: 0, para: 500, fon: 0, fonSahne: 0, dereceler: [], kademeSahne: [], dersler: [], esya: [], tahta: '', takim: '', hatalar: [], raporlar: [], defter: [], gecmis: [], turnuva: null, mac: null, kupa: [], istat: {}, bitti: false, ayar: { ses: true, yas: true, konus: false, okuyan: '', gece: 'oto' } });
 const sayi = (x, a, b, v) => Number.isFinite(x) ? Math.max(a, Math.min(b, x)) : v, metin = (x, n = 120) => typeof x === 'string' ? x.slice(0, n) : '';
 const hamleler = (l, n = 700) => Array.isArray(l) && l.length <= n && l.every(x => typeof x === 'string' && HAMLE.test(x));
 const FEN = /^[1-8pnbrqkPNBRQK/]{15,80} [wb] [KQkq-]{1,4} [a-h1-8-]{1,2} \d{1,3} \d{1,4}$/;
@@ -38,6 +38,7 @@ export function temizle(v) {
     o.turnuva = { id: t.id, oyuncular: t.oyuncular.map(x => ({ id: x.id, puan: Math.round(x.puan) })), turlar: t.turlar.map(x => x.map(c => [c[0], c[1]])), tur: t.tur, sonuc: t.sonuc.map(x => [...x]), bitti: t.tur >= tr.n - 1, dosya: t.dosya === true, cay: t.cay === true };
   const m = v.mac; if (m && ['ece', 'turnuva', 'seviye', 'serbest'].includes(m.tur) && (m.tur !== 'serbest' || rakip(m.rakip)) && hamleler(m.hamleler) && (m.tur !== 'turnuva' || o.turnuva && !o.turnuva.bitti))
     o.mac = { tur: m.tur, ben: m.ben === -1 ? -1 : 1, hamleler: [...m.hamleler], guc: sayi(m.guc, 100, 3190, 800), rakip: m.tur === 'serbest' ? m.rakip : '', tempo: ['klasik', 'hizli', 'yildirim'].includes(m.tempo) ? m.tempo : '', sure: Array.isArray(m.sure) && m.sure.length === 2 && m.sure.every(Number.isFinite) ? m.sure.map(x => sayi(x, 0, 1e8, 0)) : null, ek: sayi(m.ek, 0, 6e4, 0), geri: Math.round(sayi(m.geri, 0, 999, 0)), ipucu: Math.round(sayi(m.ipucu, 0, 999, 0)), kayip: Array.isArray(m.kayip) ? m.kayip.filter(Number.isFinite).slice(0, 400) : [] };
+  o.ayar.okuyan = metin(v.ayar?.okuyan, 200);
   for (const a of ['ses', 'yas', 'konus']) if (typeof v.ayar?.[a] === 'boolean') o.ayar[a] = v.ayar[a]; if (['oto', 'acik', 'koyu'].includes(v.ayar?.gece)) o.ayar.gece = v.ayar.gece;
   return o;
 }

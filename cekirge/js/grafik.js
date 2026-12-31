@@ -17,13 +17,18 @@ export function seyir(l) {
   const goster = i => { im.setAttribute('cx', x(i)); im.setAttribute('cy', y(l[i])); etiket.setAttribute('x', x(i) + 8); etiket.setAttribute('y', Math.max(12, y(l[i]) + 4)); etiket.textContent = l[i]; };
   s.addEventListener('pointermove', ev => { const b = s.getBoundingClientRect(); goster(Math.max(0, Math.min(son, Math.round(((ev.clientX - b.left) / b.width * G - 6) / (G - 60) * son)))); }); s.addEventListener('pointerleave', () => goster(son)); return s;
 }
-// Üstünlük çubuğu: tahtanın yanında durur. Açık bölüm beyazın, koyu bölüm siyahın payıdır; sayı önde olanın ucunda, piyon cinsinden yazar.
+// Farkı taş diliyle söyler: "Sen öndesin, bir at kadar."
+export function farkSoz(p, ben) {
+  const f = Math.abs(p); if (f < 50) return 'Kimse önde değil, durum denk.'; const kim = p * ben > 0 ? 'Sen öndesin' : 'Rakip önde';
+  if (f > 25000) return p * ben > 0 ? 'Sen mat ediyorsun.' : 'Rakip mat ediyor.';
+  return `${kim}, ${f < 150 ? 'bir piyon' : f < 250 ? 'iki piyon' : f < 400 ? 'bir at ya da fil' : f < 600 ? 'bir kale' : f < 800 ? 'bir kaleden fazla' : f < 1100 ? 'bir vezir' : 'bir vezirden fazla'}${f >= 600 && f < 800 || f >= 1100 ? '' : ' kadar'}.`;
+}
+// Üstünlük çubuğu: tahtanın yanında durur. Açık bölüm beyazın, koyu bölüm siyahın payıdır; altındaki yazı farkı taş diliyle söyler.
 export function ustunluk(ben) {
-  const pay = e('i.pay'), ust = e('b.ustUc'), alt = e('b.altUc'), kutu = e('div.ustunluk', { role: 'img' }, pay, ust, alt); kutu.dataset.ben = ben < 0 ? 'siyah' : 'beyaz';
+  const pay = e('i.pay'), kutu = e('div.ustunluk', { role: 'img' }, pay), yazi = e('p.fark'); kutu.dataset.ben = ben < 0 ? 'siyah' : 'beyaz';
   // p: beyazın gözünden puan; null: gösterilmez
-  return { kutu, kur(p) {
-    const yok = p === null; kutu.classList.toggle('yok', yok); const w = yok ? 50 : Math.abs(p) > 25000 ? (p > 0 ? 100 : 0) : Math.max(4, Math.min(96, kazanma(p))), b = ben < 0 ? 100 - w : w; pay.style.transform = `scaleY(${b / 100})`;
-    const s = yok ? '?' : Math.abs(p) > 25000 ? 'Mat' : (Math.abs(p) / 100).toFixed(1).replace('.', ','), onde = yok || (ben < 0 ? p <= 0 : p >= 0); alt.textContent = onde ? s : ''; ust.textContent = onde ? '' : s;
-    kutu.setAttribute('aria-label', yok ? 'Üstünlük bu konumda gösterilmez' : Math.abs(p) < 30 ? 'Durum dengede' : `${p * ben > 0 ? 'Sen' : 'Rakip'} önde: ${s}`);
+  return { kutu, yazi, kur(p) {
+    const yok = p === null; kutu.classList.toggle('yok', yok); const w = yok ? 50 : Math.abs(p) > 25000 ? (p > 0 ? 100 : 0) : Math.max(4, Math.min(96, kazanma(p))); pay.style.transform = `scaleY(${(ben < 0 ? 100 - w : w) / 100})`;
+    yazi.textContent = yok ? '' : farkSoz(p, ben); kutu.setAttribute('aria-label', yok ? 'Üstünlük bu konumda gösterilmez' : yazi.textContent);
   } };
 }

@@ -18,9 +18,11 @@ export function tasSesi(aldi) {
 }
 // Saat uyarısı: iki kısa tık
 export function saatSesi() { if (!c || !kayit.ayar.ses || c.state !== 'running') return; const t = c.currentTime; vur({ f: 620, s: .03, t: 3000, g: .3 }, t, .12); vur({ f: 620, s: .03, t: 3000, g: .3 }, t + .12, .12); }
-// Sesli okuma: önce cihazda yüklü Türkçe ses, yoksa tarayıcının sunduğu Türkçe ses. Okunan yalnız oyunun kendi metnidir.
-const sesler = () => (globalThis.speechSynthesis?.getVoices() || []).filter(v => /^tr\b/i.test(v.lang));
-export const turkceSes = () => sesler().find(v => v.localService) || sesler()[0] || null;
+// Sesli okuma: cihazda yüklü Türkçe seslerin en temizi, yoksa tarayıcının sunduğu. Ayarlardan başka ses seçilebilir. Okunan yalnız oyunun kendi metnidir.
+const deger = v => (v.localService ? 8 : 0) + (/natural|neural|premium|enhanced|gelişmiş|üst düzey/i.test(v.name) ? 4 : 0) + (/google|siri/i.test(v.name) ? 2 : 0) + (/yelda|emel|filiz|seda|female|kadın/i.test(v.name) ? 1 : /tolga|cem\b|ahmet|\bmale|erkek/i.test(v.name) ? -1 : 0);
+export const sesler = () => (globalThis.speechSynthesis?.getVoices() || []).filter(v => /^tr\b/i.test(v.lang)).sort((a, b) => deger(b) - deger(a));
+export const turkceSes = () => { const l = sesler(); return l.find(v => v.voiceURI === kayit.ayar.okuyan) || l[0] || null; };
 export const sesVar = () => 'speechSynthesis' in globalThis;
 export const sus = () => { if (sesVar()) speechSynthesis.cancel(); };
-export function oku(metin, { zorla = false, bitince } = {}) { if (!sesVar() || !zorla && !(kayit.ayar.konus && turkceSes()?.localService)) return false; sus(); const u = new SpeechSynthesisUtterance(metin.replace(/[“”]/g, '')), v = turkceSes(); if (v) u.voice = v; u.lang = 'tr-TR'; u.rate = 1.08; u.pitch = 1.12; u.onend = u.onerror = () => bitince?.(); speechSynthesis.speak(u); return true; }
+// Kendiliğinden okuma internetteki sesi ancak kullanıcı onu ayarlardan seçtiyse kullanır. Hız ve ton bozulmaz; oynanınca ses hışırdar.
+export function oku(metin, { zorla = false, bitince } = {}) { const v = sesVar() ? turkceSes() : null; if (!sesVar() || !zorla && !(kayit.ayar.konus && v && (v.localService || v.voiceURI === kayit.ayar.okuyan))) return false; sus(); const u = new SpeechSynthesisUtterance(metin.replace(/[“”]/g, '').replace(/…/g, '.')); if (v) u.voice = v; u.lang = 'tr-TR'; u.onend = u.onerror = () => bitince?.(); speechSynthesis.speak(u); return true; }

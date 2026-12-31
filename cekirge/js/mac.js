@@ -1,6 +1,6 @@
 // Maç masası: Ece ile çalışma, seviye oyunu ve turnuva oyunu aynı masada döner.
 import { Konum, yaz, nereden, nereye, tasAdi, P } from './kurallar.js';
-import { Tahta, bekle } from './tahta.js'; import { incele } from './incele.js'; import { ustunluk } from './grafik.js'; import { oynat, tart } from './beyin.js'; import { kayipYuzde, anlik } from './seviye.js';
+import { Tahta, bekle } from './tahta.js'; import { incele } from './incele.js'; import { ustunluk } from './grafik.js'; import { yigin } from './yigin.js'; import { oynat, tart } from './beyin.js'; import { kayipYuzde, anlik } from './seviye.js';
 import { neden, takas, hamleSoz } from './neden.js'; import { kitapHamlesi, acilisAdi } from './acilis.js'; import { soz, IFADE } from './ece.js';
 import { kayit, sakla, para, eceye } from './kayit.js'; import { e, dugme, dinle, saatYaz, pencere, tl } from './arac.js'; import { yuz, tisort } from './yuz.js'; import { TISORT_SOZ } from './hikaye.js'; import { saatSesi, oku as seslendir } from './ses.js'; import { rakip } from './rakipler.js'; import { TEMPO, turnuva, benimMac } from './turnuva.js';
 
@@ -23,14 +23,16 @@ export function macMasasi(kok, { son, cik }) {
   let canli = true, iptal = null, istek = '', aktif = 0, sonAn = performance.now(), seri = 0, telafi = false, adSon = '', uzunZ = 0, sonPuan = [], uyari = false, onceki = null;
   const portre = e('div.portre'), balon = e('p.balon', { role: 'log', 'aria-live': 'polite' }), saatR = e('span.saat'), saatB = e('span.saat'), el = e('span.el'), islem = e('div.islem'), liste = e('ol.hamleler', { tabindex: 0, 'aria-label': 'Hamleler' });
   const kutu = e('div#tahta', { role: 'group', 'aria-label': 'Satranç tahtası' }); kutu.dataset.tahta = kayit.tahta; const tahta = new Tahta(kutu); tahta.takim = kayit.takim;
+  // Rakibin aldıkları onun yanında, senin aldıkların senin önünde yığılır
+  const onun = yigin(m.ben, kayit.takim), benim = yigin(-m.ben, kayit.takim), yiginlar = k => { onun.kur(k); benim.kur(k); };
   const de = (metin, ifade = 'ciddi', ek = '') => { portre.replaceChildren(rk ? yuz(rk) : eceYuz(ifade)); balon.replaceChildren(metin, ek ? e('strong', {}, ' ' + ek) : ''); seslendir(metin + ' ' + ek); };
   const ece = (tur, ek) => de(S(tur), IFADE[tur], ek);
   kok.replaceChildren(e('div.mac', {},
-    e('div.ust', {}, portre, e('div.soz', {}, e('div.isim', {}, e('b', {}, rk ? rk.ad : 'Ece'), e('span', {}, rk ? `${m.guc}` : m.tur === 'seviye' ? 'seviye oyunu' : `~${Math.round(m.guc)} gücünde oynuyor`), m.sure && saatR), balon, dinle(() => balon.textContent))),
-    e('div.masa', {}, kutu), e('div.alt', {}, e('div.isim', {}, m.tur !== 'seviye' && kayit.tisort && tisort(kayit.tisort.no), e('b', {}, 'Sen'), egitim ? el : e('span', {}, turnuvada ? `${tr.ad}, tur ${kayit.turnuva.tur + 1}` : m.tur === 'serbest' ? 'Puanlı oyun' : ''), m.sure && saatB), islem, liste)));
+    e('div.ust', {}, portre, e('div.soz', {}, e('div.isim', {}, e('b', {}, rk ? rk.ad : 'Ece'), e('span', {}, rk ? `${m.guc}` : m.tur === 'seviye' ? 'seviye oyunu' : `~${Math.round(m.guc)} gücünde oynuyor`), m.sure && saatR), balon, e('div.sozAlt', {}, dinle(() => balon.textContent), onun.kutu))),
+    e('div.masa', {}, kutu), e('div.alt', {}, benim.kutu, e('div.isim', {}, m.tur !== 'seviye' && kayit.tisort && tisort(kayit.tisort.no), e('b', {}, 'Sen'), egitim ? el : e('span', {}, turnuvada ? `${tr.ad}, tur ${kayit.turnuva.tur + 1}` : m.tur === 'serbest' ? 'Puanlı oyun' : ''), m.sure && saatB), islem, liste)));
   tahta.kur(konum, m.ben < 0); tahta.dedi = null;
   const sonIsaret = () => { const g = konum.gecmis.at(-1); if (g) tahta.isaret('son', nereden(g.h), nereye(g.h)); }; sonIsaret();
-  const listele = () => { const k = new Konum(), o = []; m.hamleler.forEach((y, i) => { const h = k.bul(y), s = k.soyle(h); if (i % 2) o.at(-1).append(' ' + s); else o.push(e('li', {}, s)); k.oyna(h); }); liste.replaceChildren(...o); liste.scrollLeft = liste.scrollWidth; };
+  const listele = () => { const k = new Konum(), o = []; m.hamleler.forEach((y, i) => { const h = k.bul(y), s = k.soyle(h); if (i % 2) o.at(-1).append(' ' + s); else o.push(e('li', {}, s)); k.oyna(h); }); yiginlar(konum); liste.replaceChildren(...o); liste.scrollLeft = liste.scrollWidth; };
   const elYaz = () => { el.textContent = m.kayip.length > 3 ? `bu oyunda elin ~${anlik(m.kayip, kayit.puan)}` : 'elin ölçülüyor'; };
   listele(); elYaz();
 
@@ -105,7 +107,7 @@ export function macMasasi(kok, { son, cik }) {
       if (h === null) {
         if (istek === 'geri' && m.hamleler.length > 1) { geriOde(); telafi = true; await geriAl(2); ece('geri'); }
         else if (istek === 'incele') { // yalnız süresiz çalışma oyununda; saatli oyunda ve turnuvada düğmesi hiç çıkmaz
-          tahta.oklar(); const cb = ustunluk(m.ben), mk = kutu.parentNode; mk.classList.add('cubuklu'); mk.prepend(cb.kutu); const s = await incele({ ustun: p => cb.kur(p), tahta, islem, soyle: (x, ara) => { portre.replaceChildren(eceYuz('ciddi')); balon.replaceChildren(x); if (!ara) seslendir(x); }, hamleler: m.hamleler, ben: m.ben, don: 'Oyuna dön', rakipAd: 'Ece', canli: () => canli }); if (!s || !canli) return; cb.kutu.remove(); mk.classList.remove('cubuklu');
+          tahta.oklar(); const cb = ustunluk(m.ben), mk = kutu.parentNode; mk.classList.add('cubuklu'); mk.prepend(cb.kutu); const s = await incele({ ustun: p => cb.kur(p), gor: yiginlar, tahta, islem, soyle: (x, ara) => { portre.replaceChildren(eceYuz('ciddi')); balon.replaceChildren(x); if (!ara) seslendir(x); }, hamleler: m.hamleler, ben: m.ben, don: 'Oyuna dön', rakipAd: 'Ece', canli: () => canli }); if (!s || !canli) return; cb.kutu.remove(); mk.classList.remove('cubuklu'); yiginlar(konum);
           tahta.kur(konum, m.ben < 0); sonIsaret(); if (s.buradan) { geriOde(); telafi = true; onceki = null; await geriAl(m.hamleler.length - s.yer); ece('geri'); } else de('Döndük. Sıra sende.', 'ciddi');
         }
         else if (istek === 'birak') return bitir(0, 'biraktin');

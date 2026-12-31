@@ -1,7 +1,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { Konum, yaz } from '../js/kurallar.js'; import { bak } from '../js/isci.js'; import { neden, takas, kareEk } from '../js/neden.js'; import { basamak, anlik, glicko, performans, hedefBul, kalitePuani, kazanma, basamakla } from '../js/seviye.js';
 import { eslesme, baslat, turBitir, cetvel, benimMac, TURNUVALAR, kademeAcik, giderToplam, BASAMAK } from '../js/turnuva.js'; import { RAKIPLER } from '../js/rakipler.js'; import { temizle, para, kayit, yedekten, ESYA, oku, sakla, oyunlar, oyunAc, sonOyun, yeniOyun, oyunSil, dolu, YER, arsiv, arsivle, yedek, ARSIV_SINIR } from '../js/kayit.js';
-import { SOZ, soz } from '../js/ece.js'; import { TEMA, cozumle, beyazca, duzelt } from '../js/rapor.js'; import { ACILISLAR, acilisAdi, kitapHamlesi } from '../js/acilis.js'; import { ders, DERSLER } from '../js/ders.js'; import { Uci } from '../js/uci.js'; import { SAHNE, KUSLUK } from '../js/hikaye.js';
+import { SOZ, soz } from '../js/ece.js'; import { TEMA, cozumle, beyazca, duzelt } from '../js/rapor.js'; import { ACILISLAR, acilisAdi, kitapHamlesi } from '../js/acilis.js'; import { ders, DERSLER } from '../js/ders.js'; import { farkSoz } from '../js/grafik.js'; import { Uci } from '../js/uci.js'; import { SAHNE, KUSLUK } from '../js/hikaye.js';
 const kur = s => { const k = new Konum(); for (const y of s.split(' ')) k.oyna(k.bul(y)); return k; };
 const say = (k, d) => d ? k.hamleler().reduce((a, h) => { k.oyna(h); a += say(k, d - 1); k.geri(); return a; }, 0) : 1;
 test('kurallar: hamle sayımı', () => { assert.equal(say(new Konum(), 3), 8902); assert.equal(say(new Konum('r3k2r/p1ppqpb1/bn2pnp1/3PN2/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1'.replace('3PN2/', '3PN3/')), 2), 2039); });
@@ -59,6 +59,9 @@ test('Stockfish dili: puan, mat ve sıra', async () => {
 test('hikâye: küslük, tişört, yer tutucular', () => {
   for (let i = 1; i <= KUSLUK.length; i++) { assert.ok(SAHNE['kus' + i] && SAHNE['baris' + i]); } const izin = new Set(['puan', 'hedef', 'hedefEski', 'kalan']); for (const [ad, l] of Object.entries(SAHNE)) for (const [, s] of l) for (const m of s.matchAll(/\{(\w+)\}/g)) assert.ok(izin.has(m[1]), ad + ' ' + m[1]);
   const t = temizle({ basladi: true, puan: 836, tisort: { no: 836, hedef: 1000 }, dolap: [{ no: 1, hedef: 'x' }, { no: 700, hedef: 800 }], kus: { no: 2, kalan: 3 }, mac: { tur: 'serbest', rakip: 'yok', hamleler: [] } }); assert.deepEqual([t.tisort, t.dolap, t.kus, t.mac], [{ no: 836, hedef: 1000 }, [{ no: 700, hedef: 800 }], { no: 2, kalan: 3 }, null]);
+});
+test('üstünlük sözü iki taraf için de doğru', () => {
+  assert.equal(farkSoz(20, 1), 'Kimse önde değil, durum denk.'); assert.equal(farkSoz(300, 1), 'Sen öndesin, bir at ya da fil kadar.'); assert.equal(farkSoz(300, -1), 'Rakip önde, bir at ya da fil kadar.'); assert.equal(farkSoz(-700, -1), 'Sen öndesin, bir kaleden fazla.'); assert.equal(farkSoz(-29990, 1), 'Rakip mat ediyor.');
 });
 test('içerik tamam', () => {
   for (const a of Object.keys(TEMA)) assert.ok(SOZ[a]?.length && DERSLER.length, a); for (const l of Object.values(SOZ)) assert.ok(l.some(s => s[0] !== '*')); for (let i = 0; i < 60; i++) assert.ok(!/^\*/.test(soz('masa'))); for (let i = 0; i < 40; i++) assert.ok(!SOZ.masa.filter(s => s[0] === '*').includes('*' + soz('masa', { yas: false })));

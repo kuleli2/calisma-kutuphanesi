@@ -16,11 +16,12 @@ Yayın: depo Pages adresinin altında `/cekirge/`. Dosya değişince `sw.js` iç
 - **Elo:** her ekranda üstte durur. Glicko ile hesaplanır (chess.com’un kullandığı yöntem): yeni oyuncuda büyük, oturmuş oyuncuda küçük adım. Yalnız puanlı oyun ve turnuva sonucu değiştirir; Ece ile çalışma değiştirmez. Tişört hedefleri 3.000’e kadar sürer.
 - **Puanlı oyun:** Elo’na yakın rakip, saatli, yardımsız.
 - **Küslük:** hikâyenin bazı yerlerinde Ece masadan kalkar; birkaç puanlı oyun boyunca ipucu, uyarı ve yorum yoktur, sonra barışırsınız.
-- **Dinle:** konuşmaların yanındaki düğme metni okur.
+- **Dinle:** konuşmaların yanındaki düğme metni okur. Cihazdaki en temiz Türkçe ses seçilir, Ayarlar’dan değiştirilebilir.
 - **Ece ile oyun:** hatayı anında söyler, neden hata olduğunu taşlara bakarak açıklar, geri almayı önerir. Bu oyundaki elini canlı gösterir.
 - **Turnuva:** mahalle, ilçe, il, bölge, ülke, kıta, dünya. Klasik, hızlı ve yıldırım. Kademe, önceki kademede ilk iki ve yeterli puanla açılır. Oyun sırasında yardım yoktur.
 - **Rapor:** isabet, tahminî seviye, oyunun akışı, dönüm noktaları, ödev.
-- **Üstünlük çubuğu:** raporda ve incelemede tahtanın yanında durur, her hamlede kimin ne kadar önde olduğunu gösterir. Oyun sürerken gösterilmez.
+- **Üstünlük çubuğu:** raporda ve incelemede tahtanın yanında durur, her hamlede kimin önde olduğunu gösterir. Raporda altındaki yazı farkı taş diliyle söyler (“Sen öndesin, bir at kadar”). Oyun sürerken gösterilmez.
+- **Alınan taşlar:** tahtanın iki yanında rastgele bırakılmış gibi durur (`js/yigin.js`).
 - **Oyun arşivi:** Defter’de. Bitmiş her oyun saklanır (oyun başına son 300), tür ve sonuca göre süzülür, raporuyla açılır. İncelenmeden kalan oyun açılınca incelenir. Raporda “Hamle dene” ile başka devam yolları denenir, kayıt değişmez.
 - **Oyun içi inceleme:** yalnız Ece ile süresiz çalışma oyununda. Geriye gidilir, hamle denenir, istenirse “Buradan oyna” ile o ana dönülür (geri alma sayılır). Henüz oynanmamış hamle tartılmaz. Puanlı oyunda, turnuvada ve seviye oyununda yoktur.
 - **Hata defteri:** kendi hatalı konumların bulmaca olarak geri gelir.

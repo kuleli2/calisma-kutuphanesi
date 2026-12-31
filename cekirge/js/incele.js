@@ -1,10 +1,10 @@
 // İnceleme: oynanan hamlelerde gezme ve tahtada başka hamle deneme. Çalışma oyununda ve raporda aynı araç kullanılır.
 import { Konum, yaz, nereden, nereye } from './kurallar.js'; import { tart } from './beyin.js'; import { kayipYuzde } from './seviye.js'; import { NOT, notla } from './rapor.js'; import { neden } from './neden.js'; import { dugme } from './arac.js';
-const durum = p => p > 25000 ? 'Mat yolun açık.' : p > 500 ? 'Kazanç senin.' : p > 150 ? 'Öndesin.' : p > 50 ? 'Biraz iyisin.' : p >= -50 ? 'Durum dengede.' : p >= -150 ? 'Rakip biraz iyi.' : p >= -500 ? 'Geridesin.' : p >= -25000 ? 'Konum kayıp.' : 'Mat oluyorsun.';
+export const durum = p => p > 25000 ? 'Mat yolun açık.' : p > 500 ? 'Kazanç senin.' : p > 150 ? 'Öndesin.' : p > 50 ? 'Biraz iyisin.' : p >= -50 ? 'Durum dengede.' : p >= -150 ? 'Rakip biraz iyi.' : p >= -500 ? 'Geridesin.' : p >= -25000 ? 'Konum kayıp.' : 'Mat oluyorsun.';
 export const dizi = l => { const k = new Konum(); for (const y of l) k.oyna(k.bul(y)); return k; };
 // acik: rapordan girildi, saklanacak bir şey yok. Oyun sürerken henüz oynanmamış hamle tartılmaz.
 // bil(j): j hamle sonraki konumun bilinen puanı. ustun(p): üstünlük çubuğunu günceller. Dönen: { yer, buradan }
-export async function incele({ tahta, islem, soyle, hamleler, ben, yer = hamleler.length, acik = false, bil = () => null, don, rakipAd = 'Rakip', ustun = () => {}, canli }) {
+export async function incele({ tahta, islem, soyle, hamleler, ben, yer = hamleler.length, acik = false, bil = () => null, don, rakipAd = 'Rakip', ustun = () => {}, gor = () => {}, canli }) {
   const n = hamleler.length, bellek = new Map(); let i = yer, dal = [], sira = 0;
   const olc = (l, ana) => { const b = ana && bil(l.length); if (b) return b; const a = l.join(); if (!bellek.has(a)) bellek.set(a, tart(undefined, l, { dugum: 60000 })); return bellek.get(a); };
   const anlat = async l => {
@@ -17,7 +17,7 @@ export async function incele({ tahta, islem, soyle, hamleler, ben, yer = hamlele
     soyle(`${bas} ${NOT[notla(kayip)]}.${ek} ${B.bitti ? (B.bitti.kazanan ? 'Mat.' : 'Berabere.') : durum(r)}`);
   };
   for (;;) {
-    const l = [...hamleler.slice(0, i), ...dal], k = dizi(l), son = k.gecmis.at(-1); tahta.kur(k, ben < 0); if (son) tahta.isaret('son', nereden(son.h), nereye(son.h)); anlat(l).catch(x => { console.error(x); soyle('Bu konum tartılamadı.'); });
+    const l = [...hamleler.slice(0, i), ...dal], k = dizi(l), son = k.gecmis.at(-1); tahta.kur(k, ben < 0); gor(k); if (son) tahta.isaret('son', nereden(son.h), nereye(son.h)); anlat(l).catch(x => { console.error(x); soyle('Bu konum tartılamadı.'); });
     const iptal = new AbortController(); let istek = ''; const tus = (ad, a, s = '', kapali = false) => dugme(ad, () => { istek = a; iptal.abort(); }, s, { disabled: kapali });
     islem.replaceChildren(tus('Geri', 'geri', '', !l.length), ...(dal.length ? [tus('Denemeyi sil', 'sil')] : [tus('İleri', 'ileri', '', i >= n)]), ...(!acik && !dal.length && i < n && k.sira === ben ? [tus('Buradan oyna', 'buradan')] : []), tus(don, 'don', 'ana'));
     const h = await tahta.iste({ sinyal: iptal.signal }); if (!canli()) return null;
