@@ -1,4 +1,4 @@
-import { kayit, oku, sakla, sifirla, para, eceye, ESYA, FON, yedekten } from './kayit.js'; import { e, tl, tarih, dugme, dinle, pencere } from './arac.js';
+import { kayit, oku, sakla, dolu, oyunlar, oyunAc, sonOyun, yeniOyun, oyunSil, para, eceye, ESYA, FON, yedekten } from './kayit.js'; import { e, tl, tarih, dugme, dinle, pencere } from './arac.js';
 import { macMasasi, yeniMac, eceYuz } from './mac.js'; import { yuz, tisort } from './yuz.js'; import { soz, IFADE } from './ece.js'; import { SAHNE, KUSLUK, KUS_SOZ } from './hikaye.js';
 import { TURNUVALAR, KADEME, BASAMAK, TEMPO, FATURA, turnuva, giderToplam, kademeAcik, baslat, benimMac, turBitir, cetvel } from './turnuva.js'; import { rakip, RAKIPLER } from './rakipler.js';
 import { DERSLER, ders } from './ders.js'; import { hepsiniTart, tart, isit } from './beyin.js'; import { cozumle, beyazca, duzelt, NOT, TEMA } from './rapor.js'; import { glicko, performans, hedefBul, SAPMA, kayipYuzde, TAVAN } from './seviye.js';
@@ -29,13 +29,15 @@ addEventListener('pagehide', sakla); document.addEventListener('visibilitychange
 function sahne(ad, sayilar = {}) {
   const l = SAHNE[ad]?.map(([k, s, f]) => [k, s.replace(/\{(\w+)\}/g, (_, a) => sayilar[a] ?? ''), f]); if (!l) return Promise.resolve();
   return new Promise(bit => {
-    let i = -1; const resim = e('div.portre'), kim = e('b'), metin = e('p', { 'aria-live': 'polite' }), d = e('dialog.sahne', { 'aria-label': 'Hikâye' }, resim, kim, metin, e('div.sira', {}, dugme('Geç', () => d.close()), dinle(() => metin.textContent) || '', dugme('Devam', () => ileri(), 'ana')));
-    const ileri = () => { i++; if (i >= l.length) return d.close(); const [k, s, f] = l[i]; d.dataset.kim = k ? 'soz' : 'anlati'; kim.textContent = k; metin.textContent = s; resim.replaceChildren(...(k === 'Ece' ? [eceYuz(f)] : k === 'Koray' ? [yuz(rakip('koray'))] : f === 'tisort' ? [tisort(sayilar.no ?? kayit.puan)] : [])); resim.hidden = !resim.firstChild; sus(); seslendir(s); };
+    let i = -1; const geriTus = dugme('Geri', () => git2(i - 1)), resim = e('div.portre'), kim = e('b'), metin = e('p', { 'aria-live': 'polite' }), d = e('dialog.sahne', { 'aria-label': 'Hikâye' }, resim, kim, metin, e('div.sira', {}, dugme('Geç', () => d.close()), geriTus, dinle(() => metin.textContent) || '', dugme('Devam', () => ileri(), 'ana')));
+    const ileri = () => git2(i + 1), git2 = y => { if (y >= l.length) return d.close(); if (y < 0) return; i = y; geriTus.disabled = !i; const [k, s, f] = l[i]; d.dataset.kim = k ? 'soz' : 'anlati'; kim.textContent = k; metin.textContent = s; resim.replaceChildren(...(k === 'Ece' ? [eceYuz(f)] : k === 'Koray' ? [yuz(rakip('koray'))] : f === 'tisort' ? [tisort(sayilar.no ?? kayit.puan)] : [])); resim.hidden = !resim.firstChild; sus(); seslendir(s); };
+    d.addEventListener('cancel', ev => { if (i > 0) { ev.preventDefault(); git2(i - 1); } }); // telefonun geri tuşu önceki söze döner
     d.addEventListener('close', () => { sus(); d.remove(); bit(); }); document.body.append(d); d.showModal(); ileri(); d.querySelector('.ana').focus();
   });
 }
 async function bekleyenSahneler() {
   if (kayit.kus && kayit.kus.kalan <= 0) { const no = kayit.kus.no; kayit.kus = null; sakla(); await sahne('baris' + no, { puan: kayit.puan }); return masaEkrani(); }
+  if (kayit.basladi && !kayit.tisort && !kayit.mac) { await ilkTisort(); return masaEkrani(); } // seviye oyunundan sonra uygulama kapanmışsa
   if (kayit.tisort && kayit.puan >= kayit.tisort.hedef && !kayit.kus) { await tisortVer('yeniTisort'); return masaEkrani(); }
   const ks = KUSLUK[kayit.kusSayisi]; if (ks && !kayit.kus && !kayit.mac && kayit.puan >= ks.puan && kayit.macSayisi >= ks.oyun) { kayit.kusSayisi++; kayit.kus = { no: kayit.kusSayisi, kalan: ks.sure }; sakla(); await sahne('kus' + kayit.kusSayisi, { kalan: ks.sure }); return masaEkrani(); }
   if (kayit.kus) return;
@@ -46,6 +48,8 @@ async function bekleyenSahneler() {
 // Tişört: beyaz üstüne kırmızı. Hedefe varınca yenisi gelir, eskisi dolaba kalkar.
 async function tisortVer(ad) { const eski = kayit.tisort; if (eski) kayit.dolap.push(eski); kayit.tisort = { no: kayit.puan, hedef: hedefBul(kayit.puan) }; sakla(); seritCiz(); await sahne(ad, { puan: kayit.puan, no: kayit.puan, hedef: kayit.tisort.hedef, hedefEski: eski?.hedef ?? '' }); }
 
+async function ilkTisort() { await tisortVer('seviyeSonra'); if (!kayit.turnuva) { kayit.turnuva = { ...baslat('cay', kayit.puan), dosya: false, cay: false }; sakla(); } }
+
 // Masa
 const enCok = () => Object.entries(kayit.istat).filter(([a]) => TEMA[a]).sort((a, b) => b[1] - a[1]);
 const YERINE = { asili: 'koruma', 'erken-vezir': 'gelisim', 'kacan-catal': 'catal' }; // kendi dersi olmayan konu, en yakın derse gider
@@ -55,7 +59,7 @@ const ustKademe = () => { let k = 0; for (let i = 1; i < 7; i++) if (kademeAcik(
 async function masaEkrani() {
   const t = kayit.turnuva, o = odev(), coz = kayit.hatalar.filter(x => !x.cozuldu).length;
   const isler = [kayit.mac ? dugme('Yarım oyuna dön', oyna, 'ana') : [!kayit.kus && dugme('Ece ile çalış', eceIle, 'ana'), dugme('Puanlı oyun', puanliOyun, kayit.kus ? 'ana' : '')], t && !t.bitti ? dugme(`${turnuva(t.id).ad}: ${t.tur + 1}. tur`, () => git('turnuva')) : t ? dugme('Turnuva sonucu', () => git('turnuva')) : dugme('Turnuvaya yazıl', () => git('turnuva'))];
-  koy('masa', e('header.bas', {}, e('h1', {}, 'Çekirge'), dugme('Ayarlar', ayarlar, 'ince')),
+  koy('masa', e('header.bas', {}, e('h1', {}, 'Çekirge'), e('div.ikili', {}, dugme('Oyunlar', kapak), dugme('Ayarlar', ayarlar))),
     kayit.kus ? konusan(yuz('bos'), `${biri(KUS_SOZ.masa)} Barışmanıza ${kayit.kus.kalan} puanlı oyun var.`, e('div.sira', {}, isler, dugme('Ece’ye mesaj at', () => pencere({ baslik: 'Cevap', ic: e('p.balon', {}, biri(KUS_SOZ.mesaj)) }), 'ince'))) : eceDer('masa', e('div.sira', {}, isler)),
     kayit.tisort && e('section.kunye', {}, tisort(kayit.tisort.no), e('div.yazi', {}, e('p', {}, `${kayit.tisort.hedef} olana kadar maçlarda bunu giyiyorsun. ${Math.max(0, kayit.tisort.hedef - kayit.puan)} puan kaldı.`), e('p.soluk', {}, `${kayit.macSayisi} puanlı oyun. En yükseğin ${Math.max(kayit.enYuksek, kayit.puan)}. ${kayit.sapma > 90 ? 'Puanın daha oturmadı, büyük adımlarla oynar.' : 'Puanın oturdu, küçük adımlarla oynar.'} Kademe: ${KADEME[ustKademe()]}.`)), kayit.gecmis.length > 2 && seyir(kayit.gecmis)),
     (o || coz > 0) && e('section', {}, e('h2', {}, 'Ödevin'), o && e('div.satir', {}, e('p', {}, `Defterinde en çok “${TEMA[enCok()[0][0]].toLocaleLowerCase('tr')}” yazıyor. Dersi: ${o.ad}.`), dugme('Derse git', () => dersAc(o.id))), coz > 0 && e('div.satir', {}, e('p', {}, `Defterinde düzeltilmemiş ${coz} hata var.`), dugme('Düzelt', hataCoz))),
@@ -74,12 +78,12 @@ async function eceIle() {
   const c = await pencere({ baslik: 'Ece ile oyun', ic: [sec('Rengin', [['Fark etmez', renk], ['Beyaz', 1], ['Siyah', -1]], v => { renk = v; }), sec('Ece ne kadar uğraşsın?', [['Bana göre', 0], ['Benden biraz üstün', 1], ['Kendi gücüyle', 2]], v => { guc = v; }), e('p.soluk', {}, 'Çalışma oyunu, Elo’na işlemez. Hatanı anında söyler. İlk geri alma bedava, sonrakiler 10 ₺.')], dugmeler: [['Vazgeç', false], ['Otur', true, true]] });
   if (!c) return; yeniMac({ tur: 'ece', ben: renk, guc: guc === 2 ? 2300 : Math.max(250, Math.min(3000, kayit.puan + (guc ? 150 : 0))) }); oyna();
 }
-function oyna() { koy('mac'); masa = macMasasi(kok, { son: macBitti, cik: () => git('masa') }); }
+function oyna() { koy('mac'); masa = macMasasi(kok, { son: macBitti, cik: () => kayit.basladi ? git('masa') : kapak() }); }
 
 // Oyun bitti: puanı işle, raporu hazırla
 const NEDEN = { mat: 'Mat', pat: 'Pat', tekrar: 'Üç kez aynı konum', elli: 'Elli hamle kuralı', yetersiz: 'Yetersiz taş', sure: 'Süre bitti', birakti: 'Rakip bıraktı', biraktin: 'Bıraktın', anlasma: 'Anlaşmalı beraberlik' };
 async function macBitti({ mac, sonuc, neden }) {
-  const tur = mac.tur, tr = tur === 'turnuva' ? kayit.turnuva : null, rk = tr ? benimMac(tr).rakip : tur === 'serbest' ? { id: mac.rakip } : null, onceki = kayit.puan;
+  const buKayit = kayit, tur = mac.tur, tr = tur === 'turnuva' ? kayit.turnuva : null, rk = tr ? benimMac(tr).rakip : tur === 'serbest' ? { id: mac.rakip } : null, onceki = kayit.puan;
   if (rk) { Object.assign(kayit, glicko(kayit.puan, kayit.sapma, [{ puan: mac.guc, sonuc }])); kayit.macSayisi++; kayit.enYuksek = Math.max(kayit.enYuksek, kayit.puan); if (kayit.kus) kayit.kus.kalan--; }
   const sozTur = rk ? (sonuc === 1 ? 'turKazandi' : sonuc ? 'turBerabere' : 'turKaybetti') : sonuc === 1 ? 'cekirgeKazandi' : sonuc ? 'berabere' : 'eceKazandi', finalMi = tr?.id === 'reykjavik' && rk.id === 'koray';
   if (tr) turBitir(tr, sonuc); if (tur === 'seviye') { kayit.basladi = true; kayit.puan = mac.guc; } sakla();
@@ -90,11 +94,12 @@ async function macBitti({ mac, sonuc, neden }) {
   if (finalMi) await sahne(sonuc === 1 ? 'finalKazandi' : 'finalKaybetti'); if (finalMi && sonuc === 1) kayit.bitti = true;
   if (mac.hamleler.length < 6) { bilgi.textContent = 'Rapor çıkaracak kadar hamle yok.'; cubuk.remove(); kok.querySelector('.bitis')?.append(dugme('Devam', sonra, 'ana')); return; }
   let t; try { t = duzelt(await hepsiniTart(mac.hamleler, x => { cubuk.value = x; }), mac.hamleler); } catch (x) { console.error(x); bilgi.textContent = 'Rapor hazırlanamadı.'; kok.querySelector('.bitis')?.append(dugme('Devam', sonra, 'ana')); return; }
+  if (kayit !== buKayit) return; // bu arada başka oyun açıldı
   const r = { t: Date.now(), ben: mac.ben, rakip: rkk ? rkk.ad : 'Ece', rakipPuan: Math.round(mac.guc), yer: tr ? turnuva(tr.id).ad : rk ? 'Puanlı oyun' : tur === 'seviye' ? 'Seviye oyunu' : 'Ece ile çalışma', sonuc, neden, hamleler: mac.hamleler, puan: beyazca(t), iyi: t.map(x => x.iyi || ''), fark: 0 }, c = cozumle(r);
   if (tur === 'seviye') { const w = c.tahmin === null ? 0 : .6 * Math.min(1, c.olculen / 25); kayit.puan = Math.round(mac.guc * (1 - w) + (c.tahmin || 0) * w); kayit.sapma = SAPMA.ilk; kayit.enYuksek = kayit.puan; }
   if (tur !== 'ece') for (const d of c.benim.filter(x => x.tema && x.kayip >= 11)) { kayit.hatalar.push({ fen: d.fen, oynanan: d.y, iyi: d.iyi, tema: d.tema, metin: d.metin, cozuldu: 0 }); kayit.istat[d.tema] = (kayit.istat[d.tema] || 0) + 1; } kayit.hatalar = kayit.hatalar.slice(-60);
   r.fark = tur === 'seviye' ? 0 : kayit.puan - onceki; if (tur !== 'ece') { kayit.gecmis.push(kayit.puan); kayit.gecmis = kayit.gecmis.slice(-60); } kayit.raporlar.push(r); kayit.raporlar = kayit.raporlar.slice(-25); sakla();
-  if (nesil !== n0) return; raporAc(r, async () => { if (tur === 'seviye') { koy('giris'); await tisortVer('seviyeSonra'); if (!kayit.turnuva) { kayit.turnuva = { ...baslat('cay', kayit.puan), dosya: false, cay: false }; sakla(); } git('turnuva'); } else sonra(); });
+  if (nesil !== n0) return; raporAc(r, async () => { if (tur === 'seviye') { koy('giris'); await ilkTisort(); git('turnuva'); } else sonra(); });
 }
 function islemKutusu(d) { kok.querySelector('.alt')?.replaceChildren(d); const s = kok.querySelector('.soz'); if (s) s.closest('.ust').hidden = true; d.scrollIntoView({ block: 'nearest' }); }
 
@@ -163,16 +168,20 @@ async function dersAc(id) {
   const d = ders(id); let v = kayit.dersler.find(x => x.id === id);
   if (!v) { if (d.fiyat) { if (kayit.para < d.fiyat) return pencere({ baslik: d.ad, ic: e('p', {}, S('parasiz')) }); if (!await pencere({ baslik: d.ad, ic: e('p', {}, `Ders ücreti ${tl(d.fiyat)}. Ece’nin kayıt parasına gider.`), dugmeler: [['Vazgeç', false], ['Öde', true, true]] })) return; eceye(para(-d.fiyat, 'Ders: ' + d.ad)); } v = { id, bitti: false }; kayit.dersler.push(v); sakla(); }
   const k = new Konum(), kutu = e('div#tahta', { role: 'group', 'aria-label': 'Ders tahtası' }); kutu.dataset.tahta = kayit.tahta; const tahta = new Tahta(kutu); tahta.takim = kayit.takim; d.hamleler.slice(0, d.bas).forEach(y => k.oyna(k.bul(y)));
-  const p = e('div.portre'), b = e('p.balon', { 'aria-live': 'polite' }), islem = e('div.islem'), hamle = e('p.soluk'); const de = (s, f = 'ciddi') => { p.replaceChildren(eceYuz(f)); b.textContent = s; seslendir(s); };
+  const p = e('div.portre'), b = e('p.balon', { 'aria-live': 'polite' }), islem = e('div.islem'), hamle = e('p.soluk'); const soylenen = [], goster = x => { p.replaceChildren(eceYuz(x.f)); b.textContent = x.s; hamle.textContent = x.h; seslendir(x.s); }, de = (s, f = 'ciddi') => { const x = { s, f, h: hamle.textContent, fen: k.fen(), son: k.gecmis.at(-1)?.h }; soylenen.push(x); goster(x); };
   const n = koy('ders', e('header.bas', {}, e('h1', {}, d.ad), dugme('Derslere dön', () => git('ders'))), e('p.soluk', {}, d.kunye), e('div.ece', {}, p, e('div.balonkutu', {}, b, dinle(() => b.textContent))), e('div.masa', {}, kutu), hamle, islem); tahta.kur(k, d.taraf < 0);
-  const bas = (...l) => new Promise(r => islem.replaceChildren(...l.map(([y, x], i) => dugme(y, () => r(x), i ? '' : 'ana')))), dur = () => nesil !== n;
+  const dur = () => nesil !== n, sor = l => new Promise(r => islem.replaceChildren(...l.map(([y, x, s = '', kapali]) => dugme(y, () => r(x), s, { disabled: kapali }))));
+  // Geri: önceki sözler, söylendikleri andaki tahtayla
+  const dizil = (x, h) => { tahta.kur(x, d.taraf < 0); if (h !== undefined) tahta.isaret('son', nereden(h), nereye(h)); };
+  const incele = async () => { let j = soylenen.length - 2; while (j < soylenen.length - 1) { goster(soylenen[j]); dizil(new Konum(soylenen[j].fen), soylenen[j].son); j += await sor([['Geri', -1, '', !j], ['İleri', 1, 'ana']]); } goster(soylenen.at(-1)); dizil(k, k.gecmis.at(-1)?.h); };
+  const bas = async ([y, x]) => { for (;;) { const c = await sor([...(soylenen.length > 1 ? [['Geri', 'geri']] : []), [y, x, 'ana']]); if (c !== 'geri') return c; await incele(); } };
   de(d.giris, 'imali'); await bas(['Başla', 1]);
   for (let i = d.bas; i < d.hamleler.length; i++) {
     if (dur()) return; const q = d.soru.find(x => x.i === i);
     if (q) {
       de(q.soru); let deneme = 0; for (;;) {
-        const iptal = new AbortController(); let istek = ''; islem.replaceChildren(dugme('İpucu', () => de(q.ipucu, 'imali')), ...(deneme > 1 ? [dugme('Göster', () => { istek = 'goster'; iptal.abort(); })] : [])); const h = await tahta.iste({ sinyal: iptal.signal }); if (dur()) return;
-        if (h === null && istek !== 'goster') continue; const y = h && yaz(h);
+        const iptal = new AbortController(); let istek = ''; islem.replaceChildren(dugme('Geri', () => { istek = 'geri'; iptal.abort(); }), dugme('İpucu', () => de(q.ipucu, 'imali')), ...(deneme > 1 ? [dugme('Göster', () => { istek = 'goster'; iptal.abort(); })] : [])); const h = await tahta.iste({ sinyal: iptal.signal }); if (dur()) return;
+        if (istek === 'geri') await incele(); if (h === null && istek !== 'goster') continue; const y = h && yaz(h);
         if (h === null || y === q.h || q.baska.includes(y)) { const o = h ?? k.bul(q.h); await tahta.oyna(o); if (dur()) return; de((h ? S('dersDogru') + ' ' : '') + q.acik, h ? 'gulen' : 'ciddi'); if (yaz(o) !== d.hamleler[i]) { await bas([d.id === 'coban' ? 'O gün ne oldu?' : 'Asıl hamleyi gör', 1]); if (dur()) return; tahta.geri(); await bekle(300); await tahta.oyna(k.bul(d.hamleler[i])); await bekle(500); } else await bas(['Devam', 1]); break; }
         deneme++; de(S('dersYanlis'), 'bikkin');
       }
@@ -224,20 +233,38 @@ function dukkanEkrani() {
 function tema() { const g = kayit.ayar.gece; if (g === 'oto') delete document.documentElement.dataset.gece; else document.documentElement.dataset.gece = g; }
 async function ayarlar() {
   const a = kayit.ayar, kutu = (ad, y, not, kapali) => e('label.ayar', {}, e('input', { type: 'checkbox', checked: a[ad], disabled: kapali, onchange: ev => { a[ad] = ev.target.checked; sakla(); } }), e('span', {}, y, not && e('small', {}, not))), ses = turkceSes();
-  const dosya = e('input', { type: 'file', accept: 'application/json,.json', hidden: true, onchange: async ev => { const f = ev.target.files[0]; if (!f || f.size > 2e6) return; let v = null; try { v = JSON.parse(await f.text()); } catch { /* geçersiz dosya */ } document.querySelector('dialog')?.close(); if (await pencere({ baslik: 'Yedek yüklensin mi?', ic: e('p', {}, 'Bu cihazdaki ilerlemenin yerine geçer.'), dugmeler: [['Vazgeç', false, true], ['Yükle', true]] })) { const ok = yedekten(v); tema(); git('masa'); if (!ok) pencere({ baslik: 'Yüklenmedi', ic: e('p', {}, 'Bu dosya Çekirge yedeği değil ya da bozuk.') }); } } });
+  const dosya = yedekSec(null, 'Şu an açık olan oyunun yerine geçer.');
   const c = await pencere({ baslik: 'Ayarlar', ic: [kutu('ses', 'Taş sesi'), kutu('yas', 'Yaş şakaları', 'Kapatırsan Ece başka konu bulur.'), kutu('konus', 'Metinler kendiliğinden okunsun', !sesVar() ? 'Bu tarayıcı sesli okumayı desteklemiyor.' : ses?.localService ? 'Kapalıyken “Dinle” düğmesiyle tek tek dinlersin.' : 'Bunun için cihazda Türkçe ses yüklü olmalı. “Dinle” düğmesi yine çalışır.', !ses?.localService),
     e('label.ayar', {}, e('span', {}, 'Görünüm'), e('select', { onchange: ev => { a.gece = ev.target.value; sakla(); tema(); } }, [['oto', 'Telefona göre'], ['acik', 'Defter'], ['koyu', 'Kara tahta']].map(([v, y]) => e('option', { value: v, selected: a.gece === v }, y)))),
-    e('p.soluk', {}, 'İlerlemen yalnız bu cihazda durur, hiçbir yere gönderilmez. Tarayıcı verisini silersen gider; arada yedek al.'), e('div.sira', {}, dugme('Yedek al', () => { const u = URL.createObjectURL(new Blob([JSON.stringify(kayit)], { type: 'application/json' })), l = e('a', { href: u, download: 'cekirge-yedek.json' }); l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }), dugme('Yedekten dön', () => dosya.click()), dosya), ], dugmeler: [['Her şeyi sil', 'sil'], ['Tamam', true, true]] });
-  if (c === 'sil' && await pencere({ baslik: 'Her şey silinsin mi?', ic: e('p', {}, 'Puanın, paran, raporların ve ilerlemen gider. Geri alınamaz.'), dugmeler: [['Vazgeç', false, true], ['Sil', true]] })) { sifirla(); baslangic(); }
+    e('p.soluk', {}, 'İlerlemen yalnız bu cihazda durur, hiçbir yere gönderilmez. Tarayıcı verisini silersen gider; arada yedek al.'), e('div.sira', {}, dugme('Yedek al', () => { const u = URL.createObjectURL(new Blob([JSON.stringify(kayit)], { type: 'application/json' })), l = e('a', { href: u, download: 'cekirge-yedek.json' }); l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }), dugme('Yedekten dön', () => dosya.click()), dosya), ], dugmeler: [['Bu oyunu sil', 'sil'], ['Tamam', true, true]] });
+  if (c === 'sil' && await silSor(kayit)) { oyunSil(oyunlar().find(x => x.secili).no); kapak(); }
 }
 
-// İlk açılış: hikâye, sonra seviye oyunu
-async function baslangic() {
-  if (kayit.mac?.tur === 'seviye') return oyna();
-  koy('giris', e('div.kapak', {}, e('div.portre', {}, eceYuz('imali')), e('h1', {}, 'Çekirge'), e('p', {}, 'Kırk yaşında satranca başlıyorsun. Hocan on dokuz yaşında ve haklı olmaya alışık.'), dugme('Başla', async () => { await sahne('giris'); seviyeSor(); }, 'ana'), e('p.soluk', {}, 'Hesap istemez, internetsiz çalışır, veriler cihazında kalır.')));
+// Açılış: kaldığın yer, yeni oyun, diğer oyunlar
+const neredeydi = k => { const m = k.mac, t = k.turnuva; if (m) return `Yarım oyunun var: ${m.tur === 'seviye' ? 'seviye oyunu' : m.tur === 'ece' ? 'Ece ile çalışma' : m.tur === 'serbest' ? `${rakip(m.rakip).ad} ile puanlı oyun` : `${turnuva(t.id).ad}, ${benimMac(t).rakip.id && rakip(benimMac(t).rakip.id).ad}`}, ${Math.floor(m.hamleler.length / 2) + 1}. hamle.`; if (t && !t.bitti) return `${turnuva(t.id).ad}, ${t.tur + 1}. tur seni bekliyor.`; return `${k.macSayisi} puanlı oyun oynadın.`; };
+const oyunAdi = k => k.basladi ? `Elo ${k.puan}` : 'Elo ölçülmedi', sonGun = k => k.son ? ` Son oynama: ${tarih(k.son)}.` : '';
+function devamEt() { if (kayit.mac) return oyna(); if (!kayit.basladi) return kapak(); git(kayit.turnuva && !kayit.turnuva.bitti ? 'turnuva' : 'masa'); }
+function kapak() {
+  sonOyun(); tema(); const l = oyunlar(), diger = l.filter(x => !x.secili && dolu(x.k)), bosYer = l.find(x => !dolu(x.k)), dosya = bosYer && yedekSec(() => oyunlar().find(x => !dolu(x.k)).no);
+  const ust = [e('div.portre', {}, eceYuz('imali')), e('h1', {}, 'Çekirge')], yedek = dosya && [dugme('Yedekten dön', () => dosya.click(), 'ince'), dosya];
+  if (!dolu(kayit)) return koy('giris', e('div.kapak', {}, ust, e('p', {}, 'Kırk yaşında satranca başlıyorsun. Hocan on dokuz yaşında ve haklı olmaya alışık.'), dugme('Başla', ilkSahne, 'ana'), e('p.soluk', {}, 'Hesap istemez, internetsiz çalışır, veriler cihazında kalır.'), yedek));
+  koy('giris', e('div.kapak', {}, ust, dugme('Kaldığın yerden devam et', devamEt, 'ana'), e('p.soluk', {}, `${oyunAdi(kayit)}. ${neredeydi(kayit)}`), dugme('Yeni oyun aç', yeniOyunAc), e('p.soluk', {}, 'Tanışmadan ve seviye oyunundan başlar. Şimdiki oyunun durur.')),
+    diger.length > 0 && e('section', {}, e('h2', {}, 'Diğer oyunların'), diger.map(({ no, k }) => e('div.satir', {}, e('div', {}, e('b', {}, oyunAdi(k)), e('p.soluk', {}, neredeydi(k) + sonGun(k))), dugme('Aç', () => { oyunAc(no); tema(); devamEt(); }), dugme('Sil', async () => { if (await silSor(k)) { oyunSil(no); kapak(); } }, 'ince')))),
+    yedek && e('div.sira', {}, yedek));
+}
+const silSor = k => pencere({ baslik: 'Bu oyun silinsin mi?', ic: e('p', {}, `${oyunAdi(k)}. Puanı, parası, raporları ve ilerlemesi gider. Geri alınamaz.`), dugmeler: [['Vazgeç', false, true], ['Sil', true]] });
+async function yeniOyunAc() {
+  const l = oyunlar(); let n = l.find(x => !dolu(x.k))?.no;
+  if (!n) { const s = [...l].sort((a, b) => a.k.son - b.k.son); n = s[0].no; if (!await pencere({ baslik: 'Üç oyunun da dolu', ic: [e('p', {}, 'Yeni oyun birinin yerine geçecek. Seçtiğin silinir, geri alınamaz.'), e('fieldset', {}, e('legend', {}, 'Hangisi silinsin?'), s.map(({ no, k }, i) => e('label', {}, e('input', { type: 'radio', name: 'yer', checked: !i, onchange: () => { n = no; } }), ` ${oyunAdi(k)}, ${k.macSayisi} puanlı oyun.${sonGun(k)}`)))], dugmeler: [['Vazgeç', false, true], ['Sil ve yeni oyun aç', true]] })) return; }
+  yeniOyun(n); await ilkSahne();
+}
+async function ilkSahne() { koy('giris'); await sahne('giris'); seviyeSor(); }
+// Yedek dosyası seçici: yer() yedeğin yazılacağı oyunu verir
+function yedekSec(yer, soru) {
+  return e('input', { type: 'file', accept: 'application/json,.json', hidden: true, onchange: async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; let v = null; if (f.size < 2e6) try { v = JSON.parse(await f.text()); } catch { /* geçersiz dosya */ } document.querySelector('dialog')?.close(); if (soru && !await pencere({ baslik: 'Yedek yüklensin mi?', ic: e('p', {}, soru), dugmeler: [['Vazgeç', false, true], ['Yükle', true]] })) return; const ok = yedekten(v, yer?.()); tema(); if (ok) git('masa'); else pencere({ baslik: 'Yüklenmedi', ic: e('p', {}, 'Bu dosya Çekirge yedeği değil ya da bozuk.') }); } });
 }
 function seviyeSor() {
-  koy('giris', ece('Önce dürüst ol. Ne kadar biliyorsun? Abartırsan ilk on hamlede anlarım.', 'imali'), e('section', {}, [['Taşların nasıl yürüdüğünü yeni öğrendim', 350], ['Eş dostla oynarım, plan yapmam', 650], ['Düzenli oynarım, birkaç açılış bilirim', 1000], ['Kulüpte ya da turnuvada oynadım', 1350]].map(([y, g]) => dugme(y, () => { yeniMac({ tur: 'seviye', ben: 1, guc: g }); oyna(); }, 'secenek')), dugme('Taşlar nasıl yürür?', kurallarPenceresi)));
+  koy('giris', ece('Önce dürüst ol. Ne kadar biliyorsun? Abartırsan ilk on hamlede anlarım.', 'imali'), e('section', {}, [['Taşların nasıl yürüdüğünü yeni öğrendim', 350], ['Eş dostla oynarım, plan yapmam', 650], ['Düzenli oynarım, birkaç açılış bilirim', 1000], ['Kulüpte ya da turnuvada oynadım', 1350]].map(([y, g]) => dugme(y, () => { yeniMac({ tur: 'seviye', ben: 1, guc: g }); oyna(); }, 'secenek')), e('div.sira', {}, dugme('Geri', kapak), dugme('Taşlar nasıl yürür?', kurallarPenceresi))));
 }
-oku(); tema(); setTimeout(isit, 1500); globalThis.speechSynthesis?.getVoices(); if (kayit.basladi) masaEkrani(); else baslangic();
+oku(); tema(); setTimeout(isit, 1500); globalThis.speechSynthesis?.getVoices(); kapak();
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});

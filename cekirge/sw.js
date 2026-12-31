@@ -1,5 +1,5 @@
 // İnternetsiz açılış: önce ağ, olmazsa saklanan kopya. Yalnız kendi önbelleğini temizler.
-const C = 'cekirge-v1';
+const C = 'cekirge-v2';
 const KABUK = ['./', 'cekirge.css', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', ...['ana', 'acilis', 'arac', 'beyin', 'ders', 'ece', 'grafik', 'hikaye', 'isci', 'kayit', 'kurallar', 'mac', 'motor', 'neden', 'rakipler', 'rapor', 'ses', 'seviye', 'tahta', 'taslar', 'turnuva', 'uci', 'yuz'].map(x => `js/${x}.js`), ...['overpass-latin-400', 'overpass-latin-700', 'overpass-latin-ext-400', 'overpass-latin-ext-700', 'patrick-hand-latin-400', 'patrick-hand-latin-ext-400'].map(x => `yazi/${x}-normal.woff2`)];
 // Stockfish büyüktür (7 MB): ayrı önbellekte durur, sürüm değişince yeniden inmez; inmezse kurulum bozulmaz.
 const M = 'cekirge-motor-17.1', MOTOR = ['js', 'wasm'].map(x => `motor/stockfish-17.1-lite-single-03e3232.${x}`);

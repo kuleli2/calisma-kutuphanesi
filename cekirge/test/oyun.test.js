@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { Konum, yaz } from '../js/kurallar.js'; import { bak } from '../js/isci.js'; import { neden, takas, kareEk } from '../js/neden.js'; import { basamak, anlik, glicko, performans, hedefBul, kalitePuani, kazanma, basamakla } from '../js/seviye.js';
-import { eslesme, baslat, turBitir, cetvel, benimMac, TURNUVALAR, kademeAcik, giderToplam, BASAMAK } from '../js/turnuva.js'; import { RAKIPLER } from '../js/rakipler.js'; import { temizle, para, kayit, yedekten, ESYA } from '../js/kayit.js';
+import { eslesme, baslat, turBitir, cetvel, benimMac, TURNUVALAR, kademeAcik, giderToplam, BASAMAK } from '../js/turnuva.js'; import { RAKIPLER } from '../js/rakipler.js'; import { temizle, para, kayit, yedekten, ESYA, oku, sakla, oyunlar, oyunAc, sonOyun, yeniOyun, oyunSil, dolu, YER } from '../js/kayit.js';
 import { SOZ, soz } from '../js/ece.js'; import { TEMA, cozumle, beyazca, duzelt } from '../js/rapor.js'; import { ACILISLAR, acilisAdi, kitapHamlesi } from '../js/acilis.js'; import { ders, DERSLER } from '../js/ders.js'; import { Uci } from '../js/uci.js'; import { SAHNE, KUSLUK } from '../js/hikaye.js';
 const kur = s => { const k = new Konum(); for (const y of s.split(' ')) k.oyna(k.bul(y)); return k; };
 const say = (k, d) => d ? k.hamleler().reduce((a, h) => { k.oyna(h); a += say(k, d - 1); k.geri(); return a; }, 0) : 1;
@@ -32,6 +32,15 @@ test('kayıt: bozuk ve kötü niyetli veri ayıklanır, sağlam veri aynen döne
   for (const v of [null, 5, 'x', [], { puan: 'a', para: -5, mac: { tur: 'ece', hamleler: ['<img>'] }, esya: ['__proto__', 'constructor'], istat: { '<b>': 1 }, turnuva: { id: 'cay' }, raporlar: [{}], hatalar: [{ fen: '<script>' }] }]) { const t = temizle(v); assert.ok(t.para >= 0 && t.puan >= 100); assert.equal(t.mac, null); assert.equal(t.turnuva, null); assert.deepEqual([t.esya, t.raporlar, t.hatalar], [[], [], []]); assert.deepEqual(t.istat, {}); }
   const v = temizle({ basladi: true, puan: 900, esya: ['ceviz'], tahta: 'ceviz', turnuva: { ...baslat('ankara', 900), dosya: true, cay: false }, mac: { tur: 'turnuva', ben: -1, hamleler: ['e2e4'], guc: 900, sure: [1000, 2000], ek: 5000, geri: 0, ipucu: 0, kayip: [1.5] } }); assert.ok(v.turnuva.dosya && v.mac); assert.deepEqual(temizle(JSON.parse(JSON.stringify(v))), v); assert.equal(yedekten({ surum: 2 }), false);
   kayit.para = 5; assert.equal(para(-10, 'deneme'), -5); assert.equal(kayit.para, 0);
+});
+test('üç ayrı oyun: yeni oyun eskisini bozmaz, silinen gider, eski kayıt okunur', () => {
+  const D = {}; globalThis.localStorage = { getItem: a => D[a] ?? null, setItem: (a, v) => { D[a] = String(v); }, removeItem: a => { delete D[a]; } };
+  D['cekirge-1'] = JSON.stringify({ surum: 1, basladi: true, puan: 914, ayar: { ses: false } }); assert.equal(oku().puan, 914, 'önceki sürümün kaydı');
+  yeniOyun(2); assert.deepEqual([kayit.basladi, kayit.puan, kayit.ayar.ses], [false, 600, false]); assert.equal(sonOyun().puan, 914, 'boş bırakılan yeni oyun açılmaz');
+  yeniOyun(2); kayit.basladi = true; kayit.puan = 500; sakla(); assert.equal(oku().puan, 500); assert.equal(JSON.parse(D['cekirge-1']).puan, 914); oyunAc(1); assert.equal(kayit.puan, 914); assert.equal(oku().puan, 914);
+  assert.ok(yedekten({ surum: 1, basladi: true, puan: 1500 }, 3)); assert.equal(kayit.puan, 1500); assert.ok(!yedekten({ surum: 1 }, 2)); assert.deepEqual(oyunlar().map(x => x.k.puan), [914, 500, 1500]); assert.equal(oyunlar().length, YER);
+  oyunSil(2); assert.deepEqual(oyunlar().map(x => dolu(x.k)), [true, false, true]); oyunSil(3); assert.equal(sonOyun().puan, 914); yeniOyun(1); assert.ok(!dolu(oku())); D['cekirge-1'] = '{bozuk'; D['cekirge-secili'] = '99'; assert.ok(!dolu(oku()));
+  delete globalThis.localStorage;
 });
 test('Stockfish dili: puan, mat ve sıra', async () => {
   const y = [], u = new Uci(s => y.push(s)); u.satir('uciok'); const a = u.sor({ hamleler: ['e2e4'] }, { git: 'nodes 10' }), b = u.sor({ hamleler: [] }, { elo: 1500, git: 'movetime 5' }); await new Promise(r => setTimeout(r, 5)); assert.equal(y.filter(s => s.startsWith('go')).length, 1, 'ikinci soru birincinin bitmesini bekler');

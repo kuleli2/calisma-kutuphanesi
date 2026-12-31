@@ -10,6 +10,8 @@ Derleme yok. Klasörde `python3 -m http.server`, sonra tarayıcıda aç. Testler
 Yayın: depo Pages adresinin altında `/cekirge/`. Dosya değişince `sw.js` içindeki sürüm artırılır; yeni dosya oradaki listeye eklenir (test eksikleri bulur).
 
 ## Nasıl işler
+- **Açılış ekranı:** “Kaldığın yerden devam et” ve “Yeni oyun aç”. Aynı anda üç ayrı oyun durabilir; yeni oyun eskisini silmez. Üçü de doluysa hangisinin silineceğini sorar.
+- **Geri:** hikâye konuşmalarında ve ders anlatımlarında önceki söze döner; derste tahta da o ana döner. Hikâyede telefonun kendi geri tuşu da aynı işi görür.
 - **Seviye oyunu:** ilk oyunda hamlelerin tartılır, başlangıç Elo’su çıkar. Ece beyaz üstüne kırmızı “Benim Elom …” yazılı tişörtü verir; hedefe gelene kadar maçlarda üstündedir, hedefte yenisi gelir.
 - **Elo:** her ekranda üstte durur. Glicko ile hesaplanır (chess.com’un kullandığı yöntem): yeni oyuncuda büyük, oturmuş oyuncuda küçük adım. Yalnız puanlı oyun ve turnuva sonucu değiştirir; Ece ile çalışma değiştirmez. Tişört hedefleri 3.000’e kadar sürer.
 - **Puanlı oyun:** Elo’na yakın rakip, saatli, yardımsız.
