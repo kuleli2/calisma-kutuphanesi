@@ -53,6 +53,34 @@ export const SOZ = {
   defterYanlis: ['Yine aynı semtte dolaşıyorsun. Bir üst sokağa bak.', 'Hayır. O gün de böyle düşünmüştün, sorun orada.'],
   parasiz: ['Paran yetmiyor. Ekonomi satrançtan zordur, hamleyi geri alamazsın.', 'Bakiye yetersiz. Çınaraltı’na git, kayıt bedava, çay ucuz.'],
   satin: ['Aldın. İyi oynatmaz ama iyi hissettirir. Plasebo ucuz bir teknolojidir.', 'Güzel seçim. Ben olsam parayı bana verirdim.'],
+  gunBasla: ['Beş konum. Beş dakika. Kahve suyu kaynayana kadar biter.', 'Bugünün kâğıdı hazır. Kalem serbest, kopya yasak.', 'Bunların hepsi gerçek oyunlardan. O masada sen oturuyorsun, farz et.', '*Kırk yaşında bulmaca hafızaya iyi geliyormuş. Bulmaca bende, hafıza sende.'],
+  gunDogru: ['Doğru. Devam.', 'Evet. Bunu gerçek oyunda da görürsen haber ver.', 'Buldun. Elin durmadı, kafan da.', 'Tamam. Bunu artık soru saymıyorum.'],
+  gunYanlis: ['Değil. Önce şahlara, sonra alışlara, sonra tehditlere bak.', 'Hayır. Rakip de cevap verecek, onu da hesapla.', 'Bu değil. Bir hak daha, sonra gösteririm.'],
+  gunTam: ['Beşte beş. Yarın zorlaştırıyorum, bu bir ödül.', 'Hepsi doğru. Kâğıdı saklıyorum, belki lazım olur, delil diye.'],
+  gunIyi: ['Fena değil. Kaçırdıkların yarının konusu.', 'Çoğunu gördün. Görmediklerin de seni gördü.'],
+  gunKotu: ['Zor günmüş. Yanlış yapmak, hiç bakmamaktan iyidir.', 'Olmadı. Yarın aynı yerden sorarım, alışana kadar.'],
+  gunTekrar: ['Bugünlük tamam. Fazlası serbest ama deftere yazmam.', 'Yarın yine beş tane. Kaçma.'],
+  gunSeri: ['Bir hafta aralıksız geldin. İstatistik olarak bundan sonra gelmeye devam ediyorsun.'],
+  osBasla: ['Oyunsonu odası. Burada az taş var, saklanacak yer yok.', 'Açılışı herkes çalışır, oyunsonunu kazananlar çalışır.'],
+  osKacti: ['Kazanç kaçtı. Bir hamle önce elindeydi. Geri al, bir daha bak.', 'O hamleyle kapıyı açtın, çıktı gitti. Geri al.'],
+  osBattin: ['Beraberlik kaçtı. Doğru kare bu değildi. Geri al.', 'Şimdi kaybediyorsun. Bir hamle geriye gel, orada kurtuluş var.'],
+  osPat: ['Pat. Elinde her şey vardı, ona hamle bırakmadın. Baştan.'],
+  acBasla: ['Açılış defterin. Ezber değil bu, alışkanlık. Diş fırçalamak gibi.', 'Üç cevap seçiyorsun, her gün birkaç yol tekrar ediyorsun. Unutmak serbest, bırakmak değil.'],
+  acYanlis: ['Defterinde başka hamle yazıyor. Bir daha bak.', 'Kendi defterine ihanet ettin. Tekrar dene.'],
+  acTamam: ['Tamam. Bu yolu bir süre sormam.', 'Eksiksiz. Yazan ben, hatırlayan sen. İyi iş bölümü.'],
+  acEksik: ['Takıldın ama bitirdin. Bunu yarın yine sorarım.'],
+  acBitti: ['Bugün tekrar edecek yol yok. Şaşkınım, takvime baktım, doğru.'],
+  iddiaKazandi: ['İddiayı kazandın. Çay benden. Alışma.', 'Tamam, para senin. Bir daha daha zorunu bulurum.'],
+  iddiaKaybetti: ['İddia bende. Kumbara bu gece iyi uyuyacak.', 'Kaybettin. Ben zaten dağınıklığına güvenmiştim.'],
+  iddiaBos: ['Oyun kısa sürdü, iddia sayılmaz. Paran cebinde.'],
+  hesap: ['Birine borçlusun. Para değil, bir oyun.', 'Seni yeneni unutma. O seni unutmamış.', 'Rövanş istemek ayıp değil. İstememek biraz ayıp.'],
+  hesapKapandi: ['Hesabı kapattın. Yüzüne bakma, ama ben baktım, bozuldu.', 'Rövanşı aldın. Bunu kutlayalım, yani beş saniye.'],
+  karneBos: ['Bu hafta boş geçmiş. Karneye devamsızlık yazdım.', 'Oyun yok, soru yok. Hastaydıysan geçmiş olsun, değildiysen geçmiş olmasın.'],
+  karneIyi: ['Geçen haftadan iyisin. Ölçtüm, iki kere.', 'Yükseliyorsun. Söyleyince bozuluyor genelde, o yüzden alçak sesle.'],
+  karneKotu: ['Geçen haftadan geridesin. Olur. Eğri dediğin düz çizilmez.', 'Düşmüşsün. Yorgunsan dinlen, değilsen hata defterini aç.'],
+  karneAyni: ['Geçen haftayla aynısın. Sabit olmak da bir sonuç, sıkıcı bir sonuç.', 'Yerinde saydın. En azından yeri biliyoruz.'],
+  karneEksik: ['Kıyaslayacak kadar incelenmiş oyun yok. Oyna, sonra konuşalım.'],
+  karneIlk: ['İlk karnen. Karşılaştıracak bir şey yok, haftaya olacak.'],
   hediye: ['Bu bana mı? ... Bir işlevi var mı? Yok. Peki. Teşekkür ederim. Bunu söylerken yüzümü buruşturmam gerekmiyormuş, öğrendim.'],
 };
 const torba = {};
@@ -61,4 +89,4 @@ export function soz(tur, { yas = true, rast = Math.random } = {}) {
   let t = (torba[tur] || []).filter(i => uy.includes(i)); if (!t.length) t = [...uy].sort(() => rast() - .5);
   const i = t.pop(); torba[tur] = t; return l[i].replace(/^\*/, '');
 }
-export const IFADE = { 'mat-yedin': 'saskin', 'mat-kacti': 'bikkin', asili: 'imali', koruma: 'imali', catal: 'imali', kacan: 'bikkin', 'kacan-catal': 'bikkin', 'erken-vezir': 'imali', sah: 'bikkin', gelisim: 'imali', oyunsonu: 'ciddi', plan: 'bikkin', iyi: 'ciddi', harika: 'saskin', seri: 'gulen', cekirgeKazandi: 'saskin', turKazandi: 'gulen', sampiyon: 'gulen', derece: 'gulen', hediye: 'gulen', dersDogru: 'gulen', defterDogru: 'gulen', eceKazandi: 'imali', berabere: 'saskin', turKaybetti: 'ciddi', turOnce: 'ciddi', uzun: 'bikkin', masa: 'imali' };
+export const IFADE = { 'mat-yedin': 'saskin', 'mat-kacti': 'bikkin', asili: 'imali', koruma: 'imali', catal: 'imali', kacan: 'bikkin', 'kacan-catal': 'bikkin', 'erken-vezir': 'imali', sah: 'bikkin', gelisim: 'imali', oyunsonu: 'ciddi', plan: 'bikkin', iyi: 'ciddi', harika: 'saskin', seri: 'gulen', cekirgeKazandi: 'saskin', turKazandi: 'gulen', sampiyon: 'gulen', derece: 'gulen', hediye: 'gulen', dersDogru: 'gulen', defterDogru: 'gulen', eceKazandi: 'imali', berabere: 'saskin', turKaybetti: 'ciddi', turOnce: 'ciddi', uzun: 'bikkin', masa: 'imali', gunDogru: 'gulen', gunTam: 'saskin', gunIyi: 'imali', gunKotu: 'ciddi', gunYanlis: 'bikkin', gunBasla: 'imali', gunSeri: 'saskin', gunTekrar: 'ciddi', osKacti: 'bikkin', osBattin: 'bikkin', osPat: 'saskin', osBasla: 'ciddi', acBasla: 'ciddi', acYanlis: 'bikkin', acTamam: 'gulen', acEksik: 'imali', acBitti: 'saskin', iddiaKazandi: 'saskin', iddiaKaybetti: 'gulen', iddiaBos: 'ciddi', hesap: 'imali', hesapKapandi: 'gulen', karneBos: 'bikkin', karneIyi: 'gulen', karneKotu: 'ciddi', karneAyni: 'imali', karneIlk: 'ciddi', karneEksik: 'imali' };

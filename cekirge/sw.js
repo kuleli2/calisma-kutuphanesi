@@ -1,6 +1,6 @@
 // İnternetsiz açılış: önce ağ, olmazsa saklanan kopya. Yalnız kendi önbelleğini temizler.
-const C = 'cekirge-v6';
-const KABUK = ['./', 'cekirge.css', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', ...['ana', 'acilis', 'arac', 'beyin', 'ders', 'ece', 'ecesesi', 'gezinti', 'grafik', 'hikaye', 'incele', 'isci', 'kayit', 'kurallar', 'mac', 'motor', 'neden', 'rakipler', 'rapor', 'ses', 'seslist', 'seviye', 'tahta', 'taslar', 'turnuva', 'uci', 'yigin', 'yuz'].map(x => `js/${x}.js`), ...['overpass-latin-400', 'overpass-latin-700', 'overpass-latin-ext-400', 'overpass-latin-ext-700', 'patrick-hand-latin-400', 'patrick-hand-latin-ext-400'].map(x => `yazi/${x}-normal.woff2`)];
+const C = 'cekirge-v7';
+const KABUK = ['./', 'cekirge.css', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', ...['ana', 'acilis', 'acilisdefteri', 'arac', 'beyin', 'bulmacalar', 'ders', 'ece', 'ecesesi', 'ezeli', 'gezinti', 'grafik', 'gunluk', 'hikaye', 'iddia', 'incele', 'isci', 'karne', 'kayit', 'kurallar', 'mac', 'motor', 'neden', 'oda', 'oyunsonlari', 'oyunsonu', 'rakipler', 'rapor', 'repertuar', 'ses', 'seslist', 'seviye', 'tahta', 'taslar', 'turnuva', 'uci', 'yigin', 'yuz'].map(x => `js/${x}.js`), ...['overpass-latin-400', 'overpass-latin-700', 'overpass-latin-ext-400', 'overpass-latin-ext-700', 'patrick-hand-latin-400', 'patrick-hand-latin-ext-400'].map(x => `yazi/${x}-normal.woff2`)];
 // Stockfish büyüktür (7 MB): ayrı önbellekte durur, sürüm değişince yeniden inmez; inmezse kurulum bozulmaz.
 const M = 'cekirge-motor-17.1', MOTOR = ['js', 'wasm'].map(x => `motor/stockfish-17.1-lite-single-03e3232.${x}`);
 const motorIndir = async () => { const c = await caches.open(M); for (const x of MOTOR) if (!await c.match(x)) await c.add(x); };

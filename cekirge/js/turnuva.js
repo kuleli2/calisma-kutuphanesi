@@ -45,9 +45,11 @@ export function eslesme(n) {
   }
   return o;
 }
-export function baslat(id, puan, rast = Math.random) {
+// hesap: açık hesabın olan rakip; kademesi tutuyorsa listeye girer
+export function baslat(id, puan, rast = Math.random, hesap = '') {
   const tr = turnuva(id), [lo, hi] = BASAMAK[tr.kademe].bant, havuz = RAKIPLER.filter(x => x.kademe === tr.kademe && x.id !== 'koray').sort(() => rast() - .5).slice(0, tr.n - 1);
   if (id === 'berber' && !havuz.some(x => x.id === 'nuri')) havuz[0] = rakip('nuri');
+  const h = rakip(hesap); if (h && h.kademe === tr.kademe && h.id !== 'koray' && !havuz.includes(h)) havuz[havuz[0].id === 'nuri' ? 1 : 0] = h;
   const final = id === 'reykjavik'; if (final) havuz[havuz.length - 1] = rakip('koray');
   const orta = Math.max(lo, Math.min(hi, puan)), yay = (hi - lo) / 3;
   const oyuncular = [{ id: 'ben', puan }, ...havuz.map(x => ({ id: x.id, puan: Math.round(Math.max(lo - 50, Math.min(hi + 80, orta + x.fark * yay)) / 10) * 10 }))];

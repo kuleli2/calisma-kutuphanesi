@@ -27,6 +27,12 @@ Yayın: depo Pages adresinin altında `/cekirge/`. Dosya değişince `sw.js` iç
 - **Alınan taşlar:** tahtanın iki yanında rastgele bırakılmış gibi durur (`js/yigin.js`).
 - **Oyun arşivi:** Defter’de. Bitmiş her oyun saklanır (oyun başına son 300), tür ve sonuca göre süzülür, raporuyla açılır. İncelenmeden kalan oyun açılınca incelenir. Raporda “Hamle dene” ile başka devam yolları denenir, kayıt değişmez.
 - **Oyun içi inceleme:** yalnız Ece ile süresiz çalışma oyununda. Geriye gidilir, hamle denenir, istenirse “Buradan oyna” ile o ana dönülür (geri alma sayılır). Henüz oynanmamış hamle tartılmaz. Puanlı oyunda, turnuvada ve seviye oyununda yoktur.
+- **Günün beş sorusu:** gerçek oyunlardan 1.653 taktik sorusu. Zorluk ayrı bir taktik puanına göre ayarlanır, en çok düşülen iki hata türü daha sık gelir. Aralıksız gün sayılır.
+- **Oyunsonu odası:** 12 konum tam güçte bilgisayara karşı oynanır. Kazancı ya da beraberliği bozan hamlede oyun durur. Konumlar kesin sonuç tablosuyla (Syzygy) doğrulandı.
+- **Açılış defteri:** beyaz, e4’e karşı ve d4’e karşı birer açılış seçilir; 9 açılış, 37 yol aralıklı tekrar edilir (1, 3, 7, 16, 35 gün). Raporda defterden kimin nerede çıktığı yazar. Hamleler Stockfish ile denetlendi.
+- **Açık hesap:** son oyunu sana karşı kazanan rakip unutmaz; rövanş istenir, sonraki turnuvada kademesi tutuyorsa karşına çıkar. Geçmiş arşivden okunur.
+- **İddia:** oyundan önce Ece’yle 20 ₺’lik iddia (oyun parası). Turnuvada ve küsken yoktur.
+- **Haftalık karne:** pazar günü çıkar: devam, dikkat, taktik, sonuç notu; azalan ve süren hata konusu. Konu söylemek için iki haftada da en az iki incelenmiş oyun gerekir.
 - **Hata defteri:** kendi hatalı konumların bulmaca olarak geri gelir.
 - **Para:** yalnız oyun parası. Kayıt, yol, konaklama, ders, rakip dosyası, çay, fatura. Ece’nin kayıt parası ayrı birikir. Çınaraltı turnuvası bedavadır, parasız kalan orada sürdürür.
 
@@ -34,6 +40,7 @@ Yayın: depo Pages adresinin altında `/cekirge/`. Dosya değişince `sw.js` iç
 - `js/kurallar.js`, `js/motor.js`, `js/tahta.js`, `js/taslar.js`: Dokunulan Taş’tan alındı, burada ayrıca yaşar.
 - `js/seviye.js`: güç basamakları, puan ve kalite hesapları. `js/neden.js`: hatanın adı ve açıklaması. `js/rapor.js`: çözümleme.
 - `js/incele.js`: hamlelerde gezme ve deneme. `js/kayit.js`: üç oyun ve arşivleri.
+- `js/oda.js`: çalışma ekranlarının ortak düzeni. `js/gunluk.js` + `js/bulmacalar.js`: sorular. `js/oyunsonu.js` + `js/oyunsonlari.js`: oyunsonu odası. `js/acilisdefteri.js` + `js/repertuar.js`: açılışlar. `js/ezeli.js`, `js/iddia.js`, `js/karne.js`.
 - `js/ece.js`: Ece’nin sözleri (`*` ile başlayan yaş şakasıdır, ayardan kapanır). `js/hikaye.js`: sahneler. `js/ders.js`: gerçek oyunlardan dersler.
 - `js/turnuva.js`, `js/rakipler.js`: yerler gerçek, turnuva ve kişiler kurgu. `js/mac.js`: masa. `js/ana.js`: ekranlar.
 - `araclar/olcum.mjs`: seviye tablosunu ölçer. `araclar/ikon.mjs`: ikonlar.
@@ -46,6 +53,9 @@ Yayın: depo Pages adresinin altında `/cekirge/`. Dosya değişince `sw.js` iç
 ## Stockfish ve lisans
 `motor/` içinde Stockfish 17.1’in tarayıcı sürümü durur (https://github.com/nmrugg/stockfish.js, GPL-3, lisans yanında). Uygulama ücretsiz ve kaynağı açık dağıtılırken sorun yok; satılacak ya da kapatılacaksa önce bu lisansın koşullarına bakılmalı.
 İlk açılışta yaklaşık 7 MB iner, sonra çevrimdışı çalışır. Açılamazsa kendi motorumuz devreye girer; o zaman güçlü rakipler 1.750 dolayında kalır.
+
+## Taktik soruları
+Lichess açık taktik arşivinden seçildi (database.lichess.org, CC0: serbest kullanım). Yalnız konum, çözüm ve zorluk alındı; oyuncu adı ya da oyun bağlantısı yoktur.
 
 ## Güvenlik
 Hesap, izleme ve dış bağlantı yok; sayfa kuralı (CSP) dışarı bağlantıyı kapatır. İlerleme yalnız cihazda durur, okunurken ve yedekten yüklenirken denetlenir.

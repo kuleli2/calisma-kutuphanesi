@@ -1,5 +1,5 @@
 // Ece'nin kaydı gereken bütün sözleri. Çalıştırılınca JSON basar; ses-uret.py bunu okur, test de kapsamı buradan denetler.
-import { readFileSync } from 'node:fs'; import { SOZ } from '../js/ece.js'; import { SAHNE } from '../js/hikaye.js'; import { DERSLER, ders } from '../js/ders.js'; import { ACILISLAR } from '../js/acilis.js'; import { sadele, sesAdi } from '../js/ecesesi.js'; import { NOT } from '../js/rapor.js'; import { durum } from '../js/incele.js'; import { tasAdi } from '../js/kurallar.js';
+import { readFileSync } from 'node:fs'; import { SOZ } from '../js/ece.js'; import { SAHNE } from '../js/hikaye.js'; import { DERSLER, ders } from '../js/ders.js'; import { ACILISLAR } from '../js/acilis.js'; import { sadele, sesAdi } from '../js/ecesesi.js'; import { NOT } from '../js/rapor.js'; import { durum } from '../js/incele.js'; import { tasAdi } from '../js/kurallar.js'; import { KONU } from '../js/gunluk.js'; import { OYUNSONLARI } from '../js/oyunsonlari.js'; import { REPERTUAR } from '../js/repertuar.js'; import { IDDIA } from '../js/iddia.js'; import { SUREN, AZALAN } from '../js/karne.js'; import { TEMA } from '../js/neden.js';
 const oku = f => readFileSync(new URL('../js/' + f, import.meta.url), 'utf8'), bas = s => s[0].toLocaleUpperCase('tr') + s.slice(1), TAS = [1, 2, 3, 4, 5, 6].map(t => tasAdi(t)), SENIN = ['Piyonun', 'Atın', 'Filin', 'Kalen', 'Vezirin'];
 export function metinler() {
   const l = [];
@@ -13,6 +13,8 @@ export function metinler() {
   l.push(...Object.values(NOT).map(x => x + '.'), ...[3e4, 600, 200, 60, 0, -60, -200, -600, -3e4].map(durum), 'Mat.', 'Berabere.');
   const ev = ['açılış', 'ortaoyun', 'oyunsonu']; for (const a of ev) for (const b of ev) if (a !== b) l.push(`En zayıf yerin ${a}, en sağlam yerin ${b}.`);
   l.push('Rakip gelip iki taşına birden vuruyor.', 'İki taşa birden vuran bir hamle vardı.', 'Bu hamleden sonra mat geliyor.', 'Birkaç hamlede mat vardı.', 'Burada yanlış oynamıştın.', 'Sıra yine sende.', 'Bunu silmiyorum, yine soracağım.', 'Doğrusu okla gösterdiğim hamleydi.', 'Tamam, ben söyleyeyim.', 'Bunu daha oynamadın. Önce sen karar ver, sonra konuşuruz.');
+  for (const [, a, b] of Object.values(KONU)) l.push(a, b); for (const o of OYUNSONLARI) l.push(o.giris, o.ipucu, o.son); for (const r of REPERTUAR) l.push(r.giris, ...r.yol.map(y => y.soz)); for (const x of Object.values(IDDIA)) l.push(x.soz); for (const t of Object.keys(TEMA)) l.push(SUREN(t), AZALAN(t));
+  l.push('Beyazsın. En iyi hamleyi bul.', 'Siyahsın. En iyi hamleyi bul.', 'Sıra sende. Defterindeki hamleleri oyna.');
   // Kodun içindeki düz cümleler
   const al = (f, ...r) => { const s = oku(f); for (const x of r) for (const m of s.matchAll(x)) l.push(m[1]); };
   al('neden.js', /don\('[\w-]+', '([^']+)'/g, /=== 1 \? '([^']+)'/g, /: '(Bu hamleden sonra zorunlu[^']+|Zorunlu mat[^']+)'/g);
