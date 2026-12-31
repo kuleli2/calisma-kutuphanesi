@@ -2,7 +2,7 @@ import { kayit, oku, sakla, arsiv, arsivle, arsivYaz, yedek, ARSIV_SINIR, dolu, 
 import { macMasasi, yeniMac, eceYuz } from './mac.js'; import { yuz, tisort } from './yuz.js'; import { soz, IFADE } from './ece.js'; import { SAHNE, KUSLUK, KUS_SOZ } from './hikaye.js';
 import { TURNUVALAR, KADEME, BASAMAK, TEMPO, FATURA, turnuva, giderToplam, kademeAcik, baslat, benimMac, turBitir, cetvel } from './turnuva.js'; import { rakip, RAKIPLER } from './rakipler.js';
 import { DERSLER, ders } from './ders.js'; import { hepsiniTart, tart, isit } from './beyin.js'; import { cozumle, beyazca, duzelt, NOT, TEMA } from './rapor.js'; import { glicko, performans, hedefBul, SAPMA, kayipYuzde, TAVAN } from './seviye.js';
-import { Konum, yaz, nereden, nereye, tasAdi } from './kurallar.js'; import { Tahta, bekle } from './tahta.js'; import { incele, dizi } from './incele.js'; import { yigin } from './yigin.js'; import { tasCiz } from './taslar.js'; import { akis, seyir, ustunluk } from './grafik.js'; import { sesAc, sesVar, sus, sesler, turkceSes, oku as seslendir } from './ses.js';
+import { Konum, yaz, nereden, nereye, tasAdi } from './kurallar.js'; import { Tahta, bekle } from './tahta.js'; import { incele, dizi } from './incele.js'; import { yigin } from './yigin.js'; import { tasCiz } from './taslar.js'; import { akis, seyir, ustunluk } from './grafik.js'; import { sesAc, eceSesiAc, sus, sesler, turkceSes, oku as seslendir } from './ses.js';
 
 const kok = document.getElementById('ekran'), menu = document.getElementById('menu'); let masa = null, nesil = 0;
 const S = tur => soz(tur, { yas: kayit.ayar.yas });
@@ -23,7 +23,7 @@ function koy(ad, ...ic) { nesil++; masa?.kapat(); masa = null; globalThis.speech
 const git = ad => EKRANLAR[ad]();
 for (const b of menu.children) b.addEventListener('click', () => git(b.dataset.git));
 addEventListener('pointerdown', sesAc, { passive: true });
-addEventListener('pagehide', sakla); document.addEventListener('visibilitychange', () => { if (document.hidden) sakla(); });
+addEventListener('pagehide', sakla); document.addEventListener('visibilitychange', () => { if (document.hidden) { sakla(); sus(); } }); addEventListener('pointerdown', () => { if (kayit?.ayar?.konus) eceSesiAc(); }, { passive: true });
 
 // Sahne: satır satır ilerleyen konuşma
 function sahne(ad, sayilar = {}) {
@@ -253,12 +253,12 @@ function dukkanEkrani() {
 
 // Ayarlar ve yedek
 function tema() { const g = kayit.ayar.gece; if (g === 'oto') delete document.documentElement.dataset.gece; else document.documentElement.dataset.gece = g; }
-const SES_ORNEK = 'Bugün üç kişiyi yendim, biri öğretmenimdi. Sana yeterim.';
+const SES_ORNEK = 'Ekranda dünya sıralamasında bir büyükusta var. Lisede yan sıranda otururdu.';
 async function ayarlar() {
   const a = kayit.ayar, kutu = (ad, y, not, kapali) => e('label.ayar', {}, e('input', { type: 'checkbox', checked: a[ad], disabled: kapali, onchange: ev => { a[ad] = ev.target.checked; sakla(); } }), e('span', {}, y, not && e('small', {}, not))), ses = turkceSes();
   const dosya = yedekSec(null, 'Şu an açık olan oyunun yerine geçer.');
-  const c = await pencere({ baslik: 'Ayarlar', ic: [kutu('ses', 'Taş sesi'), kutu('yas', 'Yaş şakaları', 'Kapatırsan Ece başka konu bulur.'), kutu('konus', 'Metinler kendiliğinden okunsun', !sesVar() ? 'Bu tarayıcı sesli okumayı desteklemiyor.' : ses?.localService ? 'Kapalıyken “Dinle” düğmesiyle tek tek dinlersin.' : 'Bunun için cihazda Türkçe ses yüklü olmalı. “Dinle” düğmesi yine çalışır.', !ses?.localService),
-    sesler().length > 0 && e('label.ayar', {}, e('span', {}, 'Okuyan ses'), e('select', { onchange: ev => { a.okuyan = ev.target.value; sakla(); seslendir(SES_ORNEK, { zorla: true }); } }, sesler().map(v => e('option', { value: v.voiceURI, selected: v === ses }, v.name.replace(/^(Microsoft|Google) /, '$1 ').slice(0, 34) + (v.localService ? '' : ' (internetten)'))))),
+  const c = await pencere({ baslik: 'Ayarlar', ic: [kutu('ses', 'Taş sesi'), kutu('yas', 'Yaş şakaları', 'Kapatırsan Ece başka konu bulur.'), kutu('konus', 'Metinler kendiliğinden okunsun', ses?.localService ? 'Kapalıyken “Dinle” düğmesiyle tek tek dinlersin.' : 'Cihazda Türkçe ses yüklü olmadığı için yalnız Ece konuşur.'),
+    sesler().length > 0 && e('label.ayar', {}, e('span', {}, 'Öteki sesler', e('small', {}, 'Rakipler ve anlatım')), e('select', { onchange: ev => { a.okuyan = ev.target.value; sakla(); seslendir(SES_ORNEK, { zorla: true }); } }, sesler().map(v => e('option', { value: v.voiceURI, selected: v === ses }, v.name.replace(/^(Microsoft|Google) /, '$1 ').slice(0, 34) + (v.localService ? '' : ' (internetten)'))))),
     e('label.ayar', {}, e('span', {}, 'Görünüm'), e('select', { onchange: ev => { a.gece = ev.target.value; sakla(); tema(); } }, [['oto', 'Telefona göre'], ['acik', 'Defter'], ['koyu', 'Kara tahta']].map(([v, y]) => e('option', { value: v, selected: a.gece === v }, y)))),
     e('p.soluk', {}, 'İlerlemen yalnız bu cihazda durur, hiçbir yere gönderilmez. Tarayıcı verisini silersen gider; arada yedek al.'), e('div.sira', {}, dugme('Yedek al', () => { const u = URL.createObjectURL(new Blob([JSON.stringify(yedek())], { type: 'application/json' })), l = e('a', { href: u, download: 'cekirge-yedek.json' }); l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); }), dugme('Yedekten dön', () => dosya.click()), dosya), ], dugmeler: [['Bu oyunu sil', 'sil'], ['Tamam', true, true]] });
   if (c === 'sil' && await silSor(kayit)) { oyunSil(oyunlar().find(x => x.secili).no); kapak(); }
@@ -291,4 +291,4 @@ function seviyeSor() {
   koy('giris', ece('Önce dürüst ol. Ne kadar biliyorsun? Abartırsan ilk on hamlede anlarım.', 'imali'), e('section', {}, [['Taşların nasıl yürüdüğünü yeni öğrendim', 350], ['Eş dostla oynarım, plan yapmam', 650], ['Düzenli oynarım, birkaç açılış bilirim', 1000], ['Kulüpte ya da turnuvada oynadım', 1350]].map(([y, g]) => dugme(y, () => { yeniMac({ tur: 'seviye', ben: 1, guc: g }); oyna(); }, 'secenek')), e('div.sira', {}, dugme('Geri', kapak), dugme('Taşlar nasıl yürür?', kurallarPenceresi))));
 }
 oku(); tema(); setTimeout(isit, 1500); globalThis.speechSynthesis?.getVoices(); kapak();
-if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => setTimeout(() => r.active?.postMessage('sesler'), 4000)).catch(() => {});

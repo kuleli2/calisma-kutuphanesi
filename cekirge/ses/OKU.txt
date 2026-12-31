@@ -1,0 +1,1 @@
+Ece'nin ses kayıtları. araclar/ses-yerlestir.sh doldurur.

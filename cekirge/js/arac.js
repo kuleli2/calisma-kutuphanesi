@@ -1,4 +1,4 @@
-import { oku, sus, sesVar } from './ses.js';
+import { oku, sus, sesVar } from './ses.js'; import { kayitlar } from './ecesesi.js';
 // Küçük yardımcılar. Metin her zaman düz yazı olarak basılır (textContent).
 const NS = 'http://www.w3.org/2000/svg', SVGL = new Set(['svg', 'path', 'line', 'circle', 'rect', 'g', 'text', 'polyline']);
 export function e(ad, oz = {}, ...ic) {
@@ -16,4 +16,4 @@ export function pencere({ baslik, ic = [], dugmeler = [['Tamam', true, true]], s
 }
 // Metnin yanındaki "Dinle" düğmesi; okurken "Sustur" olur
 let okunan = null;
-export function dinle(metin) { if (!sesVar()) return null; const b = dugme('Dinle', () => { const ayni = okunan === b; okunan?.classList.remove('okuyor'); if (okunan) okunan.textContent = 'Dinle'; okunan = null; if (ayni) return sus(); okunan = b; b.textContent = 'Sustur'; b.classList.add('okuyor'); oku(typeof metin === 'function' ? metin() : metin, { zorla: true, bitince: () => { b.textContent = 'Dinle'; b.classList.remove('okuyor'); if (okunan === b) okunan = null; } }); }, 'dinle'); return b; }
+export function dinle(metin) { if (!sesVar() && !(typeof metin === 'function' || kayitlar(metin))) return null; const b = dugme('Dinle', () => { const ayni = okunan === b; okunan?.classList.remove('okuyor'); if (okunan) okunan.textContent = 'Dinle'; okunan = null; if (ayni) return sus(); okunan = b; b.textContent = 'Sustur'; b.classList.add('okuyor'); oku(typeof metin === 'function' ? metin() : metin, { zorla: true, bitince: () => { b.textContent = 'Dinle'; b.classList.remove('okuyor'); if (okunan === b) okunan = null; } }); }, 'dinle'); return b; }

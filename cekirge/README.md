@@ -18,7 +18,8 @@ Yayın: depo Pages adresinin altında `/cekirge/`. Dosya değişince `sw.js` iç
 - **Kalk, dolaş:** hızlı ve klasik oyunda hamleni yapınca salona çıkarsın: yan masalar (aynı turdaki gerçek eşleşmeler, adı bilinen açılış konumlarıyla), çevre, uzaktan Ece. Rakip bu sırada daha uzun düşünür, saati işler; oynayınca masaya kendiliğinden dönülür. Oyun yardımı içermez.
 - **Ara ver:** oyundan çıkar, saat durur. Ekran kapanınca ya da başka uygulamaya geçince de durur.
 - **Küslük:** hikâyenin bazı yerlerinde Ece masadan kalkar; birkaç puanlı oyun boyunca ipucu, uyarı ve yorum yoktur, sonra barışırsınız.
-- **Dinle:** konuşmaların yanındaki düğme metni okur. Cihazdaki en temiz Türkçe ses seçilir, Ayarlar’dan değiştirilebilir.
+- **Dinle:** konuşmaların yanındaki düğme metni okur. Ece kendi sesiyle konuşur: sözlerinin kaydı `ses/` klasöründedir, ilk açılıştan sonra arka planda iner, sonra internetsiz çalar. Kare, hamle ve puan gibi oyuna göre değişen kısımları söylemez, ekranda yazar. Rakipler ve anlatım cihazdaki Türkçe sesle okunur, Ayarlar’dan değiştirilebilir.
+- **Ece'ye yeni söz eklenince:** `araclar/ses-uret.py` yalnız eksik kayıtları üretir, `araclar/ses-yerlestir.sh` yerine koyar; test eksiği bulur. Kayıtlar Chatterbox (MIT) ile yapıldı, örnek ses (`araclar/ses-ornek.flac`) yapaydır, gerçek bir kişiye ait değildir.
 - **Ece ile oyun:** hatayı anında söyler, neden hata olduğunu taşlara bakarak açıklar, geri almayı önerir. Bu oyundaki elini canlı gösterir.
 - **Turnuva:** mahalle, ilçe, il, bölge, ülke, kıta, dünya. Klasik, hızlı ve yıldırım. Kademe, önceki kademede ilk iki ve yeterli puanla açılır. Oyun sırasında yardım yoktur.
 - **Rapor:** isabet, tahminî seviye, oyunun akışı, dönüm noktaları, ödev.
