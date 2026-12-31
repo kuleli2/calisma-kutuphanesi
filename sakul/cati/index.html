@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Çatı takip</title>
+<meta name="claude:search" content="Piramit cam çatıların imalatını ölçekli 3B model ve mimari plan üstünde kademe kademe takip eden Türkçe şantiye aracı. Çatıya dokunup baza, karkas, cam, silikon ve yalıtım bitti ya da sürüyor diye işaretlenir; metraj, dönem raporu ve geçmiş tarihli görünüm çıkar. Örnek proje uydurmadır. 4D takip, saha ilerleme modeli.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%231b2528'/%3E%3Cpath d='M32 12 56 50H8Z' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 12v38' stroke='%23e3a63c' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M20 3 37 28H3Z"/><path class="p" d="M20 3v25M11.500 15.500h17"/></svg>Çatı takip</h1>
+  <nav id="modeller" class="kaydir" aria-label="Modeller"></nav>
+  <div class="grup" id="gorunumler" role="group" aria-label="Görünüm"><button data-gor="3b">Model</button><button data-gor="plan">Plan</button><button data-gor="rapor">Rapor</button></div>
+</header>
+<main id="ana">
+  <section id="sahne" aria-label="Çatı modeli">
+    <div id="uc"></div><div id="plan" hidden></div><div id="etiket" aria-hidden="true"></div>
+    <p id="yukle">Model kuruluyor…</p>
+    <div class="arac"><button id="coklu" aria-pressed="false">Çoklu seç</button><button id="adlar" aria-pressed="false">Numaralar</button><button id="sigdir">Tümünü göster</button><button id="geri">Geri al</button></div>
+    <div class="alt"><p id="renkler"></p>
+      <div class="zaman"><button id="oynat">Oynat</button><input type="range" id="gun" min="0" max="1" value="1" aria-label="Gösterilen gün"><output id="gunYazi" for="gun"></output></div></div>
+  </section>
+  <aside id="panel" aria-label="Kademeler"></aside>
+  <section id="rapor" hidden></section>
+</main>
+<div id="bildirim" role="status"></div>
+<dialog id="kutu"></dialog>
+<script src="../4d/vendor/three.min.js"></script>
+<script src="../4d/vendor/OrbitControls.js"></script>
+<script src="js/hesap.js"></script>
+<script src="js/sahne.js"></script>
+<script src="js/ekran.js"></script>
+</body>
+</html>

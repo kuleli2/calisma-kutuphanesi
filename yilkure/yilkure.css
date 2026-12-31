@@ -1,0 +1,102 @@
+@font-face { font-family: Alegreya; src: url(yazi/alegreya-latin-ext-400-normal.woff2); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; font-display: swap; }
+@font-face { font-family: Alegreya; src: url(yazi/alegreya-latin-400-normal.woff2); unicode-range: U+0000-00FF, U+0131, U+2000-206F; font-display: swap; }
+@font-face { font-family: Alegreya; font-style: italic; src: url(yazi/alegreya-latin-ext-400-italic.woff2); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; font-display: swap; }
+@font-face { font-family: Alegreya; font-style: italic; src: url(yazi/alegreya-latin-400-italic.woff2); unicode-range: U+0000-00FF, U+0131, U+2000-206F; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url(yazi/alegreya-sans-latin-ext-400-normal.woff2); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url(yazi/alegreya-sans-latin-400-normal.woff2); unicode-range: U+0000-00FF, U+0131, U+2000-206F; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; src: url(yazi/alegreya-sans-latin-ext-500-normal.woff2); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; src: url(yazi/alegreya-sans-latin-500-normal.woff2); unicode-range: U+0000-00FF, U+0131, U+2000-206F; font-display: swap; }
+:root { --sise: #10231f; --acik: #f0f3ec; --lamba: #ffc45c; --kar: #e8edee; --murekkep: #17211f; --kiremit: #97402a; --cizgi: #b9c4c4; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: var(--sise); color: var(--acik); font: 400 18px/1.4 "Alegreya Sans", sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; }
+:focus-visible { outline: 2px solid var(--lamba); outline-offset: 2px; }
+h1, h2, h3 { font-weight: 400; line-height: 1.15; }
+h1, h2 { font-family: Alegreya, serif; text-wrap: balance; }
+.gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#tuval { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#tuval:active { cursor: grabbing; }
+#ust { position: fixed; inset: 0 0 auto; padding: calc(14px + env(safe-area-inset-top)) 20px 34px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; background: linear-gradient(rgb(8 20 17 / .78), rgb(8 20 17 / .5) 55%, transparent); transition: opacity .5s; }
+#ust h1 { font-size: 24px; }
+#ust p { font-size: 16px; opacity: .85; }
+#ust nav { display: flex; pointer-events: auto; margin: -8px -10px 0 0; }
+#ust nav button { min-height: 44px; padding: 0 10px; font-weight: 500; }
+#panel { position: fixed; inset: auto 0 0; padding: 34px 20px calc(10px + env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 12px; background: linear-gradient(transparent, rgb(14 8 4 / .8) 34%); }
+#panel > * { width: min(100%, 520px); }
+#panel section { display: grid; gap: 10px; }
+#panel h2 { font-size: 27px; }
+#panel p { text-wrap: pretty; }
+.satir { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.yak { min-height: 46px; padding: 0 20px; border-radius: 4px; background: var(--lamba); color: #2a1804; font-weight: 500; justify-self: start; }
+.yak:active { background: #ffd58a; }
+.duz { min-height: 46px; padding: 0 12px; border-radius: 4px; font-weight: 500; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .4); text-underline-offset: 4px; }
+#panel .duz:first-child, #b-mektupac { margin-left: -12px; justify-self: start; }
+.uyari { color: #ffc9b5; }
+#s-oynat { grid-template-columns: 1fr auto; align-items: center; }
+#oynat-ad { font: italic 26px/1.2 Alegreya, serif; }
+#s-kilit input { flex: 1; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid rgb(255 255 255 / .5); border-radius: 4px; background: rgb(0 0 0 / .35); }
+#s-kilit label { display: block; margin-bottom: 8px; }
+.gunbas { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin: 0 -12px; }
+.gunbas p { text-align: center; font-size: 16px; opacity: .9; }
+.ok { height: 44px; font-size: 30px; line-height: 1; }
+.ok:disabled { opacity: .25; cursor: default; }
+blockquote { font: italic 25px/1.3 Alegreya, serif; text-wrap: pretty; overflow-wrap: anywhere; max-height: 5.2em; overflow: auto; }
+#g-yaz textarea { display: block; width: 100%; resize: none; font: italic 23px/34px Alegreya, serif; background: linear-gradient(transparent 32px, rgb(255 255 255 / .38) 32px 33px, transparent 33px) 0 0 / 100% 34px local; border: 0; border-radius: 0; padding: 0; height: 68px; margin-bottom: 12px; }
+#g-yaz textarea::placeholder { color: rgb(255 255 255 / .68); }
+#g-yaz textarea:focus-visible { outline: 0; background-image: linear-gradient(transparent 31px, var(--lamba) 31px 33px, transparent 33px); }
+#sayac { margin-left: auto; font-size: 16px; opacity: .8; }
+#araclar { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid rgb(255 255 255 / .16); padding-top: 4px; }
+#araclar button { min-height: 54px; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 15px; border-radius: 4px; }
+#araclar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+#araclar [aria-pressed=true] { color: var(--lamba); }
+#bildirim { position: fixed; left: 50%; top: calc(84px + env(safe-area-inset-top)); translate: -50% -8px; max-width: calc(100% - 40px); width: max-content; padding: 10px 16px; border-radius: 4px; background: var(--kar); color: var(--murekkep); opacity: 0; pointer-events: none; transition: .25s; z-index: 5; }
+#bildirim.var { opacity: 1; translate: -50% 0; }
+body[data-hal=acilis] #ust nav, body[data-hal=oynat] #ust, body[data-hal=bekle] #ust, body[data-hal=anlat] #ust nav, body[data-hal=kilit] #ust nav { opacity: 0; visibility: hidden; }
+
+dialog { color-scheme: light; position: fixed; inset: 0; margin: auto; width: min(100%, 560px); max-width: none; height: 100%; max-height: none; border: 0; padding: calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom)); background: var(--kar); color: var(--murekkep); overflow: auto; overscroll-behavior: contain; }
+dialog::backdrop { background: rgb(6 14 12 / .7); }
+dialog :focus-visible { outline-color: var(--kiremit); }
+@media (min-width: 620px) { dialog { height: min(88%, 860px); border-radius: 6px; padding: 24px 32px 28px; } }
+.dbas { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.dbas h2 { font-size: 30px; margin-right: auto; }
+.kapat { min-height: 44px; padding: 0 4px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+dialog h3 { font: 500 20px/1.2 "Alegreya Sans", sans-serif; margin: 26px 0 6px; padding-top: 18px; border-top: 1px solid var(--cizgi); }
+dialog label:not(.secim) { display: block; margin: 12px 0; font-weight: 500; }
+dialog input:not([type=checkbox]), dialog textarea, dialog select { display: block; width: 100%; min-height: 46px; margin-top: 4px; padding: 8px 12px; font-weight: 400; background: #fff; border: 1px solid #7e8c8b; border-radius: 4px; }
+dialog select { width: auto; margin: 0; }
+.secim { display: flex; align-items: center; gap: 12px; min-height: 46px; }
+.secim input { width: 22px; height: 22px; accent-color: var(--kiremit); flex: none; }
+.not { font-size: 16.5px; color: #46524f; text-wrap: pretty; }
+.dalt { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.dalt button, dialog form > button, .tehlike { min-height: 46px; padding: 0 16px; border: 1px solid #55625f; border-radius: 4px; font-weight: 500; }
+dialog .ana, dialog form > button.ana { background: var(--kiremit); border-color: var(--kiremit); color: #fff; }
+dialog .tehlike { border-color: var(--kiremit); color: var(--kiremit); }
+#ara { margin-bottom: 8px; }
+#liste h3 { display: flex; justify-content: space-between; align-items: baseline; font: 400 23px/1.2 Alegreya, serif; margin: 22px 0 4px; padding: 0 0 6px; border: 0; border-bottom: 1px solid var(--cizgi); }
+#liste h3 span { font: 400 16px "Alegreya Sans", sans-serif; color: #46524f; }
+#liste button { display: grid; grid-template-columns: 34px 1fr; gap: 8px; width: 100%; padding: 9px 0; text-align: left; font: 400 19px/1.35 Alegreya, serif; overflow-wrap: anywhere; }
+#liste button b { font: 500 17px/1.5 "Alegreya Sans", sans-serif; color: var(--kiremit); font-variant-numeric: tabular-nums; }
+#liste > p { padding: 20px 0; }
+#f-mektup textarea, #mektup-metin { font: 400 20px/1.5 Alegreya, serif; margin: 14px 0; }
+#mektup-metin { white-space: pre-wrap; overflow-wrap: anywhere; }
+#kart { display: block; width: min(100%, 46vh); height: auto; margin: 0 auto; background: var(--sise); }
+#d-onay { height: max-content; width: min(calc(100% - 40px), 400px); padding: 22px; border-radius: 6px; }
+
+#kitap { display: none; }
+@media print {
+  @page { size: A5; margin: 18mm 16mm 20mm; }
+  html, body { height: auto; overflow: visible; background: #fff; color: #000; }
+  body > *:not(#kitap) { display: none !important; }
+  #kitap { display: block; font: 11.5pt/1.5 Alegreya, serif; }
+  #kitap header { height: 150mm; display: grid; place-content: center; text-align: center; break-after: page; }
+  #kitap header h1 { font-size: 54pt; letter-spacing: .08em; }
+  #kitap section { break-before: page; } #kitap header + section { break-before: auto; }
+  #kitap h2 { font-size: 21pt; margin-bottom: 7mm; }
+  #kitap p { display: grid; grid-template-columns: 9mm 1fr; margin-bottom: 2.6mm; break-inside: avoid; overflow-wrap: anywhere; }
+  #kitap .mektup p { display: block; white-space: pre-wrap; break-inside: auto; }
+}
+@media (max-height: 560px) and (min-width: 600px) { #panel { left: auto; width: 360px; padding-top: 10px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

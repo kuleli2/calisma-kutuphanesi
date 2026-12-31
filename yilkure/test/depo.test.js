@@ -1,0 +1,17 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { Depo, ayikla, birlestir, cumleYap } from '../js/depo.js';
+const bellek = () => { const m = new Map(); return { getItem: a => m.get(a) ?? null, setItem: (a, b) => void m.set(a, b), removeItem: a => void m.delete(a), m }; };
+const hepsi = l => [...l.m.values()].join('\n');
+
+test('yazılan geri okunur, boş cümle ışığı söndürür', async () => { const l = bellek(), d = new Depo(l); assert.equal(d.yukle(), 'acik'); await d.yaz(2027, 0, '  İlk\n gün  '); const e = new Depo(l); e.yukle(); assert.equal(e.oku(2027, 0), 'İlk gün'); await e.yaz(2027, 0, ' '); const f = new Depo(l); f.yukle(); assert.equal(f.oku(2027, 0), ''); });
+test('parolalı saklama: düz metin kalmaz, yanlış parola açmaz', async () => {
+  const l = bellek(), d = new Depo(l); d.yukle(); await d.yaz(2027, 3, 'gizli cümle'); await d.mektupYaz(2027, 'gizli mektup'); await d.parolaKoy('uzun bir parola'); assert.ok(!hepsi(l).includes('gizli')); await d.yaz(2027, 4, 'gizli ikinci'); assert.ok(!hepsi(l).includes('gizli'));
+  const e = new Depo(l); assert.equal(e.yukle(), 'kilitli'); assert.equal(e.oku(2027, 3), ''); assert.equal(await e.ac('yanlış parola'), false); assert.ok(e.kilitli); assert.equal(await e.ac('uzun bir parola'), true); assert.equal(e.oku(2027, 4), 'gizli ikinci'); await e.parolaKaldir(); const f = new Depo(l); assert.equal(f.yukle(), 'acik'); assert.equal(f.oku(2027, 3), 'gizli cümle');
+});
+test('kilitlemeden hemen önce yazılan kaybolmaz', async () => { const l = bellek(), d = new Depo(l); d.yukle(); await d.parolaKoy('uzun bir parola'); d.yaz(2027, 5, 'son anda'); await d.kilitle(); assert.ok(d.kilitli); assert.ok(await d.ac('uzun bir parola')); assert.equal(d.oku(2027, 5), 'son anda'); });
+test('yedek şifreli gider, geri gelince birleşir', async () => {
+  const a = new Depo(bellek()); a.yukle(); await a.yaz(2027, 0, 'eski'); await a.yaz(2027, 1, 'yalnız yedekte'); const y = await a.yedek('yedek parolası'); assert.ok(!y.includes('yalnız')); const b = new Depo(bellek()); b.yukle(); await new Promise(c => setTimeout(c, 5)); await b.yaz(2027, 0, 'yeni');
+  await assert.rejects(b.yedektenAl(y, 'başka parola'), /parola/); await assert.rejects(b.yedektenAl('{}', 'yedek parolası'), /dosya/); await assert.rejects(b.yedektenAl('x', 'yedek parolası'), /dosya/); assert.deepEqual(await b.yedektenAl(y, 'yedek parolası'), { yeni: 1, degisen: 0 }); assert.equal(b.oku(2027, 0), 'yeni'); assert.equal(b.oku(2027, 1), 'yalnız yedekte');
+});
+test('bozuk kayıt silinmez, kenara konur', () => { const l = bellek(); l.setItem('yilkure-veri', '{bozuk'); const d = new Depo(l); assert.equal(d.yukle(), 'bozuk'); assert.equal(l.getItem('yilkure-bozuk'), '{bozuk'); });
+test('yabancı alanlar atılır', () => { const o = ayikla(JSON.parse('{"yillar":{"__proto__":{"gunler":{}},"2027":{"gunler":{"2027-01-01":{"m":"a","t":"x","z":1},"2028-01-01":{"m":"b"},"2027-02-31":{"m":"c"},"2027-01-02":{"m":{"a":1}}},"mektup":{"m":5}},"abc":{}}}')); assert.deepEqual(o, { yillar: { 2027: { gunler: { '2027-01-01': { m: 'a', t: 0 } }, mektup: null } } }); assert.equal({}.gunler, undefined); assert.equal(cumleYap('x'.repeat(900)).length, 280); });
+test('birleştirmede son yazılan kalır', () => { const a = { yillar: { 2027: { gunler: { x: { m: '1', t: 5 } }, mektup: null } } }; assert.deepEqual(birlestir(a, { yillar: { 2027: { gunler: { x: { m: '2', t: 9 } }, mektup: { m: 'k', t: 1 } } } }), { yeni: 0, degisen: 1 }); assert.equal(a.yillar[2027].gunler.x.m, '2'); assert.equal(a.yillar[2027].mektup.m, 'k'); });
