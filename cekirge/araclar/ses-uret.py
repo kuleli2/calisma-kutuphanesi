@@ -1,5 +1,5 @@
 """Ece'nin sabit sözlerini seslendirir, her kaydı yazıya geri çevirip denetler, ses/ klasörüne koyar.
-Kullanım: python ses-uret.py CIKTI [pay/payda]   Kalınan yerden sürer. Hepsi cihazda çalışır, metin dışarı gitmez.
+Kullanım: python ses-uret.py CIKTI [pay/payda]   Kalınan yerden sürer; çıkış kodu 3 ise yeniden çalıştır. Hepsi cihazda çalışır, metin dışarı gitmez.
 Gerekenler: chatterbox-tts, faster-whisper, praat-parselmouth, ffmpeg, node. Ses örneği: ses-ornek.flac (yapay, gerçek kişi değil)."""
 import json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -44,15 +44,20 @@ def main():
     _y = torch.load; torch.load = lambda *a, **k: _y(*a, **{**k, 'map_location': 'cpu'})
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
     from faster_whisper import WhisperModel
-    l = json.loads(subprocess.check_output(['node', str(BURA / 'ses-metin.mjs')])); l = [x for i, x in enumerate(l) if i % PAYDA == PAY and not (CIK / f"{x['ad']}.mp3").exists()]
+    l = json.loads(subprocess.check_output(['node', str(BURA / 'ses-metin.mjs')])); l = [x for x in l if not (CIK / f"{x['ad']}.mp3").exists()]
     m = ChatterboxMultilingualTTS.from_pretrained(device=torch.device('cpu')); W = WhisperModel('small', device='cpu', compute_type='int8', cpu_threads=torch.get_num_threads()); sr = m.sr
     m.prepare_conditionals(str(BURA / 'ses-ornek.flac'), exaggeration=.4)
+    n = 0; tohum = int(os.environ.get('TOHUM', 100))
     for x in l:
-        t0 = time.time(); hepsi = []; not_ = []
+        if n >= 25: print('ARA', flush=True); sys.exit(3)  # bellek şiştiği için ara ara baştan başlatılır
+        if (CIK / f"{x['ad']}.mp3").exists(): continue
+        try: os.close(os.open(CIK / f".{x['ad']}.kilit", os.O_CREAT | os.O_EXCL))  # iki işlem aynı söze girmesin
+        except FileExistsError: continue
+        n += 1; t0 = time.time(); hepsi = []; not_ = []
         for p in parca(okunus(x['metin'])):
             en = None; h = sade(p)
             for tur in range(5):
-                torch.manual_seed(100 * tur + len(p)); w = buda(m.generate(p, language_id='tr', cfg_weight=.3, exaggeration=.4).squeeze().numpy().astype(np.float32), sr)
+                torch.manual_seed(tohum * (tur + 1) + len(p)); w = buda(m.generate(p, language_id='tr', cfg_weight=.3, exaggeration=.4).squeeze().numpy().astype(np.float32), sr)
                 sf.write(CIK / f'.gecici{PAY}.wav', w, sr); y = ' '.join(s.text for s in W.transcribe(str(CIK / f'.gecici{PAY}.wav'), language='tr', beam_size=5)[0]); hata = lev(h, sade(y)) / len(h)
                 f = parselmouth.Sound(w.astype(np.float64), sr).to_pitch(pitch_floor=90, pitch_ceiling=450).selected_array['frequency']; f = f[f > 0]; perde = float(np.median(f)) if len(f) else 0; hiz = len(h) / (len(w) / sr)
                 ceza = hata + (0 if 175 <= perde <= 270 else .1) + (0 if 7 <= hiz <= 22 or len(h) < 12 and len(w) < sr * 1.6 else .3)
