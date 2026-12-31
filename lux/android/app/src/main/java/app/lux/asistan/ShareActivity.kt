@@ -13,7 +13,7 @@ class ShareActivity : Activity() {
             Intent.ACTION_SEND -> intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
             Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
             else -> null
-        }?.toString()?.take(MainActivity.MAX_SHARED)?.trim()
+        }?.toString()?.let { MainActivity.limit(it) }?.trim()
         if (text.isNullOrEmpty()) {
             Toast.makeText(this, "Lux yalnız yazı alabilir", Toast.LENGTH_SHORT).show()
         } else {

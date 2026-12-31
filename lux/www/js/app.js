@@ -3,11 +3,12 @@ import { parse, parseCountdown } from './parse.js';
 import { nextOccurrence, nextAlert, formatWhen, formatRule, formatOffset, hm, AYLAR, GUNLER } from './rules.js';
 import { load, save, uid, entries, importJSON } from './store.js';
 import { readShared, sharedItems } from './shared.js';
+import { snapshot, stamp, pack, unpack, merge, looksLikePack } from './aktar.js';
 import { native, voice, isNative } from './native.js';
 import { startSky, playArrival } from './fx.js';
 
 let state = load();
-const ui = { tab: 'home', sheet: null, listen: null, toast: null, alarm: null, q: '' };
+const ui = { tab: 'home', notesSeg: 'isler', pid: null, showDone: false, sheet: null, listen: null, toast: null, alarm: null, q: '' };
 const MIN = 60000, DAY = 86400000;
 
 // ---------------------------------------------------------------- yardımcılar
@@ -23,7 +24,10 @@ const cdText = (ms) => { if (ms <= 0) return 'Geldi'; const { d, rest } = cdPart
 const fullDate = (t) => { const d = new Date(t); return `${d.getDate()} ${AYLAR[d.getMonth()]} ${d.getFullYear()} · ${GUNLER[(d.getDay() + 6) % 7]} ${hm(d.getHours(), d.getMinutes())}`; };
 const dur = (sec) => { sec = Math.max(0, Math.round(sec)); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60; return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`; };
 
+// Her kayıtta değişiklik anı tutulur; aktarımda daha yeni olan kazanır (aktar.js)
+let snap = snapshot(state);
 function commit() {
+  snap = stamp(snap, state, Date.now());
   save(state);
   native.sync(entries(state));
 }
@@ -41,6 +45,9 @@ const I = {
   check: '<svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>',
   timer: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
   hourglass: '<svg viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2c0 5 10 5 10 10S7 17 7 22M17 2c0 5-10 5-10 10s10 5 10 10"/></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+  dots: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>',
+  sync: '<svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg>',
   spark: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/></svg>',
   paste: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4a3 3 0 0 1 6 0M12 10v6M9.5 13.5L12 16l2.5-2.5"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
@@ -76,6 +83,7 @@ function upcoming(now = Date.now()) {
   const list = [];
   for (const it of state.items) { const t = nextOf(it, now); if (t != null) list.push({ t, it }); }
   for (const tm of state.timers) if (tm.end > now) list.push({ t: tm.end, timer: tm });
+  for (const tk of state.tasks) { if (tk.done || !tk.rule) continue; const t = nextOccurrence(tk.rule, now); if (t != null) list.push({ t, task: tk }); }
   return list.sort((a, b) => a.t - b.t);
 }
 
@@ -182,9 +190,11 @@ function homeView() {
   const nx = up[0];
   let next;
   if (nx) {
-    const title = nx.timer ? nx.timer.title : nx.it.title;
-    const sub = nx.timer ? `Sayaç · ${dur((nx.t - now) / 1000)} kaldı` : `${formatWhen(nx.t, now)}${nx.it.rule.type !== 'once' ? ' · ' + formatRule(nx.it.rule) : ''}`;
-    next = `<div class="card next" data-act="${nx.timer ? 'openTimer' : 'openItem'}" data-id="${nx.timer ? nx.timer.id : nx.it.id}" role="button">
+    const src = nx.timer || nx.task || nx.it;
+    const title = nx.timer ? nx.timer.title : nx.task ? nx.task.text : nx.it.title;
+    const rule = nx.task ? nx.task.rule : nx.it && nx.it.rule;
+    const sub = nx.timer ? `Sayaç · ${dur((nx.t - now) / 1000)} kaldı` : `${nx.task ? projName(nx.task.pid) + ' · ' : ''}${formatWhen(nx.t, now)}${rule.type !== 'once' ? ' · ' + formatRule(rule) : ''}`;
+    next = `<div class="card next" data-act="${nx.timer ? 'openTimer' : nx.task ? 'openTask' : 'openItem'}" data-id="${src.id}" role="button">
       <i class="orb"></i><div class="eyebrow">Sıradaki</div><div class="t serif">${esc(title)}</div><div class="w">${esc(sub)}</div></div>`;
   } else {
     next = `<div class="card empty"><span class="serif">Işık bekliyor.</span>Ortadaki düğmeye dokun ve söyle:<br>“yarın 9'da dişçi”, “5 dakika sayaç”, “markete süt ekle”.</div>`;
@@ -210,9 +220,13 @@ function homeView() {
     if (it.paused) continue;
     for (const t of occurrencesBetween(it.rule, a, b, it.rule.type === 'interval' ? 30 : 4)) today.push({ t, it });
   }
+  for (const tk of state.tasks) {
+    if (tk.done || !tk.rule) continue;
+    for (const t of occurrencesBetween(tk.rule, a, b, 4)) today.push({ t, tk });
+  }
   today.sort((x, y) => x.t - y.t);
   const todayHtml = today.length
-    ? `<div class="card rows" style="padding:4px 16px">${today.map(({ t, it }) => itemRow(it, t, now)).join('')}</div>`
+    ? `<div class="card rows" style="padding:4px 16px">${today.map(({ t, it, tk }) => tk ? taskRow(tk, now, t, true) : itemRow(it, t, now)).join('')}</div>`
     : `<div class="card empty" style="padding:18px">Bugün için kayıt yok.</div>`;
 
   const soon = up.filter((x) => x.it && x.t > b && x.t < b + 7 * DAY).slice(0, 6);
@@ -235,7 +249,10 @@ function planView() {
   const empty = !state.items.length ? `<div class="card empty" style="margin-top:12px"><span class="serif">Plan boş.</span>Yeni bir hatırlatma ekle ya da hazır şablonlardan seç: MTV, emlak vergisi, araç muayenesi, iş rutinleri…</div>` : '';
   return top('Plan', 'Hatırlatmalar ve rutinler', '', `<button class="icon-btn" data-act="newReminder" aria-label="Yeni">${I.plus}</button>`) +
     `<main><div class="btns" style="margin-top:0"><button class="btn" data-act="newReminder">Yeni hatırlatma</button><button class="btn ghost" data-act="openTemplates">Şablonlar</button></div>
-    ${empty}${block('Yaklaşan', onceUp)}${block('Tekrarlayan', rep)}${block('Rutinler', rout)}${block('Geçmiş', past, past.length ? '<button data-act="clearPast">Temizle</button>' : '')}</main>`;
+    ${empty}${block('Yaklaşan', onceUp)}${(() => {
+      const tk = state.tasks.filter((t) => t.rule && !t.done).map((t) => ({ t, at: nextOccurrence(t.rule, now) })).filter((x) => x.at != null).sort((a, b) => a.at - b.at);
+      return tk.length ? `<div class="section"><h2>İşlerden</h2></div><div class="card rows" style="padding:4px 16px">${tk.map(({ t }) => taskRow(t, now, null, false)).join('')}</div>` : '';
+    })()}${block('Tekrarlayan', rep)}${block('Rutinler', rout)}${block('Geçmiş', past, past.length ? '<button data-act="clearPast">Temizle</button>' : '')}</main>`;
 }
 
 function notesHtml() {
@@ -244,9 +261,69 @@ function notesHtml() {
   if (!ns.length) return `<div class="card empty"><span class="serif">${q ? 'Bulunamadı.' : 'Not yok.'}</span>${q ? '' : 'Mikrofona “not al …” de ya da Hızlı “Not” düğmesine bas.'}</div>`;
   return ns.map((n) => sw('note', n.id, `<button class="note" data-act="openNote" data-id="${n.id}"><p>${esc(n.text)}</p><small>${n.pinned ? '★ ' : ''}${esc(formatWhen(n.updated))}</small></button>`)).join('');
 }
+const notesSeg = () => `<div class="seg" style="margin:0 0 12px"><button class="${ui.notesSeg === 'isler' ? 'on' : ''}" data-act="nSeg" data-v="isler">İşler</button><button class="${ui.notesSeg === 'notlar' ? 'on' : ''}" data-act="nSeg" data-v="notlar">Notlar</button></div>`;
 function notesView() {
+  if (ui.notesSeg === 'isler') return islerView();
   return top('Notlar', `${state.notes.length} not`, '', `<button class="icon-btn" data-act="newNote" aria-label="Yeni not">${I.plus}</button>`) +
-    `<main><input class="search" id="q" placeholder="Notlarda ara" value="${esc(ui.q)}" autocomplete="off"><div id="noteList" style="margin-top:12px">${notesHtml()}</div></main>`;
+    `<main>${notesSeg()}<input class="search" id="q" placeholder="Notlarda ara" value="${esc(ui.q)}" autocomplete="off"><div id="noteList" style="margin-top:12px">${notesHtml()}</div></main>`;
+}
+
+// ---------------------------------------------------------------- İşler: proje başlıkları ve altlarındaki takip işleri
+const projName = (pid) => { const p = state.projects.find((x) => x.id === pid); return p ? p.name : ''; };
+const projTasks = (pid) => state.tasks.filter((t) => t.pid === pid);
+const sortedProjects = () => state.projects.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name, 'tr'));
+
+function taskSub(t, now) {
+  const parts = [];
+  if (t.rule) {
+    const nx = t.done ? null : nextOccurrence(t.rule, now);
+    parts.push(t.rule.type === 'once' ? (nx ? formatWhen(nx, now) : 'Hatırlatma geçti') : `${formatRule(t.rule)}${nx ? ' · ' + shortWhen(nx, now) : ''}`);
+  }
+  if (t.note) parts.push(t.note.split('\n')[0]);
+  return parts.join(' · ');
+}
+function taskRow(t, now, at = null, withProj = false) {
+  const sub = withProj ? `${projName(t.pid)}${t.rule && t.rule.type !== 'once' ? ' · ' + formatRule(t.rule) : ''}` : taskSub(t, now);
+  const right = at != null ? esc(timeStr(at)) : t.rule && !t.done ? `<span class="bellmark" aria-label="Hatırlatmalı">${I.bell}</span>` : '';
+  return sw('task', t.id, `<div class="row ${t.done ? 'done' : ''} ${at != null && at < now ? 'past' : ''}" data-act="openTask" data-id="${t.id}" role="button">
+    <span class="chk ${t.done ? 'on' : ''}" data-act="toggleTask" data-id="${t.id}" role="checkbox" aria-checked="${!!t.done}" aria-label="Bitti"></span>
+    <span class="bd"><span class="tt">${esc(t.text)}</span>${sub ? `<span class="sb">${esc(sub)}</span>` : ''}</span><span class="rt">${right}</span></div>`);
+}
+
+function islerView() {
+  const now = Date.now();
+  const ps = sortedProjects();
+  const open = state.tasks.filter((t) => !t.done).length;
+  const rows = ps.map((p) => {
+    const ts = projTasks(p.id), o = ts.filter((t) => !t.done);
+    const nxs = o.filter((t) => t.rule).map((t) => nextOccurrence(t.rule, now)).filter((x) => x != null).sort((a, b) => a - b);
+    const sub = o.length ? `${o.length} açık iş${nxs.length ? ' · hatırlatma ' + shortWhen(nxs[0], now) : ''}` : ts.length ? 'Hepsi bitti' : 'Henüz iş yok';
+    return sw('proj', p.id, `<div class="row" data-act="openProject" data-id="${p.id}" role="button"><span class="ic">${I.folder}</span>
+      <span class="bd"><span class="tt">${esc(p.name)}</span><span class="sb">${esc(sub)}</span></span><span class="rt">${o.length || ''}</span></div>`);
+  }).join('');
+  const body = ps.length ? `<div class="card rows" style="padding:4px 16px">${rows}</div>`
+    : `<div class="card empty"><span class="serif">Başlık yok.</span>İş ve projelerini başlık olarak ekle; altına takip ettiğin işleri yaz.</div>`;
+  return top('İşler', `${ps.length} başlık · ${open} açık iş`, '', `<button class="icon-btn" data-act="newProject" aria-label="Yeni başlık">${I.plus}</button>`) +
+    `<main>${notesSeg()}${body}
+    <div class="btns"><button class="btn ghost" data-act="newProject">Yeni başlık</button><button class="btn ghost" data-act="bulkProjects">Toplu ekle</button></div>
+    <div class="btns"><button class="btn ghost" data-act="openAktar">${I.sync}Telefon ↔ bilgisayar aktar</button></div></main>`;
+}
+
+function projectView() {
+  const p = state.projects.find((x) => x.id === ui.pid);
+  if (!p) { ui.tab = 'notes'; return notesView(); }
+  const now = Date.now();
+  const ts = projTasks(p.id);
+  const open = ts.filter((t) => !t.done).sort((a, b) => (b.created || 0) - (a.created || 0));
+  const done = ts.filter((t) => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+  const openHtml = open.length ? `<div class="card rows" style="padding:4px 16px">${open.map((t) => taskRow(t, now)).join('')}</div>`
+    : `<div class="card empty" style="padding:18px">Açık iş yok.</div>`;
+  const doneHtml = done.length ? `<div class="section"><h2>Bitenler (${done.length})</h2><button data-act="toggleShowDone">${ui.showDone ? 'Gizle' : 'Göster'}</button></div>
+    ${ui.showDone ? `<div class="card rows" style="padding:4px 16px">${done.map((t) => taskRow(t, now)).join('')}</div><div class="btns"><button class="btn ghost" data-act="clearDoneTasks">Bitenleri sil</button></div>` : ''}` : '';
+  return top(p.name, `${open.length} açık iş`, `<button class="icon-btn" data-act="tab" data-tab="notes" aria-label="Geri">${I.back}</button>`,
+    `<button class="icon-btn" data-act="projectMenu" aria-label="Başlık ayarları">${I.dots}</button>`) +
+    `<main><div class="addrow"><input class="inp" id="newTask" placeholder="Yeni iş yaz, Enter" autocomplete="off" enterkeyhint="done"><button class="btn" data-act="addTask">Ekle</button></div>
+    ${openHtml}${doneHtml}</main>`;
 }
 
 function listsView() {
@@ -272,7 +349,8 @@ function settingsView() {
     rowS(st.fullscreen, 'Kilit ekranında göster', st.fullscreen ? 'Açık' : 'Kapalıysa yalnız bildirim olarak görünür.', 'fullscreen'),
     rowS(st.battery, 'Pil kısıtlaması yok', st.battery ? 'Açık' : 'Önerilir; bazı telefonlar uygulamayı uyutur.', 'battery'),
     rowS(st.voice, 'Ses tanıma', st.voice ? 'Telefonun kendi tanıyıcısı kullanılıyor.' : 'Telefonda ses tanıma servisi bulunamadı (Google uygulaması gerekir).', 'voice'),
-  ].join('') : `<div class="hint" style="margin:0">Tarayıcıda açıksın. Bildirim ve alarm ayarları yalnız Android uygulamasında görünür.</div>`;
+  ].join('') : `<div class="hint" style="margin:0 0 6px">Bilgisayardasın. Hatırlatmalar yalnız bu sekme açıkken çalar; zamanında olmasını telefondaki Lux sağlar.</div>
+    ${window.Notification ? rowS(Notification.permission === 'granted', 'Masaüstü bildirimi', Notification.permission === 'granted' ? 'Açık: sekme arkadayken de bildirim gelir.' : 'Sekme arkadayken haber almak için aç.', 'webnotif') : ''}`;
   return top('Ayarlar', 'Lux', `<button class="icon-btn" data-act="tab" data-tab="home" aria-label="Geri">${I.back}</button>`) + `<main>
     <div class="section"><h2>Tema</h2></div>
     <div class="theme-pick">
@@ -282,9 +360,12 @@ function settingsView() {
     <div class="section"><h2>Zamanında çalması için</h2></div>
     <div class="card" style="padding:6px 18px">${perm}</div>
     ${brandTip ? `<p class="hint" style="margin:10px 4px 0">${esc(brandTip)}</p>` : ''}
+    <div class="section"><h2>Telefon ↔ bilgisayar</h2></div>
+    <div class="card" style="padding:16px 18px"><p class="hint" style="margin:0 0 12px">Bilgisayarda aynı Lux: <b>kuleli2.github.io/calisma-kutuphanesi/lux/www</b>. Verileri iki cihaz arasında WhatsApp mesajıyla taşırsın; yapıştırınca birleşir.</p>
+      <button class="btn ghost" style="width:100%" data-act="openAktar">Aktar</button></div>
     <div class="section"><h2>Yedek</h2></div>
     <div class="card" style="padding:16px 18px">
-      <p class="hint" style="margin:0 0 12px">Veriler yalnız bu telefonda. Telefon Google yedeğini açıksa uygulamayla birlikte yedeklenir. Elle yedek için dosyayı Drive'a veya kendine gönder.</p>
+      <p class="hint" style="margin:0 0 12px">Veriler yalnız bu cihazda. Telefon Google yedeğini açıksa uygulamayla birlikte yedeklenir. Elle yedek için dosyayı Drive'a veya kendine gönder.</p>
       <div class="btns" style="margin:0"><button class="btn ghost" data-act="exportData">Dışa aktar</button><button class="btn ghost" data-act="importData">Geri yükle</button></div>
       <input type="file" id="importFile" accept="application/json,.json" class="hidden">
     </div>
@@ -298,14 +379,14 @@ function settingsView() {
 }
 
 function dock() {
-  const tabs = [['home', I.home, 'Bugün'], ['plan', I.plan, 'Plan'], null, ['notes', I.note, 'Notlar'], ['lists', I.list, 'Listeler']];
+  const tabs = [['home', I.home, 'Bugün'], ['plan', I.plan, 'Plan'], null, ['notes', I.note, 'İşler'], ['lists', I.list, 'Listeler']];
   return `<nav class="dock">${tabs.map((t) => t
-    ? `<button class="tab ${ui.tab === t[0] || (ui.tab === 'settings' && t[0] === 'home') ? 'on' : ''}" data-act="tab" data-tab="${t[0]}">${t[1]}${t[2]}</button>`
+    ? `<button class="tab ${ui.tab === t[0] || (ui.tab === 'settings' && t[0] === 'home') || (ui.tab === 'project' && t[0] === 'notes') ? 'on' : ''}" data-act="tab" data-tab="${t[0]}">${t[1]}${t[2]}</button>`
     : `<div class="mic-wrap"><button class="mic" data-act="mic" aria-label="Konuş">${I.mic}</button></div>`).join('')}</nav>`;
 }
 
 function render() {
-  const view = { home: homeView, plan: planView, notes: notesView, lists: listsView, settings: settingsView }[ui.tab] || homeView;
+  const view = { home: homeView, plan: planView, notes: notesView, project: projectView, lists: listsView, settings: settingsView }[ui.tab] || homeView;
   const main = document.querySelector('#app main');
   const y = main ? main.scrollTop : 0;
   $('#app').innerHTML = view() + dock() + '<div id="layer"></div>';
@@ -342,7 +423,12 @@ function ruleToDraft(rule) {
       const y = rule.anchor || new Date().getFullYear();
       return { ...d, rtype: 'yearly', time: t, date: `${y}-${pad(rule.month)}-${pad(rule.day)}`, every: rule.every || 1 };
     }
-    case 'interval': return { ...d, rtype: 'interval', intMin: rule.everyMin, fromH: rule.fromH ?? 9, toH: rule.toH ?? 21 };
+    case 'interval':
+      if (rule.fromH == null && rule.everyMin % 1440 === 0) {
+        const nx = nextOccurrence(rule, now) || rule.start;
+        return { ...d, rtype: 'ndays', nd: rule.everyMin / 1440, date: dateStr(nx), time: timeStr(nx) };
+      }
+      return { ...d, rtype: 'interval', intMin: rule.everyMin, fromH: rule.fromH ?? 9, toH: rule.toH ?? 21 };
   }
   return d;
 }
@@ -355,6 +441,11 @@ function draftToRule(d) {
     case 'weekly': return { type: 'weekly', days: d.days.length ? d.days.slice().sort() : [(now.getDay() + 6) % 7 + 1], h, m };
     case 'monthly': return { type: 'monthly', day: Number(d.mday), h, m, every: Number(d.every) || 1, anchor: `${now.getFullYear()}-${now.getMonth() + 1}` };
     case 'yearly': { const [y, mo, da] = d.date.split('-').map(Number); return { type: 'yearly', month: mo, day: da, h, m, every: Number(d.every) || 1, anchor: y }; }
+    case 'ndays': {
+      const [y, mo, da] = d.date.split('-').map(Number);
+      return { type: 'interval', start: new Date(y, mo - 1, da, h, m).getTime(), everyMin: Math.max(1, Math.round(Number(d.nd) || 1)) * 1440 };
+    }
+    case 'none': return null;
     case 'interval': {
       const fromH = Number(d.fromH), toH = Number(d.toH);
       const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), fromH, 0).getTime();
@@ -449,6 +540,7 @@ function pickShared(s, i) {
   if (f && f.rule.type === 'once') { s.date = dateStr(f.rule.at); s.time = timeStr(f.rule.at); }
 }
 function openShared(raw, from) {
+  if (looksLikePack(raw)) { importPack(raw).then((r) => { if (r.err) toast({ k: 'Aktarılamadı', v: r.err }, 6000); }); return; }
   const r = readShared(raw);
   if (!r.text) { toast({ k: 'Boş geldi', v: 'Eklenecek yazı bulamadım' }, 3500); return; }
   const s = { type: 'shared', from, text: r.text, found: r.found, fallback: r.title };
@@ -528,12 +620,63 @@ function templatesSheet() {
       `<button class="tpl" data-act="useTemplate" data-i="${i}"><b>${esc(t.name)}</b><span>${esc(t.sub)}</span></button>`).join('')}</div>`).join('');
 }
 
+const TRTYPES = [['none', 'Yok'], ['once', 'Bir kez'], ['daily', 'Her gün'], ['weekly', 'Haftalık'], ['monthly', 'Aylık'], ['ndays', 'Her N günde']];
+function taskSheet(s) {
+  const d = s.d;
+  const timeF = `<div class="field"><label>Saat</label><input class="inp" type="time" data-f="time" value="${esc(d.time)}"></div>`;
+  let when = '';
+  if (d.rtype === 'once') when = `<div class="two"><div class="field"><label>Tarih</label><input class="inp" type="date" data-f="date" value="${esc(d.date)}"></div>${timeF}</div>`;
+  if (d.rtype === 'daily') when = timeF;
+  if (d.rtype === 'weekly') when = `<div class="field"><span class="lbl">Günler</span>${chips(['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((g, i) => [i + 1, g]), (v) => d.days.includes(Number(v)), 'dDay')}</div>${timeF}`;
+  if (d.rtype === 'monthly') when = `<div class="two"><div class="field"><label>Ayın günü</label>${sel('mday', [...Array.from({ length: 31 }, (_, i) => [i + 1, `${i + 1}.`]), [-1, 'Son gün']], d.mday)}</div>${timeF}</div>`;
+  if (d.rtype === 'ndays') when = `<div class="field"><label>Kaç günde bir</label><input class="inp" type="number" inputmode="numeric" min="1" max="365" data-f="nd" value="${esc(d.nd || 3)}"></div>
+    <div class="two"><div class="field"><label>İlk hatırlatma</label><input class="inp" type="date" data-f="date" value="${esc(d.date)}"></div>${timeF}</div>`;
+  const ps = sortedProjects();
+  return `<h3 class="serif">${s.id ? 'İş' : 'Yeni iş'}</h3>
+    <div class="field"><label>İş</label><input class="inp" data-f="text" value="${esc(d.text)}" placeholder="Ne takip edilecek?" autocomplete="off"></div>
+    <div class="field"><label>Ayrıntı</label><textarea class="inp" data-f="note" rows="3" placeholder="Kime sorulacak, ne bekleniyor… (isteğe bağlı)">${esc(d.note)}</textarea></div>
+    <div class="field"><span class="lbl">Hatırlat</span>${chips(TRTYPES, (v) => v === d.rtype, 'dType')}</div>
+    ${when}
+    ${ps.length > 1 ? `<div class="field"><label>Başlık</label>${sel('pid', ps.map((p) => [p.id, p.name]), d.pid)}</div>` : ''}
+    ${d.err ? `<p class="hint" style="color:var(--danger)">${esc(d.err)}</p>` : ''}
+    <div class="btns"><button class="btn" data-act="saveTask">Kaydet</button></div>
+    ${s.id ? `<div class="btns"><button class="btn ghost" data-act="taskDoneToggle">${d.done ? 'Açık işe çevir' : 'Bitti olarak işaretle'}</button><button class="btn danger" data-act="deleteTask">Sil</button></div>` : ''}`;
+}
+function projectSheet(p) {
+  return `<h3 class="serif">Başlık</h3>
+    <div class="field"><label>Ad</label><input class="inp" data-f="name" value="${esc(p.name)}" autocomplete="off"></div>
+    <div class="btns"><button class="btn" data-act="saveProject">Kaydet</button></div>
+    <div class="btns"><button class="btn ghost" data-act="moveProject" data-v="-1">Yukarı taşı</button><button class="btn ghost" data-act="moveProject" data-v="1">Aşağı taşı</button></div>
+    <div class="btns"><button class="btn danger" data-act="deleteProject">Başlığı ve işlerini sil</button></div>`;
+}
+function bulkSheet(s) {
+  return `<h3 class="serif">${s.single ? 'Yeni başlık' : 'Toplu ekle'}</h3>
+    <p class="hint">${s.single ? 'Başlığın adını yaz. İstersen alt satırlara başında tire (-) ile işlerini de ekle.' : ''} Her satır bir başlık olur. Başında tire (-) olan satırlar bir üstteki başlığın işi olur. Aynı adlı başlık varsa yenisi açılmaz, işler ona eklenir. Baştaki “1-”, “2.” gibi numaralar atılır.</p>
+    <div class="field"><textarea class="inp" id="bulkText" data-f="text" rows="10" placeholder="Hastane projesi&#10;- Teklifleri topla&#10;- Hakediş kontrolü&#10;Depo projesi">${esc(s.text || '')}</textarea></div>
+    ${s.err ? `<p class="hint" style="color:var(--danger)">${esc(s.err)}</p>` : ''}
+    <div class="btns"><button class="btn" data-act="saveBulk">Ekle</button></div>`;
+}
+function aktarSheet(s) {
+  return `<h3 class="serif">Aktar</h3>
+    <p class="hint">Sunucu yok; veriyi bir mesajla sen taşırsın. <b>Gönderen cihazda:</b> “Gönder”e bas, WhatsApp'ta kendine gönder. <b>Alan cihazda:</b> mesajın tamamını kopyala, aşağıya yapıştır, “Birleştir”e bas. İki tarafta yapılan değişiklikler birleşir; aynı işi iki yerde değiştirdiysen son değiştirilen kalır.</p>
+    <div class="btns"><button class="btn" data-act="aktarSend">${isNative ? 'Gönder (WhatsApp…)' : 'Gönder / kopyala'}</button><button class="btn ghost" data-act="aktarCopy">Kopyala</button></div>
+    <div class="section" style="margin-top:18px"><h2>Gelen metin</h2></div>
+    <div class="field"><textarea class="inp" id="aktarIn" data-f="text" rows="4" placeholder="LUX-AKTARIM:… ile başlayan mesajı buraya yapıştır">${esc(s.text || '')}</textarea></div>
+    ${s.err ? `<p class="hint" style="color:var(--danger)">${esc(s.err)}</p>` : ''}
+    <div class="btns"><button class="btn ghost" data-act="aktarClip">Panodan al</button><button class="btn" data-act="aktarMerge">Birleştir</button></div>
+    <p class="hint" style="margin-top:14px">Mesajda işlerin açık hâli değil, şifresiz ama okunması zor bir kod olur. Yine de WhatsApp'a giden her şey senin hesabından geçer; gizli kalması gereken bilgileri buraya yazma.</p>`;
+}
+
 function sheetHtml() {
   const s = ui.sheet;
   switch (s.type) {
     case 'edit': return editSheet(s.d);
     case 'routine': { const it = state.items.find((x) => x.id === s.id); return it ? routineSheet(it) : ''; }
     case 'note': return noteSheet(s);
+    case 'task': return taskSheet(s);
+    case 'project': { const p = state.projects.find((x) => x.id === s.id); return p ? projectSheet({ ...p, name: s.name ?? p.name }) : ''; }
+    case 'bulk': return bulkSheet(s);
+    case 'aktar': return aktarSheet(s);
     case 'shared': return sharedSheet(s);
     case 'list': { const l = state.lists.find((x) => x.id === s.id); return l ? listSheet(l) : ''; }
     case 'timer': return timerSheet(s);
@@ -705,16 +848,143 @@ function closeSheet() { ui.sheet = null; renderLayer(); }
 function readField(el) {
   const s = ui.sheet; if (!s) return;
   const f = el.dataset.f;
-  if (s.type === 'edit') s.d[f] = el.value;
+  if (s.type === 'edit' || s.type === 'task') s.d[f] = el.value;
   else if (s.type === 'list') { const l = state.lists.find((x) => x.id === s.id); if (l && f === 'name') { l.name = el.value.trim() || l.name; commit(); } }
   else s[f] = el.value;
 }
 
+// ---- İşler eylemleri
+function taskDraft(t, pid) {
+  const d = { id: t.id, text: t.text || '', note: t.note || '', pid: t.pid || pid, done: !!t.done, ...ruleToDraft(t.rule), nd: 3 };
+  if (!t.rule) d.rtype = 'none';
+  else Object.assign(d, ruleToDraft(t.rule));
+  if (d.rtype === 'interval') d.rtype = 'ndays';
+  return d;
+}
+function addProjects(names) {
+  let order = state.projects.reduce((m, p) => Math.max(m, p.order ?? 0), 0);
+  const made = [];
+  for (const n of names) {
+    const name = n.trim(); if (!name) continue;
+    let p = state.projects.find((x) => lower(x.name) === lower(name));
+    if (!p) { p = { id: 'p:' + uid(), name, order: ++order, created: Date.now() }; state.projects.push(p); made.push(p); }
+  }
+  return made;
+}
+async function importPack(text) {
+  let data;
+  try { data = await unpack(text); } catch (e) { return { err: e.message }; }
+  const old = JSON.parse(JSON.stringify(state));
+  const { state: merged, stats } = merge(state, data);
+  state = { ...merged, timers: state.timers, theme: state.theme };
+  snap = snapshot(state);
+  save(state); native.sync(entries(state));
+  ui.sheet = null; render();
+  const sum = [stats.added && `${stats.added} yeni`, stats.updated && `${stats.updated} güncellenen`, stats.removed && `${stats.removed} silinen`].filter(Boolean).join(', ');
+  toast({ k: 'Birleştirildi', v: sum || 'Değişiklik yoktu', s: `Gönderilme: ${formatWhen(data.at)}`, undo: () => { state = old; snap = snapshot(state); save(state); native.sync(entries(state)); render(); } }, 8000);
+  return { ok: true };
+}
+
 const act = {
   tab: (el) => { ui.tab = el.dataset.tab; ui.sheet = null; render(); },
+  nSeg: (el) => { ui.notesSeg = el.dataset.v; render(); },
+  newProject: () => openSheet({ type: 'bulk', text: '', single: true, focus: '#bulkText' }),
+  bulkProjects: () => openSheet({ type: 'bulk', text: '', focus: '#bulkText' }),
+  saveBulk: () => {
+    const s = ui.sheet;
+    const lines = String(s.text || '').split('\n').map((x) => x.replace(/\s+$/, '')).filter((x) => x.trim());
+    if (!lines.length) { s.err = 'Bir şey yazmadın.'; renderLayer(); return; }
+    let cur = null, np = 0, nt = 0;
+    for (const raw of lines) {
+      const isTask = /^\s*[-–•*]\s+/.test(raw) || (/^\s{2,}\S/.test(raw) && cur);
+      const clean = raw.replace(/^\s*(?:[-–•*]|\d{1,2}\s*[-_.)]\s*)\s*/, '').trim();
+      if (!clean) continue;
+      if (isTask && cur) { state.tasks.push({ id: 't:' + uid(), pid: cur.id, text: clean, created: Date.now() + nt }); nt++; }
+      else { const before = state.projects.length; addProjects([clean]); cur = state.projects.find((x) => lower(x.name) === lower(clean)); if (state.projects.length > before) np++; }
+    }
+    commit(); closeSheet(); rerender();
+    toast({ k: 'Eklendi', v: `${np} başlık${nt ? `, ${nt} iş` : ''}` }, 3500);
+  },
+  openProject: (el) => { ui.tab = 'project'; ui.pid = el.dataset.id; ui.showDone = false; render(); },
+  projectMenu: () => { const p = state.projects.find((x) => x.id === ui.pid); if (p) openSheet({ type: 'project', id: p.id, name: p.name }); },
+  saveProject: () => { const s = ui.sheet; const p = state.projects.find((x) => x.id === s.id); if (p && (s.name || '').trim()) p.name = s.name.trim(); commit(); closeSheet(); rerender(); },
+  moveProject: (el) => {
+    const ps = sortedProjects(); const i = ps.findIndex((x) => x.id === ui.sheet.id); const j = i + Number(el.dataset.v);
+    if (i < 0 || j < 0 || j >= ps.length) return;
+    [ps[i], ps[j]] = [ps[j], ps[i]]; ps.forEach((p, k) => { p.order = k + 1; });
+    commit(); toast({ k: 'Taşındı', v: ps[j].name, s: `${j + 1}. sırada` }, 2000);
+  },
+  deleteProject: () => {
+    const p = state.projects.find((x) => x.id === ui.sheet.id); if (!p) return;
+    swipeDelete('proj', p.id); ui.tab = 'notes'; closeSheet(); render();
+  },
+  addTask: () => {
+    const inp = $('#newTask'); if (!inp || !inp.value.trim() || !ui.pid) return;
+    const lines = inp.value.split('\n').map((x) => x.trim()).filter(Boolean);
+    lines.forEach((text, k) => state.tasks.push({ id: 't:' + uid(), pid: ui.pid, text, created: Date.now() + k }));
+    commit(); render(); const n = $('#newTask'); if (n) n.focus();
+  },
+  toggleTask: (el) => {
+    const t = state.tasks.find((x) => x.id === el.dataset.id); if (!t) return;
+    t.done = !t.done; t.doneAt = t.done ? Date.now() : null;
+    if (t.done) { native.remove(t.id); native.vibrate(15); }
+    commit(); rerender();
+  },
+  openTask: (el, e) => {
+    if (e && e.target.closest('[data-act="toggleTask"]')) return;
+    const t = state.tasks.find((x) => x.id === el.dataset.id); if (!t) return;
+    openSheet({ type: 'task', id: t.id, d: taskDraft(t) });
+  },
+  saveTask: () => {
+    const s = ui.sheet, d = s.d;
+    const text = (d.text || '').trim();
+    if (!text) { d.err = 'İşi yaz.'; renderLayer(); return; }
+    if (d.rtype === 'weekly' && !d.days.length) { d.err = 'En az bir gün seç.'; renderLayer(); return; }
+    if ((d.rtype === 'once' || d.rtype === 'ndays') && !d.date) { d.err = 'Tarih seç.'; renderLayer(); return; }
+    const rule = draftToRule(d);
+    if (rule && rule.type === 'once' && rule.at <= Date.now()) { d.err = 'Bu zaman geçmiş. İleri bir saat seç.'; renderLayer(); return; }
+    let t = s.id && state.tasks.find((x) => x.id === s.id);
+    if (t) Object.assign(t, { text, note: (d.note || '').trim(), rule, pid: d.pid || t.pid });
+    else state.tasks.push(t = { id: 't:' + uid(), pid: d.pid || ui.pid, text, note: (d.note || '').trim(), rule, created: Date.now() });
+    if (!rule) native.remove(t.id);
+    commit(); closeSheet(); rerender();
+    const nx = rule && nextOccurrence(rule, Date.now());
+    if (nx) toast({ k: 'Hatırlatma kuruldu', v: text, s: rule.type === 'once' ? formatWhen(nx) : `${formatRule(rule)} · ilki ${formatWhen(nx)}` }, 4000);
+  },
+  taskDoneToggle: () => { const el = { dataset: { id: ui.sheet.id } }; closeSheet(); act.toggleTask(el); },
+  deleteTask: () => { const id = ui.sheet.id; closeSheet(); swipeDelete('task', id); },
+  toggleShowDone: () => { ui.showDone = !ui.showDone; rerender(); },
+  clearDoneTasks: () => {
+    const gone = projTasks(ui.pid).filter((t) => t.done);
+    state.tasks = state.tasks.filter((t) => !gone.includes(t)); commit(); rerender();
+    toast({ k: 'Silindi', v: `${gone.length} biten iş`, undo: () => { state.tasks.push(...gone); commit(); rerender(); } });
+  },
+  openAktar: () => openSheet({ type: 'aktar', text: '' }),
+  aktarSend: async () => {
+    const txt = await pack(state);
+    const r = await native.shareText(txt, 'Lux aktarım');
+    if (r === 'copied') toast({ k: 'Kopyalandı', v: 'WhatsApp\'a yapıştırıp gönder', s: `${txt.length.toLocaleString('tr-TR')} karakter` }, 4500);
+    else if (r === 'fail') toast({ k: 'Kopyalanamadı', v: 'Tarayıcı izin vermedi' }, 4000);
+  },
+  aktarCopy: async () => {
+    const txt = await pack(state);
+    const r = await native.copy(txt, 'Lux aktarım');
+    toast(r === 'fail' ? { k: 'Kopyalanamadı', v: 'Tarayıcı izin vermedi' } : { k: 'Kopyalandı', v: 'Şimdi WhatsApp\'a yapıştır', s: `${txt.length.toLocaleString('tr-TR')} karakter` }, 4000);
+  },
+  aktarClip: async () => {
+    const c = await native.clip();
+    if (c.secret) { ui.sheet.err = 'Panodaki şey şifre olarak işaretli, alınmadı.'; renderLayer(); return; }
+    ui.sheet.text = c.text || ''; ui.sheet.err = c.text ? '' : 'Panoda yazı yok. Mesajı kopyalayıp yapıştır.'; renderLayer();
+  },
+  aktarMerge: async () => {
+    const s = ui.sheet; const text = s.text || ($('#aktarIn') && $('#aktarIn').value) || '';
+    if (!looksLikePack(text)) { s.err = 'Bu bir Lux aktarım metni değil. “LUX-AKTARIM:” ile başlayan mesajın tamamını yapıştır.'; renderLayer(); return; }
+    const r = await importPack(text);
+    if (r.err) { s.err = r.err; renderLayer(); }
+  },
   mic: () => openListen('auto'),
   theme: (el) => { setTheme(el.dataset.t); rerender(); },
-  openSetting: (el) => native.openSetting(el.dataset.w),
+  openSetting: (el) => { if (el.dataset.w === 'webnotif') { Notification.requestPermission().then(() => rerender()); return; } native.openSetting(el.dataset.w); },
 
   newReminder: () => openSheet({ type: 'edit', d: itemDraft({ alerts: [0], rule: null }), focus: '[data-f="title"]' }),
   newNote: () => openSheet({ type: 'note', text: '', focus: '#noteText' }),
@@ -1001,6 +1271,17 @@ function swipeDelete(kind, id) {
     const n = state.notes.find((x) => x.id === id); if (!n) return;
     state.notes = state.notes.filter((x) => x !== n); commit(); rerender();
     toast({ k: 'Not silindi', v: n.text.slice(0, 40), undo: () => { state.notes.unshift(n); commit(); rerender(); } });
+  } else if (kind === 'task') {
+    const t = state.tasks.find((x) => x.id === id); if (!t) return;
+    const idx = state.tasks.indexOf(t);
+    state.tasks.splice(idx, 1); native.remove(t.id); commit(); rerender();
+    toast({ k: 'İş silindi', v: t.text, undo: () => { state.tasks.splice(idx, 0, t); commit(); rerender(); } });
+  } else if (kind === 'proj') {
+    const p = state.projects.find((x) => x.id === id); if (!p) return;
+    const ts = projTasks(id);
+    state.projects = state.projects.filter((x) => x !== p); state.tasks = state.tasks.filter((t) => t.pid !== id);
+    ts.forEach((t) => native.remove(t.id)); commit(); rerender();
+    toast({ k: 'Başlık silindi', v: p.name, s: ts.length ? `${ts.length} işiyle birlikte` : '', undo: () => { state.projects.push(p); state.tasks.push(...ts); commit(); rerender(); } }, 7000);
   } else if (kind === 'li') {
     const l = ui.sheet && state.lists.find((x) => x.id === ui.sheet.id); if (!l) return;
     const idx = l.items.findIndex((x) => x.id === id); if (idx < 0) return;
@@ -1079,6 +1360,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
   if (e.target.id === 'typeIn') { e.preventDefault(); act.sendTyped(); }
   if (e.target.id === 'newItem') { e.preventDefault(); act.addListItem(); }
+  if (e.target.id === 'newTask') { e.preventDefault(); act.addTask(); }
   if (e.target.closest && e.target.closest('[role="button"]') && e.target.matches('[data-act]')) { e.preventDefault(); e.target.click(); }
 });
 
@@ -1111,6 +1393,7 @@ window.Lux = {
     if (ui.alarm) return true;
     if (ui.listen) { act.cancelListen(); return true; }
     if (ui.sheet) { act.closeSheet(); return true; }
+    if (ui.tab === 'project') { ui.tab = 'notes'; render(); return true; }
     if (ui.tab !== 'home') { ui.tab = 'home'; render(); return true; }
     return false;
   },
@@ -1142,14 +1425,16 @@ function tick() {
       if (a && a.t <= now) {
         const origin = e.origin || e.id;
         if (e.origin) webSnoozes.splice(webSnoozes.indexOf(e), 1);
-        showAlarm({ id: origin, occ: a.occ, off: a.off, title: e.title, text: e.kind === 'timer' ? 'Süre doldu' : a.off ? `${formatOffset(a.off)} · ${formatWhen(a.occ)}` : (e.body || formatWhen(a.occ)), kind: e.kind });
+        const text = e.kind === 'timer' ? 'Süre doldu' : a.off ? `${formatOffset(a.off)} · ${formatWhen(a.occ)}` : (e.body || formatWhen(a.occ));
+        showAlarm({ id: origin, occ: a.occ, off: a.off, title: e.title, text, kind: e.kind });
+        if (window.Notification && Notification.permission === 'granted' && document.hidden) { try { new Notification(e.title, { body: text, tag: origin }); } catch {} }
         break;
       }
     }
   }
   lastTick = now;
   const m = new Date().getMinutes();
-  if (m !== lastMinute) { lastMinute = m; if ((ui.tab === 'home' || ui.tab === 'plan') && !ui.listen) rerender(); }
+  if (m !== lastMinute) { lastMinute = m; if (['home', 'plan', 'project', 'notes'].includes(ui.tab) && !ui.listen && !ui.sheet && !(document.activeElement && document.activeElement.id === 'newTask')) rerender(); }
 }
 
 // ---------------------------------------------------------------- başlangıç

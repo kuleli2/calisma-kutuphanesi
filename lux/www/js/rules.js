@@ -129,6 +129,7 @@ export function formatRule(rule) {
       return `${e} ${rule.day} ${AYLAR[rule.month - 1]} ${t}`;
     }
     case 'interval': {
+      if (rule.fromH == null && rule.everyMin % 1440 === 0) return rule.everyMin === 1440 ? 'Her gün' : `Her ${rule.everyMin / 1440} günde bir`;
       const ev = rule.everyMin % 60 === 0 ? `${rule.everyMin / 60} saatte` : `${rule.everyMin} dakikada`;
       const w = rule.fromH != null ? ` (${pad(rule.fromH)}:00–${pad(rule.toH)}:00)` : '';
       return `Her ${ev} bir${w}`;
