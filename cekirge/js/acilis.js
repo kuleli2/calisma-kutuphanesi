@@ -54,3 +54,5 @@ export function kitapHamlesi(hamleler, sever = [], rast = Math.random) {
   const s = l.filter(a => sever.some(x => a.ad.startsWith(x))); if (s.length) l = s;
   return l.length ? l[Math.floor(rast() * l.length)].h[hamleler.length] : null;
 }
+// Yan masada görülen konum: adı bilinen bir açılış
+export function ornekAcilis(rast = Math.random) { const l = L.filter(a => a.h.length >= 5 && !/Çoban/.test(a.ad)), a = l[Math.floor(rast() * l.length)]; return { ad: a.ad, hamleler: a.h }; }

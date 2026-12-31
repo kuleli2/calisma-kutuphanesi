@@ -76,3 +76,4 @@ dialog{background:var(--yuzey);color:var(--murekkep);border:1.5px solid var(--mu
 @media (min-height:701px){.yigin{font-size:19px}.sozAlt .yigin{height:2.9em;margin:-4px 0 0}.sozAlt .arka{bottom:.95em}}@media (min-width:860px) and (min-height:560px){.sozAlt .yigin{height:2.9em}.sozAlt .arka{bottom:.95em}}
 @media (prefers-color-scheme:dark){:root:not([data-gece=acik]) .yigin .siyah path{stroke-width:6}}:root[data-gece=koyu] .yigin .siyah path{stroke-width:6}
 .ayar select{min-width:0;max-width:62%}
+.gezinti{display:flex;flex-direction:column;min-height:18rem}.gezinti:not([open]){display:none}.gezinti h2{margin-bottom:4px}.gezSaat{margin:0 0 10px;color:var(--soluk);font-size:.94rem;font-variant-numeric:tabular-nums}.gezTahta #tahta{width:min(100%,46dvh);margin:0 0 10px}.gezSoz{font:400 1.3rem/1.35 Hand,cursive;margin:0 0 6px;flex:1}
