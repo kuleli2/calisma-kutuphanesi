@@ -5,6 +5,10 @@ import { load, save, uid, entries, importJSON } from './store.js';
 import { readShared, sharedItems } from './shared.js';
 import { snapshot, stamp, pack, unpack, merge, looksLikePack } from './aktar.js';
 import { native, voice, isNative } from './native.js';
+
+// Güvenlik: Lux tek cihaz için ayarlı. Dışarıdan (WhatsApp/paylaşım) gelen TOPLU aktarım alınmaz.
+// Cihazlar arası aktarımı yeniden açmak istersen bu değeri true yap.
+const AKTARIM_ACIK = false;
 import { startSky, playArrival } from './fx.js';
 
 let state = load();
@@ -540,7 +544,7 @@ function pickShared(s, i) {
   if (f && f.rule.type === 'once') { s.date = dateStr(f.rule.at); s.time = timeStr(f.rule.at); }
 }
 function openShared(raw, from) {
-  if (looksLikePack(raw)) { importPack(raw).then((r) => { if (r.err) toast({ k: 'Aktarılamadı', v: r.err }, 6000); }); return; }
+  if (looksLikePack(raw)) { if (!AKTARIM_ACIK) { toast({ k: 'Aktarım kapalı', v: 'Lux tek cihaz için ayarlı; dışarıdan gelen aktarım alınmıyor.' }, 5000); return; } importPack(raw).then((r) => { if (r.err) toast({ k: 'Aktarılamadı', v: r.err }, 6000); }); return; }
   const r = readShared(raw);
   if (!r.text) { toast({ k: 'Boş geldi', v: 'Eklenecek yazı bulamadım' }, 3500); return; }
   const s = { type: 'shared', from, text: r.text, found: r.found, fallback: r.title };
@@ -657,6 +661,10 @@ function bulkSheet(s) {
     <div class="btns"><button class="btn" data-act="saveBulk">Ekle</button></div>`;
 }
 function aktarSheet(s) {
+  if (!AKTARIM_ACIK) return `<h3 class="serif">Yedek</h3>
+    <p class="hint">Lux tek cihaz için ayarlı. Verini yedeklemek istersen aşağıdakini kendine gönder ya da kopyala; güvenlik için dışarıdan gelen aktarım metni <b>alınmıyor</b>.</p>
+    <div class="btns"><button class="btn" data-act="aktarSend">${isNative ? 'Gönder (WhatsApp…)' : 'Gönder / kopyala'}</button><button class="btn ghost" data-act="aktarCopy">Kopyala</button></div>
+    <p class="hint" style="margin-top:14px">WhatsApp\'a giden her şey senin hesabından geçer; gizli kalması gereken bilgileri buraya yazma.</p>`;
   return `<h3 class="serif">Aktar</h3>
     <p class="hint">Sunucu yok; veriyi bir mesajla sen taşırsın. <b>Gönderen cihazda:</b> “Gönder”e bas, WhatsApp'ta kendine gönder. <b>Alan cihazda:</b> mesajın tamamını kopyala, aşağıya yapıştır, “Birleştir”e bas. İki tarafta yapılan değişiklikler birleşir; aynı işi iki yerde değiştirdiysen son değiştirilen kalır.</p>
     <div class="btns"><button class="btn" data-act="aktarSend">${isNative ? 'Gönder (WhatsApp…)' : 'Gönder / kopyala'}</button><button class="btn ghost" data-act="aktarCopy">Kopyala</button></div>
@@ -972,11 +980,13 @@ const act = {
     toast(r === 'fail' ? { k: 'Kopyalanamadı', v: 'Tarayıcı izin vermedi' } : { k: 'Kopyalandı', v: 'Şimdi WhatsApp\'a yapıştır', s: `${txt.length.toLocaleString('tr-TR')} karakter` }, 4000);
   },
   aktarClip: async () => {
+    if (!AKTARIM_ACIK) { toast({ k: 'Aktarım kapalı', v: 'Lux tek cihaz için ayarlı.' }, 4000); return; }
     const c = await native.clip();
     if (c.secret) { ui.sheet.err = 'Panodaki şey şifre olarak işaretli, alınmadı.'; renderLayer(); return; }
     ui.sheet.text = c.text || ''; ui.sheet.err = c.text ? '' : 'Panoda yazı yok. Mesajı kopyalayıp yapıştır.'; renderLayer();
   },
   aktarMerge: async () => {
+    if (!AKTARIM_ACIK) { toast({ k: 'Aktarım kapalı', v: 'Lux tek cihaz için ayarlı.' }, 4000); return; }
     const s = ui.sheet; const text = s.text || ($('#aktarIn') && $('#aktarIn').value) || '';
     if (!looksLikePack(text)) { s.err = 'Bu bir Lux aktarım metni değil. “LUX-AKTARIM:” ile başlayan mesajın tamamını yapıştır.'; renderLayer(); return; }
     const r = await importPack(text);
